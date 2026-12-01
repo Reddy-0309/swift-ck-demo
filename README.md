@@ -1,0 +1,73 @@
+# Swift Knowledge — Contextual Knowledge, Experience & Analytics
+
+A multi-tenant platform for **Swift Solutions**, an e-learning content company. Swift builds
+courses for corporate clients; this platform adds the part learning alone can't give:
+**approved, role-aware guidance at the moment of work**, kept consistent with the course content,
+available in eight languages, and measured.
+
+> All content, organisations and people are **synthetic**. Indic-language text is a
+> demonstration draft that must be checked by a qualified native speaker before real use.
+
+## What it does
+
+| Area | Capability |
+|---|---|
+| Knowledge production | Upload a source (PDF, DOCX, scan), extract draft procedures, edit, submit for review, publish. No self-approval. Published versions are immutable. |
+| Languages | Per-language translation, bilingual review and an independent hazard check before a language goes live. Eight languages. |
+| Media | Slide decks and narration generated from approved wording; marked stale when the source changes or is withdrawn. |
+| Programmes | A client's course modules linked to guides. Readiness (ready / partial / gap) is computed from governed state. |
+| Delivery | Worker field app: ask by task, situation and equipment; answers come only from approved content, or the app abstains. |
+| Practice | Scenario practice with hints and scoring, tied to the same approved content. |
+| Analytics | Unanswered-need gaps, usage by task, review time. Small counts are suppressed. |
+| Packages & hosts | Model A: exported general-only package. Model B: live governed API with per-host keys and signed claims. Deployment status per host (current, stale, withdrawn content). |
+| Multi-tenancy | Every record is scoped to an organisation. Swift staff choose a working organisation; client staff and workers are locked to their own. |
+
+## Layout
+
+```
+api/   FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 (SQLite for quick local runs)
+web/   React 18, TypeScript, Vite — the staff console and the worker field app
+docker/, Dockerfile, docker-compose.yml   one image serves the API and the built web app
+.github/workflows/ci.yml                  lint, tests on SQLite and PostgreSQL, migration check, image build
+docs/  architecture, runbook, demo script
+```
+
+## Run it locally
+
+```bash
+# API (SQLite, seeds synthetic data on first start)
+cd api && pip install -e ".[dev]"
+SCK_DEMO_LOGIN=true uvicorn app.main:app --port 8000
+
+# Web (proxies /api to localhost:8000)
+cd web && npm ci && npm run dev        # http://localhost:5173
+```
+
+Or everything with PostgreSQL:
+
+```bash
+export SCK_JWT_SECRET=$(openssl rand -hex 32)
+docker compose up --build              # http://localhost:8000
+```
+
+Demo password for every account is `demo1234`. Useful accounts: `admin` (Swift admin),
+`asha.author`, `vikram.sme`, `kavya.bilingual`, `ravi.hazard`, `nisha.analyst` (Swift staff);
+`sunita.ops`, `neha.clo`, `imran.ops` (client admins); `arjun.rider`, `priya.store`,
+`karthik.forklift` (workers). Demo login is off in production unless `SCK_DEMO_LOGIN=true`.
+
+## Tests
+
+```bash
+cd api && pytest                                   # SQLite
+TEST_DATABASE_URL=postgresql+psycopg://... pytest  # PostgreSQL
+cd web && npm run typecheck && npm test
+python web/e2e/smoke.py                            # Playwright walk of every page (needs a running API + preview)
+```
+
+## Configuration
+
+Environment variables, all prefixed `SCK_`: `DATABASE_URL`, `JWT_SECRET` (required in
+production), `ENVIRONMENT`, `CORS_ORIGINS`, `STORAGE_DIR`, `FRONTEND_DIST`, `EXTRACTOR`
+(`heuristic` or `ollama`), `OCR_ENGINE`, `DEMO_LOGIN`, `SEED_DEMO_DATA`, `SEED_HOST_SECRET`.
+
+See `docs/ARCHITECTURE.md` and `docs/RUNBOOK.md`.
