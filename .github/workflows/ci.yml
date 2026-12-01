@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sck
+          POSTGRES_PASSWORD: sck
+          POSTGRES_DB: sck_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sck -d sck_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install OCR engine and ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng ffmpeg fonts-dejavu-core
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Tests (SQLite)
+        run: pytest
+      - name: Tests (PostgreSQL)
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://sck:sck@localhost:5432/sck_test
+        run: pytest
+      - name: Migrations match the models
+        env:
+          SCK_DATABASE_URL: postgresql+psycopg://sck:sck@localhost:5432/sck_test
+        run: |
+          python -c "from sqlalchemy import create_engine, text; e=create_engine('$SCK_DATABASE_URL'); c=e.connect(); c.execute(text('DROP SCHEMA public CASCADE; CREATE SCHEMA public')); c.commit()"
+          alembic upgrade head
+          alembic check
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  image:
+    runs-on: ubuntu-24.04
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t swift-ck-platform .

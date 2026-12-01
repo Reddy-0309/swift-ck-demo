@@ -19,8 +19,8 @@ os.environ["SCK_SEED_HOST_SECRET"] = HOST_SECRET
 
 from app.core.config import CONTRACT_VERSION  # noqa: E402
 from app.core.db import Base, SessionLocal, engine  # noqa: E402
-from app.main import create_app  # noqa: E402
 from app.core.security import Principal  # noqa: E402
+from app.main import create_app  # noqa: E402
 from app.models import Host, KnowledgeObject, ObjectVersion, User  # noqa: E402
 from app.seed_platform import DEMO_PASSWORD, host_credentials, seed  # noqa: E402
 from app.services import governance, hosts  # noqa: E402
@@ -55,7 +55,9 @@ def login(client: TestClient, username: str, home: str, org: str | None = None) 
     return headers
 
 
-def host_headers(host_key: str, subject: str, role: str | None, *, secret_for: str | None = None) -> dict:
+def host_headers(
+    host_key: str, subject: str, role: str | None, *, secret_for: str | None = None
+) -> dict:
     """What a host's own backend sends: its API key plus a short-lived signed claim."""
     key, signing = host_credentials(host_key)  # type: ignore[misc]
     session = SessionLocal()
@@ -169,7 +171,9 @@ def test_host_needs_a_valid_key(platform: TestClient) -> None:
 def test_host_must_vouch_for_the_end_user(platform: TestClient) -> None:
     key, _ = host_credentials("core-banking-help")  # type: ignore[misc]
     body = c1("core-banking-help", "bank", task_id="T-CASH-OPEN")
-    no_claim = platform.post("/api/host/knowledge", json=body, headers={"Authorization": f"Bearer {key}"})
+    no_claim = platform.post(
+        "/api/host/knowledge", json=body, headers={"Authorization": f"Bearer {key}"}
+    )
     assert no_claim.status_code == 401
     forged = {"Authorization": f"Bearer {key}", "X-Host-Claim": "a.b.c"}
     assert platform.post("/api/host/knowledge", json=body, headers=forged).status_code == 401
@@ -231,17 +235,22 @@ def test_deployment_status_tracks_the_latest_package(platform: TestClient) -> No
         latest = hosts.latest_package(session, "logistics")
         assert latest is not None and latest.package_version >= 2
         first = [
-            p for p in session.scalars(
+            p
+            for p in session.scalars(
                 select(type(latest)).where(type(latest).tenant_id == "logistics")
-            ) if p.package_version == 1
+            )
+            if p.package_version == 1
         ][0]
         stale = hosts.check_deployment(
             session, host, package_version=1, package_sha256=first.sha256, record=False
         )
         assert stale.status == "stale" and stale.action == "install_latest_package"
         current = hosts.check_deployment(
-            session, host, package_version=latest.package_version,
-            package_sha256=latest.sha256, record=False,
+            session,
+            host,
+            package_version=latest.package_version,
+            package_sha256=latest.sha256,
+            record=False,
         )
         assert current.status == "current"
     finally:
@@ -258,7 +267,9 @@ def test_a_package_the_organisation_never_received_is_refused(platform: TestClie
     assert response.status_code == 422
 
 
-def test_withdrawing_content_flags_every_package_that_still_carries_it(platform: TestClient) -> None:
+def test_withdrawing_content_flags_every_package_that_still_carries_it(
+    platform: TestClient,
+) -> None:
     session = SessionLocal()
     try:
         host = session.scalar(select(Host).where(Host.host_key == "store-app"))
@@ -266,16 +277,23 @@ def test_withdrawing_content_flags_every_package_that_still_carries_it(platform:
         latest = hosts.latest_package(session, "retail")
         assert latest is not None
         before = hosts.check_deployment(
-            session, host, package_version=latest.package_version,
-            package_sha256=latest.sha256, record=False,
+            session,
+            host,
+            package_version=latest.package_version,
+            package_sha256=latest.sha256,
+            record=False,
         )
         assert before.status == "current"
 
         sme_user = session.scalar(select(User).where(User.username == "vikram.sme"))
         assert sme_user is not None
         sme = Principal(
-            user_id=sme_user.id, tenant_id="retail", home_org="swift",
-            display_name=sme_user.display_name, roles=tuple(sme_user.roles), work_role=None,
+            user_id=sme_user.id,
+            tenant_id="retail",
+            home_org="swift",
+            display_name=sme_user.display_name,
+            roles=tuple(sme_user.roles),
+            work_role=None,
         )
         obj = session.scalar(
             select(KnowledgeObject).where(
@@ -284,12 +302,17 @@ def test_withdrawing_content_flags_every_package_that_still_carries_it(platform:
             )
         )
         version = session.scalar(
-            select(ObjectVersion).where(ObjectVersion.object_id == obj.id, ObjectVersion.state == "published")
+            select(ObjectVersion).where(
+                ObjectVersion.object_id == obj.id, ObjectVersion.state == "published"
+            )
         )
         governance.withdraw_version(session, sme, version, "Test: procedure superseded")
         after = hosts.check_deployment(
-            session, host, package_version=latest.package_version,
-            package_sha256=latest.sha256, record=False,
+            session,
+            host,
+            package_version=latest.package_version,
+            package_sha256=latest.sha256,
+            record=False,
         )
         assert after.status == "withdrawn_content"
         assert after.action == "replace_package_now"

@@ -16,10 +16,10 @@ from app.core.security import Capability
 from app.models import (
     Host,
     HostDeployment,
+    KnowledgeObject,
     MediaAsset,
     MediaState,
     ObjectVersion,
-    KnowledgeObject,
     VersionState,
 )
 from app.schemas.contracts import C1ContextRequest, C2KnowledgeResponse, C5AnalyticsEvent
@@ -145,7 +145,9 @@ def download_latest(host: CurrentHost, db: DB) -> Response:
         storage.read_bytes(row.storage_path),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f'attachment; filename="swift-knowledge-v{row.package_version}.zip"',
+            "Content-Disposition": (
+                f'attachment; filename="swift-knowledge-v{row.package_version}.zip"'
+            ),
             "X-Package-Sha256": row.sha256,
         },
     )
@@ -175,15 +177,16 @@ class EventsIn(BaseModel):
 
 
 @host_api.post("/events", status_code=202)
-def events(
-    body: EventsIn, host: CurrentHost, db: DB, x_host_claim: HostClaim = None
-) -> dict:
+def events(body: EventsIn, host: CurrentHost, db: DB, x_host_claim: HostClaim = None) -> dict:
     principal = hosts.verify_claim(host, x_host_claim)
     results = {"accepted": 0, "duplicate": 0}
     for event in body.events:
         event = event.model_copy(
-            update={"tenant": host.tenant_id, "actor": pseudonym(principal.user_id),
-                    "channel": host.host_key[:32]}
+            update={
+                "tenant": host.tenant_id,
+                "actor": pseudonym(principal.user_id),
+                "channel": host.host_key[:32],
+            }
         )
         results[analytics.ingest_event(db, principal, event)] += 1
     return results

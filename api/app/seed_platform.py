@@ -20,7 +20,6 @@ import shutil
 import subprocess
 import tempfile
 import uuid
-from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -36,10 +35,9 @@ from app.models import (
     ContextKind,
     DistributionClass,
     Host,
-    KnowledgeObject,
     ObjectVersion,
-    OrgKind,
     Organisation,
+    OrgKind,
     RiskClass,
     Scenario,
     User,
@@ -67,7 +65,11 @@ STAFF = [
     ("asha.author", "Asha Rao (Content author)", ["author"]),
     ("vikram.sme", "Vikram Iyer (SME reviewer)", ["sme"]),
     ("meera.sme", "Meera Nair (SME reviewer)", ["sme"]),
-    ("kavya.bilingual", "Kavya Gowda (Bilingual reviewer, Indic languages)", ["bilingual_reviewer"]),
+    (
+        "kavya.bilingual",
+        "Kavya Gowda (Bilingual reviewer, Indic languages)",
+        ["bilingual_reviewer"],
+    ),
     ("ravi.hazard", "Ravi Shetty (Independent hazard checker)", ["hazard_reviewer"]),
     ("nisha.analyst", "Nisha Menon (Analyst)", ["analyst"]),
 ]
@@ -99,7 +101,12 @@ CLIENT_USERS: dict[str, list[tuple[str, str, list[str], str | None]]] = {
     "egov": [
         ("lata.portal", "Lata Bhat (Portal programme lead)", ["client_admin"], None),
         ("citizen.demo", "Citizen applicant (demonstration)", ["worker"], "applicant"),
-        ("officer.verify", "Verification officer (demonstration)", ["worker"], "verification_officer"),
+        (
+            "officer.verify",
+            "Verification officer (demonstration)",
+            ["worker"],
+            "verification_officer",
+        ),
     ],
 }
 
@@ -173,16 +180,46 @@ CONTEXT: dict[str, list[tuple[ContextKind, str, str]]] = {
 
 # Hosts: (org, host_key, name, kind, delivery_model, note)
 HOSTS = [
-    ("logistics", "rider-app", "Rider app (Synthetic Logistics)", "generic", "A",
-     "Knowledge package installed in the rider app and linked from each LMS module."),
-    ("manufacturing", "plant-floor", "Plant-floor terminal (Ironleaf)", "generic", "B",
-     "Live governed answers for maintenance and forklift tasks."),
-    ("bank", "core-banking-help", "Core-banking help panel (Tamarind)", "bank_help", "A",
-     "Stage B host: general help from the package, restricted guidance via the bank's backend."),
-    ("retail", "store-app", "Store associate app (Corner Basket)", "generic", "A",
-     "Knowledge package installed in the store associate app."),
-    ("egov", "residence-form", "Residence certificate e-form (Nadu)", "gov_form", "B",
-     "Stage C host: live governed API called by the portal's own backend."),
+    (
+        "logistics",
+        "rider-app",
+        "Rider app (Synthetic Logistics)",
+        "generic",
+        "A",
+        "Knowledge package installed in the rider app and linked from each LMS module.",
+    ),
+    (
+        "manufacturing",
+        "plant-floor",
+        "Plant-floor terminal (Ironleaf)",
+        "generic",
+        "B",
+        "Live governed answers for maintenance and forklift tasks.",
+    ),
+    (
+        "bank",
+        "core-banking-help",
+        "Core-banking help panel (Tamarind)",
+        "bank_help",
+        "A",
+        "Stage B host: general help from the package, restricted guidance via the bank's backend.",
+    ),
+    (
+        "retail",
+        "store-app",
+        "Store associate app (Corner Basket)",
+        "generic",
+        "A",
+        "Knowledge package installed in the store associate app.",
+    ),
+    (
+        "egov",
+        "residence-form",
+        "Residence certificate e-form (Nadu)",
+        "gov_form",
+        "B",
+        "Stage C host: live governed API called by the portal's own backend.",
+    ),
 ]
 
 
@@ -200,22 +237,80 @@ def host_credentials(host_key: str) -> tuple[str, str] | None:
 
 # --------------------------------------------------------------------------- workforce
 
-MIX_LOGISTICS = [("hi", 22), ("kn", 18), ("en", 16), ("ta", 12), ("te", 12), ("mr", 9), ("bn", 6), ("ml", 5)]
+MIX_LOGISTICS = [
+    ("hi", 22),
+    ("kn", 18),
+    ("en", 16),
+    ("ta", 12),
+    ("te", 12),
+    ("mr", 9),
+    ("bn", 6),
+    ("ml", 5),
+]
 KINDS: dict[str, dict[str, Any]] = {
-    "delivery": {"org": "logistics", "role": "delivery_associate", "count": 84, "rate": 0.62, "mix": MIX_LOGISTICS},
-    "supervisor": {"org": "logistics", "role": "hub_supervisor", "count": 14, "rate": 0.4, "mix": MIX_LOGISTICS},
-    "technician": {"org": "manufacturing", "role": "maintenance_technician", "count": 26, "rate": 0.5,
-                   "mix": [("ta", 40), ("kn", 20), ("ml", 12), ("en", 13), ("hi", 10), ("te", 5)]},
-    "forklift": {"org": "manufacturing", "role": "forklift_operator", "count": 20, "rate": 0.5,
-                 "mix": [("ta", 48), ("hi", 24), ("en", 22), ("ml", 6)]},
-    "officer": {"org": "bank", "role": "branch_officer", "count": 30, "rate": 0.45,
-                "mix": [("kn", 50), ("en", 30), ("hi", 15), ("te", 5)]},
-    "manager": {"org": "bank", "role": "branch_manager", "count": 8, "rate": 0.3,
-                "mix": [("kn", 45), ("en", 55)]},
-    "store": {"org": "retail", "role": "store_associate", "count": 52, "rate": 0.4,
-              "mix": [("mr", 45), ("hi", 33), ("en", 15), ("bn", 7)]},
-    "applicant": {"org": "egov", "role": "applicant", "count": 60, "rate": 0.3, "mix": [("hi", 55), ("en", 45)]},
-    "verifier": {"org": "egov", "role": "verification_officer", "count": 6, "rate": 0.45, "mix": [("en", 100)]},
+    "delivery": {
+        "org": "logistics",
+        "role": "delivery_associate",
+        "count": 84,
+        "rate": 0.62,
+        "mix": MIX_LOGISTICS,
+    },
+    "supervisor": {
+        "org": "logistics",
+        "role": "hub_supervisor",
+        "count": 14,
+        "rate": 0.4,
+        "mix": MIX_LOGISTICS,
+    },
+    "technician": {
+        "org": "manufacturing",
+        "role": "maintenance_technician",
+        "count": 26,
+        "rate": 0.5,
+        "mix": [("ta", 40), ("kn", 20), ("ml", 12), ("en", 13), ("hi", 10), ("te", 5)],
+    },
+    "forklift": {
+        "org": "manufacturing",
+        "role": "forklift_operator",
+        "count": 20,
+        "rate": 0.5,
+        "mix": [("ta", 48), ("hi", 24), ("en", 22), ("ml", 6)],
+    },
+    "officer": {
+        "org": "bank",
+        "role": "branch_officer",
+        "count": 30,
+        "rate": 0.45,
+        "mix": [("kn", 50), ("en", 30), ("hi", 15), ("te", 5)],
+    },
+    "manager": {
+        "org": "bank",
+        "role": "branch_manager",
+        "count": 8,
+        "rate": 0.3,
+        "mix": [("kn", 45), ("en", 55)],
+    },
+    "store": {
+        "org": "retail",
+        "role": "store_associate",
+        "count": 52,
+        "rate": 0.4,
+        "mix": [("mr", 45), ("hi", 33), ("en", 15), ("bn", 7)],
+    },
+    "applicant": {
+        "org": "egov",
+        "role": "applicant",
+        "count": 60,
+        "rate": 0.3,
+        "mix": [("hi", 55), ("en", 45)],
+    },
+    "verifier": {
+        "org": "egov",
+        "role": "verification_officer",
+        "count": 6,
+        "rate": 0.45,
+        "mix": [("en", 100)],
+    },
 }
 
 FREE_TEXT: dict[str, dict[str, list[str]]] = {
@@ -239,7 +334,10 @@ FREE_TEXT: dict[str, dict[str, list[str]]] = {
         "hi": ["वेट-फ़्लोर साइन"],
         "mr": ["सांडलेले पुसा"],
     },
-    "applicant": {"en": ["proof of address file size", "date of birth format"], "hi": ["जन्म तिथि का प्रारूप"]},
+    "applicant": {
+        "en": ["proof of address file size", "date of birth format"],
+        "hi": ["जन्म तिथि का प्रारूप"],
+    },
 }
 
 REQUESTS: dict[str, list[tuple[dict[str, str], int]]] = {
@@ -292,30 +390,67 @@ REQUESTS: dict[str, list[tuple[dict[str, str], int]]] = {
 }
 
 PRACTICE = [
-    {"key": "damaged-package-pickup", "kind": "delivery", "per_day": 6,
-     "guided": ("B", ["A", "C"]), "independent": ("Z", ["W", "Y", "X"])},
-    {"key": "lockout-restart-request", "kind": "technician", "per_day": 2,
-     "guided": ("B", ["A", "C"]), "independent": ("X", ["Z", "Y", "W"])},
-    {"key": "kyc-name-mismatch", "kind": "officer", "per_day": 2,
-     "guided": ("B", ["A", "C"]), "independent": ("X", ["Y", "Z", "W"])},
-    {"key": "spill-busy-aisle", "kind": "store", "per_day": 3,
-     "guided": ("B", ["A", "C"]), "independent": ("X", ["W", "Z", "Y"])},
+    {
+        "key": "damaged-package-pickup",
+        "kind": "delivery",
+        "per_day": 6,
+        "guided": ("B", ["A", "C"]),
+        "independent": ("Z", ["W", "Y", "X"]),
+    },
+    {
+        "key": "lockout-restart-request",
+        "kind": "technician",
+        "per_day": 2,
+        "guided": ("B", ["A", "C"]),
+        "independent": ("X", ["Z", "Y", "W"]),
+    },
+    {
+        "key": "kyc-name-mismatch",
+        "kind": "officer",
+        "per_day": 2,
+        "guided": ("B", ["A", "C"]),
+        "independent": ("X", ["Y", "Z", "W"]),
+    },
+    {
+        "key": "spill-busy-aisle",
+        "kind": "store",
+        "per_day": 3,
+        "guided": ("B", ["A", "C"]),
+        "independent": ("X", ["W", "Z", "Y"]),
+    },
 ]
 
 SCENARIO_META = {
-    "damaged-package-pickup": ("logistics", "Damaged packaging at pickup", "T-PICKUP",
-                               "sop-dl-014.damaged-packaging-at-pickup"),
-    "lockout-restart-request": ("manufacturing", "Restart request during lockout", "T-LOTO",
-                                "sop-mt-012.lockout-and-tagout-before-maintenance"),
-    "kyc-name-mismatch": ("bank", "Names that do not match", "T-KYC-CHECK",
-                          "sop-br-003.customer-identity-check-before-account-opening"),
-    "spill-busy-aisle": ("retail", "Spill in a busy aisle", "T-SPILL",
-                         "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor"),
+    "damaged-package-pickup": (
+        "logistics",
+        "Damaged packaging at pickup",
+        "T-PICKUP",
+        "sop-dl-014.damaged-packaging-at-pickup",
+    ),
+    "lockout-restart-request": (
+        "manufacturing",
+        "Restart request during lockout",
+        "T-LOTO",
+        "sop-mt-012.lockout-and-tagout-before-maintenance",
+    ),
+    "kyc-name-mismatch": (
+        "bank",
+        "Names that do not match",
+        "T-KYC-CHECK",
+        "sop-br-003.customer-identity-check-before-account-opening",
+    ),
+    "spill-busy-aisle": (
+        "retail",
+        "Spill in a busy aisle",
+        "T-SPILL",
+        "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor",
+    ),
 }
 
 ANNOTATION_POSITIONS = [(18.9, 21.0), (73.0, 30.0), (50.0, 50.0)]
 
-# Release plan: (org, source filename, source text key, [(object key, risk, distribution, review minutes, approver)])
+# Release plan: (org, source filename, source text key,
+#                [(object key, risk, distribution, review minutes, approver)])
 R = RiskClass
 D = DistributionClass
 
@@ -361,7 +496,14 @@ class Seeder:
     def staff(self, org: str) -> dict[str, Principal]:
         return {
             k: self.principal(k, org)
-            for k in ("asha.author", "vikram.sme", "meera.sme", "kavya.bilingual", "ravi.hazard", "admin")
+            for k in (
+                "asha.author",
+                "vikram.sme",
+                "meera.sme",
+                "kavya.bilingual",
+                "ravi.hazard",
+                "admin",
+            )
         }
 
     # ---- workflow helpers
@@ -384,45 +526,68 @@ class Seeder:
             self.tick(9)
             governance.update_draft(self.db, self.staff(org)["meera.sme"], version, blocks=blocks)
 
-    def publish(self, org: str, key: str, risk: RiskClass, dist: DistributionClass,
-                minutes: float, approver: str = "vikram.sme") -> ObjectVersion:
+    def publish(
+        self,
+        org: str,
+        key: str,
+        risk: RiskClass,
+        dist: DistributionClass,
+        minutes: float,
+        approver: str = "vikram.sme",
+    ) -> ObjectVersion:
         s = self.staff(org)
         version = self.drafts[(org, key)]
         self.tick(12)
         governance.submit_for_review(self.db, s["asha.author"], version)
         self.tick(minutes)
         governance.approve_and_publish(
-            self.db, s[approver], version, risk_class=risk, distribution_class=dist,
-            effective_from=utcnow(), note="Synthetic demonstration content",
+            self.db,
+            s[approver],
+            version,
+            risk_class=risk,
+            distribution_class=dist,
+            effective_from=utcnow(),
+            note="Synthetic demonstration content",
         )
         self.versions[(org, key)] = version
         return version
 
-    def translate(self, org: str, key: str, language: str, title: str, texts: list[str],
-                  approve: bool = True) -> None:
+    def translate(
+        self, org: str, key: str, language: str, title: str, texts: list[str], approve: bool = True
+    ) -> None:
         s = self.staff(org)
         version = self.versions.get((org, key)) or self.drafts[(org, key)]
         source = version.source_variant
         assert source is not None
         ordered = sorted(source.blocks, key=lambda b: b["order"])
         if len(ordered) != len(texts):
-            raise RuntimeError(f"Seed: {key}/{language} has {len(texts)} blocks, expected {len(ordered)}")
+            raise RuntimeError(
+                f"Seed: {key}/{language} has {len(texts)} blocks, expected {len(ordered)}"
+            )
         self.tick(15)
         variant = governance.upsert_translation(
-            self.db, s["asha.author"], version, language=language, title=title,
+            self.db,
+            s["asha.author"],
+            version,
+            language=language,
+            title=title,
             blocks=[{"id": b["id"], "text": t} for b, t in zip(ordered, texts, strict=True)],
         )
         if not approve:
             return
         self.tick(11 + ord(language[0]) % 9)
         governance.bilingual_approve(
-            self.db, s["kavya.bilingual"], variant,
+            self.db,
+            s["kavya.bilingual"],
+            variant,
             "Demonstration translation; native-speaker review still required before real use.",
         )
         if variant.state.value != "approved":
             self.tick(6)
             governance.hazard_check(
-                self.db, s["ravi.hazard"], variant,
+                self.db,
+                s["ravi.hazard"],
+                variant,
                 "Warning, prohibition and escalation text checked against the English source.",
             )
 
@@ -453,16 +618,35 @@ class Seeder:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "n.wav"
             result = subprocess.run(
-                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
-                 f"flite=text='{script.replace(chr(39), '')}':voice=slt", "-ar", "16000", str(out)],
-                capture_output=True, timeout=120, check=False,
+                [
+                    "ffmpeg",
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    f"flite=text='{script.replace(chr(39), '')}':voice=slt",
+                    "-ar",
+                    "16000",
+                    str(out),
+                ],
+                capture_output=True,
+                timeout=120,
+                check=False,
             )
             if result.returncode != 0 or not out.exists():
                 return
             data = out.read_bytes()
         self.tick(5)
         item = media.attach_narration(
-            self.db, s["asha.author"], version, variant, filename="narration-en.wav", data=data,
+            self.db,
+            s["asha.author"],
+            version,
+            variant,
+            filename="narration-en.wav",
+            data=data,
             rights_id="SYN-VOICE-FLITE",
             license_note="Synthetic voice (flite, open licence) standing in for a human recording",
         )
@@ -472,8 +656,13 @@ class Seeder:
         org, title, task, linked = SCENARIO_META[key]
         self.tick(20)
         practice.create_scenario(
-            self.db, self.staff(org)["asha.author"], scenario_key=key, title=title,
-            task_id=task, linked_object_key=linked, definition=CONTENT["scenarios"][key],
+            self.db,
+            self.staff(org)["asha.author"],
+            scenario_key=key,
+            title=title,
+            task_id=task,
+            linked_object_key=linked,
+            definition=CONTENT["scenarios"][key],
         )
 
     def package(self, org: str) -> None:
@@ -509,28 +698,53 @@ def seed(db: Session, *, with_activity: bool = True) -> None:
 
 def _build(sd: Seeder) -> None:
     db = sd.db
-    db.add(Organisation(key=SWIFT, name="Swift Solutions", short_name="Swift", kind=OrgKind.SWIFT,
-                        industry="E-learning content for corporate and public organisations",
-                        colour="#0f5e5a", languages=LANGS))
+    db.add(
+        Organisation(
+            key=SWIFT,
+            name="Swift Solutions",
+            short_name="Swift",
+            kind=OrgKind.SWIFT,
+            industry="E-learning content for corporate and public organisations",
+            colour="#0f5e5a",
+            languages=LANGS,
+        )
+    )
     for o in _orgs():
-        db.add(Organisation(
-            key=o["key"], name=o["name"], short_name=o["short_name"], industry=o["industry"],
-            location=o["location"], sponsor=o["sponsor"], workforce=o["workforce"],
-            delivery_model=o["delivery_model"], maturity=o["maturity"],
-            delivery_note=o["delivery_note"], colour=o["colour"], languages=o["languages"],
-            document_prefixes=o["prefixes"],
-        ))
+        db.add(
+            Organisation(
+                key=o["key"],
+                name=o["name"],
+                short_name=o["short_name"],
+                industry=o["industry"],
+                location=o["location"],
+                sponsor=o["sponsor"],
+                workforce=o["workforce"],
+                delivery_model=o["delivery_model"],
+                maturity=o["maturity"],
+                delivery_note=o["delivery_note"],
+                colour=o["colour"],
+                languages=o["languages"],
+                document_prefixes=o["prefixes"],
+            )
+        )
     db.flush()
     for username, name, roles in STAFF:
         sd.users[username] = User(
-            tenant_id=SWIFT, username=username, display_name=name,
-            password_hash=hash_password(DEMO_PASSWORD), roles=roles,
+            tenant_id=SWIFT,
+            username=username,
+            display_name=name,
+            password_hash=hash_password(DEMO_PASSWORD),
+            roles=roles,
         )
     for org, people in CLIENT_USERS.items():
         for username, name, roles, work_role in people:
             sd.users[username] = User(
-                tenant_id=org, username=username, display_name=name,
-                password_hash=hash_password(DEMO_PASSWORD), roles=roles, work_role=work_role,
+                tenant_id=org,
+                username=username,
+                display_name=name,
+                password_hash=hash_password(DEMO_PASSWORD),
+                roles=roles,
+                work_role=work_role,
             )
     db.add_all(sd.users.values())
     for org, codes in CONTEXT.items():
@@ -544,13 +758,18 @@ def _build(sd: Seeder) -> None:
     # ---------------------------------------------------------------- Synthetic Logistics
     sd.upload_and_extract("logistics", "sop-dl-014-parcel-pickup.md", src["PICKUP_SOP"].encode())
     PICKUP, DAMAGED = "sop-dl-014.standard-parcel-pickup", "sop-dl-014.damaged-packaging-at-pickup"
-    ADDRESS, COD = "sop-dl-014.address-mismatch-at-pickup", "sop-dl-014.cash-on-delivery-discrepancy-review"
+    ADDRESS, COD = (
+        "sop-dl-014.address-mismatch-at-pickup",
+        "sop-dl-014.cash-on-delivery-discrepancy-review",
+    )
     sd.publish("logistics", PICKUP, R.LOW, D.GENERAL, 18)
     sd.resolve_flags("logistics", DAMAGED)
     sd.publish("logistics", DAMAGED, R.MEDIUM, D.GENERAL, 27)
     sd.publish("logistics", COD, R.MEDIUM, D.RESTRICTED, 22)
     sd.tick(14)  # left in review on purpose: its flagged wording needs an SME decision
-    governance.submit_for_review(db, sd.staff("logistics")["asha.author"], sd.drafts[("logistics", ADDRESS)])
+    governance.submit_for_review(
+        db, sd.staff("logistics")["asha.author"], sd.drafts[("logistics", ADDRESS)]
+    )
     sd.package("logistics")  # v1: English only
     for key in (PICKUP, DAMAGED):
         for lang, t in tr[key].items():
@@ -563,9 +782,14 @@ def _build(sd: Seeder) -> None:
     # ---------------------------------------------------------------- Ironleaf Components
     sd.tick(60 * 26)
     sd.upload_and_extract("manufacturing", "sop-mt-007-conveyor-inspection.docx", conveyor_docx())
-    sd.upload_and_extract("manufacturing", "sop-mt-012-isolation-and-vehicle-checks.md", src["PLANT_SOP"].encode())
+    sd.upload_and_extract(
+        "manufacturing", "sop-mt-012-isolation-and-vehicle-checks.md", src["PLANT_SOP"].encode()
+    )
     CONV = "sop-mt-007.daily-inspection-of-conveyor-cv-1000"
-    LOTO, FORK = "sop-mt-012.lockout-and-tagout-before-maintenance", "sop-mt-012.forklift-pre-use-check"
+    LOTO, FORK = (
+        "sop-mt-012.lockout-and-tagout-before-maintenance",
+        "sop-mt-012.forklift-pre-use-check",
+    )
     sd.publish("manufacturing", CONV, R.HIGH, D.GENERAL, 34)
     sd.publish("manufacturing", LOTO, R.HIGH, D.GENERAL, 41)
     sd.publish("manufacturing", FORK, R.MEDIUM, D.GENERAL, 23, "meera.sme")
@@ -574,9 +798,13 @@ def _build(sd: Seeder) -> None:
             sd.translate("manufacturing", key, lang, t["title"], t["blocks"])
     sd.slides("manufacturing", [CONV, LOTO, FORK])
     figure = media.import_source_figure(
-        db, sd.staff("manufacturing")["asha.author"], sd.versions[("manufacturing", CONV)],
-        filename="conveyor-cv1000-synthetic.png", data=conveyor_diagram_png(),
-        rights_id="SYN-IMG-001", license_note="Synthetic drawing created for the demonstrator",
+        db,
+        sd.staff("manufacturing")["asha.author"],
+        sd.versions[("manufacturing", CONV)],
+        filename="conveyor-cv1000-synthetic.png",
+        data=conveyor_diagram_png(),
+        rights_id="SYN-IMG-001",
+        license_note="Synthetic drawing created for the demonstrator",
     )
     media.approve_media(db, sd.staff("manufacturing")["vikram.sme"], figure)
     conveyor = sd.versions[("manufacturing", CONV)]
@@ -586,7 +814,11 @@ def _build(sd: Seeder) -> None:
         labels = CONTENT["annotation_labels"][lang.language]
         sd.tick(4)
         diagram = media.annotate_figure(
-            db, sd.staff("manufacturing")["asha.author"], conveyor, lang, figure,
+            db,
+            sd.staff("manufacturing")["asha.author"],
+            conveyor,
+            lang,
+            figure,
             [{"x": x, "y": y, "label": labels[i]} for i, (x, y) in enumerate(ANNOTATION_POSITIONS)],
         )
         approver = "vikram.sme" if lang.language == "en" else "kavya.bilingual"
@@ -596,8 +828,13 @@ def _build(sd: Seeder) -> None:
 
     # ---------------------------------------------------------------- Tamarind Co-operative Bank
     sd.tick(60 * 26)
-    sd.upload_and_extract("bank", "sop-br-003-branch-counter-procedures.md", src["BANK_SOP"].encode())
-    CASH, KYC = "sop-br-003.opening-the-cash-counter", "sop-br-003.customer-identity-check-before-account-opening"
+    sd.upload_and_extract(
+        "bank", "sop-br-003-branch-counter-procedures.md", src["BANK_SOP"].encode()
+    )
+    CASH, KYC = (
+        "sop-br-003.opening-the-cash-counter",
+        "sop-br-003.customer-identity-check-before-account-opening",
+    )
     SUSP = "sop-br-003.suspicious-cash-deposit"
     sd.publish("bank", CASH, R.LOW, D.GENERAL, 16, "meera.sme")
     sd.publish("bank", KYC, R.MEDIUM, D.GENERAL, 29)
@@ -613,19 +850,26 @@ def _build(sd: Seeder) -> None:
     # ---------------------------------------------------------------- Corner Basket Stores
     sd.tick(60 * 26)
     sd.upload_and_extract("retail", "sop-rt-005-store-floor-safety.md", src["STORE_SOP"].encode())
-    SPILL, FIRE = "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor", "sop-rt-005.daily-fire-exit-and-extinguisher-check"
+    SPILL, FIRE = (
+        "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor",
+        "sop-rt-005.daily-fire-exit-and-extinguisher-check",
+    )
     INJURY = "sop-rt-005.customer-injury-in-the-store"
     sd.publish("retail", SPILL, R.LOW, D.GENERAL, 14, "meera.sme")
     sd.publish("retail", FIRE, R.MEDIUM, D.GENERAL, 21, "meera.sme")
     sd.tick(18)  # left in review on purpose: "may" is flagged for the expert to settle
-    governance.submit_for_review(db, sd.staff("retail")["asha.author"], sd.drafts[("retail", INJURY)])
+    governance.submit_for_review(
+        db, sd.staff("retail")["asha.author"], sd.drafts[("retail", INJURY)]
+    )
     sd.package("retail")  # v1: English only
     for key in (SPILL, FIRE):
         for lang, t in ctr.get(key, {}).items():
             sd.translate("retail", key, lang, t["title"], t["blocks"])
     for pending in CONTENT["pending"]:
         t = pending["translation"]
-        sd.translate("retail", pending["key"], pending["language"], t["title"], t["blocks"], approve=False)
+        sd.translate(
+            "retail", pending["key"], pending["language"], t["title"], t["blocks"], approve=False
+        )
     sd.slides("retail", [SPILL, FIRE])
     sd.narration("retail", SPILL)
     sd.scenario("spill-busy-aisle")
@@ -633,7 +877,10 @@ def _build(sd: Seeder) -> None:
     # ---------------------------------------------------------------- Nadu e-Governance Portal
     sd.tick(60 * 26)
     sd.upload_and_extract("egov", "sop-gv-001-residence-form.md", _egov_source())
-    GA, GB = "sop-gv-001.filling-the-applicant-details-section", "sop-gv-001.attaching-proof-of-address"
+    GA, GB = (
+        "sop-gv-001.filling-the-applicant-details-section",
+        "sop-gv-001.attaching-proof-of-address",
+    )
     GV = "sop-gv-001.reviewing-income-proof-differences"
     sd.publish("egov", GA, R.LOW, D.GENERAL, 12, "meera.sme")
     sd.publish("egov", GB, R.LOW, D.GENERAL, 14)
@@ -653,17 +900,28 @@ def _build(sd: Seeder) -> None:
     for org, key, name, kind, model, note in HOSTS:
         creds = host_credentials(key)
         host, _key = hosts.create_host(
-            db, sd.staff(org)["admin"], host_key=key, name=name, kind=kind,
-            delivery_model=model, note=note, credentials=creds,
+            db,
+            sd.staff(org)["admin"],
+            host_key=key,
+            name=name,
+            kind=kind,
+            delivery_model=model,
+            note=note,
+            credentials=creds,
         )
     # Deployments reported by the host teams: one current, one behind the latest package.
-    for org, key, version in (("bank", "core-banking-help", 2), ("retail", "store-app", 2),
-                              ("logistics", "rider-app", 1)):
+    for org, key, version in (
+        ("bank", "core-banking-help", 2),
+        ("retail", "store-app", 2),
+        ("logistics", "rider-app", 1),
+    ):
         host = db.scalar(select(Host).where(Host.tenant_id == org, Host.host_key == key))
         pkg = hosts.latest_package(db, org)
         row = packaging_by_version(db, org, version)
         assert host is not None and pkg is not None and row is not None
-        hosts.check_deployment(db, host, package_version=row.package_version, package_sha256=row.sha256)
+        hosts.check_deployment(
+            db, host, package_version=row.package_version, package_sha256=row.sha256
+        )
     db.flush()
 
 
@@ -681,12 +939,21 @@ def _programme(sd: Seeder, org: str, prog: dict[str, Any]) -> None:
     sd.tick(10)
     admin = sd.staff(org)["admin"]
     programmes.create_programme(
-        sd.db, admin, code=prog["code"], title=prog["title"], summary=prog["summary"],
+        sd.db,
+        admin,
+        code=prog["code"],
+        title=prog["title"],
+        summary=prog["summary"],
         lms_note=prog["lms"],
         modules=[
             {
-                "code": m["id"], "titles": m["title"], "minutes": m["minutes"], "format": m["format"],
-                "object_keys": m["objectKeys"], "task_ids": m["taskIds"], "scenario_keys": m["scenarioKeys"],
+                "code": m["id"],
+                "titles": m["title"],
+                "minutes": m["minutes"],
+                "format": m["format"],
+                "object_keys": m["objectKeys"],
+                "task_ids": m["taskIds"],
+                "scenario_keys": m["scenarioKeys"],
             }
             for m in prog["modules"]
         ],
@@ -696,18 +963,39 @@ def _programme(sd: Seeder, org: str, prog: dict[str, Any]) -> None:
 EGOV_PROGRAMME = {
     "code": "NG-FORMS-01",
     "title": "Citizen e-form help",
-    "summary": "Help shown beside each section of the residence certificate form, for citizens and verification officers.",
+    "summary": (
+        "Help shown beside each section of the residence certificate form, "
+        "for citizens and verification officers."
+    ),
     "lms": "Portal help centre · linked from the form",
     "modules": [
-        {"id": "NG-M1", "title": {"en": "Applicant details", "hi": "आवेदक का विवरण"}, "minutes": 6,
-         "format": "In-form help", "objectKeys": ["sop-gv-001.filling-the-applicant-details-section"],
-         "taskIds": ["T-FORM-APPLICANT"], "scenarioKeys": []},
-        {"id": "NG-M2", "title": {"en": "Proof of address", "hi": "पते का प्रमाण"}, "minutes": 5,
-         "format": "In-form help", "objectKeys": ["sop-gv-001.attaching-proof-of-address"],
-         "taskIds": ["T-FORM-ADDRESS"], "scenarioKeys": []},
-        {"id": "NG-M3", "title": {"en": "Reviewing income proof", "hi": "आय प्रमाण की समीक्षा"}, "minutes": 12,
-         "format": "Officer guidance", "objectKeys": ["sop-gv-001.reviewing-income-proof-differences"],
-         "taskIds": ["T-VERIFY-INCOME"], "scenarioKeys": []},
+        {
+            "id": "NG-M1",
+            "title": {"en": "Applicant details", "hi": "आवेदक का विवरण"},
+            "minutes": 6,
+            "format": "In-form help",
+            "objectKeys": ["sop-gv-001.filling-the-applicant-details-section"],
+            "taskIds": ["T-FORM-APPLICANT"],
+            "scenarioKeys": [],
+        },
+        {
+            "id": "NG-M2",
+            "title": {"en": "Proof of address", "hi": "पते का प्रमाण"},
+            "minutes": 5,
+            "format": "In-form help",
+            "objectKeys": ["sop-gv-001.attaching-proof-of-address"],
+            "taskIds": ["T-FORM-ADDRESS"],
+            "scenarioKeys": [],
+        },
+        {
+            "id": "NG-M3",
+            "title": {"en": "Reviewing income proof", "hi": "आय प्रमाण की समीक्षा"},
+            "minutes": 12,
+            "format": "Officer guidance",
+            "objectKeys": ["sop-gv-001.reviewing-income-proof-differences"],
+            "taskIds": ["T-VERIFY-INCOME"],
+            "scenarioKeys": [],
+        },
     ],
 }
 
@@ -754,17 +1042,22 @@ def generate_activity(db: Session, sd: Seeder, seed_value: int = 42) -> None:
     for kind, k in KINDS.items():
         for i in range(k["count"]):
             lang = _pick(rng, [m[0] for m in k["mix"]], [m[1] for m in k["mix"]])
-            workers.append({
-                "kind": kind, "org": k["org"], "language": lang,
-                "principal": Principal(
-                    user_id=f"w-{kind}-{i + 1:03d}", tenant_id=k["org"], home_org=k["org"],
-                    display_name=f"{kind} {i + 1}", roles=("worker",), work_role=k["role"],
-                ),
-            })
-    scenarios = {
-        s.scenario_key: s
-        for s in db.scalars(select(Scenario).where(Scenario.active))
-    }
+            workers.append(
+                {
+                    "kind": kind,
+                    "org": k["org"],
+                    "language": lang,
+                    "principal": Principal(
+                        user_id=f"w-{kind}-{i + 1:03d}",
+                        tenant_id=k["org"],
+                        home_org=k["org"],
+                        display_name=f"{kind} {i + 1}",
+                        roles=("worker",),
+                        work_role=k["role"],
+                    ),
+                }
+            )
+    scenarios = {s.scenario_key: s for s in db.scalars(select(Scenario).where(Scenario.active))}
     now = utcnow()
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
     memo: dict[tuple, Any] = {}
@@ -802,8 +1095,13 @@ def generate_activity(db: Session, sd: Seeder, seed_value: int = 42) -> None:
                     ctx["query"] = rng.choice(_free_text(kind, lang))
                 mk = (w["org"], w["principal"].work_role, lang, tuple(sorted(ctx.items())))
                 req = C1ContextRequest(
-                    contract_version=CONTRACT_VERSION, tenant_id=w["org"], request_id=uuid.uuid4().hex,
-                    host_app_id="field-app", host_version="1.4.2", language=lang, **ctx,
+                    contract_version=CONTRACT_VERSION,
+                    tenant_id=w["org"],
+                    request_id=uuid.uuid4().hex,
+                    host_app_id="field-app",
+                    host_version="1.4.2",
+                    language=lang,
+                    **ctx,
                 )
                 if mk not in memo:
                     memo[mk] = delivery.resolve(db, w["principal"], req, record=False)
@@ -812,15 +1110,25 @@ def generate_activity(db: Session, sd: Seeder, seed_value: int = 42) -> None:
                 refs = response.media_refs or []
                 if response.outcome.value == "answer" and refs and rng.random() < 0.35:
                     ref = rng.choice(refs)
-                    batch.append(AnalyticsEvent(
-                        event_id=uuid.uuid4().hex, event_name="media.opened", schema_version=CONTRACT_VERSION,
-                        tenant_id=w["org"], actor=pseudonym(w["principal"].user_id),
-                        occurred_at=when + timedelta(minutes=1),
-                        context={"task_id": ctx.get("task_id"), "media_type": ref.type},
-                        task_id=ctx.get("task_id"), media_type=ref.type,
-                        object_id=response.object_id, object_version=response.object_version,
-                        language=lang, outcome="ok", channel="field-app", synthetic=settings.synthetic_mode,
-                    ))
+                    batch.append(
+                        AnalyticsEvent(
+                            event_id=uuid.uuid4().hex,
+                            event_name="media.opened",
+                            schema_version=CONTRACT_VERSION,
+                            tenant_id=w["org"],
+                            actor=pseudonym(w["principal"].user_id),
+                            occurred_at=when + timedelta(minutes=1),
+                            context={"task_id": ctx.get("task_id"), "media_type": ref.type},
+                            task_id=ctx.get("task_id"),
+                            media_type=ref.type,
+                            object_id=response.object_id,
+                            object_version=response.object_version,
+                            language=lang,
+                            outcome="ok",
+                            channel="field-app",
+                            synthetic=settings.synthetic_mode,
+                        )
+                    )
             if len(batch) >= 1500:
                 flush_batch()
         # Practice: guided sessions daily; independent checks get more accurate over time.
@@ -837,12 +1145,21 @@ def generate_activity(db: Session, sd: Seeder, seed_value: int = 42) -> None:
                 independent = i >= plan["per_day"] - max(1, round(plan["per_day"] / 3))
                 skill = 0.45 + 0.4 * ((ACTIVITY_DAYS - day) / ACTIVITY_DAYS)
                 right, wrong = plan["independent"] if independent else plan["guided"]
-                choice = right if rng.random() < skill + (0 if independent else 0.1) else rng.choice(wrong)
+                choice = (
+                    right
+                    if rng.random() < skill + (0 if independent else 0.1)
+                    else rng.choice(wrong)
+                )
                 set_clock_offset(when - now)
                 try:
                     practice.attempt(
-                        db, learner["principal"], scenario, "independent" if independent else "guided",
-                        choice, 0 if independent else rng.randint(0, 2), learner["language"],
+                        db,
+                        learner["principal"],
+                        scenario,
+                        "independent" if independent else "guided",
+                        choice,
+                        0 if independent else rng.randint(0, 2),
+                        learner["language"],
                     )
                 finally:
                     set_clock_offset(timedelta(0))

@@ -63,7 +63,10 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Swift Contextual Knowledge Platform API",
         version=__version__,
-        description="Governed knowledge for e-learning programmes: Stage A/A+ core, Model A packages, Model B host API. Contracts are provisional v0.1-demo.",
+        description=(
+            "Governed knowledge for e-learning programmes: Stage A/A+ core, Model A packages, "
+            "Model B host API. Contracts are provisional v0.1-demo."
+        ),
         lifespan=lifespan,
     )
     app.add_middleware(

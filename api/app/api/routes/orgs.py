@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from app.api.deps import DB, CurrentPrincipal, requires
 from app.core.errors import Conflict, Forbidden, NotFound
 from app.core.security import Capability
-from app.models import AnalyticsEvent, OrgKind, Organisation, ProgrammeModule, utcnow
+from app.models import AnalyticsEvent, Organisation, OrgKind, ProgrammeModule, utcnow
 from app.services import programmes
 from app.services.common import audit
 
@@ -73,8 +73,14 @@ def create_org(body: OrgIn, db: DB, principal: CurrentPrincipal) -> dict:
         raise Conflict(f"Organisation '{body.key}' already exists")
     org = Organisation(kind=OrgKind.CLIENT, **body.model_dump())
     db.add(org)
-    audit(db, actor=principal, tenant_id=org.key, action="org.created",
-          entity_type="organisation", entity_id=org.key)
+    audit(
+        db,
+        actor=principal,
+        tenant_id=org.key,
+        action="org.created",
+        entity_type="organisation",
+        entity_id=org.key,
+    )
     return _brief(org)
 
 
@@ -89,12 +95,15 @@ def portfolio(db: DB, principal: CurrentPrincipal) -> dict:
     since -= timedelta(days=30)
     rows = []
     for org in db.scalars(
-        select(Organisation).where(Organisation.kind == OrgKind.CLIENT, Organisation.active)
+        select(Organisation)
+        .where(Organisation.kind == OrgKind.CLIENT, Organisation.active)
         .order_by(Organisation.name)
     ):
         overview = programmes.org_overview(db, org)
         views = db.scalar(
-            select(func.count()).select_from(AnalyticsEvent).where(
+            select(func.count())
+            .select_from(AnalyticsEvent)
+            .where(
                 AnalyticsEvent.tenant_id == org.key,
                 AnalyticsEvent.event_name == "knowledge.viewed",
                 AnalyticsEvent.occurred_at >= since,

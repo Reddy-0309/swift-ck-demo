@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Annotated
-
 from dataclasses import replace
+from typing import Annotated
 
 from fastapi import Depends, Header
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-
 from app.core.db import get_db
 from app.core.errors import Forbidden
 from app.core.security import AuthError, Capability, Principal, decode_token
-from app.models import OrgKind, Organisation, User
+from app.models import Organisation, OrgKind, User
 
 DB = Annotated[Session, Depends(get_db)]
 
@@ -49,7 +47,11 @@ def current_principal(
     if org_key is None:
         return principal
     org = db.get(Organisation, org_key)
-    if org is None or not org.active or (org.kind != OrgKind.CLIENT and org.key != get_settings().swift_org):
+    if (
+        org is None
+        or not org.active
+        or (org.kind != OrgKind.CLIENT and org.key != get_settings().swift_org)
+    ):
         raise Forbidden(f"Unknown organisation '{org_key}'")
     return replace(principal, tenant_id=org.key)
 

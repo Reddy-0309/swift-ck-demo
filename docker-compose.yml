@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sck
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sck-dev-password}
+      POSTGRES_DB: sck
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sck -d sck"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SCK_ENVIRONMENT: production
+      SCK_DATABASE_URL: postgresql+psycopg://sck:${POSTGRES_PASSWORD:-sck-dev-password}@db:5432/sck
+      SCK_JWT_SECRET: ${SCK_JWT_SECRET:?set SCK_JWT_SECRET to a long random value}
+      SCK_SEED_DEMO_DATA: "true"
+      SCK_DEMO_LOGIN: "true"
+      SCK_SEED_HOST_SECRET: ${SCK_SEED_HOST_SECRET:-}
+      SCK_EXTRACTOR: ${SCK_EXTRACTOR:-heuristic}
+      SCK_CORS_ORIGINS: '["http://localhost:8000"]'
+    ports:
+      - "8000:8000"
+    volumes:
+      - storage:/data/storage
+
+volumes:
+  pgdata:
+  storage:

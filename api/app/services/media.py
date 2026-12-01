@@ -60,7 +60,7 @@ BLOCK_LABELS = {
         "condition": "Before you start",
         "exception": "Exception",
         "escalation": "Escalate",
-        "note": "Note"
+        "note": "Note",
     },
     "kn": {
         "step": "",
@@ -69,7 +69,7 @@ BLOCK_LABELS = {
         "condition": "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು",
         "exception": "ವಿನಾಯಿತಿ",
         "escalation": "ಮೇಲಧಿಕಾರಿಗೆ ತಿಳಿಸಿ",
-        "note": "ಸೂಚನೆ"
+        "note": "ಸೂಚನೆ",
     },
     "ta": {
         "step": "",
@@ -78,7 +78,7 @@ BLOCK_LABELS = {
         "condition": "தொடங்கும் முன்",
         "exception": "விதிவிலக்கு",
         "escalation": "மேலதிகாரிக்குத் தெரிவிக்கவும்",
-        "note": "குறிப்பு"
+        "note": "குறிப்பு",
     },
     "te": {
         "step": "",
@@ -87,7 +87,7 @@ BLOCK_LABELS = {
         "condition": "ప్రారంభించే ముందు",
         "exception": "మినహాయింపు",
         "escalation": "పై అధికారికి తెలియజేయండి",
-        "note": "గమనిక"
+        "note": "గమనిక",
     },
     "hi": {
         "step": "",
@@ -96,7 +96,7 @@ BLOCK_LABELS = {
         "condition": "शुरू करने से पहले",
         "exception": "अपवाद",
         "escalation": "वरिष्ठ को सूचित करें",
-        "note": "नोट"
+        "note": "नोट",
     },
     "ml": {
         "step": "",
@@ -105,7 +105,7 @@ BLOCK_LABELS = {
         "condition": "തുടങ്ങുന്നതിന് മുമ്പ്",
         "exception": "ഒഴിവാക്കൽ",
         "escalation": "മേലധികാരിയെ അറിയിക്കുക",
-        "note": "കുറിപ്പ്"
+        "note": "കുറിപ്പ്",
     },
     "mr": {
         "step": "",
@@ -114,7 +114,7 @@ BLOCK_LABELS = {
         "condition": "सुरू करण्यापूर्वी",
         "exception": "अपवाद",
         "escalation": "वरिष्ठांना कळवा",
-        "note": "टीप"
+        "note": "टीप",
     },
     "bn": {
         "step": "",
@@ -123,8 +123,8 @@ BLOCK_LABELS = {
         "condition": "শুরু করার আগে",
         "exception": "ব্যতিক্রম",
         "escalation": "ঊর্ধ্বতনকে জানান",
-        "note": "নোট"
-    }
+        "note": "নোট",
+    },
 }
 FONT_FOR = {
     "kn": "Noto Sans Kannada",

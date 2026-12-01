@@ -44,10 +44,10 @@ def current_versions(db: Session, tenant_id: str) -> dict[str, ObjectVersion]:
     for v in rows:
         key = v.knowledge_object.object_key
         cur = best.get(key)
-        if cur is None:
-            best[key] = v
-        elif v.state == VersionState.PUBLISHED or (
-            cur.state != VersionState.PUBLISHED and v.version > cur.version
+        if (
+            cur is None
+            or v.state == VersionState.PUBLISHED
+            or (cur.state != VersionState.PUBLISHED and v.version > cur.version)
         ):
             best[key] = v
     return best
@@ -154,7 +154,9 @@ def create_programme(
     modules: list[dict[str, Any]] | None = None,
 ) -> Programme:
     if db.scalar(
-        select(Programme.id).where(Programme.tenant_id == principal.tenant_id, Programme.code == code)
+        select(Programme.id).where(
+            Programme.tenant_id == principal.tenant_id, Programme.code == code
+        )
     ):
         raise Conflict(f"Programme '{code}' already exists")
     p = Programme(
@@ -169,8 +171,15 @@ def create_programme(
     db.flush()
     for i, m in enumerate(modules or []):
         add_module(db, principal, p, ordinal=i, **m)
-    audit(db, actor=principal, tenant_id=principal.tenant_id, action="programme.created",
-          entity_type="programme", entity_id=p.id, code=code)
+    audit(
+        db,
+        actor=principal,
+        tenant_id=principal.tenant_id,
+        action="programme.created",
+        entity_type="programme",
+        entity_id=p.id,
+        code=code,
+    )
     return p
 
 
@@ -194,7 +203,9 @@ def add_module(
         raise Conflict(f"Module '{code}' already exists in {programme.code}")
     known = set(
         db.scalars(
-            select(KnowledgeObject.object_key).where(KnowledgeObject.tenant_id == principal.tenant_id)
+            select(KnowledgeObject.object_key).where(
+                KnowledgeObject.tenant_id == principal.tenant_id
+            )
         )
     )
     unknown = [k for k in (object_keys or []) if k not in known]
@@ -214,8 +225,15 @@ def add_module(
     )
     db.add(m)
     programme.modules.append(m)
-    audit(db, actor=principal, tenant_id=principal.tenant_id, action="programme.module_added",
-          entity_type="programme", entity_id=programme.id, module=code)
+    audit(
+        db,
+        actor=principal,
+        tenant_id=principal.tenant_id,
+        action="programme.module_added",
+        entity_type="programme",
+        entity_id=programme.id,
+        module=code,
+    )
     return m
 
 
@@ -224,16 +242,25 @@ def link_objects(
 ) -> ProgrammeModule:
     known = set(
         db.scalars(
-            select(KnowledgeObject.object_key).where(KnowledgeObject.tenant_id == principal.tenant_id)
+            select(KnowledgeObject.object_key).where(
+                KnowledgeObject.tenant_id == principal.tenant_id
+            )
         )
     )
     unknown = [k for k in object_keys if k not in known]
     if unknown:
         raise ValidationFailed(f"Unknown knowledge objects: {', '.join(unknown)}")
     module.object_keys = list(dict.fromkeys(object_keys))
-    audit(db, actor=principal, tenant_id=principal.tenant_id, action="programme.module_linked",
-          entity_type="programme", entity_id=module.programme_id, module=module.code,
-          object_keys=module.object_keys)
+    audit(
+        db,
+        actor=principal,
+        tenant_id=principal.tenant_id,
+        action="programme.module_linked",
+        entity_type="programme",
+        entity_id=module.programme_id,
+        module=module.code,
+        object_keys=module.object_keys,
+    )
     return module
 
 
@@ -254,7 +281,9 @@ def org_overview(db: Session, org: Organisation) -> dict[str, Any]:
         .limit(1)
     )
     scenario_count = db.scalar(
-        select(func.count()).select_from(Scenario).where(Scenario.tenant_id == org.key, Scenario.active)
+        select(func.count())
+        .select_from(Scenario)
+        .where(Scenario.tenant_id == org.key, Scenario.active)
     )
     return {
         "key": org.key,
@@ -348,7 +377,5 @@ def learner_course(db: Session, principal: Principal) -> dict[str, Any]:
                     ],
                 }
             )
-        out.append(
-            {"code": p.code, "title": p.title, "summary": p.summary, "modules": modules}
-        )
+        out.append({"code": p.code, "title": p.title, "summary": p.summary, "modules": modules})
     return {"role": role, "programmes": out}

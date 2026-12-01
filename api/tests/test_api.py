@@ -37,7 +37,10 @@ def test_health_and_contracts_are_public(client):
 def test_authentication_is_required(client):
     assert client.get("/api/sources").status_code == 401
     assert client.get("/api/sources", headers={"Authorization": "Bearer nope"}).status_code == 401
-    bad = client.post("/api/auth/login", json={"username": "arjun.rider", "password": "wrong", "tenant_id": "logistics"})
+    bad = client.post(
+        "/api/auth/login",
+        json={"username": "arjun.rider", "password": "wrong", "tenant_id": "logistics"},
+    )
     assert bad.status_code == 401
 
 

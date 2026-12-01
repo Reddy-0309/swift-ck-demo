@@ -27,8 +27,8 @@ from app.models import (
     DistributionClass,
     LanguageVariant,
     ObjectVersion,
-    OrgKind,
     Organisation,
+    OrgKind,
     RiskClass,
     Scenario,
     ScenarioAttempt,
@@ -46,7 +46,12 @@ DEMO_PASSWORD = "demo1234"
 FIXTURES = Path(__file__).parent / "fixtures"
 
 STAFF = {
-    "admin", "asha.author", "vikram.sme", "meera.sme", "kavya.bilingual", "ravi.hazard",
+    "admin",
+    "asha.author",
+    "vikram.sme",
+    "meera.sme",
+    "kavya.bilingual",
+    "ravi.hazard",
     "nisha.analyst",
 }
 
@@ -332,7 +337,9 @@ def seed(db: Session, *, with_activity: bool = True) -> None:
     db.add(Organisation(key=SWIFT, name="Swift Solutions", short_name="Swift", kind=OrgKind.SWIFT))
     db.add(
         Organisation(
-            key=TENANT, name="Synthetic Logistics Co.", short_name="Synthetic Logistics",
+            key=TENANT,
+            name="Synthetic Logistics Co.",
+            short_name="Synthetic Logistics",
             languages=["en", "kn"],
         )
     )

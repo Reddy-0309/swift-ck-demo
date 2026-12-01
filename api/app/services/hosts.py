@@ -86,8 +86,16 @@ def create_host(
     )
     db.add(host)
     db.flush()
-    audit(db, actor=principal, tenant_id=host.tenant_id, action="host.created",
-          entity_type="host", entity_id=host.id, host_key=host_key, delivery_model=delivery_model)
+    audit(
+        db,
+        actor=principal,
+        tenant_id=host.tenant_id,
+        action="host.created",
+        entity_type="host",
+        entity_id=host.id,
+        host_key=host_key,
+        delivery_model=delivery_model,
+    )
     return host, key
 
 
@@ -96,8 +104,14 @@ def rotate_key(db: Session, principal: Principal, host: Host) -> str:
     host.key_prefix = key[: len(KEY_PREFIX) + 8]
     host.key_hash = _hash(key)
     host.signing_secret = secrets.token_hex(32)
-    audit(db, actor=principal, tenant_id=host.tenant_id, action="host.key_rotated",
-          entity_type="host", entity_id=host.id)
+    audit(
+        db,
+        actor=principal,
+        tenant_id=host.tenant_id,
+        action="host.key_rotated",
+        entity_type="host",
+        entity_id=host.id,
+    )
     return key
 
 
@@ -115,8 +129,13 @@ def sign_claim(host: Host, *, subject: str, role: str | None) -> str:
     """What the host's backend does for each end user request (also used by the demo hosts)."""
     now = datetime.now(UTC)
     return jwt.encode(
-        {"iss": host.host_key, "sub": subject, "role": role, "iat": int(now.timestamp()),
-         "exp": int(now.timestamp()) + get_settings().host_claim_max_age_seconds},
+        {
+            "iss": host.host_key,
+            "sub": subject,
+            "role": role,
+            "iat": int(now.timestamp()),
+            "exp": int(now.timestamp()) + get_settings().host_claim_max_age_seconds,
+        },
         host.signing_secret,
         algorithm="HS256",
     )
@@ -211,9 +230,16 @@ def check_deployment(
                 withdrawn_in_use=withdrawn_in_use,
             )
         )
-        audit(db, actor=None, tenant_id=host.tenant_id, action="host.deployment_reported",
-              entity_type="host", entity_id=host.id, status=status,
-              package_version=deployed.package_version)
+        audit(
+            db,
+            actor=None,
+            tenant_id=host.tenant_id,
+            action="host.deployment_reported",
+            entity_type="host",
+            entity_id=host.id,
+            status=status,
+            package_version=deployed.package_version,
+        )
     return DeploymentCheck(
         status=status,
         latest_version=latest.package_version if latest else None,
