@@ -1,0 +1,70 @@
+"""Application settings, read from environment variables prefixed ``SCK_``."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+CONTRACT_VERSION = "0.1-demo"
+_DEFAULT_SECRET = "change-me-in-production-0123456789abcdef"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="SCK_", env_file=".env", extra="ignore")
+
+    environment: Literal["development", "test", "production"] = "development"
+    database_url: str = "sqlite:///./data/sck.db"
+    storage_dir: Path = Path("./data/storage")
+    # "fs" keeps files on disk (Docker volume); "db" keeps them in PostgreSQL so the API can
+    # run on stateless hosts such as serverless containers.
+    storage_backend: Literal["fs", "db"] = "fs"
+    swift_org: str = "swift"
+    host_claim_max_age_seconds: int = Field(default=300, ge=30)
+    languages: list[str] = ["en", "kn", "ta", "te", "hi", "ml", "mr", "bn"]
+
+    jwt_secret: str = Field(default=_DEFAULT_SECRET, min_length=32)
+    jwt_algorithm: str = "HS256"
+    jwt_ttl_minutes: int = 480
+    bcrypt_rounds: int = Field(default=12, ge=4, le=16)
+
+    cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origin_regex: str | None = None
+
+    source_language: str = "en"
+    indic_language: str = "kn"
+
+    extractor: Literal["heuristic", "ollama"] = "heuristic"
+    ocr_engine: Literal["auto", "tesseract", "none"] = "auto"
+    embedder: Literal["none", "ollama"] = "none"
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen3.5"
+    ollama_embedding_model: str = "embeddinggemma"
+    ollama_timeout_seconds: float = 120.0
+
+    retrieval_min_score: float = Field(default=0.35, ge=0.0, le=1.0)
+    min_cell_size: int = Field(default=5, ge=1)
+    event_retention_days: int = Field(default=365, ge=1)
+    max_upload_bytes: int = 20 * 1024 * 1024
+
+    synthetic_mode: bool = True
+    # Lists the synthetic sign-in personas. Off by default in production; the hosted
+    # demonstration enables it because every account there is fictional.
+    demo_login: bool = False
+    slide_template: Path | None = None
+    seed_demo_data: bool = True
+    frontend_dist: Path | None = None
+
+    @model_validator(mode="after")
+    def _production_safety(self) -> Settings:
+        if self.environment == "production" and self.jwt_secret == _DEFAULT_SECRET:
+            raise ValueError("SCK_JWT_SECRET must be set to a unique secret in production")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

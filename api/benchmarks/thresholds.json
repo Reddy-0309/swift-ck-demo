@@ -1,0 +1,11 @@
+{
+  "_note": "D-17: thresholds are fixed by the Swift technical owner BEFORE any run and never changed after results are seen. null = not yet set.",
+  "b1_step_recall_min": null,
+  "b1_hazard_recall_min": null,
+  "b1_invented_blocks_max": 0,
+  "b2_recall_at_1_min": null,
+  "b2_correct_abstention_min": null,
+  "b2_wrong_version_leakage_max": 0,
+  "b4_non_generative_share_min": 1.0,
+  "b4_p95_ms_max": null
+}

@@ -1,0 +1,26 @@
+{
+  "_note": "Synthetic SME gold structure and B2 gold query set for the two demonstrator SOPs. Swift supplies the real gold sets (D-13).",
+  "b1_extraction": {
+    "sop-dl-014.standard-parcel-pickup": ["step", "step", "step", "step", "step"],
+    "sop-dl-014.damaged-packaging-at-pickup": ["exception", "step", "step", "step", "warning", "prohibition", "escalation"],
+    "sop-dl-014.address-mismatch-at-pickup": ["exception", "step", "step", "escalation"],
+    "sop-dl-014.cash-on-delivery-discrepancy-review": ["step", "step", "step", "prohibition"],
+    "sop-mt-007.daily-inspection-of-conveyor-cv-1000": ["condition", "warning", "step", "step", "step", "step", "step", "prohibition", "escalation"]
+  },
+  "b2_retrieval": [
+    {"id": "en-native-1", "user": "arjun.rider", "language": "en", "query": "parcel packaging is torn", "expect": "sop-dl-014.damaged-packaging-at-pickup", "class": "native"},
+    {"id": "en-native-2", "user": "arjun.rider", "language": "en", "query": "parcel weight limit kg", "expect": "sop-dl-014.standard-parcel-pickup", "class": "native"},
+    {"id": "en-native-3", "user": "arjun.rider", "language": "en", "query": "scan barcode before lifting", "expect": "sop-dl-014.standard-parcel-pickup", "class": "native"},
+    {"id": "kn-native-1", "user": "arjun.rider", "language": "kn", "query": "ಪಾರ್ಸೆಲ್ ಹರಿದಿದ್ದರೆ ಏನು ಮಾಡಬೇಕು", "expect": "sop-dl-014.damaged-packaging-at-pickup", "class": "native_script"},
+    {"id": "kn-native-2", "user": "arjun.rider", "language": "kn", "query": "ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನ್", "expect": "sop-dl-014.standard-parcel-pickup", "class": "native_script"},
+    {"id": "kn-translit-1", "user": "arjun.rider", "language": "kn", "query": "parcel harididdare", "expect": "sop-dl-014.damaged-packaging-at-pickup", "class": "transliterated"},
+    {"id": "kn-mixed-1", "user": "arjun.rider", "language": "kn", "query": "packaging ಹರಿದಿದ್ದರೆ", "expect": "sop-dl-014.damaged-packaging-at-pickup", "class": "code_mixed"},
+    {"id": "code-1", "user": "lakshmi.tech", "language": "en", "query": "EST-1 emergency stop", "equipment_model": "CV-1000", "expect": "sop-mt-007.daily-inspection-of-conveyor-cv-1000", "class": "exact_code"},
+    {"id": "code-2", "user": "lakshmi.tech", "language": "en", "query": "G-2 guard bolts", "equipment_model": "CV-1000", "expect": "sop-mt-007.daily-inspection-of-conveyor-cv-1000", "class": "exact_code"},
+    {"id": "code-wrong-1", "user": "lakshmi.tech", "language": "en", "query": "EST-9 emergency stop", "equipment_model": "CV-1000", "expect": null, "class": "exact_code"},
+    {"id": "ctx-wrong-1", "user": "arjun.rider", "language": "en", "query": "conveyor belt tension", "expect": null, "class": "wrong_context"},
+    {"id": "ctx-wrong-2", "user": "lakshmi.tech", "language": "en", "query": "belt tension", "asset_id": "EQ-2000-X", "expect": null, "class": "wrong_context"},
+    {"id": "no-answer-1", "user": "arjun.rider", "language": "en", "query": "how do I claim travel expenses", "expect": null, "class": "no_answer"},
+    {"id": "no-answer-2", "user": "arjun.rider", "language": "en", "query": "vehicle insurance renewal", "expect": null, "class": "no_answer"}
+  ]
+}

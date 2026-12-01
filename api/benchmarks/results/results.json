@@ -1,0 +1,301 @@
+{
+  "b1": {
+    "benchmark": "B1 extraction (heuristic-v1)",
+    "extractor": "heuristic-v1",
+    "completed": true,
+    "seconds": 0.001,
+    "step_recall": 1.0,
+    "hazard_recall": 1.0,
+    "extra_or_invented_blocks": 0,
+    "sme_correction_vs_authoring_time": "Not measured here: requires timed SME sessions (review minutes are logged per object in the audit trail)",
+    "results": {
+      "step_recall": "Threshold not set",
+      "hazard_recall": "Threshold not set",
+      "invented_blocks": "Met"
+    },
+    "per_object": [
+      {
+        "object": "sop-dl-014.standard-parcel-pickup",
+        "expected": [
+          "step",
+          "step",
+          "step",
+          "step",
+          "step"
+        ],
+        "extracted": [
+          "step",
+          "step",
+          "step",
+          "step",
+          "step"
+        ],
+        "invented_blocks": []
+      },
+      {
+        "object": "sop-dl-014.damaged-packaging-at-pickup",
+        "expected": [
+          "exception",
+          "step",
+          "step",
+          "step",
+          "warning",
+          "prohibition",
+          "escalation"
+        ],
+        "extracted": [
+          "exception",
+          "step",
+          "step",
+          "step",
+          "warning",
+          "prohibition",
+          "escalation"
+        ],
+        "invented_blocks": []
+      },
+      {
+        "object": "sop-dl-014.address-mismatch-at-pickup",
+        "expected": [
+          "exception",
+          "step",
+          "step",
+          "escalation"
+        ],
+        "extracted": [
+          "exception",
+          "step",
+          "step",
+          "escalation"
+        ],
+        "invented_blocks": []
+      },
+      {
+        "object": "sop-dl-014.cash-on-delivery-discrepancy-review",
+        "expected": [
+          "step",
+          "step",
+          "step",
+          "prohibition"
+        ],
+        "extracted": [
+          "step",
+          "step",
+          "step",
+          "prohibition"
+        ],
+        "invented_blocks": []
+      },
+      {
+        "object": "sop-mt-007.daily-inspection-of-conveyor-cv-1000",
+        "expected": [
+          "condition",
+          "warning",
+          "step",
+          "step",
+          "step",
+          "step",
+          "step",
+          "prohibition",
+          "escalation"
+        ],
+        "extracted": [
+          "condition",
+          "warning",
+          "step",
+          "step",
+          "step",
+          "step",
+          "step",
+          "prohibition",
+          "escalation"
+        ],
+        "invented_blocks": []
+      }
+    ]
+  },
+  "b1_candidates": [],
+  "b2": {
+    "benchmark": "B2 retrieval",
+    "completed": true,
+    "recall_at_1": 1.0,
+    "correct_abstention": 1.0,
+    "citation_correct": true,
+    "wrong_version_leakage": 0,
+    "results": {
+      "recall_at_1": "Threshold not set",
+      "correct_abstention": "Threshold not set",
+      "wrong_version_leakage": "Met"
+    },
+    "by_class": {
+      "code_mixed": "1/1",
+      "exact_code": "3/3",
+      "native": "3/3",
+      "native_script": "2/2",
+      "no_answer": "2/2",
+      "transliterated": "1/1",
+      "wrong_context": "2/2"
+    },
+    "cases": [
+      {
+        "id": "en-native-1",
+        "class": "native",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.damaged-packaging-at-pickup",
+        "expected": "sop-dl-014.damaged-packaging-at-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "en-native-2",
+        "class": "native",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.standard-parcel-pickup",
+        "expected": "sop-dl-014.standard-parcel-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "en-native-3",
+        "class": "native",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.standard-parcel-pickup",
+        "expected": "sop-dl-014.standard-parcel-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "kn-native-1",
+        "class": "native_script",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.damaged-packaging-at-pickup",
+        "expected": "sop-dl-014.damaged-packaging-at-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "kn-native-2",
+        "class": "native_script",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.standard-parcel-pickup",
+        "expected": "sop-dl-014.standard-parcel-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "kn-translit-1",
+        "class": "transliterated",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.damaged-packaging-at-pickup",
+        "expected": "sop-dl-014.damaged-packaging-at-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "kn-mixed-1",
+        "class": "code_mixed",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-dl-014.damaged-packaging-at-pickup",
+        "expected": "sop-dl-014.damaged-packaging-at-pickup",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "code-1",
+        "class": "exact_code",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-mt-007.daily-inspection-of-conveyor-cv-1000",
+        "expected": "sop-mt-007.daily-inspection-of-conveyor-cv-1000",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "code-2",
+        "class": "exact_code",
+        "outcome": "answer",
+        "reason": null,
+        "object": "sop-mt-007.daily-inspection-of-conveyor-cv-1000",
+        "expected": "sop-mt-007.daily-inspection-of-conveyor-cv-1000",
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "id": "code-wrong-1",
+        "class": "exact_code",
+        "outcome": "abstain",
+        "reason": "no_confident_match",
+        "object": null,
+        "expected": null,
+        "correct": true,
+        "citation_ok": null
+      },
+      {
+        "id": "ctx-wrong-1",
+        "class": "wrong_context",
+        "outcome": "abstain",
+        "reason": "no_confident_match",
+        "object": null,
+        "expected": null,
+        "correct": true,
+        "citation_ok": null
+      },
+      {
+        "id": "ctx-wrong-2",
+        "class": "wrong_context",
+        "outcome": "abstain",
+        "reason": "no_applicable_object",
+        "object": null,
+        "expected": null,
+        "correct": true,
+        "citation_ok": null
+      },
+      {
+        "id": "no-answer-1",
+        "class": "no_answer",
+        "outcome": "abstain",
+        "reason": "no_confident_match",
+        "object": null,
+        "expected": null,
+        "correct": true,
+        "citation_ok": null
+      },
+      {
+        "id": "no-answer-2",
+        "class": "no_answer",
+        "outcome": "abstain",
+        "reason": "no_confident_match",
+        "object": null,
+        "expected": null,
+        "correct": true,
+        "citation_ok": null
+      }
+    ]
+  },
+  "b4": {
+    "benchmark": "B4 runtime path",
+    "completed": true,
+    "requests": 300,
+    "non_generative_share": 1.0,
+    "note": "The delivery service has no generative path; context-key lookups use no model.",
+    "p50_ms": 2.69,
+    "p95_ms": 3.7,
+    "environment": "in-process, SQLite, single thread (indicative only)",
+    "results": {
+      "non_generative_share": "Met",
+      "p95_ms": "Threshold not set"
+    }
+  },
+  "b3": {
+    "benchmark": "B3 serving",
+    "completed": false,
+    "note": "Run `python -m benchmarks.b3_serving` on the GPU host (Ollama and vLLM serving the same model)."
+  }
+}
