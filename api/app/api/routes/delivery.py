@@ -35,9 +35,19 @@ def context_options(db: DB, principal: CurrentPrincipal) -> dict:
     role = principal.work_role
     tasks: set[str] = set()
     languages: set[str] = set()
+    situations: dict[str, set[str]] = {}
+    equipment: set[str] = set()
     for version in delivery.eligible_versions(db, principal.tenant_id):
         if role and role in version.applicability.get("roles", []):
             tasks.update(version.applicability.get("task_ids", []))
+            for task_id in version.applicability.get("task_ids", []):
+                situations.setdefault(task_id, set()).update(
+                    version.applicability.get("situation_codes", [])
+                )
+                if version.applicability.get("asset_ids") or version.applicability.get(
+                    "equipment_models"
+                ):
+                    equipment.add(task_id)
             languages.update(
                 v.language for v in version.variants if v.state == VariantState.APPROVED
             )
@@ -57,7 +67,15 @@ def context_options(db: DB, principal: CurrentPrincipal) -> dict:
     ]
     return {
         "role": role,
-        "tasks": [t for t in catalogue.get("task", []) if t["code"] in tasks],
+        "tasks": [
+            {
+                **t,
+                "situations": sorted(situations.get(t["code"], set())),
+                "needs_equipment": t["code"] in equipment,
+            }
+            for t in catalogue.get("task", [])
+            if t["code"] in tasks
+        ],
         "catalogue": catalogue,
         "languages": [
             {

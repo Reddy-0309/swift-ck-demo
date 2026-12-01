@@ -1,0 +1,1 @@
+import{r as s}from"./react-D50H2Tgz.js";import{v as f}from"./index-ZFC4c3SX.js";function a(e){const[u,o]=s.useState({url:null,error:!1});return s.useEffect(()=>{if(!e)return;let r=null,t=!1;return f(e).then(({url:l})=>{t?URL.revokeObjectURL(l):(r=l,o({url:l,error:!1}))}).catch(()=>!t&&o({url:null,error:!0})),()=>{t=!0,r&&URL.revokeObjectURL(r)}},[e]),u}export{a as u};

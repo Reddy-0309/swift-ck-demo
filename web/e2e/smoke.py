@@ -1,0 +1,54 @@
+"""Smoke walk of every Console and Field page against a running API, failing on any error."""
+
+import re
+import sys
+from playwright.sync_api import expect, sync_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173"
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else "/tmp/shots"
+
+
+def main() -> None:
+    problems: list[str] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        ctx = browser.new_context(viewport={"width": 1400, "height": 950}, accept_downloads=True)
+        page = ctx.new_page()
+        page.on("console", lambda m: m.type == "error" and problems.append(f"console: {m.text}"))
+        page.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
+        page.on("response", lambda r: r.status >= 400 and problems.append(f"http {r.status}: {r.url}"))
+
+        def sign_in(name: str) -> None:
+            page.goto(BASE + "/signin")
+            page.evaluate("sessionStorage.clear()")
+            page.goto(BASE + "/signin")
+            page.get_by_role("button", name=re.compile(name)).first.click()
+            expect(page.locator(".field-body h1, .page-head h1").first).to_be_visible(timeout=30000)
+
+        sign_in("Platform Admin")
+        page.screenshot(path=f"{SHOTS}/console-home.png")
+        for path in ["/clients", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/integrations", "/activity"]:
+            page.goto(BASE + path)
+            expect(page.locator(".page-head h1")).to_be_visible(timeout=20000)
+            page.wait_for_load_state("networkidle")
+            page.screenshot(path=f"{SHOTS}/console{path.replace('/', '-')}.png")
+        page.goto(BASE + "/knowledge")
+        page.locator(".table tbody a").first.click()
+        expect(page.locator(".page-head h1")).to_be_visible()
+        for tab in ["Content", "Languages", "Media", "History"]:
+            page.get_by_role("tab", name=re.compile(tab)).click()
+            page.wait_for_load_state("networkidle")
+            page.screenshot(path=f"{SHOTS}/detail-{tab.lower()}.png")
+
+        sign_in("Arjun")
+        page.screenshot(path=f"{SHOTS}/field-home.png")
+        page.get_by_role("link", name=re.compile("Parcel pickup")).first.click()
+        expect(page.locator(".answer-card, .no-answer").first).to_be_visible(timeout=20000)
+        page.screenshot(path=f"{SHOTS}/field-guide.png")
+
+    print("\n".join(problems) if problems else "no problems")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()
