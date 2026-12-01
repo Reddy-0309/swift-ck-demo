@@ -13,6 +13,7 @@ const NAV: { to: string; label: string; icon: IconName; anyOf?: string[]; swiftO
   { to: "/sources", label: "Sources", icon: "upload", anyOf: ["source.upload", "draft.edit"] },
   { to: "/insights", label: "Insights", icon: "chart", anyOf: ["analytics.view"] },
   { to: "/packages", label: "Packages", icon: "package", anyOf: ["package.export", "package.download"] },
+  { to: "/people", label: "People", icon: "users", anyOf: ["user.manage"] },
   { to: "/integrations", label: "Integrations", icon: "layers", anyOf: ["host.manage"] },
   { to: "/activity", label: "Activity", icon: "history", anyOf: ["audit.view"] },
 ];

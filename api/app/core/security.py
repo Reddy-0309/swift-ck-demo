@@ -48,6 +48,7 @@ class Capability(enum.StrEnum):
     HOST_MANAGE = "host.manage"
     ORG_MANAGE = "org.manage"
     PORTFOLIO_VIEW = "portfolio.view"
+    USER_MANAGE = "user.manage"
 
 
 _ALL_USERS = {Capability.KNOWLEDGE_QUERY, Capability.PRACTICE}
@@ -64,6 +65,7 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.HOST_MANAGE,
         Capability.ORG_MANAGE,
         Capability.PORTFOLIO_VIEW,
+        Capability.USER_MANAGE,
     },
     PlatformRole.AUTHOR: {
         Capability.KNOWLEDGE_READ,
@@ -97,13 +99,14 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.AUDIT_VIEW,
         Capability.PORTFOLIO_VIEW,
     },
-    # Client-side roles are read-only: they see their own organisation's library, analytics,
-    # audit trail and packages, and cannot change governed content.
+    # Client-side roles never change governed content: they see their own organisation's library,
+    # analytics, audit trail and packages. A client admin also manages their own people.
     PlatformRole.CLIENT_ADMIN: {
         Capability.KNOWLEDGE_READ,
         Capability.ANALYTICS_VIEW,
         Capability.AUDIT_VIEW,
         Capability.PACKAGE_DOWNLOAD,
+        Capability.USER_MANAGE,  # own organisation's people only; never governed content
     },
     PlatformRole.LEARNING_LEAD: {Capability.KNOWLEDGE_READ, Capability.ANALYTICS_VIEW},
     PlatformRole.WORKER: set(),

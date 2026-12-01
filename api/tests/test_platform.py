@@ -320,3 +320,55 @@ def test_withdrawing_content_flags_every_package_that_still_carries_it(
         session.rollback()
     finally:
         session.close()
+
+
+# ---------------------------------------------------------------- people management
+
+NEW_WORKER = {
+    "username": "new.associate",
+    "display_name": "New Associate",
+    "role": "worker",
+    "work_role": "store_associate",
+    "password": "welcome-123",
+}
+
+
+def _sign_in(platform: TestClient, username: str, tenant: str) -> int:
+    return platform.post(
+        "/api/auth/login",
+        json={"username": username, "password": "welcome-123", "tenant_id": tenant},
+    ).status_code
+
+
+def test_swift_admin_manages_client_people(platform):
+    h = login(platform, "admin", "swift", "retail")
+    listing = platform.get("/api/users", headers=h).json()
+    assert "worker" in listing["assignable_roles"] and "sme" not in listing["assignable_roles"]
+    created = platform.post("/api/users", headers=h, json=NEW_WORKER)
+    assert created.status_code == 201
+    uid = created.json()["id"]
+    assert platform.post("/api/users", headers=h, json=NEW_WORKER).status_code == 409
+    swift_only = {**NEW_WORKER, "username": "sneaky", "role": "sme"}
+    assert platform.post("/api/users", headers=h, json=swift_only).status_code == 403
+    assert _sign_in(platform, "new.associate", "retail") == 200
+    patched = platform.patch(f"/api/users/{uid}", headers=h, json={"active": False})
+    assert patched.status_code == 200
+    assert _sign_in(platform, "new.associate", "retail") == 401
+
+
+def test_client_admin_manages_only_own_organisation(platform):
+    h = login(platform, "imran.ops", "retail")
+    own = platform.get("/api/users", headers=h)
+    assert own.status_code == 200
+    assert own.json()["assignable_roles"] == ["client_admin", "learning_lead", "worker"]
+    assert platform.get("/api/users", headers={**h, "X-Org": "bank"}).status_code == 403
+    worker = login(platform, "priya.store", "retail")
+    assert platform.get("/api/users", headers=worker).status_code == 403
+
+
+def test_cannot_deactivate_self(platform):
+    h = login(platform, "admin", "swift", "swift")
+    people = platform.get("/api/users", headers=h).json()["users"]
+    mine = next(u for u in people if u["username"] == "admin")
+    r = platform.patch(f"/api/users/{mine['id']}", headers=h, json={"active": False})
+    assert r.status_code == 422

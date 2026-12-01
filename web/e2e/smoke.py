@@ -2,6 +2,7 @@
 
 import re
 import sys
+import time
 from playwright.sync_api import expect, sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173"
@@ -27,11 +28,26 @@ def main() -> None:
 
         sign_in("Platform Admin")
         page.screenshot(path=f"{SHOTS}/console-home.png")
-        for path in ["/clients", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/integrations", "/activity"]:
+        for path in ["/clients", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
             page.goto(BASE + path)
             expect(page.locator(".page-head h1")).to_be_visible(timeout=20000)
             page.wait_for_load_state("networkidle")
             page.screenshot(path=f"{SHOTS}/console{path.replace('/', '-')}.png")
+        # People: add a worker through the form, then deactivate them again.
+        username = f"smoke.{int(time.time())}"
+        page.goto(BASE + "/people")
+        page.get_by_role("button", name="Add a person").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_label("Name", exact=True).fill("Smoke Tester")
+        dialog.get_by_label("Username", exact=False).fill(username)
+        dialog.get_by_label("Job").select_option(index=1)
+        dialog.get_by_label("Temporary password").fill("smoke-pass-1")
+        dialog.get_by_role("button", name="Add person").click()
+        row = page.locator(".table tbody tr", has_text=username)
+        expect(row).to_be_visible(timeout=15000)
+        row.get_by_role("button", name="Deactivate").click()
+        expect(row.get_by_text("Deactivated")).to_be_visible(timeout=15000)
+
         page.goto(BASE + "/knowledge")
         page.locator(".table tbody a").first.click()
         expect(page.locator(".page-head h1")).to_be_visible()

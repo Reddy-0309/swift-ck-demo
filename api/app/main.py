@@ -26,6 +26,7 @@ from app.api.routes import (
     practice,
     sources,
     system,
+    users,
 )
 from app.core.config import get_settings
 from app.core.db import Base, engine, session_scope
@@ -118,6 +119,7 @@ def create_app() -> FastAPI:
         analytics,
         packages,
         orgs,
+        users,
     ):
         app.include_router(module.router, prefix="/api")
     app.include_router(hosts.console, prefix="/api")

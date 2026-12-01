@@ -313,3 +313,13 @@ export interface DemoUserGroup {
   colour: string;
   users: { username: string; display_name: string; roles: string[]; work_role: string | null }[];
 }
+
+export interface PersonRow {
+  id: string;
+  username: string;
+  display_name: string;
+  roles: string[];
+  work_role: string | null;
+  active: boolean;
+  created_at: string;
+}
