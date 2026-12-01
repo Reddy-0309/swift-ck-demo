@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -291,7 +292,50 @@ _EVENT_FOR = {
 }
 
 
-def resolve(db: Session, principal: Principal, req: C1ContextRequest) -> C2KnowledgeResponse:
+def build_event(
+    principal: Principal,
+    req: C1ContextRequest,
+    response: C2KnowledgeResponse,
+    *,
+    occurred_at: datetime | None = None,
+) -> AnalyticsEvent:
+    """The C5 event the server records for one answered request."""
+    return AnalyticsEvent(
+        event_id=f"srv-{uuid.uuid4().hex}",
+        event_name=_EVENT_FOR[response.outcome],
+        schema_version=CONTRACT_VERSION,
+        tenant_id=principal.tenant_id,
+        actor=pseudonym(principal.user_id),
+        occurred_at=occurred_at or utcnow(),
+        context={
+            k: v
+            for k, v in {
+                "request_id": req.request_id,
+                "task_id": req.task_id,
+                "asset_id": req.asset_id,
+                "situation_code": req.situation_code,
+                "screen_id": req.screen_id,
+                "workflow_state": req.workflow_state,
+                "role": principal.work_role,
+                "reason": response.reason,
+                "query_mode": "free_text" if req.query else "context_key",
+            }.items()
+            if v is not None
+        },
+        task_id=req.task_id,
+        detail=response.reason,
+        object_id=response.object_id,
+        object_version=response.object_version,
+        language=req.language,
+        outcome=response.outcome.value,
+        channel=req.host_app_id[:32],
+        synthetic=get_settings().synthetic_mode,
+    )
+
+
+def resolve(
+    db: Session, principal: Principal, req: C1ContextRequest, *, record: bool = True
+) -> C2KnowledgeResponse:
     if req.contract_version != CONTRACT_VERSION:
         raise ContractVersionError(
             f"Unsupported contract_version '{req.contract_version}'; expected {CONTRACT_VERSION}"
@@ -326,38 +370,6 @@ def resolve(db: Session, principal: Principal, req: C1ContextRequest) -> C2Knowl
             required_context=decision.required_context or None,
             reason=decision.reason,
         )
-
-    db.add(
-        AnalyticsEvent(
-            event_id=f"srv-{uuid.uuid4().hex}",
-            event_name=_EVENT_FOR[decision.outcome],
-            schema_version=CONTRACT_VERSION,
-            tenant_id=principal.tenant_id,
-            actor=pseudonym(principal.user_id),
-            occurred_at=utcnow(),
-            context={
-                k: v
-                for k, v in {
-                    "request_id": req.request_id,
-                    "task_id": req.task_id,
-                    "asset_id": req.asset_id,
-                    "situation_code": req.situation_code,
-                    "screen_id": req.screen_id,
-                    "workflow_state": req.workflow_state,
-                    "role": principal.work_role,
-                    "reason": decision.reason,
-                    "query_mode": "free_text" if req.query else "context_key",
-                }.items()
-                if v is not None
-            },
-            task_id=req.task_id,
-            detail=decision.reason,
-            object_id=response.object_id,
-            object_version=response.object_version,
-            language=req.language,
-            outcome=decision.outcome.value,
-            channel=req.host_app_id[:32],
-            synthetic=get_settings().synthetic_mode,
-        )
-    )
+    if record:
+        db.add(build_event(principal, req, response))
     return response

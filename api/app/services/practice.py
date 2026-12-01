@@ -52,12 +52,38 @@ class Variant(BaseModel):
     hints: list[str] = Field(default_factory=list)
 
 
+class ChoiceText(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    label: str = Field(min_length=1)
+    consequence: str = Field(min_length=1)
+    feedback: str = Field(min_length=1)
+
+
+class VariantText(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    prompt: str = Field(min_length=1)
+    hints: list[str] = Field(default_factory=list)
+    choices: dict[str, ChoiceText]
+
+
+class ScenarioText(BaseModel):
+    """The scenario wording in one language. Scoring stays in the base definition, so a
+    translation can never change which choices meet which rules."""
+
+    model_config = ConfigDict(extra="forbid")
+    situation: str = Field(min_length=1)
+    rules: dict[str, str]
+    guided: VariantText
+    independent: VariantText
+
+
 class ScenarioDefinition(BaseModel):
     model_config = ConfigDict(extra="forbid")
     situation: str = Field(min_length=1)
     rules: list[Rule] = Field(min_length=1)
     guided: Variant
     independent: Variant
+    translations: dict[str, ScenarioText] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _consistent(self) -> ScenarioDefinition:
@@ -73,6 +99,15 @@ class ScenarioDefinition(BaseModel):
                     raise ValueError(f"{name}/{choice.id}: rule_results must cover every rule")
             if not any(all(c.rule_results.values()) for c in variant.choices):
                 raise ValueError(f"{name}: at least one choice must meet every rule")
+        for lang, text in self.translations.items():
+            if set(text.rules) != rule_ids:
+                raise ValueError(f"{lang}: translation must cover every rule")
+            for name, variant in (("guided", self.guided), ("independent", self.independent)):
+                t = getattr(text, name)
+                if set(t.choices) != {c.id for c in variant.choices}:
+                    raise ValueError(f"{lang}/{name}: translation must cover every choice")
+                if len(t.hints) != len(variant.hints):
+                    raise ValueError(f"{lang}/{name}: translation must keep the same hints")
         if self.independent.hints:
             raise ValueError("the independent variant must not offer hints")
         if self.independent.prompt.strip() == self.guided.prompt.strip():
@@ -131,9 +166,34 @@ def get_scenario(db: Session, tenant_id: str, scenario_id: str) -> Scenario:
     return scenario
 
 
-def public_view(scenario: Scenario, variant: Literal["guided", "independent"]) -> dict:
+def localized(definition: ScenarioDefinition, language: str) -> ScenarioDefinition:
+    """Overlay one language's wording on the base definition (English when not translated)."""
+    text = definition.translations.get(language)
+    if text is None:
+        return definition
+    data = definition.model_dump()
+    data["situation"] = text.situation
+    for rule in data["rules"]:
+        rule["description"] = text.rules[rule["id"]]
+    for name in ("guided", "independent"):
+        part = getattr(text, name)
+        data[name]["prompt"] = part.prompt
+        data[name]["hints"] = list(part.hints)
+        for choice in data[name]["choices"]:
+            t = part.choices[choice["id"]]
+            choice.update(label=t.label, consequence=t.consequence, feedback=t.feedback)
+    return ScenarioDefinition.model_validate(data)
+
+
+def languages_of(scenario: Scenario) -> list[str]:
+    return ["en", *sorted(scenario.definition.get("translations", {}))]
+
+
+def public_view(
+    scenario: Scenario, variant: Literal["guided", "independent"], language: str = "en"
+) -> dict:
     """What a learner sees: no consequences, feedback or rule results before choosing."""
-    definition = ScenarioDefinition.model_validate(scenario.definition)
+    definition = localized(ScenarioDefinition.model_validate(scenario.definition), language)
     v = definition.guided if variant == "guided" else definition.independent
     return {
         "scenario_id": scenario.id,
@@ -184,11 +244,12 @@ def attempt(
     variant: Literal["guided", "independent"],
     choice_id: str,
     hints_used: int = 0,
+    language: str = "en",
 ) -> dict:
     require(principal, Capability.PRACTICE)
     if not scenario.active:
         raise ValidationFailed("This scenario version is no longer active")
-    definition = ScenarioDefinition.model_validate(scenario.definition)
+    definition = localized(ScenarioDefinition.model_validate(scenario.definition), language)
     v = definition.guided if variant == "guided" else definition.independent
     choice = next((c for c in v.choices if c.id == choice_id), None)
     if choice is None:

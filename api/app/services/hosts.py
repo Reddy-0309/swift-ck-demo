@@ -54,8 +54,11 @@ def create_host(
     kind: str = "generic",
     delivery_model: str = "A",
     note: str = "",
+    credentials: tuple[str, str] | None = None,
 ) -> tuple[Host, str]:
-    """Create a host and return it with its API key. The key is shown once."""
+    """Create a host and return it with its API key. The key is shown once.
+
+    ``credentials`` (API key, signing secret) lets a seeded demonstration use agreed values."""
     if kind not in KINDS:
         raise ValidationFailed(f"kind must be one of {sorted(KINDS)}")
     if delivery_model not in {"A", "B"}:
@@ -64,7 +67,12 @@ def create_host(
         select(Host.id).where(Host.tenant_id == principal.tenant_id, Host.host_key == host_key)
     ):
         raise Conflict(f"Host '{host_key}' already exists")
-    key = f"{KEY_PREFIX}{secrets.token_hex(4)}_{secrets.token_hex(24)}"
+    key, signing = credentials or (
+        f"{KEY_PREFIX}{secrets.token_hex(4)}_{secrets.token_hex(24)}",
+        secrets.token_hex(32),
+    )
+    if not key.startswith(KEY_PREFIX):
+        raise ValidationFailed(f"Host API keys start with {KEY_PREFIX}")
     host = Host(
         tenant_id=principal.tenant_id,
         host_key=host_key,
@@ -73,7 +81,7 @@ def create_host(
         delivery_model=delivery_model,
         key_prefix=key[: len(KEY_PREFIX) + 8],
         key_hash=_hash(key),
-        signing_secret=secrets.token_hex(32),
+        signing_secret=signing,
         note=note,
     )
     db.add(host)

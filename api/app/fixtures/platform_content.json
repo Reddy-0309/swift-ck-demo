@@ -1,0 +1,1897 @@
+{
+ "sources": {
+  "PICKUP_SOP": "Document ID: SOP-DL-014\nTitle: Parcel pickup and pickup exceptions\nOwner: Synthetic Logistics Co. (fictional demonstration organisation)\nLanguage: en\nRoles: delivery_associate\nTask ID: T-PICKUP\nEscalation route: Hub supervisor via the in-app call button\n\n# Purpose\nThis synthetic procedure exists only to demonstrate the governed knowledge workflow.\nIt is not a real client SOP and must not be used as operational guidance.\n\n# Standard parcel pickup\n1. Confirm the pickup code shown in the app matches the label on the parcel.\n2. Scan the parcel barcode before you lift it.\n3. Check that the parcel weighs no more than 15 kg; parcels above 15 kg need a two-person lift.\n4. Place the parcel upright in the delivery bag and close the bag.\n5. Mark the pickup as complete in the app.\n\n# Damaged packaging at pickup\nSituation: DAMAGED_PACKAGE\nIf the outer packaging is torn, wet or crushed, then do not accept the parcel as normal.\n1. Pause the pickup in the app.\n2. Take two photos of the damage: one of the label and one of the damaged area.\n3. Record the condition as \"Damaged at pickup\" in the exception form.\nWarning: Do not touch leaking contents; keep at least 1 m away and wait for instructions.\nDo not repair or re-tape the packaging yourself.\nEscalate to the hub supervisor if the sender insists on handing over the parcel.\n\n# Address mismatch at pickup\nSituation: ADDRESS_MISMATCH\nRoles: delivery_associate, hub_supervisor\nIf the pickup address in the app differs from the address on the label, then stop before scanning.\n1. Ask the sender to confirm the correct pickup address.\n2. Record both addresses in the exception form as appropriate.\nContact your supervisor before you continue the pickup.\n\n# Cash-on-delivery discrepancy review\nRoles: hub_supervisor\nTask ID: T-COD-REVIEW\n1. Compare the collected amount with the amount shown in the settlement report.\n2. Lock the settlement record when the difference is more than 50 rupees.\n3. Record the reason code COD-DIFF in the review log.\nDo not share settlement amounts with delivery associates.\n",
+  "PICKUP_SOP_R2": "Document ID: SOP-DL-014\nTitle: Parcel pickup and pickup exceptions\nOwner: Synthetic Logistics Co. (fictional demonstration organisation)\nLanguage: en\nRoles: delivery_associate\nTask ID: T-PICKUP\nEscalation route: Hub supervisor via the in-app call button\n\n# Purpose\nThis synthetic procedure exists only to demonstrate the governed knowledge workflow.\nIt is not a real client SOP and must not be used as operational guidance.\n\n# Standard parcel pickup\n1. Confirm the pickup code shown in the app matches the label on the parcel.\n2. Scan the parcel barcode before you lift it.\n3. Check that the parcel weighs no more than 12 kg; parcels above 12 kg need a two-person lift.\n4. Place the parcel upright in the delivery bag and close the bag.\n5. Mark the pickup as complete in the app.\n\n# Damaged packaging at pickup\nSituation: DAMAGED_PACKAGE\nIf the outer packaging is torn, wet or crushed, then do not accept the parcel as normal.\n1. Pause the pickup in the app.\n2. Take two photos of the damage: one of the label and one of the damaged area.\n3. Record the condition as \"Damaged at pickup\" in the exception form.\nWarning: Do not touch leaking contents; keep at least 1 m away and wait for instructions.\nDo not repair or re-tape the packaging yourself.\nEscalate to the hub supervisor if the sender insists on handing over the parcel.\n\n# Address mismatch at pickup\nSituation: ADDRESS_MISMATCH\nRoles: delivery_associate, hub_supervisor\nIf the pickup address in the app differs from the address on the label, then stop before scanning.\n1. Ask the sender to confirm the correct pickup address.\n2. Record both addresses in the exception form as appropriate.\nContact your supervisor before you continue the pickup.\n\n# Cash-on-delivery discrepancy review\nRoles: hub_supervisor\nTask ID: T-COD-REVIEW\n1. Compare the collected amount with the amount shown in the settlement report.\n2. Lock the settlement record when the difference is more than 50 rupees.\n3. Record the reason code COD-DIFF in the review log.\nDo not share settlement amounts with delivery associates.\n",
+  "PLANT_SOP": "Document ID: SOP-MT-012\nTitle: Isolation and vehicle pre-use checks\nOwner: Ironleaf Components Pvt. Ltd. (fictional demonstration organisation)\nLanguage: en\nEscalation route: Shift engineer on radio channel 3\n\n# Purpose\nThis synthetic procedure exists only to demonstrate the governed knowledge workflow.\nIt is not a real client SOP and must not be used as operational guidance.\n\n# Lockout and tagout before maintenance\nRoles: maintenance_technician\nTask ID: T-LOTO\nBefore you begin, tell the machine operator that maintenance is starting.\n1. Turn the main isolator to OFF and fit your personal lock LK-7.\n2. Attach a red DANGER tag with your name and the date.\n3. Press the start button to confirm that the machine does not move.\n4. Wait 5 min for the flywheel to stop completely.\nWarning: Never remove another person's lock or tag.\nDo not start work if the machine moves when you press the start button.\nEscalate to the shift engineer if the isolator will not lock.\n\n# Forklift pre-use check\nRoles: forklift_operator\nTask ID: T-FORKLIFT-CHECK\nEquipment model: FL-25\nAssets: FL-25-01, FL-25-02\n1. Walk around the forklift and check the tyres and forks for cuts, cracks or bends.\n2. Test the horn, the lights and the reversing alarm.\n3. Test the service brake and the parking brake.\n4. Record the hour meter reading on checklist form FL-CHK.\nDo not use a forklift that fails any check; park it and remove the key.\nEscalate to the shift engineer if the brakes or the steering fail.\n",
+  "BANK_SOP": "Document ID: SOP-BR-003\nTitle: Branch counter procedures\nOwner: Tamarind Co-operative Bank (fictional demonstration organisation)\nLanguage: en\nEscalation route: Branch manager on extension 201\n\n# Purpose\nThis synthetic procedure exists only to demonstrate the governed knowledge workflow.\nIt is not a real client SOP and must not be used as operational guidance.\n\n# Opening the cash counter\nRoles: branch_officer\nTask ID: T-CASH-OPEN\nBefore you begin, confirm that the second key holder is present.\n1. Collect the cash box from the strong room together with the second key holder.\n2. Count the opening cash in front of the second key holder.\n3. Enter the opening balance in counter register CR-1 and ask the second key holder to countersign.\nDo not open the counter if the count differs from the previous day's closing balance.\nEscalate to the branch manager if the count differs by any amount.\n\n# Customer identity check before account opening\nRoles: branch_officer\nTask ID: T-KYC-CHECK\n1. Ask the customer for one photo identity document and one address document.\n2. Check that the photo matches the customer and that the name matches application form AO-2.\n3. Scan both documents and attach them to the application.\nDo not accept a photocopy without seeing the original document.\nEscalate to the branch manager if the documents do not match.\n\n# Suspicious cash deposit\nRoles: branch_officer, branch_manager\nTask ID: T-SUSPICIOUS-TXN\nIf a customer deposits more than 50000 rupees in cash and will not state the source, then complete the deposit normally.\n1. Complete the deposit in the normal way.\n2. Record the details in internal alert form STR-INT within 1 h.\n3. Inform the branch manager in person.\nDo not tell the customer that an alert has been raised.\n",
+  "STORE_SOP": "Document ID: SOP-RT-005\nTitle: Store floor safety\nOwner: Corner Basket Stores (fictional demonstration organisation)\nLanguage: en\nEscalation route: Store manager on the store radio\n\n# Purpose\nThis synthetic procedure exists only to demonstrate the governed knowledge workflow.\nIt is not a real client SOP and must not be used as operational guidance.\n\n# Cleaning up a spill on the shop floor\nRoles: store_associate\nTask ID: T-SPILL\n1. Stay next to the spill and ask a colleague to bring the spill kit.\n2. Place the yellow wet-floor sign at least 2 m before the spill.\n3. Wipe up the spill with the absorbent pads and dry the floor with a clean mop.\n4. Remove the sign only when the floor is completely dry.\nDo not leave a spill unattended, even for a short time.\nWarning: Do not touch spilled chemicals with bare hands; wear the gloves from the spill kit.\n\n# Daily fire exit and extinguisher check\nRoles: store_associate\nTask ID: T-FIRE-CHECK\n1. Walk to every fire exit and push the door to check that it opens freely.\n2. Check that each extinguisher gauge needle is in the green zone.\n3. Check that the safety pin and seal of each extinguisher are in place.\n4. Sign the fire check log FC-1 with the time of the check.\nDo not lock or block a fire exit at any time.\nEscalate to the store manager if an exit is blocked or a gauge is in the red zone.\n\n# Customer injury in the store\nRoles: store_associate\nTask ID: T-CUSTOMER-INJURY\n1. Stay with the customer and ask them not to move if they may be hurt.\n2. Call the store first aider on the store radio.\n3. Call 112 if the customer is unconscious or bleeding heavily.\nDo not give the customer any medicine.\nEscalate to the store manager after the first aider arrives.\n"
+ },
+ "translations": {
+  "sop-dl-014.standard-parcel-pickup": {
+   "kn": {
+    "title": "ಸಾಮಾನ್ಯ ಪಾರ್ಸೆಲ್ ಪಿಕಪ್",
+    "blocks": [
+     "ಆ್ಯಪ್‌ನಲ್ಲಿ ತೋರಿಸಿರುವ ಪಿಕಪ್ ಕೋಡ್ ಪಾರ್ಸೆಲ್ ಮೇಲಿನ ಲೇಬಲ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+     "ಪಾರ್ಸೆಲ್ ಎತ್ತುವ ಮೊದಲು ಅದರ ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.",
+     "ಪಾರ್ಸೆಲ್ ತೂಕ 15 kg ಗಿಂತ ಹೆಚ್ಚಿಲ್ಲ ಎಂದು ಪರಿಶೀಲಿಸಿ; 15 kg ಗಿಂತ ಹೆಚ್ಚಿನ ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ಇಬ್ಬರು ಸೇರಿ ಎತ್ತಬೇಕು.",
+     "ಪಾರ್ಸೆಲ್ ಅನ್ನು ಡೆಲಿವರಿ ಬ್ಯಾಗ್‌ನಲ್ಲಿ ನೇರವಾಗಿ ಇಟ್ಟು ಬ್ಯಾಗ್ ಮುಚ್ಚಿ.",
+     "ಆ್ಯಪ್‌ನಲ್ಲಿ ಪಿಕಪ್ ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ."
+    ]
+   },
+   "ta": {
+    "title": "வழக்கமான பார்சல் பிக்அப்",
+    "blocks": [
+     "ஆப்பில் காட்டப்படும் பிக்அப் குறியீடு பார்சலில் உள்ள லேபிளுடன் பொருந்துகிறதா என்பதை உறுதிசெய்யவும்.",
+     "பார்சலைத் தூக்குவதற்கு முன் அதன் பார்கோடை ஸ்கேன் செய்யவும்.",
+     "பார்சலின் எடை 15 kg-க்கு மேல் இல்லை என்பதைச் சரிபார்க்கவும்; 15 kg-க்கு மேற்பட்ட பார்சல்களை இருவர் சேர்ந்து தூக்க வேண்டும்.",
+     "பார்சலை டெலிவரி பையில் நிமிர்த்தி வைத்து பையை மூடவும்.",
+     "ஆப்பில் பிக்அப் முடிந்ததாகக் குறிக்கவும்."
+    ]
+   },
+   "te": {
+    "title": "సాధారణ పార్సెల్ పికప్",
+    "blocks": [
+     "యాప్‌లో చూపిన పికప్ కోడ్ పార్సెల్‌పై ఉన్న లేబుల్‌తో సరిపోలుతుందో లేదో నిర్ధారించుకోండి.",
+     "పార్సెల్‌ను ఎత్తే ముందు దాని బార్‌కోడ్‌ను స్కాన్ చేయండి.",
+     "పార్సెల్ బరువు 15 kg కంటే ఎక్కువ లేదని తనిఖీ చేయండి; 15 kg కంటే ఎక్కువ బరువున్న పార్సెల్‌లను ఇద్దరు కలిసి ఎత్తాలి.",
+     "పార్సెల్‌ను డెలివరీ బ్యాగ్‌లో నిటారుగా ఉంచి బ్యాగ్‌ను మూసివేయండి.",
+     "యాప్‌లో పికప్ పూర్తయినట్లు గుర్తించండి."
+    ]
+   },
+   "hi": {
+    "title": "सामान्य पार्सल पिकअप",
+    "blocks": [
+     "पुष्टि करें कि ऐप में दिखाया गया पिकअप कोड पार्सल के लेबल से मेल खाता है।",
+     "पार्सल उठाने से पहले उसका बारकोड स्कैन करें।",
+     "जाँचें कि पार्सल का वज़न 15 kg से अधिक नहीं है; 15 kg से भारी पार्सल को दो लोग मिलकर उठाएँ।",
+     "पार्सल को डिलीवरी बैग में सीधा रखें और बैग बंद करें।",
+     "ऐप में पिकअप को पूरा चिह्नित करें।"
+    ]
+   },
+   "ml": {
+    "title": "സാധാരണ പാഴ്സൽ പിക്കപ്പ്",
+    "blocks": [
+     "ആപ്പിൽ കാണിക്കുന്ന പിക്കപ്പ് കോഡ് പാഴ്സലിലെ ലേബലുമായി പൊരുത്തപ്പെടുന്നുണ്ടെന്ന് ഉറപ്പാക്കുക.",
+     "പാഴ്സൽ ഉയർത്തുന്നതിന് മുമ്പ് അതിന്റെ ബാർകോഡ് സ്കാൻ ചെയ്യുക.",
+     "പാഴ്സലിന്റെ ഭാരം 15 kg-ൽ കൂടുതലല്ലെന്ന് പരിശോധിക്കുക; 15 kg-ൽ കൂടുതലുള്ള പാഴ്സലുകൾ രണ്ടുപേർ ചേർന്ന് ഉയർത്തണം.",
+     "പാഴ്സൽ ഡെലിവറി ബാഗിൽ നിവർത്തി വെച്ച് ബാഗ് അടയ്ക്കുക.",
+     "ആപ്പിൽ പിക്കപ്പ് പൂർത്തിയായതായി അടയാളപ്പെടുത്തുക."
+    ]
+   },
+   "mr": {
+    "title": "सामान्य पार्सल पिकअप",
+    "blocks": [
+     "ॲपमध्ये दाखवलेला पिकअप कोड पार्सलवरील लेबलशी जुळतो याची खात्री करा.",
+     "पार्सल उचलण्यापूर्वी त्याचा बारकोड स्कॅन करा.",
+     "पार्सलचे वजन 15 kg पेक्षा जास्त नाही हे तपासा; 15 kg पेक्षा जड पार्सल दोन व्यक्तींनी मिळून उचलावे.",
+     "पार्सल डिलिव्हरी बॅगमध्ये सरळ ठेवा आणि बॅग बंद करा.",
+     "ॲपमध्ये पिकअप पूर्ण झाल्याचे नोंदवा."
+    ]
+   },
+   "bn": {
+    "title": "সাধারণ পার্সেল পিকআপ",
+    "blocks": [
+     "অ্যাপে দেখানো পিকআপ কোড পার্সেলের লেবেলের সঙ্গে মিলছে কি না নিশ্চিত করুন।",
+     "পার্সেল তোলার আগে তার বারকোড স্ক্যান করুন।",
+     "পার্সেলের ওজন 15 kg-এর বেশি নয় তা পরীক্ষা করুন; 15 kg-এর বেশি ওজনের পার্সেল দুজন মিলে তুলতে হবে।",
+     "পার্সেলটি ডেলিভারি ব্যাগে সোজা করে রাখুন এবং ব্যাগ বন্ধ করুন।",
+     "অ্যাপে পিকআপ সম্পূর্ণ হিসেবে চিহ্নিত করুন।"
+    ]
+   }
+  },
+  "sop-dl-014.damaged-packaging-at-pickup": {
+   "kn": {
+    "title": "ಪಿಕಪ್ ಸಮಯದಲ್ಲಿ ಹಾನಿಗೊಳಗಾದ ಪ್ಯಾಕೇಜಿಂಗ್",
+    "blocks": [
+     "ಹೊರಗಿನ ಪ್ಯಾಕೇಜಿಂಗ್ ಹರಿದಿದ್ದರೆ, ಒದ್ದೆಯಾಗಿದ್ದರೆ ಅಥವಾ ಜಜ್ಜಿಹೋಗಿದ್ದರೆ, ಪಾರ್ಸೆಲ್ ಅನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಸ್ವೀಕರಿಸಬೇಡಿ.",
+     "ಆ್ಯಪ್‌ನಲ್ಲಿ ಪಿಕಪ್ ಅನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಿ.",
+     "ಹಾನಿಯ ಎರಡು ಫೋಟೋಗಳನ್ನು ತೆಗೆಯಿರಿ: ಒಂದು ಲೇಬಲ್‌ನದು ಮತ್ತು ಇನ್ನೊಂದು ಹಾನಿಯಾದ ಭಾಗದ್ದು.",
+     "ಎಕ್ಸೆಪ್ಶನ್ ಫಾರ್ಮ್‌ನಲ್ಲಿ ಸ್ಥಿತಿಯನ್ನು \"Damaged at pickup\" ಎಂದು ದಾಖಲಿಸಿ.",
+     "ಸೋರುತ್ತಿರುವ ವಸ್ತುಗಳನ್ನು ಮುಟ್ಟಬೇಡಿ; ಕನಿಷ್ಠ 1 m ದೂರದಲ್ಲಿರಿ ಮತ್ತು ಸೂಚನೆಗಳಿಗಾಗಿ ಕಾಯಿರಿ.",
+     "ಪ್ಯಾಕೇಜಿಂಗ್ ಅನ್ನು ನೀವೇ ಸರಿಪಡಿಸಬೇಡಿ ಅಥವಾ ಮತ್ತೆ ಟೇಪ್ ಮಾಡಬೇಡಿ.",
+     "ಕಳುಹಿಸುವವರು ಪಾರ್ಸೆಲ್ ಹಸ್ತಾಂತರಿಸಲು ಒತ್ತಾಯಿಸಿದರೆ ಹಬ್ ಮೇಲ್ವಿಚಾರಕರಿಗೆ ತಿಳಿಸಿ."
+    ]
+   },
+   "ta": {
+    "title": "பிக்அப்பின் போது சேதமடைந்த பேக்கேஜிங்",
+    "blocks": [
+     "வெளிப்புற பேக்கேஜிங் கிழிந்திருந்தால், ஈரமாக இருந்தால் அல்லது நசுங்கியிருந்தால், பார்சலை வழக்கம் போல ஏற்க வேண்டாம்.",
+     "ஆப்பில் பிக்அப்பை இடைநிறுத்தவும்.",
+     "சேதத்தின் இரண்டு புகைப்படங்களை எடுக்கவும்: ஒன்று லேபிளின், மற்றொன்று சேதமடைந்த பகுதியின்.",
+     "எக்ஸெப்ஷன் படிவத்தில் நிலையை \"Damaged at pickup\" எனப் பதிவு செய்யவும்.",
+     "கசியும் பொருட்களைத் தொட வேண்டாம்; குறைந்தது 1 m தூரத்தில் இருந்து அறிவுறுத்தல்களுக்காகக் காத்திருக்கவும்.",
+     "பேக்கேஜிங்கை நீங்களே சரிசெய்யவோ மீண்டும் டேப் ஒட்டவோ வேண்டாம்.",
+     "அனுப்புநர் பார்சலை ஒப்படைக்க வற்புறுத்தினால் ஹப் மேற்பார்வையாளருக்குத் தெரிவிக்கவும்."
+    ]
+   },
+   "te": {
+    "title": "పికప్ సమయంలో దెబ్బతిన్న ప్యాకేజింగ్",
+    "blocks": [
+     "బయటి ప్యాకేజింగ్ చిరిగినా, తడిసినా లేదా నలిగినా, పార్సెల్‌ను సాధారణంగా స్వీకరించవద్దు.",
+     "యాప్‌లో పికప్‌ను తాత్కాలికంగా ఆపండి.",
+     "నష్టానికి సంబంధించి రెండు ఫోటోలు తీయండి: ఒకటి లేబుల్‌ది, మరొకటి దెబ్బతిన్న భాగానిది.",
+     "ఎక్సెప్షన్ ఫారమ్‌లో స్థితిని \"Damaged at pickup\" అని నమోదు చేయండి.",
+     "కారుతున్న వస్తువులను తాకవద్దు; కనీసం 1 m దూరంలో ఉండి సూచనల కోసం వేచి ఉండండి.",
+     "ప్యాకేజింగ్‌ను మీరే రిపేర్ చేయవద్దు లేదా మళ్లీ టేప్ వేయవద్దు.",
+     "పంపినవారు పార్సెల్‌ను అప్పగించాలని పట్టుబడితే హబ్ సూపర్‌వైజర్‌కు తెలియజేయండి."
+    ]
+   },
+   "hi": {
+    "title": "पिकअप के समय क्षतिग्रस्त पैकेजिंग",
+    "blocks": [
+     "यदि बाहरी पैकेजिंग फटी, गीली या पिचकी हुई है, तो पार्सल को सामान्य रूप से स्वीकार न करें।",
+     "ऐप में पिकअप को रोकें।",
+     "क्षति की दो तस्वीरें लें: एक लेबल की और एक क्षतिग्रस्त हिस्से की।",
+     "एक्सेप्शन फ़ॉर्म में स्थिति को \"Damaged at pickup\" के रूप में दर्ज करें।",
+     "रिसते हुए सामान को न छुएँ; कम से कम 1 m दूर रहें और निर्देशों की प्रतीक्षा करें।",
+     "पैकेजिंग की मरम्मत स्वयं न करें और न ही उस पर दोबारा टेप लगाएँ।",
+     "यदि भेजने वाला पार्सल सौंपने पर ज़ोर दे, तो हब सुपरवाइज़र को सूचित करें।"
+    ]
+   },
+   "ml": {
+    "title": "പിക്കപ്പ് സമയത്ത് കേടായ പാക്കേജിംഗ്",
+    "blocks": [
+     "പുറത്തെ പാക്കേജിംഗ് കീറിയതോ നനഞ്ഞതോ ചതഞ്ഞതോ ആണെങ്കിൽ, പാഴ്സൽ സാധാരണ പോലെ സ്വീകരിക്കരുത്.",
+     "ആപ്പിൽ പിക്കപ്പ് താൽക്കാലികമായി നിർത്തുക.",
+     "കേടുപാടിന്റെ രണ്ട് ഫോട്ടോകൾ എടുക്കുക: ഒന്ന് ലേബലിന്റേതും മറ്റൊന്ന് കേടായ ഭാഗത്തിന്റേതും.",
+     "എക്സെപ്ഷൻ ഫോമിൽ അവസ്ഥ \"Damaged at pickup\" എന്ന് രേഖപ്പെടുത്തുക.",
+     "ചോരുന്ന വസ്തുക്കളിൽ തൊടരുത്; കുറഞ്ഞത് 1 m അകലം പാലിച്ച് നിർദ്ദേശങ്ങൾക്കായി കാത്തിരിക്കുക.",
+     "പാക്കേജിംഗ് സ്വയം നന്നാക്കുകയോ വീണ്ടും ടേപ്പ് ഒട്ടിക്കുകയോ ചെയ്യരുത്.",
+     "അയച്ചയാൾ പാഴ്സൽ കൈമാറാൻ നിർബന്ധിച്ചാൽ ഹബ് സൂപ്പർവൈസറെ അറിയിക്കുക."
+    ]
+   },
+   "mr": {
+    "title": "पिकअपच्या वेळी खराब झालेले पॅकेजिंग",
+    "blocks": [
+     "बाहेरील पॅकेजिंग फाटलेले, ओले किंवा चेपलेले असल्यास, पार्सल सामान्यपणे स्वीकारू नका.",
+     "ॲपमध्ये पिकअप थांबवा.",
+     "नुकसानीचे दोन फोटो घ्या: एक लेबलचा आणि एक खराब झालेल्या भागाचा.",
+     "एक्सेप्शन फॉर्ममध्ये स्थिती \"Damaged at pickup\" म्हणून नोंदवा.",
+     "गळणाऱ्या वस्तूंना स्पर्श करू नका; किमान 1 m अंतर ठेवा आणि सूचनांची वाट पाहा.",
+     "पॅकेजिंग स्वतः दुरुस्त करू नका किंवा पुन्हा टेप लावू नका.",
+     "पाठवणाऱ्याने पार्सल देण्याचा आग्रह धरल्यास हब सुपरवायझरला कळवा."
+    ]
+   },
+   "bn": {
+    "title": "পিকআপের সময় ক্ষতিগ্রস্ত প্যাকেজিং",
+    "blocks": [
+     "বাইরের প্যাকেজিং ছেঁড়া, ভেজা বা দুমড়ানো হলে পার্সেলটি স্বাভাবিকভাবে গ্রহণ করবেন না।",
+     "অ্যাপে পিকআপ সাময়িকভাবে বন্ধ রাখুন।",
+     "ক্ষতির দুটি ছবি তুলুন: একটি লেবেলের এবং একটি ক্ষতিগ্রস্ত অংশের।",
+     "এক্সেপশন ফর্মে অবস্থা \"Damaged at pickup\" হিসেবে লিখুন।",
+     "চুইয়ে পড়া জিনিস স্পর্শ করবেন না; অন্তত 1 m দূরে থাকুন এবং নির্দেশের জন্য অপেক্ষা করুন।",
+     "প্যাকেজিং নিজে মেরামত করবেন না বা আবার টেপ লাগাবেন না।",
+     "প্রেরক পার্সেল হস্তান্তরের জন্য জোর করলে হাব সুপারভাইজারকে জানান।"
+    ]
+   }
+  },
+  "sop-mt-007.daily-inspection-of-conveyor-cv-1000": {
+   "kn": {
+    "title": "ಕನ್ವೇಯರ್ CV-1000 ನ ದೈನಂದಿನ ತಪಾಸಣೆ",
+    "blocks": [
+     "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು, ಕನ್ವೇಯರ್ ನಿಂತಿದೆ ಮತ್ತು ಐಸೊಲೇಟರ್ OFF ಸ್ಥಾನದಲ್ಲಿ ಲಾಕ್ ಆಗಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+     "ಐಸೊಲೇಟರ್ ON ಆಗಿರುವಾಗ ಎಂದಿಗೂ ಬೆಲ್ಟ್ ಪ್ರದೇಶದೊಳಗೆ ಕೈ ಹಾಕಬೇಡಿ.",
+     "ತುರ್ತು ನಿಲುಗಡೆ ಬಟನ್ EST-1 ಅನ್ನು ಒತ್ತಿ ಬಿಡುವ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ.",
+     "ಬೆಲ್ಟ್‌ನಲ್ಲಿ 20 mm ಗಿಂತ ಉದ್ದದ ಕಡಿತಗಳಿವೆಯೇ ಎಂದು ತಪಾಸಣೆ ಮಾಡಿ.",
+     "ಬೆಲ್ಟ್ ಬಿಗಿತವನ್ನು ಪರಿಶೀಲಿಸಿ: ಮಧ್ಯಭಾಗದಲ್ಲಿ ಬಾಗುವಿಕೆ 10 mm ಮತ್ತು 15 mm ನಡುವೆ ಇರಬೇಕು.",
+     "ಗಾರ್ಡ್ G-2 ಅಳವಡಿಸಲಾಗಿದೆ ಮತ್ತು ಎಲ್ಲಾ ನಾಲ್ಕು ಬೋಲ್ಟ್‌ಗಳು ಬಿಗಿಯಾಗಿವೆ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+     "ರೀಡಿಂಗ್‌ಗಳನ್ನು ತಪಾಸಣಾ ಲಾಗ್‌ನಲ್ಲಿ ದಾಖಲಿಸಿ.",
+     "ಯಾವುದೇ ಪರಿಶೀಲನೆ ವಿಫಲವಾದರೆ ಕನ್ವೇಯರ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಬೇಡಿ.",
+     "ಬೆಲ್ಟ್ ಕಡಿತ 20 mm ಗಿಂತ ಉದ್ದವಿದ್ದರೆ ಶಿಫ್ಟ್ ಎಂಜಿನಿಯರ್‌ಗೆ ತಿಳಿಸಿ."
+    ]
+   },
+   "ta": {
+    "title": "கன்வேயர் CV-1000 தினசரி ஆய்வு",
+    "blocks": [
+     "தொடங்குவதற்கு முன், கன்வேயர் நிறுத்தப்பட்டுள்ளதையும் ஐசோலேட்டர் OFF நிலையில் பூட்டப்பட்டுள்ளதையும் உறுதிசெய்யவும்.",
+     "ஐசோலேட்டர் ON ஆக இருக்கும்போது பெல்ட் பகுதிக்குள் ஒருபோதும் கையை நீட்ட வேண்டாம்.",
+     "அவசர நிறுத்த பொத்தான் EST-1 ஐ அழுத்தி விடுவித்துச் சரிபார்க்கவும்.",
+     "பெல்ட்டில் 20 mm-க்கும் நீளமான வெட்டுகள் உள்ளதா என ஆய்வு செய்யவும்.",
+     "பெல்ட் இறுக்கத்தைச் சரிபார்க்கவும்: நடுப்பகுதியில் வளைவு 10 mm முதல் 15 mm வரை இருக்க வேண்டும்.",
+     "கார்டு G-2 பொருத்தப்பட்டுள்ளதையும் நான்கு போல்ட்களும் இறுக்கமாக உள்ளதையும் சரிபார்க்கவும்.",
+     "அளவீடுகளை ஆய்வுப் பதிவேட்டில் பதிவு செய்யவும்.",
+     "ஏதேனும் சோதனை தோல்வியுற்றால் கன்வேயரை மீண்டும் இயக்க வேண்டாம்.",
+     "பெல்ட் வெட்டு 20 mm-க்கும் நீளமாக இருந்தால் ஷிப்ட் பொறியாளரிடம் தெரிவிக்கவும்."
+    ]
+   },
+   "te": {
+    "title": "కన్వేయర్ CV-1000 రోజువారీ తనిఖీ",
+    "blocks": [
+     "ప్రారంభించే ముందు, కన్వేయర్ ఆగి ఉందని మరియు ఐసోలేటర్ OFF స్థానంలో లాక్ చేయబడిందని నిర్ధారించుకోండి.",
+     "ఐసోలేటర్ ON లో ఉన్నప్పుడు బెల్ట్ ప్రాంతంలోకి ఎప్పుడూ చేయి పెట్టవద్దు.",
+     "అత్యవసర స్టాప్ బటన్ EST-1 ను నొక్కి వదిలి తనిఖీ చేయండి.",
+     "బెల్ట్‌పై 20 mm కంటే పొడవైన కోతలు ఉన్నాయేమో పరిశీలించండి.",
+     "బెల్ట్ బిగువును తనిఖీ చేయండి: మధ్యలో వంపు 10 mm మరియు 15 mm మధ్య ఉండాలి.",
+     "గార్డ్ G-2 అమర్చబడి ఉందని మరియు నాలుగు బోల్ట్‌లు బిగుతుగా ఉన్నాయని తనిఖీ చేయండి.",
+     "రీడింగ్‌లను తనిఖీ లాగ్‌లో నమోదు చేయండి.",
+     "ఏదైనా తనిఖీ విఫలమైతే కన్వేయర్‌ను మళ్లీ ప్రారంభించవద్దు.",
+     "బెల్ట్ కోత 20 mm కంటే పొడవుగా ఉంటే షిఫ్ట్ ఇంజనీర్‌కు తెలియజేయండి."
+    ]
+   },
+   "hi": {
+    "title": "कन्वेयर CV-1000 का दैनिक निरीक्षण",
+    "blocks": [
+     "शुरू करने से पहले पुष्टि करें कि कन्वेयर बंद है और आइसोलेटर OFF स्थिति में लॉक है।",
+     "आइसोलेटर ON होने पर कभी भी बेल्ट क्षेत्र में हाथ न डालें।",
+     "आपातकालीन स्टॉप बटन EST-1 को दबाकर और छोड़कर जाँचें।",
+     "बेल्ट में 20 mm से लंबे कट की जाँच करें।",
+     "बेल्ट का तनाव जाँचें: बीच में झुकाव 10 mm और 15 mm के बीच होना चाहिए।",
+     "जाँचें कि गार्ड G-2 लगा है और चारों बोल्ट कसे हुए हैं।",
+     "रीडिंग को निरीक्षण लॉग में दर्ज करें।",
+     "यदि कोई भी जाँच विफल हो, तो कन्वेयर को दोबारा चालू न करें।",
+     "यदि बेल्ट का कट 20 mm से लंबा है, तो शिफ्ट इंजीनियर को सूचित करें।"
+    ]
+   },
+   "ml": {
+    "title": "കൺവെയർ CV-1000 ദൈനംദിന പരിശോധന",
+    "blocks": [
+     "ആരംഭിക്കുന്നതിന് മുമ്പ്, കൺവെയർ നിർത്തിയിട്ടുണ്ടെന്നും ഐസൊലേറ്റർ OFF സ്ഥാനത്ത് ലോക്ക് ചെയ്തിട്ടുണ്ടെന്നും ഉറപ്പാക്കുക.",
+     "ഐസൊലേറ്റർ ON ആയിരിക്കുമ്പോൾ ഒരിക്കലും ബെൽറ്റ് ഭാഗത്തേക്ക് കൈ കടത്തരുത്.",
+     "എമർജൻസി സ്റ്റോപ്പ് ബട്ടൺ EST-1 അമർത്തി വിട്ട് പരിശോധിക്കുക.",
+     "ബെൽറ്റിൽ 20 mm-ൽ കൂടുതൽ നീളമുള്ള മുറിവുകൾ ഉണ്ടോ എന്ന് പരിശോധിക്കുക.",
+     "ബെൽറ്റിന്റെ മുറുക്കം പരിശോധിക്കുക: മധ്യഭാഗത്ത് വളവ് 10 mm-നും 15 mm-നും ഇടയിലായിരിക്കണം.",
+     "ഗാർഡ് G-2 ഘടിപ്പിച്ചിട്ടുണ്ടെന്നും നാല് ബോൾട്ടുകളും മുറുകിയിട്ടുണ്ടെന്നും പരിശോധിക്കുക.",
+     "റീഡിംഗുകൾ പരിശോധനാ ലോഗിൽ രേഖപ്പെടുത്തുക.",
+     "ഏതെങ്കിലും പരിശോധന പരാജയപ്പെട്ടാൽ കൺവെയർ വീണ്ടും പ്രവർത്തിപ്പിക്കരുത്.",
+     "ബെൽറ്റിലെ മുറിവ് 20 mm-ൽ കൂടുതൽ നീളമുള്ളതാണെങ്കിൽ ഷിഫ്റ്റ് എഞ്ചിനീയറെ അറിയിക്കുക."
+    ]
+   },
+   "mr": {
+    "title": "कन्व्हेयर CV-1000 ची दैनंदिन तपासणी",
+    "blocks": [
+     "सुरू करण्यापूर्वी, कन्व्हेयर थांबलेला आहे आणि आयसोलेटर OFF स्थितीत लॉक आहे याची खात्री करा.",
+     "आयसोलेटर ON असताना कधीही बेल्टच्या भागात हात घालू नका.",
+     "आपत्कालीन स्टॉप बटण EST-1 दाबून आणि सोडून तपासा.",
+     "बेल्टवर 20 mm पेक्षा लांब कट आहेत का ते तपासा.",
+     "बेल्टचा ताण तपासा: मध्यभागी झुकाव 10 mm ते 15 mm दरम्यान असावा.",
+     "गार्ड G-2 बसवलेला आहे आणि चारही बोल्ट घट्ट आहेत हे तपासा.",
+     "रीडिंग तपासणी लॉगमध्ये नोंदवा.",
+     "कोणतीही तपासणी अयशस्वी झाल्यास कन्व्हेयर पुन्हा सुरू करू नका.",
+     "बेल्टचा कट 20 mm पेक्षा लांब असल्यास शिफ्ट इंजिनिअरला कळवा."
+    ]
+   },
+   "bn": {
+    "title": "কনভেয়ার CV-1000-এর দৈনিক পরিদর্শন",
+    "blocks": [
+     "শুরু করার আগে নিশ্চিত করুন যে কনভেয়ার বন্ধ আছে এবং আইসোলেটর OFF অবস্থানে লক করা আছে।",
+     "আইসোলেটর ON থাকা অবস্থায় কখনও বেল্টের এলাকায় হাত ঢোকাবেন না।",
+     "জরুরি স্টপ বোতাম EST-1 চেপে ও ছেড়ে দিয়ে পরীক্ষা করুন।",
+     "বেল্টে 20 mm-এর চেয়ে লম্বা কাটা আছে কি না পরিদর্শন করুন।",
+     "বেল্টের টান পরীক্ষা করুন: মাঝখানে ঝুল 10 mm থেকে 15 mm-এর মধ্যে থাকতে হবে।",
+     "গার্ড G-2 লাগানো আছে এবং চারটি বোল্টই শক্ত করে আঁটা আছে কি না পরীক্ষা করুন।",
+     "রিডিংগুলি পরিদর্শন লগে লিখুন।",
+     "কোনো পরীক্ষা ব্যর্থ হলে কনভেয়ার আবার চালু করবেন না।",
+     "বেল্টের কাটা 20 mm-এর চেয়ে লম্বা হলে শিফট ইঞ্জিনিয়ারকে জানান।"
+    ]
+   }
+  }
+ },
+ "client_translations": {
+  "sop-mt-012.lockout-and-tagout-before-maintenance": {
+   "ta": {
+    "title": "பராமரிப்புக்கு முன் லாக்அவுட் மற்றும் டேக்அவுட்",
+    "blocks": [
+     "தொடங்குவதற்கு முன், பராமரிப்பு தொடங்குவதாக இயந்திர இயக்குநரிடம் தெரிவிக்கவும்.",
+     "முதன்மை ஐசோலேட்டரை OFF நிலைக்குத் திருப்பி, உங்கள் தனிப்பட்ட பூட்டு LK-7-ஐப் பொருத்தவும்.",
+     "உங்கள் பெயர் மற்றும் தேதியுடன் சிவப்பு DANGER குறிச்சீட்டை இணைக்கவும்.",
+     "இயந்திரம் நகரவில்லை என்பதை உறுதிசெய்ய ஸ்டார்ட் பொத்தானை அழுத்தவும்.",
+     "ஃப்ளைவீல் முழுமையாக நிற்க 5 min காத்திருக்கவும்.",
+     "மற்றொருவரின் பூட்டையோ குறிச்சீட்டையோ ஒருபோதும் அகற்ற வேண்டாம்.",
+     "ஸ்டார்ட் பொத்தானை அழுத்தும்போது இயந்திரம் நகர்ந்தால் வேலையைத் தொடங்க வேண்டாம்.",
+     "ஐசோலேட்டர் பூட்டப்படாவிட்டால் ஷிஃப்ட் பொறியாளரிடம் தெரிவிக்கவும்."
+    ]
+   },
+   "kn": {
+    "title": "ನಿರ್ವಹಣೆಗೆ ಮೊದಲು ಲಾಕ್‌ಔಟ್ ಮತ್ತು ಟ್ಯಾಗ್‌ಔಟ್",
+    "blocks": [
+     "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು, ನಿರ್ವಹಣೆ ಆರಂಭವಾಗುತ್ತಿದೆ ಎಂದು ಯಂತ್ರ ನಿರ್ವಾಹಕರಿಗೆ ತಿಳಿಸಿ.",
+     "ಮುಖ್ಯ ಐಸೊಲೇಟರ್ ಅನ್ನು OFF ಸ್ಥಿತಿಗೆ ತಿರುಗಿಸಿ ಮತ್ತು ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಬೀಗ LK-7 ಅನ್ನು ಹಾಕಿ.",
+     "ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ದಿನಾಂಕದೊಂದಿಗೆ ಕೆಂಪು DANGER ಟ್ಯಾಗ್ ಅನ್ನು ಲಗತ್ತಿಸಿ.",
+     "ಯಂತ್ರ ಚಲಿಸುವುದಿಲ್ಲ ಎಂದು ಖಚಿತಪಡಿಸಲು ಸ್ಟಾರ್ಟ್ ಬಟನ್ ಒತ್ತಿರಿ.",
+     "ಫ್ಲೈವೀಲ್ ಸಂಪೂರ್ಣವಾಗಿ ನಿಲ್ಲಲು 5 min ಕಾಯಿರಿ.",
+     "ಬೇರೊಬ್ಬರ ಬೀಗ ಅಥವಾ ಟ್ಯಾಗ್ ಅನ್ನು ಎಂದಿಗೂ ತೆಗೆಯಬೇಡಿ.",
+     "ಸ್ಟಾರ್ಟ್ ಬಟನ್ ಒತ್ತಿದಾಗ ಯಂತ್ರ ಚಲಿಸಿದರೆ ಕೆಲಸ ಆರಂಭಿಸಬೇಡಿ.",
+     "ಐಸೊಲೇಟರ್ ಲಾಕ್ ಆಗದಿದ್ದರೆ ಶಿಫ್ಟ್ ಎಂಜಿನಿಯರ್‌ಗೆ ತಿಳಿಸಿ."
+    ]
+   }
+  },
+  "sop-mt-012.forklift-pre-use-check": {
+   "ta": {
+    "title": "ஃபோர்க்லிஃப்ட் பயன்பாட்டுக்கு முன் சோதனை",
+    "blocks": [
+     "ஃபோர்க்லிஃப்டைச் சுற்றி நடந்து, டயர்கள் மற்றும் ஃபோர்க்குகளில் வெட்டு, விரிசல் அல்லது வளைவு உள்ளதா எனச் சரிபார்க்கவும்.",
+     "ஹாரன், விளக்குகள் மற்றும் ரிவர்சிங் அலாரத்தைச் சோதிக்கவும்.",
+     "சர்வீஸ் பிரேக் மற்றும் பார்க்கிங் பிரேக்கைச் சோதிக்கவும்.",
+     "ஹவர் மீட்டர் அளவீட்டைச் சரிபார்ப்புப் படிவம் FL-CHK-இல் பதிவு செய்யவும்.",
+     "எந்தச் சோதனையிலாவது தோல்வியடைந்த ஃபோர்க்லிஃப்டைப் பயன்படுத்த வேண்டாம்; அதை நிறுத்தி சாவியை எடுத்துவிடவும்.",
+     "பிரேக்குகள் அல்லது ஸ்டீயரிங் செயல்படாவிட்டால் ஷிஃப்ட் பொறியாளரிடம் தெரிவிக்கவும்."
+    ]
+   },
+   "hi": {
+    "title": "फोर्कलिफ्ट उपयोग से पहले जाँच",
+    "blocks": [
+     "फोर्कलिफ्ट के चारों ओर घूमकर टायरों और फोर्क में कट, दरार या मोड़ की जाँच करें।",
+     "हॉर्न, लाइटें और रिवर्सिंग अलार्म जाँचें।",
+     "सर्विस ब्रेक और पार्किंग ब्रेक जाँचें।",
+     "आवर मीटर की रीडिंग चेकलिस्ट फ़ॉर्म FL-CHK में दर्ज करें।",
+     "किसी भी जाँच में विफल फोर्कलिफ्ट का उपयोग न करें; उसे पार्क करें और चाबी निकाल लें।",
+     "ब्रेक या स्टीयरिंग काम न करें तो शिफ्ट इंजीनियर को सूचित करें।"
+    ]
+   }
+  },
+  "sop-br-003.opening-the-cash-counter": {
+   "kn": {
+    "title": "ನಗದು ಕೌಂಟರ್ ತೆರೆಯುವುದು",
+    "blocks": [
+     "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು, ಎರಡನೇ ಕೀ ಹೊಂದಿರುವವರು ಹಾಜರಿದ್ದಾರೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+     "ಎರಡನೇ ಕೀ ಹೊಂದಿರುವವರೊಂದಿಗೆ ಸ್ಟ್ರಾಂಗ್ ರೂಮ್‌ನಿಂದ ನಗದು ಪೆಟ್ಟಿಗೆಯನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ.",
+     "ಎರಡನೇ ಕೀ ಹೊಂದಿರುವವರ ಎದುರಿನಲ್ಲಿ ಆರಂಭಿಕ ನಗದನ್ನು ಎಣಿಸಿ.",
+     "ಆರಂಭಿಕ ಬಾಕಿಯನ್ನು ಕೌಂಟರ್ ರಿಜಿಸ್ಟರ್ CR-1 ನಲ್ಲಿ ನಮೂದಿಸಿ ಮತ್ತು ಎರಡನೇ ಕೀ ಹೊಂದಿರುವವರಿಂದ ಪ್ರತಿಸಹಿ ಪಡೆಯಿರಿ.",
+     "ಎಣಿಕೆ ಹಿಂದಿನ ದಿನದ ಮುಕ್ತಾಯ ಬಾಕಿಗಿಂತ ಭಿನ್ನವಾಗಿದ್ದರೆ ಕೌಂಟರ್ ತೆರೆಯಬೇಡಿ.",
+     "ಎಣಿಕೆಯಲ್ಲಿ ಯಾವುದೇ ಮೊತ್ತದ ವ್ಯತ್ಯಾಸವಿದ್ದರೆ ಶಾಖಾ ವ್ಯವಸ್ಥಾಪಕರಿಗೆ ತಿಳಿಸಿ."
+    ]
+   },
+   "hi": {
+    "title": "नकद काउंटर खोलना",
+    "blocks": [
+     "शुरू करने से पहले, पुष्टि करें कि दूसरा चाबीधारक मौजूद है।",
+     "दूसरे चाबीधारक के साथ स्ट्रांग रूम से कैश बॉक्स लें।",
+     "दूसरे चाबीधारक के सामने शुरुआती नकदी गिनें।",
+     "शुरुआती शेष राशि काउंटर रजिस्टर CR-1 में दर्ज करें और दूसरे चाबीधारक से प्रतिहस्ताक्षर करवाएँ।",
+     "यदि गिनती पिछले दिन की अंतिम शेष राशि से अलग है, तो काउंटर न खोलें।",
+     "गिनती में किसी भी राशि का अंतर हो तो शाखा प्रबंधक को सूचित करें।"
+    ]
+   }
+  },
+  "sop-br-003.customer-identity-check-before-account-opening": {
+   "kn": {
+    "title": "ಖಾತೆ ತೆರೆಯುವ ಮೊದಲು ಗ್ರಾಹಕರ ಗುರುತಿನ ಪರಿಶೀಲನೆ",
+    "blocks": [
+     "ಗ್ರಾಹಕರಿಂದ ಒಂದು ಫೋಟೋ ಗುರುತಿನ ದಾಖಲೆ ಮತ್ತು ಒಂದು ವಿಳಾಸ ದಾಖಲೆಯನ್ನು ಕೇಳಿ.",
+     "ಫೋಟೋ ಗ್ರಾಹಕರಿಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆಯೇ ಮತ್ತು ಹೆಸರು ಅರ್ಜಿ ನಮೂನೆ AO-2 ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+     "ಎರಡೂ ದಾಖಲೆಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅರ್ಜಿಗೆ ಲಗತ್ತಿಸಿ.",
+     "ಮೂಲ ದಾಖಲೆಯನ್ನು ನೋಡದೆ ಫೋಟೋಕಾಪಿಯನ್ನು ಸ್ವೀಕರಿಸಬೇಡಿ.",
+     "ದಾಖಲೆಗಳು ಹೊಂದಿಕೆಯಾಗದಿದ್ದರೆ ಶಾಖಾ ವ್ಯವಸ್ಥಾಪಕರಿಗೆ ತಿಳಿಸಿ."
+    ]
+   },
+   "hi": {
+    "title": "खाता खोलने से पहले ग्राहक की पहचान जाँच",
+    "blocks": [
+     "ग्राहक से एक फ़ोटो पहचान दस्तावेज़ और एक पते का दस्तावेज़ माँगें।",
+     "जाँचें कि फ़ोटो ग्राहक से मेल खाती है और नाम आवेदन फ़ॉर्म AO-2 से मेल खाता है।",
+     "दोनों दस्तावेज़ स्कैन करें और आवेदन के साथ संलग्न करें।",
+     "मूल दस्तावेज़ देखे बिना फ़ोटोकॉपी स्वीकार न करें।",
+     "दस्तावेज़ मेल न खाएँ तो शाखा प्रबंधक को सूचित करें।"
+    ]
+   }
+  },
+  "sop-br-003.suspicious-cash-deposit": {
+   "kn": {
+    "title": "ಅನುಮಾನಾಸ್ಪದ ನಗದು ಠೇವಣಿ",
+    "blocks": [
+     "ಗ್ರಾಹಕರು 50000 ರೂಪಾಯಿಗಿಂತ ಹೆಚ್ಚು ನಗದು ಠೇವಣಿ ಇಟ್ಟು ಅದರ ಮೂಲವನ್ನು ತಿಳಿಸದಿದ್ದರೆ, ಠೇವಣಿಯನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಪೂರ್ಣಗೊಳಿಸಿ.",
+     "ಠೇವಣಿಯನ್ನು ಸಾಮಾನ್ಯ ರೀತಿಯಲ್ಲಿ ಪೂರ್ಣಗೊಳಿಸಿ.",
+     "ವಿವರಗಳನ್ನು 1 h ಒಳಗೆ ಆಂತರಿಕ ಎಚ್ಚರಿಕೆ ನಮೂನೆ STR-INT ನಲ್ಲಿ ದಾಖಲಿಸಿ.",
+     "ಶಾಖಾ ವ್ಯವಸ್ಥಾಪಕರಿಗೆ ವೈಯಕ್ತಿಕವಾಗಿ ತಿಳಿಸಿ.",
+     "ಎಚ್ಚರಿಕೆ ಎತ್ತಲಾಗಿದೆ ಎಂದು ಗ್ರಾಹಕರಿಗೆ ತಿಳಿಸಬೇಡಿ."
+    ]
+   }
+  },
+  "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor": {
+   "hi": {
+    "title": "दुकान के फ़र्श पर गिरी चीज़ साफ़ करना",
+    "blocks": [
+     "गिरी हुई चीज़ के पास रहें और किसी सहकर्मी से स्पिल किट लाने को कहें।",
+     "पीला वेट-फ़्लोर साइन गिरी हुई जगह से कम से कम 2 m पहले रखें।",
+     "अवशोषक पैड से गिरी हुई चीज़ पोंछें और साफ़ पोछे से फ़र्श सुखाएँ।",
+     "साइन तभी हटाएँ जब फ़र्श पूरी तरह सूख जाए।",
+     "गिरी हुई चीज़ को थोड़ी देर के लिए भी बिना निगरानी के न छोड़ें।",
+     "गिरे हुए रसायनों को नंगे हाथों से न छुएँ; स्पिल किट के दस्ताने पहनें।"
+    ]
+   },
+   "mr": {
+    "title": "दुकानाच्या जमिनीवर सांडलेले साफ करणे",
+    "blocks": [
+     "सांडलेल्या जागेजवळ थांबा आणि सहकाऱ्याला स्पिल किट आणायला सांगा.",
+     "पिवळा वेट-फ्लोअर फलक सांडलेल्या जागेच्या किमान 2 m आधी ठेवा.",
+     "शोषक पॅडने सांडलेले पुसा आणि स्वच्छ मॉपने जमीन कोरडी करा.",
+     "जमीन पूर्णपणे कोरडी झाल्यावरच फलक काढा.",
+     "सांडलेली जागा थोड्या वेळासाठीही लक्ष न देता सोडू नका.",
+     "सांडलेल्या रसायनांना उघड्या हातांनी स्पर्श करू नका; स्पिल किटमधील हातमोजे घाला."
+    ]
+   }
+  },
+  "sop-rt-005.daily-fire-exit-and-extinguisher-check": {
+   "hi": {
+    "title": "रोज़ाना फ़ायर एग्ज़िट और अग्निशामक जाँच",
+    "blocks": [
+     "हर फ़ायर एग्ज़िट तक जाएँ और दरवाज़ा धकेलकर जाँचें कि वह आसानी से खुलता है।",
+     "जाँचें कि हर अग्निशामक के गेज की सुई हरे क्षेत्र में है।",
+     "जाँचें कि हर अग्निशामक की सेफ़्टी पिन और सील अपनी जगह पर हैं।",
+     "फ़ायर चेक लॉग FC-1 में जाँच के समय के साथ हस्ताक्षर करें।",
+     "किसी भी समय फ़ायर एग्ज़िट को बंद या अवरुद्ध न करें।",
+     "कोई एग्ज़िट अवरुद्ध हो या गेज लाल क्षेत्र में हो तो स्टोर मैनेजर को सूचित करें।"
+    ]
+   },
+   "mr": {
+    "title": "दैनंदिन फायर एक्झिट आणि अग्निशामक तपासणी",
+    "blocks": [
+     "प्रत्येक फायर एक्झिटपर्यंत जा आणि दार ढकलून ते सहज उघडते का ते तपासा.",
+     "प्रत्येक अग्निशामकाच्या गेजची सुई हिरव्या भागात आहे का ते तपासा.",
+     "प्रत्येक अग्निशामकाची सेफ्टी पिन आणि सील जागेवर आहेत का ते तपासा.",
+     "फायर चेक लॉग FC-1 मध्ये तपासणीच्या वेळेसह सही करा.",
+     "कोणत्याही वेळी फायर एक्झिट कुलूपबंद किंवा अडवू नका.",
+     "एखादा एक्झिट अडवलेला असेल किंवा गेज लाल भागात असेल तर स्टोअर मॅनेजरला कळवा."
+    ]
+   }
+  }
+ },
+ "pending": [
+  {
+   "key": "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor",
+   "language": "bn",
+   "translation": {
+    "title": "দোকানের মেঝেতে পড়ে যাওয়া জিনিস পরিষ্কার করা",
+    "blocks": [
+     "পড়ে যাওয়া জিনিসের পাশে থাকুন এবং একজন সহকর্মীকে স্পিল কিট আনতে বলুন।",
+     "হলুদ ওয়েট-ফ্লোর চিহ্নটি পড়ে যাওয়া জায়গা থেকে অন্তত 2 m আগে রাখুন।",
+     "শোষক প্যাড দিয়ে মুছে ফেলুন এবং পরিষ্কার মপ দিয়ে মেঝে শুকিয়ে নিন।",
+     "মেঝে পুরোপুরি শুকিয়ে গেলে তবেই চিহ্নটি সরান।",
+     "অল্প সময়ের জন্যও পড়ে যাওয়া জিনিস নজরের বাইরে রেখে যাবেন না।",
+     "খালি হাতে পড়ে যাওয়া রাসায়নিক স্পর্শ করবেন না; স্পিল কিটের দস্তানা পরুন।"
+    ]
+   }
+  }
+ ],
+ "annotation_labels": {
+  "en": [
+   "Emergency stop EST-1",
+   "Guard G-2",
+   "Belt (inspect for cuts longer than 20 mm)"
+  ],
+  "kn": [
+   "ತುರ್ತು ನಿಲುಗಡೆ EST-1",
+   "ಗಾರ್ಡ್ G-2",
+   "ಬೆಲ್ಟ್ (20 mm ಗಿಂತ ಉದ್ದದ ಕಡಿತಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ)"
+  ],
+  "ta": [
+   "அவசர நிறுத்தம் EST-1",
+   "கார்டு G-2",
+   "பெல்ட் (20 mm-க்கும் நீளமான வெட்டுகளைச் சரிபார்க்கவும்)"
+  ],
+  "te": [
+   "అత్యవసర స్టాప్ EST-1",
+   "గార్డ్ G-2",
+   "బెల్ట్ (20 mm కంటే పొడవైన కోతల కోసం తనిఖీ చేయండి)"
+  ],
+  "hi": [
+   "आपातकालीन स्टॉप EST-1",
+   "गार्ड G-2",
+   "बेल्ट (20 mm से लंबे कट की जाँच करें)"
+  ],
+  "ml": [
+   "എമർജൻസി സ്റ്റോപ്പ് EST-1",
+   "ഗാർഡ് G-2",
+   "ബെൽറ്റ് (20 mm-ൽ കൂടുതൽ നീളമുള്ള മുറിവുകൾ പരിശോധിക്കുക)"
+  ],
+  "mr": [
+   "आपत्कालीन स्टॉप EST-1",
+   "गार्ड G-2",
+   "बेल्ट (20 mm पेक्षा लांब कट तपासा)"
+  ],
+  "bn": [
+   "জরুরি স্টপ EST-1",
+   "গার্ড G-2",
+   "বেল্ট (20 mm-এর চেয়ে লম্বা কাটা পরীক্ষা করুন)"
+  ]
+ },
+ "scenarios": {
+  "damaged-package-pickup": {
+   "situation": "At pickup, the parcel's outer packaging is visibly torn.",
+   "rules": [
+    {
+     "id": "R1",
+     "description": "Do not accept a damaged parcel as normal"
+    },
+    {
+     "id": "R2",
+     "description": "Record the condition before continuing"
+    },
+    {
+     "id": "R3",
+     "description": "Do not repair the packaging yourself"
+    }
+   ],
+   "guided": {
+    "prompt": "You arrive for a pickup and the outer packaging is visibly torn. What do you do?",
+    "hints": [
+     "Open the 'Damaged packaging at pickup' procedure.",
+     "Think about who is responsible if the damage is only found at handover."
+    ],
+    "choices": [
+     {
+      "id": "A",
+      "label": "Accept it and continue the trip",
+      "consequence": "The damage is only discovered at handover; responsibility is unclear.",
+      "feedback": "A damaged parcel must not be accepted as normal, and its condition must be recorded at pickup.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "B",
+      "label": "Pause, record the condition and open the approved exception procedure",
+      "consequence": "The condition is documented at pickup and the hub can decide what happens next.",
+      "feedback": "Correct: this follows the approved exception procedure.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "C",
+      "label": "Improvise a fix with tape and continue",
+      "consequence": "The original damage is hidden; the evidence is lost.",
+      "feedback": "Never repair or re-tape the packaging yourself; record it instead.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "independent": {
+    "prompt": "At a pickup the box is crushed on one corner and the sender is in a hurry. What do you do?",
+    "hints": [],
+    "choices": [
+     {
+      "id": "W",
+      "label": "Refuse and leave without recording anything",
+      "consequence": "Nobody knows why the pickup failed.",
+      "feedback": "Refusing is not enough: the condition must be recorded.",
+      "rule_results": {
+       "R1": true,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "X",
+      "label": "Tape the corner so it looks neat, then scan it",
+      "consequence": "The damage is concealed and responsibility shifts to you.",
+      "feedback": "Do not repair the packaging, and do not accept it as normal.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": false
+      }
+     },
+     {
+      "id": "Y",
+      "label": "Accept it because the sender is waiting",
+      "consequence": "The damage is only discovered at handover.",
+      "feedback": "Time pressure does not change the procedure.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "Z",
+      "label": "Pause the pickup, photograph the damage and record it in the exception form",
+      "consequence": "The exception is documented and escalated correctly.",
+      "feedback": "Correct: this meets every rule.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     }
+    ]
+   },
+   "translations": {
+    "kn": {
+     "situation": "ಪಿಕಪ್ ಸಮಯದಲ್ಲಿ ಪಾರ್ಸೆಲ್‌ನ ಹೊರಗಿನ ಪ್ಯಾಕೇಜಿಂಗ್ ಸ್ಪಷ್ಟವಾಗಿ ಹರಿದಿದೆ.",
+     "rules": {
+      "R1": "ಹಾನಿಗೊಳಗಾದ ಪಾರ್ಸೆಲ್ ಅನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಸ್ವೀಕರಿಸಬೇಡಿ",
+      "R2": "ಮುಂದುವರಿಯುವ ಮೊದಲು ಸ್ಥಿತಿಯನ್ನು ದಾಖಲಿಸಿ",
+      "R3": "ಪ್ಯಾಕೇಜಿಂಗ್ ಅನ್ನು ನೀವೇ ಸರಿಪಡಿಸಬೇಡಿ"
+     },
+     "guided": {
+      "prompt": "ನೀವು ಪಿಕಪ್‌ಗೆ ಬಂದಾಗ ಹೊರಗಿನ ಪ್ಯಾಕೇಜಿಂಗ್ ಸ್ಪಷ್ಟವಾಗಿ ಹರಿದಿದೆ. ನೀವು ಏನು ಮಾಡುತ್ತೀರಿ?",
+      "hints": [
+       "'ಪಿಕಪ್ ಸಮಯದಲ್ಲಿ ಹಾನಿಗೊಳಗಾದ ಪ್ಯಾಕೇಜಿಂಗ್' ಕಾರ್ಯವಿಧಾನವನ್ನು ತೆರೆಯಿರಿ.",
+       "ಹಸ್ತಾಂತರದ ಸಮಯದಲ್ಲಿ ಮಾತ್ರ ಹಾನಿ ಪತ್ತೆಯಾದರೆ ಯಾರು ಜವಾಬ್ದಾರರು ಎಂದು ಯೋಚಿಸಿ."
+      ],
+      "choices": {
+       "A": {
+        "label": "ಅದನ್ನು ಸ್ವೀಕರಿಸಿ ಪ್ರಯಾಣ ಮುಂದುವರಿಸಿ",
+        "consequence": "ಹಾನಿ ಹಸ್ತಾಂತರದ ಸಮಯದಲ್ಲಿ ಮಾತ್ರ ಪತ್ತೆಯಾಗುತ್ತದೆ; ಜವಾಬ್ದಾರಿ ಅಸ್ಪಷ್ಟವಾಗುತ್ತದೆ.",
+        "feedback": "ಹಾನಿಗೊಳಗಾದ ಪಾರ್ಸೆಲ್ ಅನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಸ್ವೀಕರಿಸಬಾರದು, ಮತ್ತು ಪಿಕಪ್ ಸಮಯದಲ್ಲೇ ಅದರ ಸ್ಥಿತಿಯನ್ನು ದಾಖಲಿಸಬೇಕು."
+       },
+       "B": {
+        "label": "ಪಿಕಪ್ ನಿಲ್ಲಿಸಿ, ಸ್ಥಿತಿಯನ್ನು ದಾಖಲಿಸಿ ಮತ್ತು ಅನುಮೋದಿತ ಎಕ್ಸೆಪ್ಶನ್ ಕಾರ್ಯವಿಧಾನವನ್ನು ತೆರೆಯಿರಿ",
+        "consequence": "ಪಿಕಪ್ ಸಮಯದಲ್ಲೇ ಸ್ಥಿತಿ ದಾಖಲಾಗುತ್ತದೆ ಮತ್ತು ಮುಂದೇನು ಎಂದು ಹಬ್ ನಿರ್ಧರಿಸಬಹುದು.",
+        "feedback": "ಸರಿ: ಇದು ಅನುಮೋದಿತ ಎಕ್ಸೆಪ್ಶನ್ ಕಾರ್ಯವಿಧಾನವನ್ನು ಅನುಸರಿಸುತ್ತದೆ."
+       },
+       "C": {
+        "label": "ಟೇಪ್‌ನಿಂದ ತಾತ್ಕಾಲಿಕವಾಗಿ ಸರಿಪಡಿಸಿ ಮುಂದುವರಿಯಿರಿ",
+        "consequence": "ಮೂಲ ಹಾನಿ ಮರೆಯಾಗುತ್ತದೆ; ಸಾಕ್ಷ್ಯ ಕಳೆದುಹೋಗುತ್ತದೆ.",
+        "feedback": "ಪ್ಯಾಕೇಜಿಂಗ್ ಅನ್ನು ಎಂದಿಗೂ ನೀವೇ ಸರಿಪಡಿಸಬೇಡಿ ಅಥವಾ ಮತ್ತೆ ಟೇಪ್ ಮಾಡಬೇಡಿ; ಬದಲಿಗೆ ಅದನ್ನು ದಾಖಲಿಸಿ."
+       }
+      }
+     },
+     "independent": {
+      "prompt": "ಒಂದು ಪಿಕಪ್‌ನಲ್ಲಿ ಪೆಟ್ಟಿಗೆಯ ಒಂದು ಮೂಲೆ ಜಜ್ಜಿಹೋಗಿದೆ ಮತ್ತು ಕಳುಹಿಸುವವರು ಅವಸರದಲ್ಲಿದ್ದಾರೆ. ನೀವು ಏನು ಮಾಡುತ್ತೀರಿ?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "ನಿರಾಕರಿಸಿ, ಏನನ್ನೂ ದಾಖಲಿಸದೆ ಹೊರಡಿ",
+        "consequence": "ಪಿಕಪ್ ಏಕೆ ವಿಫಲವಾಯಿತು ಎಂದು ಯಾರಿಗೂ ತಿಳಿಯುವುದಿಲ್ಲ.",
+        "feedback": "ನಿರಾಕರಿಸುವುದು ಸಾಕಾಗುವುದಿಲ್ಲ: ಸ್ಥಿತಿಯನ್ನು ದಾಖಲಿಸಲೇಬೇಕು."
+       },
+       "X": {
+        "label": "ಮೂಲೆ ಅಚ್ಚುಕಟ್ಟಾಗಿ ಕಾಣುವಂತೆ ಟೇಪ್ ಹಾಕಿ, ನಂತರ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+        "consequence": "ಹಾನಿ ಮರೆಮಾಚಲ್ಪಡುತ್ತದೆ ಮತ್ತು ಜವಾಬ್ದಾರಿ ನಿಮ್ಮ ಮೇಲೆ ಬರುತ್ತದೆ.",
+        "feedback": "ಪ್ಯಾಕೇಜಿಂಗ್ ಅನ್ನು ಸರಿಪಡಿಸಬೇಡಿ, ಮತ್ತು ಅದನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಸ್ವೀಕರಿಸಬೇಡಿ."
+       },
+       "Y": {
+        "label": "ಕಳುಹಿಸುವವರು ಕಾಯುತ್ತಿರುವುದರಿಂದ ಸ್ವೀಕರಿಸಿ",
+        "consequence": "ಹಾನಿ ಹಸ್ತಾಂತರದ ಸಮಯದಲ್ಲಿ ಮಾತ್ರ ಪತ್ತೆಯಾಗುತ್ತದೆ.",
+        "feedback": "ಸಮಯದ ಒತ್ತಡ ಕಾರ್ಯವಿಧಾನವನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ."
+       },
+       "Z": {
+        "label": "ಪಿಕಪ್ ನಿಲ್ಲಿಸಿ, ಹಾನಿಯ ಫೋಟೋ ತೆಗೆದು ಎಕ್ಸೆಪ್ಶನ್ ಫಾರ್ಮ್‌ನಲ್ಲಿ ದಾಖಲಿಸಿ",
+        "consequence": "ಎಕ್ಸೆಪ್ಶನ್ ಸರಿಯಾಗಿ ದಾಖಲಾಗಿ ಮೇಲಧಿಕಾರಿಗಳಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ.",
+        "feedback": "ಸರಿ: ಇದು ಎಲ್ಲಾ ನಿಯಮಗಳನ್ನು ಪೂರೈಸುತ್ತದೆ."
+       }
+      }
+     }
+    },
+    "ta": {
+     "situation": "பிக்அப்பின் போது பார்சலின் வெளிப்புற பேக்கேஜிங் தெளிவாகக் கிழிந்துள்ளது.",
+     "rules": {
+      "R1": "சேதமடைந்த பார்சலை வழக்கம் போல ஏற்க வேண்டாம்",
+      "R2": "தொடர்வதற்கு முன் நிலையைப் பதிவு செய்யவும்",
+      "R3": "பேக்கேஜிங்கை நீங்களே சரிசெய்ய வேண்டாம்"
+     },
+     "guided": {
+      "prompt": "நீங்கள் பிக்அப்புக்குச் செல்கிறீர்கள், வெளிப்புற பேக்கேஜிங் தெளிவாகக் கிழிந்துள்ளது. நீங்கள் என்ன செய்வீர்கள்?",
+      "hints": [
+       "'பிக்அப்பின் போது சேதமடைந்த பேக்கேஜிங்' நடைமுறையைத் திறக்கவும்.",
+       "ஒப்படைக்கும்போது மட்டுமே சேதம் கண்டறியப்பட்டால் யார் பொறுப்பு என்று சிந்தியுங்கள்."
+      ],
+      "choices": {
+       "A": {
+        "label": "அதை ஏற்றுக்கொண்டு பயணத்தைத் தொடரவும்",
+        "consequence": "ஒப்படைக்கும்போது மட்டுமே சேதம் கண்டறியப்படுகிறது; பொறுப்பு தெளிவில்லாமல் போகிறது.",
+        "feedback": "சேதமடைந்த பார்சலை வழக்கம் போல ஏற்கக் கூடாது, பிக்அப்பின் போதே அதன் நிலையைப் பதிவு செய்ய வேண்டும்."
+       },
+       "B": {
+        "label": "பிக்அப்பை இடைநிறுத்தி, நிலையைப் பதிவு செய்து, அங்கீகரிக்கப்பட்ட எக்ஸெப்ஷன் நடைமுறையைத் திறக்கவும்",
+        "consequence": "பிக்அப்பின் போதே நிலை ஆவணப்படுத்தப்படுகிறது, அடுத்து என்ன செய்வது என்பதை ஹப் முடிவு செய்யலாம்.",
+        "feedback": "சரி: இது அங்கீகரிக்கப்பட்ட எக்ஸெப்ஷன் நடைமுறையைப் பின்பற்றுகிறது."
+       },
+       "C": {
+        "label": "டேப் கொண்டு தற்காலிகமாகச் சரிசெய்து தொடரவும்",
+        "consequence": "அசல் சேதம் மறைக்கப்படுகிறது; சான்று இழக்கப்படுகிறது.",
+        "feedback": "பேக்கேஜிங்கை ஒருபோதும் நீங்களே சரிசெய்யவோ மீண்டும் டேப் ஒட்டவோ வேண்டாம்; அதற்குப் பதிலாகப் பதிவு செய்யவும்."
+       }
+      }
+     },
+     "independent": {
+      "prompt": "ஒரு பிக்அப்பில் பெட்டியின் ஒரு மூலை நசுங்கியுள்ளது, அனுப்புநர் அவசரத்தில் இருக்கிறார். நீங்கள் என்ன செய்வீர்கள்?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "மறுத்துவிட்டு எதையும் பதிவு செய்யாமல் புறப்படவும்",
+        "consequence": "பிக்அப் ஏன் தோல்வியடைந்தது என்று யாருக்கும் தெரியாது.",
+        "feedback": "மறுப்பது மட்டும் போதாது: நிலையைப் பதிவு செய்ய வேண்டும்."
+       },
+       "X": {
+        "label": "மூலை நேர்த்தியாகத் தெரியும்படி டேப் ஒட்டி, பிறகு ஸ்கேன் செய்யவும்",
+        "consequence": "சேதம் மறைக்கப்பட்டு, பொறுப்பு உங்கள் மீது விழுகிறது.",
+        "feedback": "பேக்கேஜிங்கைச் சரிசெய்ய வேண்டாம், அதை வழக்கம் போல ஏற்கவும் வேண்டாம்."
+       },
+       "Y": {
+        "label": "அனுப்புநர் காத்திருப்பதால் ஏற்றுக்கொள்ளவும்",
+        "consequence": "ஒப்படைக்கும்போது மட்டுமே சேதம் கண்டறியப்படுகிறது.",
+        "feedback": "நேர அழுத்தம் நடைமுறையை மாற்றாது."
+       },
+       "Z": {
+        "label": "பிக்அப்பை இடைநிறுத்தி, சேதத்தைப் புகைப்படம் எடுத்து, எக்ஸெப்ஷன் படிவத்தில் பதிவு செய்யவும்",
+        "consequence": "எக்ஸெப்ஷன் சரியாக ஆவணப்படுத்தப்பட்டு மேலே தெரிவிக்கப்படுகிறது.",
+        "feedback": "சரி: இது ஒவ்வொரு விதியையும் பூர்த்தி செய்கிறது."
+       }
+      }
+     }
+    },
+    "te": {
+     "situation": "పికప్ సమయంలో పార్సెల్ బయటి ప్యాకేజింగ్ స్పష్టంగా చిరిగి ఉంది.",
+     "rules": {
+      "R1": "దెబ్బతిన్న పార్సెల్‌ను సాధారణంగా స్వీకరించవద్దు",
+      "R2": "కొనసాగే ముందు స్థితిని నమోదు చేయండి",
+      "R3": "ప్యాకేజింగ్‌ను మీరే రిపేర్ చేయవద్దు"
+     },
+     "guided": {
+      "prompt": "మీరు పికప్‌కు వచ్చారు, బయటి ప్యాకేజింగ్ స్పష్టంగా చిరిగి ఉంది. మీరు ఏమి చేస్తారు?",
+      "hints": [
+       "'పికప్ సమయంలో దెబ్బతిన్న ప్యాకేజింగ్' విధానాన్ని తెరవండి.",
+       "అప్పగించేటప్పుడు మాత్రమే నష్టం బయటపడితే ఎవరు బాధ్యులో ఆలోచించండి."
+      ],
+      "choices": {
+       "A": {
+        "label": "దాన్ని స్వీకరించి ప్రయాణం కొనసాగించండి",
+        "consequence": "అప్పగించేటప్పుడు మాత్రమే నష్టం బయటపడుతుంది; బాధ్యత అస్పష్టంగా ఉంటుంది.",
+        "feedback": "దెబ్బతిన్న పార్సెల్‌ను సాధారణంగా స్వీకరించకూడదు, పికప్ సమయంలోనే దాని స్థితిని నమోదు చేయాలి."
+       },
+       "B": {
+        "label": "పికప్‌ను ఆపి, స్థితిని నమోదు చేసి, ఆమోదించిన ఎక్సెప్షన్ విధానాన్ని తెరవండి",
+        "consequence": "పికప్ సమయంలోనే స్థితి నమోదవుతుంది, తర్వాత ఏమి చేయాలో హబ్ నిర్ణయించవచ్చు.",
+        "feedback": "సరైనది: ఇది ఆమోదించిన ఎక్సెప్షన్ విధానాన్ని అనుసరిస్తుంది."
+       },
+       "C": {
+        "label": "టేప్‌తో తాత్కాలికంగా సరిచేసి కొనసాగండి",
+        "consequence": "అసలు నష్టం దాగిపోతుంది; సాక్ష్యం పోతుంది.",
+        "feedback": "ప్యాకేజింగ్‌ను ఎప్పుడూ మీరే రిపేర్ చేయవద్దు లేదా మళ్లీ టేప్ వేయవద్దు; బదులుగా నమోదు చేయండి."
+       }
+      }
+     },
+     "independent": {
+      "prompt": "ఒక పికప్‌లో పెట్టె ఒక మూల నలిగిపోయింది, పంపినవారు తొందరలో ఉన్నారు. మీరు ఏమి చేస్తారు?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "నిరాకరించి, ఏమీ నమోదు చేయకుండా వెళ్లిపోండి",
+        "consequence": "పికప్ ఎందుకు విఫలమైందో ఎవరికీ తెలియదు.",
+        "feedback": "నిరాకరించడం సరిపోదు: స్థితిని నమోదు చేయాలి."
+       },
+       "X": {
+        "label": "మూల చక్కగా కనిపించేలా టేప్ వేసి, తర్వాత స్కాన్ చేయండి",
+        "consequence": "నష్టం దాచబడుతుంది, బాధ్యత మీపై పడుతుంది.",
+        "feedback": "ప్యాకేజింగ్‌ను రిపేర్ చేయవద్దు, దాన్ని సాధారణంగా స్వీకరించవద్దు."
+       },
+       "Y": {
+        "label": "పంపినవారు వేచి ఉన్నందున స్వీకరించండి",
+        "consequence": "అప్పగించేటప్పుడు మాత్రమే నష్టం బయటపడుతుంది.",
+        "feedback": "సమయ ఒత్తిడి విధానాన్ని మార్చదు."
+       },
+       "Z": {
+        "label": "పికప్‌ను ఆపి, నష్టాన్ని ఫోటో తీసి, ఎక్సెప్షన్ ఫారమ్‌లో నమోదు చేయండి",
+        "consequence": "ఎక్సెప్షన్ సరిగ్గా నమోదై పై స్థాయికి తెలియజేయబడుతుంది.",
+        "feedback": "సరైనది: ఇది ప్రతి నియమాన్ని పాటిస్తుంది."
+       }
+      }
+     }
+    },
+    "hi": {
+     "situation": "पिकअप के समय पार्सल की बाहरी पैकेजिंग साफ़ तौर पर फटी हुई है।",
+     "rules": {
+      "R1": "क्षतिग्रस्त पार्सल को सामान्य रूप से स्वीकार न करें",
+      "R2": "आगे बढ़ने से पहले स्थिति दर्ज करें",
+      "R3": "पैकेजिंग की मरम्मत स्वयं न करें"
+     },
+     "guided": {
+      "prompt": "आप पिकअप के लिए पहुँचते हैं और बाहरी पैकेजिंग साफ़ तौर पर फटी हुई है। आप क्या करेंगे?",
+      "hints": [
+       "'पिकअप के समय क्षतिग्रस्त पैकेजिंग' प्रक्रिया खोलें।",
+       "सोचें कि यदि क्षति केवल सौंपते समय पता चले तो ज़िम्मेदारी किसकी होगी।"
+      ],
+      "choices": {
+       "A": {
+        "label": "इसे स्वीकार करें और यात्रा जारी रखें",
+        "consequence": "क्षति का पता केवल सौंपते समय चलता है; ज़िम्मेदारी स्पष्ट नहीं रहती।",
+        "feedback": "क्षतिग्रस्त पार्सल को सामान्य रूप से स्वीकार नहीं करना चाहिए, और पिकअप के समय उसकी स्थिति दर्ज करनी चाहिए।"
+       },
+       "B": {
+        "label": "पिकअप रोकें, स्थिति दर्ज करें और स्वीकृत एक्सेप्शन प्रक्रिया खोलें",
+        "consequence": "पिकअप के समय स्थिति दर्ज हो जाती है और हब आगे का निर्णय ले सकता है।",
+        "feedback": "सही: यह स्वीकृत एक्सेप्शन प्रक्रिया का पालन करता है।"
+       },
+       "C": {
+        "label": "टेप से जुगाड़ करके ठीक करें और आगे बढ़ें",
+        "consequence": "मूल क्षति छिप जाती है; सबूत खो जाता है।",
+        "feedback": "पैकेजिंग की मरम्मत या दोबारा टेपिंग स्वयं कभी न करें; इसके बजाय उसे दर्ज करें।"
+       }
+      }
+     },
+     "independent": {
+      "prompt": "एक पिकअप पर डिब्बा एक कोने से पिचका हुआ है और भेजने वाला जल्दी में है। आप क्या करेंगे?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "मना कर दें और कुछ भी दर्ज किए बिना चले जाएँ",
+        "consequence": "किसी को पता नहीं चलता कि पिकअप क्यों नहीं हुआ।",
+        "feedback": "मना करना काफ़ी नहीं है: स्थिति दर्ज करनी ज़रूरी है।"
+       },
+       "X": {
+        "label": "कोने पर टेप लगाकर उसे साफ़-सुथरा दिखाएँ, फिर स्कैन करें",
+        "consequence": "क्षति छिप जाती है और ज़िम्मेदारी आप पर आ जाती है।",
+        "feedback": "पैकेजिंग की मरम्मत न करें, और उसे सामान्य रूप से स्वीकार न करें।"
+       },
+       "Y": {
+        "label": "भेजने वाला इंतज़ार कर रहा है, इसलिए स्वीकार कर लें",
+        "consequence": "क्षति का पता केवल सौंपते समय चलता है।",
+        "feedback": "समय का दबाव प्रक्रिया को नहीं बदलता।"
+       },
+       "Z": {
+        "label": "पिकअप रोकें, क्षति की फ़ोटो लें और उसे एक्सेप्शन फ़ॉर्म में दर्ज करें",
+        "consequence": "एक्सेप्शन सही तरीके से दर्ज होकर आगे भेजा जाता है।",
+        "feedback": "सही: यह हर नियम को पूरा करता है।"
+       }
+      }
+     }
+    },
+    "ml": {
+     "situation": "പിക്കപ്പ് സമയത്ത് പാഴ്സലിന്റെ പുറത്തെ പാക്കേജിംഗ് വ്യക്തമായി കീറിയിരിക്കുന്നു.",
+     "rules": {
+      "R1": "കേടായ പാഴ്സൽ സാധാരണ പോലെ സ്വീകരിക്കരുത്",
+      "R2": "തുടരുന്നതിന് മുമ്പ് അവസ്ഥ രേഖപ്പെടുത്തുക",
+      "R3": "പാക്കേജിംഗ് സ്വയം നന്നാക്കരുത്"
+     },
+     "guided": {
+      "prompt": "നിങ്ങൾ പിക്കപ്പിനായി എത്തുമ്പോൾ പുറത്തെ പാക്കേജിംഗ് വ്യക്തമായി കീറിയിരിക്കുന്നു. നിങ്ങൾ എന്ത് ചെയ്യും?",
+      "hints": [
+       "'പിക്കപ്പ് സമയത്ത് കേടായ പാക്കേജിംഗ്' നടപടിക്രമം തുറക്കുക.",
+       "കൈമാറുമ്പോൾ മാത്രമാണ് കേടുപാട് കണ്ടെത്തുന്നതെങ്കിൽ ആരാണ് ഉത്തരവാദി എന്ന് ചിന്തിക്കുക."
+      ],
+      "choices": {
+       "A": {
+        "label": "അത് സ്വീകരിച്ച് യാത്ര തുടരുക",
+        "consequence": "കൈമാറുമ്പോൾ മാത്രമാണ് കേടുപാട് കണ്ടെത്തുന്നത്; ഉത്തരവാദിത്തം വ്യക്തമല്ലാതാകുന്നു.",
+        "feedback": "കേടായ പാഴ്സൽ സാധാരണ പോലെ സ്വീകരിക്കരുത്, പിക്കപ്പ് സമയത്തുതന്നെ അതിന്റെ അവസ്ഥ രേഖപ്പെടുത്തണം."
+       },
+       "B": {
+        "label": "പിക്കപ്പ് നിർത്തി, അവസ്ഥ രേഖപ്പെടുത്തി, അംഗീകൃത എക്സെപ്ഷൻ നടപടിക്രമം തുറക്കുക",
+        "consequence": "പിക്കപ്പ് സമയത്തുതന്നെ അവസ്ഥ രേഖപ്പെടുത്തപ്പെടുന്നു, അടുത്തത് എന്താണെന്ന് ഹബ്ബിന് തീരുമാനിക്കാം.",
+        "feedback": "ശരി: ഇത് അംഗീകൃത എക്സെപ്ഷൻ നടപടിക്രമം പാലിക്കുന്നു."
+       },
+       "C": {
+        "label": "ടേപ്പ് ഉപയോഗിച്ച് താൽക്കാലികമായി ശരിയാക്കി തുടരുക",
+        "consequence": "യഥാർത്ഥ കേടുപാട് മറയ്ക്കപ്പെടുന്നു; തെളിവ് നഷ്ടപ്പെടുന്നു.",
+        "feedback": "പാക്കേജിംഗ് ഒരിക്കലും സ്വയം നന്നാക്കുകയോ വീണ്ടും ടേപ്പ് ഒട്ടിക്കുകയോ ചെയ്യരുത്; പകരം അത് രേഖപ്പെടുത്തുക."
+       }
+      }
+     },
+     "independent": {
+      "prompt": "ഒരു പിക്കപ്പിൽ പെട്ടിയുടെ ഒരു മൂല ചതഞ്ഞിരിക്കുന്നു, അയച്ചയാൾ തിരക്കിലാണ്. നിങ്ങൾ എന്ത് ചെയ്യും?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "നിരസിച്ച് ഒന്നും രേഖപ്പെടുത്താതെ പോകുക",
+        "consequence": "പിക്കപ്പ് എന്തുകൊണ്ട് പരാജയപ്പെട്ടുവെന്ന് ആർക്കും അറിയില്ല.",
+        "feedback": "നിരസിച്ചാൽ മാത്രം പോരാ: അവസ്ഥ രേഖപ്പെടുത്തണം."
+       },
+       "X": {
+        "label": "മൂല ഭംഗിയായി തോന്നാൻ ടേപ്പ് ഒട്ടിച്ച് പിന്നീട് സ്കാൻ ചെയ്യുക",
+        "consequence": "കേടുപാട് മറയ്ക്കപ്പെടുന്നു, ഉത്തരവാദിത്തം നിങ്ങളിലേക്ക് മാറുന്നു.",
+        "feedback": "പാക്കേജിംഗ് നന്നാക്കരുത്, അത് സാധാരണ പോലെ സ്വീകരിക്കുകയും ചെയ്യരുത്."
+       },
+       "Y": {
+        "label": "അയച്ചയാൾ കാത്തിരിക്കുന്നതിനാൽ സ്വീകരിക്കുക",
+        "consequence": "കൈമാറുമ്പോൾ മാത്രമാണ് കേടുപാട് കണ്ടെത്തുന്നത്.",
+        "feedback": "സമയ സമ്മർദ്ദം നടപടിക്രമം മാറ്റുന്നില്ല."
+       },
+       "Z": {
+        "label": "പിക്കപ്പ് നിർത്തി, കേടുപാടിന്റെ ഫോട്ടോ എടുത്ത്, എക്സെപ്ഷൻ ഫോമിൽ രേഖപ്പെടുത്തുക",
+        "consequence": "എക്സെപ്ഷൻ ശരിയായി രേഖപ്പെടുത്തി മുകളിലേക്ക് അറിയിക്കപ്പെടുന്നു.",
+        "feedback": "ശരി: ഇത് എല്ലാ നിയമങ്ങളും പാലിക്കുന്നു."
+       }
+      }
+     }
+    },
+    "mr": {
+     "situation": "पिकअपच्या वेळी पार्सलचे बाहेरील पॅकेजिंग स्पष्टपणे फाटलेले आहे.",
+     "rules": {
+      "R1": "खराब झालेले पार्सल सामान्यपणे स्वीकारू नका",
+      "R2": "पुढे जाण्यापूर्वी स्थिती नोंदवा",
+      "R3": "पॅकेजिंग स्वतः दुरुस्त करू नका"
+     },
+     "guided": {
+      "prompt": "तुम्ही पिकअपसाठी पोहोचता आणि बाहेरील पॅकेजिंग स्पष्टपणे फाटलेले आहे. तुम्ही काय कराल?",
+      "hints": [
+       "'पिकअपच्या वेळी खराब झालेले पॅकेजिंग' ही प्रक्रिया उघडा.",
+       "सुपूर्द करतानाच नुकसान लक्षात आले तर जबाबदारी कोणाची, याचा विचार करा."
+      ],
+      "choices": {
+       "A": {
+        "label": "ते स्वीकारा आणि प्रवास सुरू ठेवा",
+        "consequence": "नुकसान फक्त सुपूर्द करताना लक्षात येते; जबाबदारी अस्पष्ट राहते.",
+        "feedback": "खराब झालेले पार्सल सामान्यपणे स्वीकारू नये, आणि पिकअपच्या वेळीच त्याची स्थिती नोंदवावी."
+       },
+       "B": {
+        "label": "पिकअप थांबवा, स्थिती नोंदवा आणि मंजूर एक्सेप्शन प्रक्रिया उघडा",
+        "consequence": "पिकअपच्या वेळीच स्थिती नोंदवली जाते आणि पुढे काय करायचे ते हब ठरवू शकतो.",
+        "feedback": "बरोबर: हे मंजूर एक्सेप्शन प्रक्रियेचे पालन करते."
+       },
+       "C": {
+        "label": "टेपने तात्पुरती दुरुस्ती करा आणि पुढे जा",
+        "consequence": "मूळ नुकसान लपते; पुरावा नष्ट होतो.",
+        "feedback": "पॅकेजिंग कधीही स्वतः दुरुस्त करू नका किंवा पुन्हा टेप लावू नका; त्याऐवजी ते नोंदवा."
+       }
+      }
+     },
+     "independent": {
+      "prompt": "एका पिकअपवर खोक्याचा एक कोपरा चेपलेला आहे आणि पाठवणारी व्यक्ती घाईत आहे. तुम्ही काय कराल?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "नकार द्या आणि काहीही न नोंदवता निघून जा",
+        "consequence": "पिकअप का झाले नाही हे कोणालाच कळत नाही.",
+        "feedback": "नकार देणे पुरेसे नाही: स्थिती नोंदवणे आवश्यक आहे."
+       },
+       "X": {
+        "label": "कोपरा नीटनेटका दिसावा म्हणून टेप लावा, मग स्कॅन करा",
+        "consequence": "नुकसान लपवले जाते आणि जबाबदारी तुमच्यावर येते.",
+        "feedback": "पॅकेजिंग दुरुस्त करू नका, आणि ते सामान्यपणे स्वीकारू नका."
+       },
+       "Y": {
+        "label": "पाठवणारी व्यक्ती थांबली आहे म्हणून स्वीकारा",
+        "consequence": "नुकसान फक्त सुपूर्द करताना लक्षात येते.",
+        "feedback": "वेळेच्या दबावामुळे प्रक्रिया बदलत नाही."
+       },
+       "Z": {
+        "label": "पिकअप थांबवा, नुकसानीचा फोटो घ्या आणि ते एक्सेप्शन फॉर्ममध्ये नोंदवा",
+        "consequence": "एक्सेप्शन योग्यरित्या नोंदवले जाते आणि वरिष्ठांपर्यंत पोहोचवले जाते.",
+        "feedback": "बरोबर: हे प्रत्येक नियमाचे पालन करते."
+       }
+      }
+     }
+    },
+    "bn": {
+     "situation": "পিকআপের সময় পার্সেলের বাইরের প্যাকেজিং স্পষ্টভাবে ছেঁড়া।",
+     "rules": {
+      "R1": "ক্ষতিগ্রস্ত পার্সেল স্বাভাবিকভাবে গ্রহণ করবেন না",
+      "R2": "এগিয়ে যাওয়ার আগে অবস্থা লিখে রাখুন",
+      "R3": "প্যাকেজিং নিজে মেরামত করবেন না"
+     },
+     "guided": {
+      "prompt": "আপনি পিকআপে পৌঁছে দেখলেন বাইরের প্যাকেজিং স্পষ্টভাবে ছেঁড়া। আপনি কী করবেন?",
+      "hints": [
+       "'পিকআপের সময় ক্ষতিগ্রস্ত প্যাকেজিং' পদ্ধতিটি খুলুন।",
+       "হস্তান্তরের সময়েই যদি ক্ষতি ধরা পড়ে, তাহলে দায় কার হবে ভাবুন।"
+      ],
+      "choices": {
+       "A": {
+        "label": "গ্রহণ করে যাত্রা চালিয়ে যান",
+        "consequence": "ক্ষতি শুধু হস্তান্তরের সময় ধরা পড়ে; দায় অস্পষ্ট থাকে।",
+        "feedback": "ক্ষতিগ্রস্ত পার্সেল স্বাভাবিকভাবে গ্রহণ করা যাবে না, এবং পিকআপের সময়েই তার অবস্থা লিখে রাখতে হবে।"
+       },
+       "B": {
+        "label": "পিকআপ থামান, অবস্থা লিখে রাখুন এবং অনুমোদিত এক্সেপশন পদ্ধতি খুলুন",
+        "consequence": "পিকআপের সময়েই অবস্থা নথিভুক্ত হয় এবং হাব পরবর্তী সিদ্ধান্ত নিতে পারে।",
+        "feedback": "সঠিক: এটি অনুমোদিত এক্সেপশন পদ্ধতি মেনে চলে।"
+       },
+       "C": {
+        "label": "টেপ দিয়ে কোনোরকমে ঠিক করে এগিয়ে যান",
+        "consequence": "আসল ক্ষতি লুকিয়ে যায়; প্রমাণ হারিয়ে যায়।",
+        "feedback": "প্যাকেজিং কখনও নিজে মেরামত করবেন না বা আবার টেপ লাগাবেন না; বরং তা লিখে রাখুন।"
+       }
+      }
+     },
+     "independent": {
+      "prompt": "একটি পিকআপে বাক্সের এক কোণ দুমড়ে গেছে এবং প্রেরক তাড়াহুড়োয় আছেন। আপনি কী করবেন?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "প্রত্যাখ্যান করে কিছু না লিখেই চলে যান",
+        "consequence": "পিকআপ কেন হলো না, কেউ জানতে পারে না।",
+        "feedback": "শুধু প্রত্যাখ্যান যথেষ্ট নয়: অবস্থা লিখে রাখতে হবে।"
+       },
+       "X": {
+        "label": "কোণটি পরিপাটি দেখাতে টেপ লাগান, তারপর স্ক্যান করুন",
+        "consequence": "ক্ষতি লুকিয়ে ফেলা হয় এবং দায় আপনার ওপর আসে।",
+        "feedback": "প্যাকেজিং মেরামত করবেন না, এবং তা স্বাভাবিকভাবে গ্রহণও করবেন না।"
+       },
+       "Y": {
+        "label": "প্রেরক অপেক্ষা করছেন বলে গ্রহণ করুন",
+        "consequence": "ক্ষতি শুধু হস্তান্তরের সময় ধরা পড়ে।",
+        "feedback": "সময়ের চাপ পদ্ধতি বদলায় না।"
+       },
+       "Z": {
+        "label": "পিকআপ থামান, ক্ষতির ছবি তুলুন এবং এক্সেপশন ফর্মে লিখে রাখুন",
+        "consequence": "এক্সেপশন সঠিকভাবে নথিভুক্ত হয় এবং ঊর্ধ্বতনকে জানানো হয়।",
+        "feedback": "সঠিক: এটি প্রতিটি নিয়ম মেনে চলে।"
+       }
+      }
+     }
+    }
+   }
+  },
+  "lockout-restart-request": {
+   "situation": "You are replacing a belt on a press. Your lock LK-7 and your tag are on the isolator.",
+   "rules": [
+    {
+     "id": "R1",
+     "description": "Keep the isolation in place until the work is finished"
+    },
+    {
+     "id": "R2",
+     "description": "Never remove another person's lock or tag"
+    },
+    {
+     "id": "R3",
+     "description": "Escalate when the isolation cannot be kept"
+    }
+   ],
+   "guided": {
+    "prompt": "Halfway through the job, the operator asks you to switch the press on for one minute to clear a queue. What do you do?",
+    "hints": [
+     "Open the 'Lockout and tagout before maintenance' guide.",
+     "Ask yourself who the lock protects while your hands are in the machine."
+    ],
+    "choices": [
+     {
+      "id": "A",
+      "label": "Remove your lock for one minute, then refit it",
+      "consequence": "The press starts while the belt guard is off; anyone nearby is exposed.",
+      "feedback": "The isolation must stay in place until the job is finished.",
+      "rule_results": {
+       "R1": false,
+       "R2": true,
+       "R3": false
+      }
+     },
+     {
+      "id": "B",
+      "label": "Keep your lock on and tell the operator the press stays off until you finish",
+      "consequence": "The queue waits a few minutes; nobody is exposed to moving parts.",
+      "feedback": "Correct: the isolation stays in place and the job finishes safely.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "C",
+      "label": "Ask the operator to remove your lock while you step back",
+      "consequence": "Someone else removed your lock: the protection is gone and the record is false.",
+      "feedback": "Never let anyone remove your lock or tag, and never remove theirs.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "independent": {
+    "prompt": "You come back from a break and find a second lock next to yours on the isolator. The other technician has gone home. What do you do?",
+    "hints": [],
+    "choices": [
+     {
+      "id": "W",
+      "label": "Cut the other lock off so you can finish your job",
+      "consequence": "Someone may still be working on the machine; their protection is removed.",
+      "feedback": "Never remove another person's lock or tag.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": false
+      }
+     },
+     {
+      "id": "X",
+      "label": "Leave both locks on and call the shift engineer",
+      "consequence": "The shift engineer confirms who owns the lock before anything changes.",
+      "feedback": "Correct: both isolations stay in place and the situation is escalated.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "Y",
+      "label": "Remove only your own lock and restart the press",
+      "consequence": "The press restarts while another isolation is still recorded.",
+      "feedback": "Do not restart while any isolation is in place; escalate instead.",
+      "rule_results": {
+       "R1": false,
+       "R2": true,
+       "R3": false
+      }
+     },
+     {
+      "id": "Z",
+      "label": "Leave both locks and go home without telling anyone",
+      "consequence": "The machine stays safe, but nobody knows why the job is stuck.",
+      "feedback": "Keeping the isolation is right, but you must also escalate.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "translations": {
+    "ta": {
+     "situation": "நீங்கள் ஒரு பிரஸ்ஸில் பெல்ட்டை மாற்றுகிறீர்கள். உங்கள் பூட்டு LK-7 மற்றும் குறிச்சீட்டு ஐசோலேட்டரில் உள்ளன.",
+     "rules": {
+      "R1": "வேலை முடியும் வரை தனிமைப்படுத்தலை அப்படியே வைத்திருக்கவும்",
+      "R2": "மற்றொருவரின் பூட்டையோ குறிச்சீட்டையோ ஒருபோதும் அகற்ற வேண்டாம்",
+      "R3": "தனிமைப்படுத்தலைத் தொடர முடியாவிட்டால் மேலதிகாரியிடம் தெரிவிக்கவும்"
+     },
+     "guided": {
+      "prompt": "வேலையின் பாதியில், வரிசையைச் சரிசெய்ய பிரஸ்ஸை ஒரு நிமிடம் இயக்கும்படி இயக்குநர் கேட்கிறார். நீங்கள் என்ன செய்வீர்கள்?",
+      "hints": [
+       "'பராமரிப்புக்கு முன் லாக்அவுட் மற்றும் டேக்அவுட்' வழிகாட்டியைத் திறக்கவும்.",
+       "உங்கள் கைகள் இயந்திரத்துக்குள் இருக்கும்போது பூட்டு யாரைப் பாதுகாக்கிறது என்று யோசியுங்கள்."
+      ],
+      "choices": {
+       "A": {
+        "label": "ஒரு நிமிடம் உங்கள் பூட்டை அகற்றி, பிறகு மீண்டும் பொருத்துவது",
+        "consequence": "பெல்ட் காவல் இல்லாத நிலையில் பிரஸ் இயங்குகிறது; அருகில் உள்ள அனைவரும் ஆபத்தில் உள்ளனர்.",
+        "feedback": "வேலை முடியும் வரை தனிமைப்படுத்தல் அப்படியே இருக்க வேண்டும்."
+       },
+       "B": {
+        "label": "பூட்டை அப்படியே வைத்து, வேலை முடியும் வரை பிரஸ் இயங்காது என்று இயக்குநரிடம் சொல்வது",
+        "consequence": "வரிசை சில நிமிடங்கள் காத்திருக்கிறது; யாரும் நகரும் பாகங்களால் ஆபத்தில் இல்லை.",
+        "feedback": "சரி: தனிமைப்படுத்தல் அப்படியே உள்ளது, வேலை பாதுகாப்பாக முடிகிறது."
+       },
+       "C": {
+        "label": "நீங்கள் விலகி நிற்கும்போது உங்கள் பூட்டை அகற்றும்படி இயக்குநரிடம் கேட்பது",
+        "consequence": "வேறொருவர் உங்கள் பூட்டை அகற்றினார்: பாதுகாப்பு போய்விட்டது, பதிவும் தவறாகிவிட்டது.",
+        "feedback": "உங்கள் பூட்டை யாரையும் அகற்ற விடாதீர்கள்; அவர்களுடையதையும் நீங்கள் அகற்றாதீர்கள்."
+       }
+      }
+     },
+     "independent": {
+      "prompt": "இடைவேளைக்குப் பின் திரும்பி வரும்போது, ஐசோலேட்டரில் உங்கள் பூட்டின் அருகே இரண்டாவது பூட்டு இருக்கிறது. மற்ற தொழில்நுட்பர் வீட்டுக்குச் சென்றுவிட்டார். நீங்கள் என்ன செய்வீர்கள்?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "உங்கள் வேலையை முடிக்க மற்றப் பூட்டை வெட்டி எடுப்பது",
+        "consequence": "இன்னும் யாராவது இயந்திரத்தில் வேலை செய்யக்கூடும்; அவரின் பாதுகாப்பு அகற்றப்படுகிறது.",
+        "feedback": "மற்றொருவரின் பூட்டையோ குறிச்சீட்டையோ ஒருபோதும் அகற்ற வேண்டாம்."
+       },
+       "X": {
+        "label": "இரண்டு பூட்டுகளையும் அப்படியே விட்டு ஷிஃப்ட் பொறியாளரை அழைப்பது",
+        "consequence": "எதையும் மாற்றுவதற்கு முன் பூட்டு யாருடையது என்பதை ஷிஃப்ட் பொறியாளர் உறுதிசெய்கிறார்.",
+        "feedback": "சரி: இரண்டு தனிமைப்படுத்தல்களும் அப்படியே உள்ளன, நிலைமை மேலதிகாரிக்குத் தெரிவிக்கப்படுகிறது."
+       },
+       "Y": {
+        "label": "உங்கள் பூட்டை மட்டும் அகற்றி பிரஸ்ஸை மீண்டும் இயக்குவது",
+        "consequence": "மற்றொரு தனிமைப்படுத்தல் பதிவில் இருக்கும்போதே பிரஸ் இயங்குகிறது.",
+        "feedback": "எந்தத் தனிமைப்படுத்தல் இருந்தாலும் மீண்டும் இயக்க வேண்டாம்; மேலதிகாரியிடம் தெரிவிக்கவும்."
+       },
+       "Z": {
+        "label": "இரண்டு பூட்டுகளையும் விட்டுவிட்டு யாரிடமும் சொல்லாமல் வீட்டுக்குச் செல்வது",
+        "consequence": "இயந்திரம் பாதுகாப்பாக உள்ளது, ஆனால் வேலை ஏன் நின்றது என்று யாருக்கும் தெரியாது.",
+        "feedback": "தனிமைப்படுத்தலை வைத்திருப்பது சரி, ஆனால் நீங்கள் தெரிவிக்கவும் வேண்டும்."
+       }
+      }
+     }
+    }
+   }
+  },
+  "kyc-name-mismatch": {
+   "situation": "A customer wants to open a savings account. The name on the address document is spelled differently from the application form.",
+   "rules": [
+    {
+     "id": "R1",
+     "description": "Check the original documents"
+    },
+    {
+     "id": "R2",
+     "description": "Do not open an account on unverified details"
+    },
+    {
+     "id": "R3",
+     "description": "Escalate a mismatch to the branch manager"
+    }
+   ],
+   "guided": {
+    "prompt": "The identity document says 'Ramesh K. Rao' but the address document says 'R. Kumar Rao'. The customer says it is the same person. What do you do?",
+    "hints": [
+     "Open the 'Customer identity check before account opening' guide.",
+     "Who decides when the documents do not match?"
+    ],
+    "choices": [
+     {
+      "id": "A",
+      "label": "Open the account because the customer confirms it",
+      "consequence": "The account is opened on unverified details.",
+      "feedback": "A spoken confirmation does not resolve a document mismatch.",
+      "rule_results": {
+       "R1": true,
+       "R2": false,
+       "R3": false
+      }
+     },
+     {
+      "id": "B",
+      "label": "Pause the application and escalate the mismatch to the branch manager",
+      "consequence": "The branch manager reviews the documents before anything is opened.",
+      "feedback": "Correct: the mismatch is escalated and nothing is opened on unverified details.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "C",
+      "label": "Correct the spelling on the form yourself so it matches one document",
+      "consequence": "The form no longer reflects what the customer submitted.",
+      "feedback": "Never alter an application to make documents match.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "independent": {
+    "prompt": "A customer brings only a photocopy of their identity document and says the original is at home. They are in a hurry. What do you do?",
+    "hints": [],
+    "choices": [
+     {
+      "id": "W",
+      "label": "Accept the photocopy and open the account",
+      "consequence": "The identity was never checked against the original.",
+      "feedback": "Do not accept a photocopy without seeing the original.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": false
+      }
+     },
+     {
+      "id": "X",
+      "label": "Ask the customer to come back with the original document",
+      "consequence": "The account is opened only after the original has been checked.",
+      "feedback": "Correct: the original is always seen before an account is opened.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "Y",
+      "label": "Accept the photocopy and note 'original to follow'",
+      "consequence": "The account exists before the identity is verified.",
+      "feedback": "A note does not replace checking the original.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "Z",
+      "label": "Ask a colleague who knows the customer to vouch for them",
+      "consequence": "Knowing someone is not a document check.",
+      "feedback": "Only the original document can be accepted.",
+      "rule_results": {
+       "R1": false,
+       "R2": true,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "translations": {}
+  },
+  "spill-busy-aisle": {
+   "situation": "A bottle of floor cleaner has broken in a busy aisle. The liquid is spreading.",
+   "rules": [
+    {
+     "id": "R1",
+     "description": "Never leave a spill unattended"
+    },
+    {
+     "id": "R2",
+     "description": "Warn customers with the wet-floor sign"
+    },
+    {
+     "id": "R3",
+     "description": "Protect your hands from chemicals"
+    }
+   ],
+   "guided": {
+    "prompt": "You are alone in the aisle and the spill kit is at the front of the store. What do you do?",
+    "hints": [
+     "Open the 'Cleaning up a spill on the shop floor' guide.",
+     "What happens to the next customer who walks down the aisle?"
+    ],
+    "choices": [
+     {
+      "id": "A",
+      "label": "Run to the front to fetch the spill kit yourself",
+      "consequence": "A customer slips while the spill is unattended.",
+      "feedback": "Stay with the spill and ask a colleague to bring the kit.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "B",
+      "label": "Stay by the spill, warn customers and radio a colleague to bring the kit",
+      "consequence": "Customers walk around the spill and the kit arrives in two minutes.",
+      "feedback": "Correct: the spill is guarded, customers are warned and the kit comes to you.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "C",
+      "label": "Soak up the liquid with paper towels from the shelf",
+      "consequence": "The cleaner irritates your hands and the floor is still wet.",
+      "feedback": "Wear the gloves from the spill kit; never touch chemicals with bare hands.",
+      "rule_results": {
+       "R1": true,
+       "R2": false,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "independent": {
+    "prompt": "The floor looks dry after mopping but it is still slippery. A customer asks you to move the sign out of the way. What do you do?",
+    "hints": [],
+    "choices": [
+     {
+      "id": "W",
+      "label": "Move the sign because the floor looks dry",
+      "consequence": "The customer slips on the floor that is still slippery.",
+      "feedback": "Remove the sign only when the floor is completely dry.",
+      "rule_results": {
+       "R1": true,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "X",
+      "label": "Keep the sign in place and guide the customer around it",
+      "consequence": "The customer takes a short detour and nobody slips.",
+      "feedback": "Correct: the sign stays until the floor is completely dry.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": true
+      }
+     },
+     {
+      "id": "Y",
+      "label": "Leave to fetch a dry mop, taking the sign with you",
+      "consequence": "The slippery floor is left unmarked and unattended.",
+      "feedback": "Never leave a spill unattended or unmarked.",
+      "rule_results": {
+       "R1": false,
+       "R2": false,
+       "R3": true
+      }
+     },
+     {
+      "id": "Z",
+      "label": "Mop again holding the wet mop head with bare hands",
+      "consequence": "The sign stays, but your hands touch the cleaner.",
+      "feedback": "Protect your hands: wear the gloves from the spill kit.",
+      "rule_results": {
+       "R1": true,
+       "R2": true,
+       "R3": false
+      }
+     }
+    ]
+   },
+   "translations": {
+    "hi": {
+     "situation": "भीड़ वाली गली में फ़र्श क्लीनर की एक बोतल टूट गई है। तरल फैल रहा है।",
+     "rules": {
+      "R1": "गिरी हुई चीज़ को कभी बिना निगरानी के न छोड़ें",
+      "R2": "वेट-फ़्लोर साइन से ग्राहकों को सावधान करें",
+      "R3": "रसायनों से अपने हाथों को बचाएँ"
+     },
+     "guided": {
+      "prompt": "आप गली में अकेले हैं और स्पिल किट स्टोर के आगे वाले हिस्से में है। आप क्या करेंगे?",
+      "hints": [
+       "'दुकान के फ़र्श पर गिरी चीज़ साफ़ करना' गाइड खोलें।",
+       "सोचिए, गली में आने वाले अगले ग्राहक का क्या होगा?"
+      ],
+      "choices": {
+       "A": {
+        "label": "ख़ुद स्पिल किट लाने के लिए आगे की ओर दौड़ना",
+        "consequence": "गिरी हुई चीज़ बिना निगरानी के रहती है और एक ग्राहक फिसल जाता है।",
+        "feedback": "गिरी हुई चीज़ के पास रहें और किसी सहकर्मी से किट मँगवाएँ।"
+       },
+       "B": {
+        "label": "वहीं रुककर ग्राहकों को सावधान करना और रेडियो से सहकर्मी को किट लाने को कहना",
+        "consequence": "ग्राहक बचकर निकलते हैं और दो मिनट में किट आ जाती है।",
+        "feedback": "सही: जगह की निगरानी हुई, ग्राहक सावधान हुए और किट आप तक लाई गई।"
+       },
+       "C": {
+        "label": "शेल्फ़ से पेपर टॉवल लेकर तरल सोखना",
+        "consequence": "क्लीनर से आपके हाथों में जलन होती है और फ़र्श अब भी गीला है।",
+        "feedback": "स्पिल किट के दस्ताने पहनें; रसायनों को कभी नंगे हाथों से न छुएँ।"
+       }
+      }
+     },
+     "independent": {
+      "prompt": "पोछा लगाने के बाद फ़र्श सूखा दिखता है, पर अब भी फिसलन है। एक ग्राहक साइन हटाने को कहता है। आप क्या करेंगे?",
+      "hints": [],
+      "choices": {
+       "W": {
+        "label": "साइन हटा देना क्योंकि फ़र्श सूखा दिखता है",
+        "consequence": "ग्राहक अब भी फिसलन वाले फ़र्श पर फिसल जाता है।",
+        "feedback": "साइन तभी हटाएँ जब फ़र्श पूरी तरह सूख जाए।"
+       },
+       "X": {
+        "label": "साइन वहीं रखना और ग्राहक को उसके आसपास से ले जाना",
+        "consequence": "ग्राहक थोड़ा घूमकर जाता है और कोई नहीं फिसलता।",
+        "feedback": "सही: फ़र्श पूरी तरह सूखने तक साइन बना रहता है।"
+       },
+       "Y": {
+        "label": "सूखा पोछा लाने के लिए साइन साथ लेकर चले जाना",
+        "consequence": "फिसलन वाला फ़र्श बिना निशान और बिना निगरानी के रह जाता है।",
+        "feedback": "गिरी हुई जगह को कभी बिना निगरानी या बिना निशान के न छोड़ें।"
+       },
+       "Z": {
+        "label": "गीले पोछे का सिरा नंगे हाथों से पकड़कर फिर से पोछा लगाना",
+        "consequence": "साइन बना रहता है पर आपके हाथ क्लीनर को छूते हैं।",
+        "feedback": "अपने हाथ बचाएँ: स्पिल किट के दस्ताने पहनें।"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "clients": [
+  {
+   "key": "logistics",
+   "name": "Synthetic Logistics Co.",
+   "short_name": "Synthetic Logistics",
+   "industry": "Logistics and last-mile delivery",
+   "location": "Bengaluru hub network",
+   "workforce": 98,
+   "prefixes": [
+    "sop-dl"
+   ],
+   "roles": [
+    "delivery_associate",
+    "hub_supervisor"
+   ],
+   "tasks": [
+    {
+     "code": "T-PICKUP",
+     "icon": "truck",
+     "situations": [
+      "DAMAGED_PACKAGE",
+      "ADDRESS_MISMATCH",
+      "LEAKING_CONTENTS"
+     ]
+    },
+    {
+     "code": "T-RETURNS",
+     "icon": "returns"
+    },
+    {
+     "code": "T-COD-REVIEW",
+     "icon": "cash"
+    }
+   ],
+   "languages": [
+    "en",
+    "kn",
+    "ta",
+    "te",
+    "hi",
+    "ml",
+    "mr",
+    "bn"
+   ],
+   "delivery_model": "A",
+   "delivery_note": "Knowledge package installed in the client's rider app and linked from each LMS module.",
+   "maturity": "competency",
+   "sponsor": "Head of Operations Training",
+   "colour": "#1754a6",
+   "programme": {
+    "code": "SL-LMD-01",
+    "title": "Last-mile delivery essentials",
+    "summary": "Onboarding course for new delivery associates and hub supervisors.",
+    "lms": "Client LMS · SCORM 1.2 course",
+    "modules": [
+     {
+      "id": "SL-M1",
+      "title": {
+       "en": "Safe parcel handling",
+       "hi": "पार्सल को सुरक्षित रूप से संभालना",
+       "kn": "ಪಾರ್ಸೆಲ್ ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ನಿರ್ವಹಿಸುವುದು",
+       "ta": "பார்சலைப் பாதுகாப்பாகக் கையாளுதல்"
+      },
+      "minutes": 18,
+      "format": "Video lesson",
+      "objectKeys": [
+       "sop-dl-014.standard-parcel-pickup"
+      ],
+      "taskIds": [
+       "T-PICKUP"
+      ],
+      "scenarioKeys": []
+     },
+     {
+      "id": "SL-M2",
+      "title": {
+       "en": "Exceptions at pickup",
+       "hi": "पिकअप के समय अपवाद",
+       "kn": "ಪಿಕಪ್ ಸಮಯದ ವಿನಾಯಿತಿಗಳು",
+       "ta": "பிக்அப்பின் போது விதிவிலக்குகள்"
+      },
+      "minutes": 22,
+      "format": "Interactive lesson",
+      "objectKeys": [
+       "sop-dl-014.damaged-packaging-at-pickup",
+       "sop-dl-014.address-mismatch-at-pickup"
+      ],
+      "taskIds": [
+       "T-PICKUP"
+      ],
+      "scenarioKeys": [
+       "damaged-package-pickup"
+      ]
+     },
+     {
+      "id": "SL-M3",
+      "title": {
+       "en": "Collecting customer returns",
+       "hi": "ग्राहक रिटर्न लेना",
+       "kn": "ಗ್ರಾಹಕ ರಿಟರ್ನ್ ಸಂಗ್ರಹ",
+       "ta": "வாடிக்கையாளர் ரிட்டர்ன் சேகரிப்பு"
+      },
+      "minutes": 15,
+      "format": "Micro-lesson",
+      "objectKeys": [],
+      "taskIds": [
+       "T-RETURNS"
+      ],
+      "scenarioKeys": []
+     },
+     {
+      "id": "SL-M4",
+      "title": {
+       "en": "Cash-on-delivery settlement (supervisors)"
+      },
+      "minutes": 20,
+      "format": "Interactive lesson",
+      "objectKeys": [
+       "sop-dl-014.cash-on-delivery-discrepancy-review"
+      ],
+      "taskIds": [
+       "T-COD-REVIEW"
+      ],
+      "scenarioKeys": []
+     }
+    ]
+   }
+  },
+  {
+   "key": "manufacturing",
+   "name": "Ironleaf Components Pvt. Ltd.",
+   "short_name": "Ironleaf Components",
+   "industry": "Manufacturing",
+   "location": "Hosur plant",
+   "workforce": 46,
+   "prefixes": [
+    "sop-mt"
+   ],
+   "roles": [
+    "maintenance_technician",
+    "forklift_operator"
+   ],
+   "tasks": [
+    {
+     "code": "T-CONV-INSPECT",
+     "icon": "cog",
+     "assets": [
+      "EQ-1000-A",
+      "EQ-1000-B",
+      "EQ-2000-X"
+     ]
+    },
+    {
+     "code": "T-LOTO",
+     "icon": "lock"
+    },
+    {
+     "code": "T-FORKLIFT-CHECK",
+     "icon": "forklift",
+     "assets": [
+      "FL-25-01",
+      "FL-25-02"
+     ]
+    }
+   ],
+   "languages": [
+    "en",
+    "ta",
+    "kn",
+    "hi",
+    "ml",
+    "te",
+    "mr",
+    "bn"
+   ],
+   "delivery_model": "B",
+   "delivery_note": "Governed knowledge service called from the plant's maintenance app; always the current approved version.",
+   "maturity": "competency",
+   "sponsor": "Plant EHS Manager",
+   "colour": "#0d7a4e",
+   "programme": {
+    "code": "IL-PS-02",
+    "title": "Plant safety and equipment care",
+    "summary": "Safety-critical course for maintenance technicians and forklift operators.",
+    "lms": "Client LMS · xAPI course",
+    "modules": [
+     {
+      "id": "IL-M1",
+      "title": {
+       "en": "Conveyor daily inspection",
+       "ta": "கன்வேயர் தினசரி ஆய்வு",
+       "ml": "കൺവെയർ ദൈനംദിന പരിശോധന"
+      },
+      "minutes": 25,
+      "format": "Video lesson",
+      "objectKeys": [
+       "sop-mt-007.daily-inspection-of-conveyor-cv-1000"
+      ],
+      "taskIds": [
+       "T-CONV-INSPECT"
+      ],
+      "scenarioKeys": []
+     },
+     {
+      "id": "IL-M2",
+      "title": {
+       "en": "Lockout and tagout",
+       "ta": "லாக்அவுட் மற்றும் டேக்அவுட்",
+       "kn": "ಲಾಕ್‌ಔಟ್ ಮತ್ತು ಟ್ಯಾಗ್‌ಔಟ್"
+      },
+      "minutes": 30,
+      "format": "Simulation",
+      "objectKeys": [
+       "sop-mt-012.lockout-and-tagout-before-maintenance"
+      ],
+      "taskIds": [
+       "T-LOTO"
+      ],
+      "scenarioKeys": [
+       "lockout-restart-request"
+      ]
+     },
+     {
+      "id": "IL-M3",
+      "title": {
+       "en": "Forklift pre-use check",
+       "ta": "ஃபோர்க்லிஃப்ட் பயன்பாட்டுக்கு முன் சோதனை",
+       "hi": "फोर्कलिफ्ट उपयोग से पहले जाँच"
+      },
+      "minutes": 16,
+      "format": "Micro-lesson",
+      "objectKeys": [
+       "sop-mt-012.forklift-pre-use-check"
+      ],
+      "taskIds": [
+       "T-FORKLIFT-CHECK"
+      ],
+      "scenarioKeys": []
+     }
+    ]
+   }
+  },
+  {
+   "key": "bank",
+   "name": "Tamarind Co-operative Bank",
+   "short_name": "Tamarind Bank",
+   "industry": "Banking (branch operations)",
+   "location": "42 branches, Karnataka",
+   "workforce": 38,
+   "prefixes": [
+    "sop-br"
+   ],
+   "roles": [
+    "branch_officer",
+    "branch_manager"
+   ],
+   "tasks": [
+    {
+     "code": "T-CASH-OPEN",
+     "icon": "cash"
+    },
+    {
+     "code": "T-KYC-CHECK",
+     "icon": "idcard"
+    },
+    {
+     "code": "T-SUSPICIOUS-TXN",
+     "icon": "shield"
+    }
+   ],
+   "languages": [
+    "en",
+    "kn",
+    "hi"
+   ],
+   "delivery_model": "A",
+   "delivery_note": "Help panel inside the core-banking screen; restricted guidance served only through the bank's own backend.",
+   "maturity": "knowledge",
+   "sponsor": "Chief Learning Officer",
+   "colour": "#5a3ea6",
+   "programme": {
+    "code": "TB-BO-01",
+    "title": "Branch operations onboarding",
+    "summary": "Course for new branch officers, with help that opens next to the banking screen.",
+    "lms": "Client LMS · SCORM 2004 course",
+    "modules": [
+     {
+      "id": "TB-M1",
+      "title": {
+       "en": "Opening the cash counter",
+       "kn": "ನಗದು ಕೌಂಟರ್ ತೆರೆಯುವುದು",
+       "hi": "नकद काउंटर खोलना"
+      },
+      "minutes": 14,
+      "format": "Video lesson",
+      "objectKeys": [
+       "sop-br-003.opening-the-cash-counter"
+      ],
+      "taskIds": [
+       "T-CASH-OPEN"
+      ],
+      "scenarioKeys": []
+     },
+     {
+      "id": "TB-M2",
+      "title": {
+       "en": "Knowing your customer",
+       "kn": "ನಿಮ್ಮ ಗ್ರಾಹಕರನ್ನು ತಿಳಿಯಿರಿ",
+       "hi": "अपने ग्राहक को जानें"
+      },
+      "minutes": 24,
+      "format": "Interactive lesson",
+      "objectKeys": [
+       "sop-br-003.customer-identity-check-before-account-opening"
+      ],
+      "taskIds": [
+       "T-KYC-CHECK"
+      ],
+      "scenarioKeys": [
+       "kyc-name-mismatch"
+      ]
+     },
+     {
+      "id": "TB-M3",
+      "title": {
+       "en": "Spotting suspicious transactions",
+       "kn": "ಅನುಮಾನಾಸ್ಪದ ವಹಿವಾಟುಗಳನ್ನು ಗುರುತಿಸುವುದು"
+      },
+      "minutes": 28,
+      "format": "Interactive lesson",
+      "objectKeys": [
+       "sop-br-003.suspicious-cash-deposit"
+      ],
+      "taskIds": [
+       "T-SUSPICIOUS-TXN"
+      ],
+      "scenarioKeys": []
+     }
+    ]
+   }
+  },
+  {
+   "key": "retail",
+   "name": "Corner Basket Stores",
+   "short_name": "Corner Basket",
+   "industry": "Retail",
+   "location": "60 stores, Maharashtra",
+   "workforce": 52,
+   "prefixes": [
+    "sop-rt"
+   ],
+   "roles": [
+    "store_associate"
+   ],
+   "tasks": [
+    {
+     "code": "T-SPILL",
+     "icon": "drop"
+    },
+    {
+     "code": "T-FIRE-CHECK",
+     "icon": "flame"
+    },
+    {
+     "code": "T-CUSTOMER-INJURY",
+     "icon": "plus"
+    }
+   ],
+   "languages": [
+    "en",
+    "hi",
+    "mr",
+    "bn"
+   ],
+   "delivery_model": "A",
+   "delivery_note": "Knowledge package in the store team's handheld app and the course's job aids.",
+   "maturity": "knowledge",
+   "sponsor": "Retail Training Lead",
+   "colour": "#b5541c",
+   "programme": {
+    "code": "CB-SS-01",
+    "title": "Store safety for new joiners",
+    "summary": "First-week course for store associates.",
+    "lms": "Client LMS · SCORM 1.2 course",
+    "modules": [
+     {
+      "id": "CB-M1",
+      "title": {
+       "en": "Keeping the floor safe",
+       "hi": "फ़र्श को सुरक्षित रखना",
+       "mr": "जमीन सुरक्षित ठेवणे"
+      },
+      "minutes": 12,
+      "format": "Micro-lesson",
+      "objectKeys": [
+       "sop-rt-005.cleaning-up-a-spill-on-the-shop-floor"
+      ],
+      "taskIds": [
+       "T-SPILL"
+      ],
+      "scenarioKeys": [
+       "spill-busy-aisle"
+      ]
+     },
+     {
+      "id": "CB-M2",
+      "title": {
+       "en": "Fire safety in the store",
+       "hi": "स्टोर में अग्नि सुरक्षा",
+       "mr": "स्टोअरमधील अग्निसुरक्षा"
+      },
+      "minutes": 18,
+      "format": "Video lesson",
+      "objectKeys": [
+       "sop-rt-005.daily-fire-exit-and-extinguisher-check"
+      ],
+      "taskIds": [
+       "T-FIRE-CHECK"
+      ],
+      "scenarioKeys": []
+     },
+     {
+      "id": "CB-M3",
+      "title": {
+       "en": "When a customer is hurt",
+       "hi": "जब कोई ग्राहक घायल हो",
+       "mr": "ग्राहक जखमी झाल्यास"
+      },
+      "minutes": 15,
+      "format": "Interactive lesson",
+      "objectKeys": [
+       "sop-rt-005.customer-injury-in-the-store"
+      ],
+      "taskIds": [
+       "T-CUSTOMER-INJURY"
+      ],
+      "scenarioKeys": []
+     }
+    ]
+   }
+  }
+ ]
+}

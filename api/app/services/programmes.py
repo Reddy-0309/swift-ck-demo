@@ -303,3 +303,52 @@ def org_overview(db: Session, org: Organisation) -> dict[str, Any]:
             else None
         ),
     }
+
+
+def learner_course(db: Session, principal: Principal) -> dict[str, Any]:
+    """The course as one worker sees it: modules, and which of their tasks the worker's role
+    can open right now. Knowledge the role may not see is neither listed nor counted."""
+    from app.services import delivery
+
+    role = principal.work_role
+    tasks_by_role: dict[str, set[str]] = {}
+    for v in delivery.eligible_versions(db, principal.tenant_id):
+        for r in v.applicability.get("roles", []):
+            tasks_by_role.setdefault(r, set()).update(v.applicability.get("task_ids", []))
+    mine = tasks_by_role.get(role or "", set())
+    scenarios = {
+        s.scenario_key: s
+        for s in db.scalars(
+            select(Scenario).where(Scenario.tenant_id == principal.tenant_id, Scenario.active)
+        )
+    }
+    out = []
+    for p in db.scalars(
+        select(Programme)
+        .options(selectinload(Programme.modules))
+        .where(Programme.tenant_id == principal.tenant_id, Programme.status == "active")
+        .order_by(Programme.code)
+    ):
+        modules = []
+        for m in p.modules:
+            open_tasks = [t for t in m.task_ids if t in mine]
+            modules.append(
+                {
+                    "code": m.code,
+                    "titles": m.titles,
+                    "minutes": m.minutes,
+                    "format": m.format,
+                    "tasks": m.task_ids,
+                    "open_tasks": open_tasks,
+                    "relevant": bool(open_tasks),
+                    "scenarios": [
+                        {"id": scenarios[k].id, "key": k, "title": scenarios[k].title}
+                        for k in m.scenario_keys
+                        if k in scenarios
+                    ],
+                }
+            )
+        out.append(
+            {"code": p.code, "title": p.title, "summary": p.summary, "modules": modules}
+        )
+    return {"role": role, "programmes": out}

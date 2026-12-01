@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import (
@@ -36,8 +36,17 @@ def new_id() -> str:
     return str(uuid.uuid4())
 
 
+_CLOCK: dict[str, timedelta] = {"offset": timedelta(0)}
+
+
 def utcnow() -> datetime:
-    return datetime.now(UTC)
+    """Current UTC time. The seeder shifts the clock to build a realistic history; the offset
+    is zero in normal operation."""
+    return datetime.now(UTC) + _CLOCK["offset"]
+
+
+def set_clock_offset(offset: timedelta) -> None:
+    _CLOCK["offset"] = offset
 
 
 def _enum(cls: type[enum.Enum]) -> Enum:
@@ -573,7 +582,7 @@ class Host(Base):
     name: Mapped[str] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(32), default="bank_help")
     delivery_model: Mapped[str] = mapped_column(String(1), default="A")
-    key_prefix: Mapped[str] = mapped_column(String(16), index=True)
+    key_prefix: Mapped[str] = mapped_column(String(24), index=True)
     key_hash: Mapped[str] = mapped_column(String(64))
     signing_secret: Mapped[str] = mapped_column(String(128))
     active: Mapped[bool] = mapped_column(Boolean, default=True)

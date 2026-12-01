@@ -6,9 +6,9 @@ from sqlalchemy import select
 from app.api.deps import DB, CurrentPrincipal, requires
 from app.core.config import get_settings
 from app.core.security import Capability
-from app.models import ContextCode, VariantState
+from app.models import ContextCode, Organisation, VariantState
 from app.schemas.contracts import C1ContextRequest, C2KnowledgeResponse
-from app.services import delivery
+from app.services import delivery, programmes
 from app.services.indic import LANGUAGE_NAMES
 
 router = APIRouter(tags=["delivery"])
@@ -50,7 +50,11 @@ def context_options(db: DB, principal: CurrentPrincipal) -> dict:
     for c in codes:
         catalogue.setdefault(c.kind.value, []).append({"code": c.code, "label": c.label})
     settings = get_settings()
-    configured = [settings.source_language, settings.indic_language]
+    org = db.get(Organisation, principal.tenant_id)
+    configured = (org.languages if org and org.languages else None) or [
+        settings.source_language,
+        settings.indic_language,
+    ]
     return {
         "role": role,
         "tasks": [t for t in catalogue.get("task", []) if t["code"] in tasks],
@@ -64,3 +68,9 @@ def context_options(db: DB, principal: CurrentPrincipal) -> dict:
             for code in configured
         ],
     }
+
+
+@router.get("/me/course")
+def my_course(db: DB, principal: CurrentPrincipal) -> dict:
+    """The e-learning programme(s) of the caller's organisation, filtered to their role."""
+    return programmes.learner_course(db, principal)

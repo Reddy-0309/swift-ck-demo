@@ -40,7 +40,7 @@ def reset(args: argparse.Namespace) -> None:
     Base.metadata.drop_all(db_module.engine)
     Base.metadata.create_all(db_module.engine)
     shutil.rmtree(settings.storage_dir, ignore_errors=True)
-    from app.seed import seed
+    from app.seed_platform import seed
 
     with session_scope() as db:
         seed(db, with_activity=not args.no_activity)
@@ -48,7 +48,7 @@ def reset(args: argparse.Namespace) -> None:
 
 
 def seed_cmd(_args: argparse.Namespace) -> None:
-    from app.seed import main
+    from app.seed_platform import main
 
     main()
 

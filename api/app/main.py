@@ -47,9 +47,10 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     if settings.environment != "production":
         init_db()
-    # In production, migrations and seeding run once in the container entrypoint.
-    if settings.seed_demo_data and settings.environment != "production":
-        from app.seed import seed_if_empty
+    # In production, migrations run once in the container entrypoint. A hosted demonstration
+    # sets SCK_DEMO_LOGIN=true and seeds itself on first start; real deployments never do.
+    if settings.seed_demo_data and (settings.environment != "production" or settings.demo_login):
+        from app.seed_platform import seed_if_empty
 
         with session_scope() as db:
             seed_if_empty(db)

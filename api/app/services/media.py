@@ -55,12 +55,12 @@ IMAGE_TYPES = {
 BLOCK_LABELS = {
     "en": {
         "step": "",
-        "warning": "WARNING",
-        "prohibition": "DO NOT",
-        "condition": "BEFORE YOU START",
-        "exception": "EXCEPTION",
-        "escalation": "ESCALATE",
-        "note": "NOTE",
+        "warning": "Warning",
+        "prohibition": "Do not",
+        "condition": "Before you start",
+        "exception": "Exception",
+        "escalation": "Escalate",
+        "note": "Note"
     },
     "kn": {
         "step": "",
@@ -69,8 +69,62 @@ BLOCK_LABELS = {
         "condition": "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು",
         "exception": "ವಿನಾಯಿತಿ",
         "escalation": "ಮೇಲಧಿಕಾರಿಗೆ ತಿಳಿಸಿ",
-        "note": "ಸೂಚನೆ",
+        "note": "ಸೂಚನೆ"
     },
+    "ta": {
+        "step": "",
+        "warning": "எச்சரிக்கை",
+        "prohibition": "செய்யக்கூடாது",
+        "condition": "தொடங்கும் முன்",
+        "exception": "விதிவிலக்கு",
+        "escalation": "மேலதிகாரிக்குத் தெரிவிக்கவும்",
+        "note": "குறிப்பு"
+    },
+    "te": {
+        "step": "",
+        "warning": "హెచ్చరిక",
+        "prohibition": "చేయవద్దు",
+        "condition": "ప్రారంభించే ముందు",
+        "exception": "మినహాయింపు",
+        "escalation": "పై అధికారికి తెలియజేయండి",
+        "note": "గమనిక"
+    },
+    "hi": {
+        "step": "",
+        "warning": "चेतावनी",
+        "prohibition": "ऐसा न करें",
+        "condition": "शुरू करने से पहले",
+        "exception": "अपवाद",
+        "escalation": "वरिष्ठ को सूचित करें",
+        "note": "नोट"
+    },
+    "ml": {
+        "step": "",
+        "warning": "മുന്നറിയിപ്പ്",
+        "prohibition": "ചെയ്യരുത്",
+        "condition": "തുടങ്ങുന്നതിന് മുമ്പ്",
+        "exception": "ഒഴിവാക്കൽ",
+        "escalation": "മേലധികാരിയെ അറിയിക്കുക",
+        "note": "കുറിപ്പ്"
+    },
+    "mr": {
+        "step": "",
+        "warning": "इशारा",
+        "prohibition": "हे करू नका",
+        "condition": "सुरू करण्यापूर्वी",
+        "exception": "अपवाद",
+        "escalation": "वरिष्ठांना कळवा",
+        "note": "टीप"
+    },
+    "bn": {
+        "step": "",
+        "warning": "সতর্কতা",
+        "prohibition": "করবেন না",
+        "condition": "শুরু করার আগে",
+        "exception": "ব্যতিক্রম",
+        "escalation": "ঊর্ধ্বতনকে জানান",
+        "note": "নোট"
+    }
 }
 FONT_FOR = {
     "kn": "Noto Sans Kannada",

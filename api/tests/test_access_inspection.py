@@ -20,6 +20,7 @@ ALLOWED_FOR_WORKERS = {
     "/api/auth/me",
     "/api/auth/demo-users",
     "/api/orgs",
+    "/api/me/course",
     "/api/knowledge/context-options",
     "/api/scenarios",
     "/api/scenarios/{scenario_id}/{variant}",
