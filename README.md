@@ -29,7 +29,8 @@ api/   FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 (SQLite for quick local run
 web/   React 18, TypeScript, Vite — the staff console and the worker field app
 docker/, Dockerfile, docker-compose.yml   one image serves the API and the built web app
 .github/workflows/ci.yml                  lint, tests on SQLite and PostgreSQL, migration check, image build
-docs/  architecture, runbook, demo script
+hosts/  two demonstration host apps (bank help panel, residence e-form) using the host API
+docs/  architecture, runbook
 ```
 
 ## Run it locally
