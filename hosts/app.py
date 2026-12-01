@@ -48,7 +48,10 @@ HOSTS = {
         "name": "Nadu residence certificate e-form",
         "users": {
             "citizen": {"label": "Citizen applicant", "role": "applicant"},
-            "officer": {"label": "Verification officer", "role": "verification_officer"},
+            "officer": {
+                "label": "Verification officer",
+                "role": "verification_officer",
+            },
         },
         "tasks": [
             ("T-FORM-APPLICANT", "Applicant details"),
@@ -61,14 +64,21 @@ HOSTS = {
 
 def credentials(host: dict) -> tuple[str, str]:
     name = host["host_key"].upper().replace("-", "_")
-    key, secret = os.environ.get(f"HOST_{name}_KEY"), os.environ.get(f"HOST_{name}_SECRET")
+    key, secret = (
+        os.environ.get(f"HOST_{name}_KEY"),
+        os.environ.get(f"HOST_{name}_SECRET"),
+    )
     if key and secret:
         return key, secret
     seed = os.environ.get("SCK_SEED_HOST_SECRET")
     if not seed:
         raise HTTPException(503, "Host credentials are not configured")
-    digest = hmac.new(seed.encode(), host["host_key"].encode(), hashlib.sha256).hexdigest()
-    signing = hmac.new(seed.encode(), f"signing:{host['host_key']}".encode(), hashlib.sha256)
+    digest = hmac.new(
+        seed.encode(), host["host_key"].encode(), hashlib.sha256
+    ).hexdigest()
+    signing = hmac.new(
+        seed.encode(), f"signing:{host['host_key']}".encode(), hashlib.sha256
+    )
     return f"sck_host_{digest[:8]}_{digest[8:56]}", signing.hexdigest()
 
 
@@ -76,7 +86,13 @@ def swift_headers(host: dict, subject: str, role: str) -> dict:
     key, secret = credentials(host)
     now = int(time.time())
     claim = jwt.encode(
-        {"iss": host["host_key"], "sub": subject, "role": role, "iat": now, "exp": now + 120},
+        {
+            "iss": host["host_key"],
+            "sub": subject,
+            "role": role,
+            "iat": now,
+            "exp": now + 120,
+        },
         secret,
         algorithm="HS256",
     )
