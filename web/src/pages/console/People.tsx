@@ -61,7 +61,7 @@ function AddModal({ roles, workRoles, onClose, onDone }: { roles: string[]; work
           </select>
         </Field>
         {form.role === "worker" && (
-          <Field label="Job" hint="Decides which guides this person is offered.">
+          <Field label="Job" hint={workRoles.length === 0 ? "This organisation has no jobs yet. Add them in the Catalogue first." : "Decides which guides this person is offered."}>
             <select value={form.work_role} onChange={set("work_role")}>
               <option value="">Choose a job…</option>
               {workRoles.map((w) => (

@@ -14,6 +14,7 @@ interface SessionValue {
   signIn: (username: string, password: string, tenant: string) => Promise<Principal>;
   signOut: () => void;
   setOrg: (key: string) => void;
+  refreshOrgs: () => Promise<void>;
 }
 
 const Ctx = createContext<SessionValue | null>(null);
@@ -106,6 +107,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       setOrg: (key) => setOrg(key),
+      refreshOrgs: async () => setOrgs(await api.get<OrgBrief[]>("/orgs")),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [user, org, orgs, ready, signIn, signOut],

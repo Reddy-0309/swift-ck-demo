@@ -11,7 +11,15 @@ from sqlalchemy import func, select
 from app.api.deps import DB, CurrentPrincipal, requires
 from app.core.errors import Conflict, Forbidden, NotFound
 from app.core.security import Capability
-from app.models import AnalyticsEvent, Organisation, OrgKind, ProgrammeModule, utcnow
+from app.models import (
+    AnalyticsEvent,
+    ContextCode,
+    ContextKind,
+    Organisation,
+    OrgKind,
+    ProgrammeModule,
+    utcnow,
+)
 from app.services import programmes
 from app.services.common import audit
 
@@ -188,3 +196,61 @@ def link_module(
     programmes.link_objects(db, principal, module, body.object_keys)
     db.flush()
     return next(x for x in programmes.list_programmes(db, principal.tenant_id) if x["id"] == p.id)
+
+
+# ------------------------------------------------------------------ context catalogue
+
+
+class CodeIn(BaseModel):
+    kind: ContextKind
+    code: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_.-]{1,63}$")
+    label: str = Field(min_length=2, max_length=200)
+    description: str | None = Field(default=None, max_length=1000)
+
+
+def _code_view(c: ContextCode) -> dict[str, Any]:
+    return {
+        "id": c.id,
+        "kind": c.kind.value,
+        "code": c.code,
+        "label": c.label,
+        "description": c.description,
+    }
+
+
+@router.get("/context-codes", dependencies=[requires(Capability.KNOWLEDGE_READ)])
+def list_context_codes(db: DB, principal: CurrentPrincipal) -> list[dict[str, Any]]:
+    """The tasks, jobs, equipment and situations this organisation's guides can apply to."""
+    rows = db.scalars(
+        select(ContextCode)
+        .where(ContextCode.tenant_id == principal.tenant_id)
+        .order_by(ContextCode.kind, ContextCode.label)
+    ).all()
+    return [_code_view(c) for c in rows]
+
+
+@router.post("/context-codes", status_code=201, dependencies=[requires(Capability.ORG_MANAGE)])
+def create_context_code(body: CodeIn, db: DB, principal: CurrentPrincipal) -> dict[str, Any]:
+    exists = db.scalar(
+        select(ContextCode.id).where(
+            ContextCode.tenant_id == principal.tenant_id,
+            ContextCode.kind == body.kind,
+            ContextCode.code == body.code,
+        )
+    )
+    if exists:
+        raise Conflict(f"'{body.code}' already exists for {body.kind.value}")
+    row = ContextCode(tenant_id=principal.tenant_id, **body.model_dump())
+    db.add(row)
+    db.flush()
+    audit(
+        db,
+        actor=principal,
+        tenant_id=principal.tenant_id,
+        action="context_code.created",
+        entity_type="context_code",
+        entity_id=row.id,
+        kind=body.kind.value,
+        code=body.code,
+    )
+    return _code_view(row)

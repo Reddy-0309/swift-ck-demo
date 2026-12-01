@@ -314,6 +314,14 @@ export interface DemoUserGroup {
   users: { username: string; display_name: string; roles: string[]; work_role: string | null }[];
 }
 
+export interface ContextCodeRow {
+  id: string;
+  kind: string;
+  code: string;
+  label: string;
+  description: string | null;
+}
+
 export interface PersonRow {
   id: string;
   username: string;

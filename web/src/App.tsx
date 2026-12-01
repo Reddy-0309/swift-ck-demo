@@ -15,6 +15,7 @@ const Sources = lazy(() => import("./pages/console/Sources"));
 const Insights = lazy(() => import("./pages/console/Insights"));
 const Packages = lazy(() => import("./pages/console/Packages"));
 const Integrations = lazy(() => import("./pages/console/Integrations"));
+const Catalogue = lazy(() => import("./pages/console/Catalogue"));
 const People = lazy(() => import("./pages/console/People"));
 const Activity = lazy(() => import("./pages/console/Activity"));
 const FieldHome = lazy(() => import("./pages/field/FieldHome"));
@@ -61,6 +62,7 @@ export function App() {
           <Route index element={<Home />} />
           <Route path="clients" element={<Clients />} />
           <Route path="people" element={<People />} />
+          <Route path="catalogue" element={<Catalogue />} />
           <Route path="programmes" element={<Programmes />} />
           <Route path="knowledge" element={<KnowledgeList />} />
           <Route path="knowledge/:versionId" element={<KnowledgeDetail />} />

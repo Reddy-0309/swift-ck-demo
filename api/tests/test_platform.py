@@ -372,3 +372,32 @@ def test_cannot_deactivate_self(platform):
     mine = next(u for u in people if u["username"] == "admin")
     r = platform.patch(f"/api/users/{mine['id']}", headers=h, json={"active": False})
     assert r.status_code == 422
+
+
+def test_new_organisation_with_catalogue(platform):
+    admin = login(platform, "admin", "swift")
+    made = platform.post(
+        "/api/orgs",
+        headers=admin,
+        json={
+            "key": "harbour-foods",
+            "name": "Harbour Foods Ltd",
+            "short_name": "Harbour",
+            "industry": "Food processing",
+            "languages": ["en", "hi"],
+        },
+    )
+    assert made.status_code == 201
+    h = {**admin, "X-Org": "harbour-foods"}
+    code = {"kind": "task", "code": "T-WASH-LINE", "label": "Washing the line"}
+    assert platform.post("/api/context-codes", headers=h, json=code).status_code == 201
+    assert platform.post("/api/context-codes", headers=h, json=code).status_code == 409
+    listed = platform.get("/api/context-codes", headers=h).json()
+    assert [c["code"] for c in listed] == ["T-WASH-LINE"]
+    # another organisation's catalogue is unaffected, and a client admin cannot edit it
+    other = {**admin, "X-Org": "retail"}
+    assert all(
+        c["code"] != "T-WASH-LINE" for c in platform.get("/api/context-codes", headers=other).json()
+    )
+    client_admin = login(platform, "imran.ops", "retail")
+    assert platform.post("/api/context-codes", headers=client_admin, json=code).status_code == 403

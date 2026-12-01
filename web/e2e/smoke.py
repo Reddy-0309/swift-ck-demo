@@ -28,7 +28,7 @@ def main() -> None:
 
         sign_in("Platform Admin")
         page.screenshot(path=f"{SHOTS}/console-home.png")
-        for path in ["/clients", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
+        for path in ["/clients", "/catalogue", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
             page.goto(BASE + path)
             expect(page.locator(".page-head h1")).to_be_visible(timeout=20000)
             page.wait_for_load_state("networkidle")
@@ -55,6 +55,24 @@ def main() -> None:
             page.get_by_role("tab", name=re.compile(tab)).click()
             page.wait_for_load_state("networkidle")
             page.screenshot(path=f"{SHOTS}/detail-{tab.lower()}.png")
+
+        # Clients: onboard a new client, land in its catalogue and add a task.
+        stamp = int(time.time())
+        page.goto(BASE + "/clients")
+        page.get_by_role("button", name="Add a client").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_label("Organisation name").fill(f"Smoke Foods {stamp}")
+        dialog.get_by_label("Short name").fill("Smoke")
+        dialog.get_by_label("Code").fill(f"smoke-{stamp}")
+        dialog.get_by_role("button", name="Add client").click()
+        expect(page.locator(".page-head h1")).to_have_text("Catalogue", timeout=15000)
+        page.get_by_role("button", name="Add").first.click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_label("Name people see").fill("Washing the line")
+        dialog.get_by_label("Code", exact=False).fill("T-WASH")
+        dialog.get_by_role("button", name="Add", exact=True).click()
+        expect(page.get_by_text("Washing the line")).to_be_visible(timeout=15000)
+        page.screenshot(path=f"{SHOTS}/console-catalogue-new.png")
 
         sign_in("Arjun")
         page.screenshot(path=f"{SHOTS}/field-home.png")

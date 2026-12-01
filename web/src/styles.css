@@ -2223,3 +2223,7 @@ dialog.modal.wide {
 .org-switch.static strong {
   font-weight: 600;
 }
+
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list li { padding: 8px 0; border-top: 1px solid var(--line, #e3e7ee); }
+.plain-list li:first-child { border-top: 0; }
