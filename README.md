@@ -17,7 +17,8 @@ available in eight languages, and measured.
 | Media | Slide decks and narration generated from approved wording; marked stale when the source changes or is withdrawn. |
 | Programmes | A client's course modules linked to guides. Readiness (ready / partial / gap) is computed from governed state. |
 | Delivery | Worker field app: ask by task, situation and equipment; answers come only from approved content, or the app abstains. |
-| Practice | Scenario practice with hints and scoring, tied to the same approved content. |
+| Practice | Authors write decision scenarios (rules, guided and unseen questions); workers practise with hints and fixed, explainable scoring tied to the approved guide. |
+| People & clients | Swift staff onboard client organisations, define their tasks, jobs, equipment and situations, and manage people. Client admins manage their own people. |
 | Analytics | Unanswered-need gaps, usage by task, review time. Small counts are suppressed. |
 | Packages & hosts | Model A: exported general-only package. Model B: live governed API with per-host keys and signed claims. Deployment status per host (current, stale, withdrawn content). |
 | Multi-tenancy | Every record is scoped to an organisation. Swift staff choose a working organisation; client staff and workers are locked to their own. |

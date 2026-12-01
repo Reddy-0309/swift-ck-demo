@@ -28,7 +28,7 @@ def main() -> None:
 
         sign_in("Platform Admin")
         page.screenshot(path=f"{SHOTS}/console-home.png")
-        for path in ["/clients", "/catalogue", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
+        for path in ["/clients", "/catalogue", "/practice", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
             page.goto(BASE + path)
             expect(page.locator(".page-head h1")).to_be_visible(timeout=20000)
             page.wait_for_load_state("networkidle")
@@ -55,6 +55,34 @@ def main() -> None:
             page.get_by_role("tab", name=re.compile(tab)).click()
             page.wait_for_load_state("networkidle")
             page.screenshot(path=f"{SHOTS}/detail-{tab.lower()}.png")
+
+        # Practice: author a scenario end to end.
+        code = f"smoke-scenario-{int(time.time())}"
+        page.goto(BASE + "/practice")
+        page.get_by_role("link", name="New scenario").click()
+        page.get_by_label("Title").fill("Smoke scenario")
+        page.get_by_label("Code").fill(code)
+        page.get_by_label("Task it practises").select_option(index=1)
+        page.get_by_label("Guide it practises").select_option(index=1)
+        page.get_by_label("Situation").fill("A spill is spreading near the entrance.")
+        page.get_by_label("Rule R1").fill("Warn others first")
+        page.get_by_label("Rule R2").fill("Clean it up safely")
+        page.get_by_label("Question").nth(0).fill("You see a spill. What do you do?")
+        page.get_by_label("Question").nth(1).fill("A different spill is near the till. What now?")
+        page.get_by_role("button", name="Add a hint").click()
+        for variant in (0, 1):
+            for i, (label, good) in enumerate([("Walk past", False), ("Block it off and clean it", True), ("Ignore it", False)]):
+                n = variant * 3 + i
+                page.get_by_label("What the worker chooses").nth(n).fill(f"{label} {variant}")
+                page.get_by_label("What happens next").nth(n).fill("Something happens.")
+                page.get_by_label("Feedback", exact=True).nth(n).fill("Because of the rules.")
+                if good:
+                    boxes = page.locator("fieldset").nth(n).get_by_role("checkbox")
+                    boxes.nth(0).check()
+                    boxes.nth(1).check()
+        page.get_by_role("button", name="Save scenario").click()
+        expect(page.locator(".table tbody tr", has_text="Smoke scenario").first).to_be_visible(timeout=15000)
+        page.screenshot(path=f"{SHOTS}/console-practice.png")
 
         # Clients: onboard a new client, land in its catalogue and add a task.
         stamp = int(time.time())

@@ -15,6 +15,8 @@ const Sources = lazy(() => import("./pages/console/Sources"));
 const Insights = lazy(() => import("./pages/console/Insights"));
 const Packages = lazy(() => import("./pages/console/Packages"));
 const Integrations = lazy(() => import("./pages/console/Integrations"));
+const Practice = lazy(() => import("./pages/console/Practice"));
+const ScenarioEditor = lazy(() => import("./pages/console/ScenarioEditor"));
 const Catalogue = lazy(() => import("./pages/console/Catalogue"));
 const People = lazy(() => import("./pages/console/People"));
 const Activity = lazy(() => import("./pages/console/Activity"));
@@ -63,6 +65,9 @@ export function App() {
           <Route path="clients" element={<Clients />} />
           <Route path="people" element={<People />} />
           <Route path="catalogue" element={<Catalogue />} />
+          <Route path="practice" element={<Practice />} />
+          <Route path="practice/new" element={<ScenarioEditor />} />
+          <Route path="practice/:id" element={<ScenarioEditor />} />
           <Route path="programmes" element={<Programmes />} />
           <Route path="knowledge" element={<KnowledgeList />} />
           <Route path="knowledge/:versionId" element={<KnowledgeDetail />} />

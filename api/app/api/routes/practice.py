@@ -6,7 +6,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from app.api.deps import DB, CurrentPrincipal
+from app.api.deps import DB, CurrentPrincipal, requires
+from app.core.security import Capability
 from app.models import Scenario
 from app.services import practice
 
@@ -56,6 +57,21 @@ def list_scenarios(db: DB, principal: CurrentPrincipal) -> list[dict]:
 def create_scenario(body: ScenarioIn, db: DB, principal: CurrentPrincipal) -> dict:
     scenario = practice.create_scenario(db, principal, **body.model_dump())
     return {"id": scenario.id, "version": scenario.version}
+
+
+@router.get("/{scenario_id}/definition", dependencies=[requires(Capability.SCENARIO_MANAGE)])
+def get_definition(scenario_id: str, db: DB, principal: CurrentPrincipal) -> dict:
+    """The full authored scenario, including which choices meet which rules, for editing."""
+    s = practice.get_scenario(db, principal.tenant_id, scenario_id)
+    return {
+        "id": s.id,
+        "scenario_key": s.scenario_key,
+        "version": s.version,
+        "title": s.title,
+        "task_id": s.task_id,
+        "linked_object_key": s.linked_object_key,
+        "definition": s.definition,
+    }
 
 
 @router.get("/{scenario_id}/{variant}")

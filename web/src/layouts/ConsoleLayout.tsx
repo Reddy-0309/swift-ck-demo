@@ -10,6 +10,7 @@ const NAV: { to: string; label: string; icon: IconName; anyOf?: string[]; swiftO
   { to: "/clients", label: "Clients", icon: "building", swiftOnly: true },
   { to: "/programmes", label: "Programmes", icon: "course", anyOf: ["knowledge.read"] },
   { to: "/knowledge", label: "Knowledge", icon: "book", anyOf: ["knowledge.read"] },
+  { to: "/practice", label: "Practice", icon: "target", anyOf: ["knowledge.read"] },
   { to: "/sources", label: "Sources", icon: "upload", anyOf: ["source.upload", "draft.edit"] },
   { to: "/insights", label: "Insights", icon: "chart", anyOf: ["analytics.view"] },
   { to: "/packages", label: "Packages", icon: "package", anyOf: ["package.export", "package.download"] },

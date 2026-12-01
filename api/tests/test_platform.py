@@ -401,3 +401,33 @@ def test_new_organisation_with_catalogue(platform):
     )
     client_admin = login(platform, "imran.ops", "retail")
     assert platform.post("/api/context-codes", headers=client_admin, json=code).status_code == 403
+
+
+def test_scenario_authoring_creates_new_version(platform):
+    h = login(platform, "asha.author", "swift", "retail")
+    existing = platform.get("/api/scenarios", headers=h).json()
+    assert existing
+    sid = existing[0]["id"]
+    full = platform.get(f"/api/scenarios/{sid}/definition", headers=h).json()
+    body = {
+        "scenario_key": full["scenario_key"],
+        "title": full["title"] + " (revised)",
+        "task_id": full["task_id"],
+        "linked_object_key": full["linked_object_key"],
+        "definition": full["definition"],
+    }
+    made = platform.post("/api/scenarios", headers=h, json=body)
+    assert made.status_code == 201 and made.json()["version"] == full["version"] + 1
+    # an unscorable scenario (no choice meets every rule) is refused
+    bad = {**body, "definition": {**full["definition"]}}
+    bad["definition"]["guided"] = {
+        **full["definition"]["guided"],
+        "choices": [
+            {**c, "rule_results": {k: False for k in c["rule_results"]}}
+            for c in full["definition"]["guided"]["choices"]
+        ],
+    }
+    assert platform.post("/api/scenarios", headers=h, json=bad).status_code == 422
+    # workers can't read the answer key
+    worker = login(platform, "priya.store", "retail")
+    assert platform.get(f"/api/scenarios/{sid}/definition", headers=worker).status_code == 403

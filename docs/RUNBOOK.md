@@ -13,7 +13,7 @@ start and allows the demo accounts. Leave both off for real tenants.
 
 ## Web on Vercel
 
-Build `web/` (`npm run build`), and rewrite `/api/*` to the hosted API origin. The API must run on
+Build `web/` (`npm run build`). `web/vercel.json` rewrites `/api/*` to the hosted API: replace `YOUR-API-HOST` with its origin. The API must run on
 a container host; it needs Tesseract and large uploads that serverless functions can't provide.
 
 ## Operations
