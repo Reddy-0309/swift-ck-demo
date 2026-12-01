@@ -1,0 +1,33 @@
+# Render Blueprint: the API container (it also serves the built web app).
+# Create a Neon PostgreSQL database first and paste its connection string when asked.
+services:
+  - type: web
+    name: swift-knowledge-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: SCK_ENVIRONMENT
+        value: production
+      - key: SCK_DATABASE_URL
+        sync: false # postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require
+      - key: SCK_JWT_SECRET
+        generateValue: true
+      - key: SCK_SEED_HOST_SECRET
+        generateValue: true
+      - key: SCK_SEED_DEMO_DATA
+        value: "true"
+      - key: SCK_DEMO_LOGIN
+        value: "true"
+      - key: SCK_EXTRACTOR
+        value: heuristic
+      - key: SCK_CORS_ORIGINS
+        sync: false # JSON list, e.g. ["https://swift-knowledge.vercel.app"]
+      - key: WEB_CONCURRENCY
+        value: "2"
+    disk:
+      name: storage
+      mountPath: /data/storage
+      sizeGB: 5
