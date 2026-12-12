@@ -617,6 +617,181 @@ class StorageBlob(Base):
     created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
 
 
+# --------------------------------------------------------------------------- learning (LMS)
+
+
+class LmsCourseStatus(enum.StrEnum):
+    DRAFT = "draft"
+    PUBLISHED = "published"
+    ARCHIVED = "archived"
+
+
+class LmsItemKind(enum.StrEnum):
+    PACKAGE = "package"  # SCORM 1.2 / 2004, xAPI or cmi5 content hosted from an uploaded zip
+    LESSON = "lesson"  # native: text, lists, callouts, embedded media
+    QUIZ = "quiz"  # native: graded questions
+    LINK = "link"  # external web page, video or document
+
+
+class LmsPackage(Base):
+    """An uploaded e-learning package. The zip is kept whole in storage and served file by file."""
+
+    __tablename__ = "lms_packages"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    standard: Mapped[str] = mapped_column(String(16))  # scorm12 | scorm2004 | xapi | cmi5
+    title: Mapped[str] = mapped_column(String(300))
+    launch_path: Mapped[str] = mapped_column(String(500))
+    blob_path: Mapped[str] = mapped_column(String(500))
+    sha256: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    file_count: Mapped[int] = mapped_column(Integer)
+    manifest: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    uploaded_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class LmsCourse(Base):
+    __tablename__ = "lms_courses"
+    __table_args__ = (UniqueConstraint("tenant_id", "code"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    code: Mapped[str] = mapped_column(String(64))
+    title: Mapped[str] = mapped_column(String(300))
+    summary: Mapped[str] = mapped_column(Text, default="")
+    category: Mapped[str] = mapped_column(String(100), default="")
+    status: Mapped[LmsCourseStatus] = mapped_column(
+        _enum(LmsCourseStatus), default=LmsCourseStatus.DRAFT
+    )
+    pass_mark: Mapped[int] = mapped_column(Integer, default=80)
+    certificate: Mapped[bool] = mapped_column(Boolean, default=True)
+    sequential: Mapped[bool] = mapped_column(Boolean, default=False)
+    self_enrol: Mapped[bool] = mapped_column(Boolean, default=False)
+    programme_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+    published_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+
+    items: Mapped[list[LmsItem]] = relationship(
+        back_populates="course", order_by="LmsItem.ordinal", cascade="all, delete-orphan"
+    )
+
+
+class LmsItem(Base):
+    """One step of a course. ``config`` holds what the kind needs (blocks, questions, url)."""
+
+    __tablename__ = "lms_items"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    course_id: Mapped[str] = mapped_column(ForeignKey("lms_courses.id"), index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    ordinal: Mapped[int] = mapped_column(Integer, default=0)
+    kind: Mapped[LmsItemKind] = mapped_column(_enum(LmsItemKind))
+    title: Mapped[str] = mapped_column(String(300))
+    minutes: Mapped[int] = mapped_column(Integer, default=10)
+    required: Mapped[bool] = mapped_column(Boolean, default=True)
+    package_id: Mapped[str | None] = mapped_column(ForeignKey("lms_packages.id"), nullable=True)
+    config: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # Links to the approved on-the-job guides that back this step.
+    task_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    object_keys: Mapped[list[str]] = mapped_column(JSON, default=list)
+
+    course: Mapped[LmsCourse] = relationship(back_populates="items")
+
+
+class LmsAssignment(Base):
+    """A standing rule: everyone matching the audience is enrolled, now and as people join."""
+
+    __tablename__ = "lms_assignments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    course_id: Mapped[str] = mapped_column(ForeignKey("lms_courses.id"), index=True)
+    audience: Mapped[str] = mapped_column(String(16))  # all | role
+    value: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    due_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class LmsEnrolment(Base):
+    __tablename__ = "lms_enrolments"
+    __table_args__ = (UniqueConstraint("course_id", "user_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    course_id: Mapped[str] = mapped_column(ForeignKey("lms_courses.id"), index=True)
+    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    source: Mapped[str] = mapped_column(String(16), default="manual")  # manual | rule | self
+    preview: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(16), default="not_started")
+    progress: Mapped[int] = mapped_column(Integer, default=0)  # percent of required steps done
+    score: Mapped[float | None] = mapped_column(nullable=True)  # percent, mean of scored steps
+    due_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+    enrolled_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+    last_activity_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+
+
+class LmsAttempt(Base):
+    """A learner's record on one step: SCORM data model, quiz answers or a simple completion."""
+
+    __tablename__ = "lms_attempts"
+    __table_args__ = (UniqueConstraint("enrolment_id", "item_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    enrolment_id: Mapped[str] = mapped_column(ForeignKey("lms_enrolments.id"), index=True)
+    item_id: Mapped[str] = mapped_column(ForeignKey("lms_items.id"), index=True)
+    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="not_attempted")
+    score: Mapped[float | None] = mapped_column(nullable=True)  # percent
+    passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    seconds: Mapped[int] = mapped_column(Integer, default=0)
+    tries: Mapped[int] = mapped_column(Integer, default=0)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # cmi / state / answers
+    started_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+
+
+class LmsStatement(Base):
+    """xAPI statements received from xAPI and cmi5 content (a small learning record store)."""
+
+    __tablename__ = "lms_statements"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("lms_attempts.id"), index=True)
+    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    verb: Mapped[str] = mapped_column(String(300))
+    object_id: Mapped[str] = mapped_column(String(500), default="")
+    statement: Mapped[dict[str, Any]] = mapped_column(JSON)
+    stored_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow, index=True)
+
+
+class LmsCertificate(Base):
+    __tablename__ = "lms_certificates"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    enrolment_id: Mapped[str] = mapped_column(
+        ForeignKey("lms_enrolments.id"), unique=True, index=True
+    )
+    course_id: Mapped[str] = mapped_column(String(36))
+    user_id: Mapped[str] = mapped_column(String(36), index=True)
+    number: Mapped[str] = mapped_column(String(32))
+    verify_code: Mapped[str] = mapped_column(String(24), unique=True, index=True)
+    holder_name: Mapped[str] = mapped_column(String(128))
+    course_title: Mapped[str] = mapped_column(String(300))
+    org_name: Mapped[str] = mapped_column(String(200))
+    score: Mapped[float | None] = mapped_column(nullable=True)
+    issued_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
 # --------------------------------------------------------------------------- guards
 
 _VERSION_CONTENT_FIELDS = (

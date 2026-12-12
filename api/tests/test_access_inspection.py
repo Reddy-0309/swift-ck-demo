@@ -25,6 +25,9 @@ ALLOWED_FOR_WORKERS = {
     "/api/scenarios",
     "/api/scenarios/{scenario_id}/{variant}",
     "/api/media/{media_id}/file",
+    # a learner's own courses and certificates
+    "/api/learn/courses",
+    "/api/learn/certificates",
 }
 
 

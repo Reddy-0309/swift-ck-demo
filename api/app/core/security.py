@@ -49,6 +49,8 @@ class Capability(enum.StrEnum):
     ORG_MANAGE = "org.manage"
     PORTFOLIO_VIEW = "portfolio.view"
     USER_MANAGE = "user.manage"
+    LMS_MANAGE = "lms.manage"  # build and assign courses, host packages
+    LMS_REPORT = "lms.report"  # completion, scores and certificates across learners
 
 
 _ALL_USERS = {Capability.KNOWLEDGE_QUERY, Capability.PRACTICE}
@@ -66,6 +68,8 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.ORG_MANAGE,
         Capability.PORTFOLIO_VIEW,
         Capability.USER_MANAGE,
+        Capability.LMS_MANAGE,
+        Capability.LMS_REPORT,
     },
     PlatformRole.AUTHOR: {
         Capability.KNOWLEDGE_READ,
@@ -75,6 +79,7 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.MEDIA_PRODUCE,
         Capability.SCENARIO_MANAGE,
         Capability.PROGRAMME_MANAGE,
+        Capability.LMS_MANAGE,
     },
     PlatformRole.SME: {
         Capability.KNOWLEDGE_READ,
@@ -86,6 +91,7 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.AUDIT_VIEW,
         Capability.PACKAGE_EXPORT,
         Capability.PACKAGE_DOWNLOAD,
+        Capability.LMS_REPORT,
     },
     PlatformRole.BILINGUAL_REVIEWER: {
         Capability.KNOWLEDGE_READ,
@@ -98,6 +104,7 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.ANALYTICS_VIEW,
         Capability.AUDIT_VIEW,
         Capability.PORTFOLIO_VIEW,
+        Capability.LMS_REPORT,
     },
     # Client-side roles never change governed content: they see their own organisation's library,
     # analytics, audit trail and packages. A client admin also manages their own people.
@@ -107,8 +114,15 @@ ROLE_CAPABILITIES: dict[PlatformRole, set[Capability]] = {
         Capability.AUDIT_VIEW,
         Capability.PACKAGE_DOWNLOAD,
         Capability.USER_MANAGE,  # own organisation's people only; never governed content
+        Capability.LMS_MANAGE,
+        Capability.LMS_REPORT,
     },
-    PlatformRole.LEARNING_LEAD: {Capability.KNOWLEDGE_READ, Capability.ANALYTICS_VIEW},
+    PlatformRole.LEARNING_LEAD: {
+        Capability.KNOWLEDGE_READ,
+        Capability.ANALYTICS_VIEW,
+        Capability.LMS_MANAGE,
+        Capability.LMS_REPORT,
+    },
     PlatformRole.WORKER: set(),
 }
 

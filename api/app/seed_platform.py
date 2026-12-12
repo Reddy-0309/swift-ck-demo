@@ -693,9 +693,14 @@ def _orgs() -> list[dict[str, Any]]:
 
 
 def seed_if_empty(db: Session) -> bool:
+    """Seed a new database, and add the learning demo to one that predates it."""
+    from app.seed_lms import seed_lms_if_empty
+
     if db.scalar(select(func.count()).select_from(User)):
+        seed_lms_if_empty(db)
         return False
     seed(db)
+    seed_lms_if_empty(db)
     return True
 
 

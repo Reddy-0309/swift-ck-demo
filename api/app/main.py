@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,6 +20,8 @@ from app.api.routes import (
     delivery,
     hosts,
     knowledge,
+    lms,
+    lms_play,
     media,
     orgs,
     packages,
@@ -101,6 +103,16 @@ def create_app() -> FastAPI:
         )
 
     @app.middleware("http")
+    async def _content_preflight(request: Request, call_next):
+        # Sandboxed learning content calls us from an opaque origin ("null"); answer its
+        # preflight here, ahead of the site-wide CORS rules.
+        if request.method == "OPTIONS" and request.url.path.startswith(
+            ("/api/lms/play/", "/api/lms/xapi/", "/api/lms/cmi5/")
+        ):
+            return Response(status_code=204, headers=lms_play.CORS_OPEN)
+        return await call_next(request)
+
+    @app.middleware("http")
     async def _security_headers(request: Request, call_next):
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -120,6 +132,8 @@ def create_app() -> FastAPI:
         packages,
         orgs,
         users,
+        lms,
+        lms_play,
     ):
         app.include_router(module.router, prefix="/api")
     app.include_router(hosts.console, prefix="/api")
