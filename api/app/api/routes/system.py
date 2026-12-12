@@ -45,14 +45,19 @@ def contracts() -> dict:
 def bootstrap(x_bootstrap_token: str = Header(default="")) -> dict:
     """Create the schema and seed the synthetic demonstration data, once.
 
-    For hosts with no release step (serverless). Disabled unless SCK_BOOTSTRAP_TOKEN is set and
-    refuses to touch a database that already has people in it.
+    For hosts with no release step (serverless). Needs SCK_BOOTSTRAP_TOKEN, except in a
+    demonstration deployment (SCK_DEMO_LOGIN on), where every account is fictional and the call is
+    open. Either way it refuses to touch a database that already has people in it.
     """
     from app.seed_platform import seed_if_empty
 
-    expected = get_settings().bootstrap_token
-    if not expected or not hmac.compare_digest(x_bootstrap_token, expected):
-        raise Forbidden("Bootstrap is not enabled or the token is wrong")
+    settings = get_settings()
+    expected = settings.bootstrap_token
+    if expected:
+        if not hmac.compare_digest(x_bootstrap_token, expected):
+            raise Forbidden("The bootstrap token is wrong")
+    elif not settings.demo_login:
+        raise Forbidden("Bootstrap is not enabled")
     Base.metadata.create_all(db_module.engine)
     with session_scope() as db:
         if db.get_bind().dialect.name == "postgresql":

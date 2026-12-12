@@ -75,6 +75,13 @@ class Settings(BaseSettings):
                     if raw.startswith(old):
                         raw = "postgresql+psycopg://" + raw[len(old) :]
                 values["database_url"] = raw
+                # A managed-database demo deployment may have no signing secret configured.
+                # Derive a stable, private one from the connection string (which carries the
+                # database password and is unique per deployment).
+                if not os.environ.get("SCK_JWT_SECRET") and "jwt_secret" not in values:
+                    import hashlib
+
+                    values["jwt_secret"] = hashlib.sha256(f"sck-jwt:{raw}".encode()).hexdigest()
         return values
 
     @model_validator(mode="after")

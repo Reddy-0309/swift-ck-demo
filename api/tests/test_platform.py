@@ -443,3 +443,29 @@ def test_bootstrap_requires_token_and_never_reseeds(platform, monkeypatch):
     )
     ok = platform.post("/api/admin/bootstrap", headers={"X-Bootstrap-Token": "t" * 20})
     assert ok.status_code == 200 and ok.json() == {"schema": "ok", "seeded": False}
+
+
+def test_bootstrap_open_only_in_demo_mode(platform, monkeypatch):
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "bootstrap_token", None)
+    monkeypatch.setattr(settings, "demo_login", False)
+    assert platform.post("/api/admin/bootstrap").status_code == 403
+    monkeypatch.setattr(settings, "demo_login", True)
+    ok = platform.post("/api/admin/bootstrap")
+    assert ok.status_code == 200 and ok.json()["seeded"] is False  # already has people
+
+
+def test_jwt_secret_derived_from_managed_database_url(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.delenv("SCK_JWT_SECRET", raising=False)
+    monkeypatch.delenv("SCK_DATABASE_URL", raising=False)
+    monkeypatch.setenv("SCK_ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:pw@host/db")
+    a = Settings(_env_file=None)
+    b = Settings(_env_file=None)
+    assert a.jwt_secret == b.jwt_secret and len(a.jwt_secret) == 64
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:other@host/db")
+    assert Settings(_env_file=None).jwt_secret != a.jwt_secret
