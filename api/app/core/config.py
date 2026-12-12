@@ -61,6 +61,22 @@ class Settings(BaseSettings):
     bootstrap_token: str | None = Field(default=None, min_length=16)
     frontend_dist: Path | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _platform_database_url(cls, values: dict) -> dict:
+        """Accept the connection string a managed host injects (``DATABASE_URL``/``POSTGRES_URL``)
+        when ``SCK_DATABASE_URL`` is not set, and select the psycopg 3 driver."""
+        import os
+
+        if not os.environ.get("SCK_DATABASE_URL") and "database_url" not in values:
+            raw = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+            if raw:
+                for old in ("postgresql://", "postgres://"):
+                    if raw.startswith(old):
+                        raw = "postgresql+psycopg://" + raw[len(old) :]
+                values["database_url"] = raw
+        return values
+
     @model_validator(mode="after")
     def _production_safety(self) -> Settings:
         if self.environment == "production" and self.jwt_secret == _DEFAULT_SECRET:
