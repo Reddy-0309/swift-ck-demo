@@ -28,7 +28,7 @@ def main() -> None:
 
         sign_in("Platform Admin")
         page.screenshot(path=f"{SHOTS}/console-home.png")
-        for path in ["/clients", "/catalogue", "/practice", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
+        for path in ["/clients", "/learning", "/catalogue", "/practice", "/programmes", "/knowledge", "/sources", "/insights", "/packages", "/people", "/integrations", "/activity"]:
             page.goto(BASE + path)
             expect(page.locator(".page-head h1")).to_be_visible(timeout=20000)
             page.wait_for_load_state("networkidle")

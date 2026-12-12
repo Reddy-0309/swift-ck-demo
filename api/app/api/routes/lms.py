@@ -759,6 +759,41 @@ def submit_quiz(item_id: str, body: QuizIn, db: DB, principal: CurrentPrincipal)
     return result
 
 
+@router.get("/learn/by-task/{task_id}")
+def learning_for_task(task_id: str, db: DB, principal: CurrentPrincipal) -> list[dict]:
+    """Steps in the learner's own courses that teach this task: "learn" beside "do"."""
+    rows = db.execute(
+        select(LmsItem, LmsCourse, LmsEnrolment)
+        .join(LmsCourse, LmsCourse.id == LmsItem.course_id)
+        .join(LmsEnrolment, LmsEnrolment.course_id == LmsCourse.id)
+        .where(
+            LmsItem.tenant_id == principal.tenant_id,
+            LmsCourse.status == LmsCourseStatus.PUBLISHED,
+            LmsEnrolment.user_id == principal.user_id,
+        )
+        .order_by(LmsCourse.title, LmsItem.ordinal)
+    ).all()
+    done = {
+        a.item_id
+        for a in db.scalars(
+            select(LmsAttempt).where(
+                LmsAttempt.user_id == principal.user_id, LmsAttempt.status.in_(tracking.DONE)
+            )
+        )
+    }
+    return [
+        {
+            "course_id": c.id,
+            "course_title": c.title,
+            "item_id": i.id,
+            "item_title": i.title,
+            "done": i.id in done,
+        }
+        for i, c, _ in rows
+        if task_id in (i.task_ids or [])
+    ]
+
+
 # ---- certificates
 
 

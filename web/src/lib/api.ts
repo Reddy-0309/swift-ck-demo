@@ -69,6 +69,11 @@ export async function request<T>(method: string, path: string, body?: unknown, o
   return data as T;
 }
 
+/** Address of an API path, for places that cannot use fetch (an iframe or a link). */
+export function apiUrl(path: string): string {
+  return `${BASE}${path.startsWith("/api") ? path : `/api${path}`}`;
+}
+
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),

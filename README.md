@@ -1,9 +1,10 @@
 # Swift Knowledge — Contextual Knowledge, Experience & Analytics
 
 A multi-tenant platform for **Swift Solutions**, an e-learning content company. Swift builds
-courses for corporate clients; this platform adds the part learning alone can't give:
-**approved, role-aware guidance at the moment of work**, kept consistent with the course content,
-available in eight languages, and measured.
+courses for corporate clients, and this is the one place clients **host and run those courses**
+(a learning management system) **and** get what learning alone can't give: **approved, role-aware
+guidance at the moment of work**, kept consistent with the course content, available in eight
+languages, and measured.
 
 > All content, organisations and people are **synthetic**. Indic-language text is a
 > demonstration draft that must be checked by a qualified native speaker before real use.
@@ -15,6 +16,7 @@ available in eight languages, and measured.
 | Knowledge production | Upload a source (PDF, DOCX, scan), extract draft procedures, edit, submit for review, publish. No self-approval. Published versions are immutable. |
 | Languages | Per-language translation, bilingual review and an independent hazard check before a language goes live. Eight languages. |
 | Media | Slide decks and narration generated from approved wording; marked stale when the source changes or is withdrawn. |
+| Learning (LMS) | Clients host courses here: SCORM 1.2 / 2004, xAPI and cmi5 packages run in the app and report progress; native lessons, quizzes, links and video; assignment rules with due dates; certificates anyone can verify; manager reports. Each step links to the approved guides it teaches, and guides link back to the course. |
 | Programmes | A client's course modules linked to guides. Readiness (ready / partial / gap) is computed from governed state. |
 | Delivery | Worker field app: ask by task, situation and equipment; answers come only from approved content, or the app abstains. |
 | Practice | Authors write decision scenarios (rules, guided and unseen questions); workers practise with hints and fixed, explainable scoring tied to the approved guide. |

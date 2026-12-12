@@ -58,8 +58,13 @@ def overview(db: Session, tenant_id: str) -> dict[str, Any]:
         rows = [e for e in enrolments if e.course_id == c.id]
         cdone = [e for e in rows if e.status == "completed"]
         cs = [e.score for e in cdone if e.score is not None]
+        job = on_the_job(db, c, rows, users) if cdone else {"tasks": [], "completers": 0}
         per_course.append(
             {
+                "linked_guides": len({t for it in c.items for t in it.task_ids}),
+                "guide_use": _pct(job.get("completers_using", 0), job["completers"])
+                if job["tasks"] and job["completers"]
+                else None,
                 "id": c.id,
                 "title": c.title,
                 "status": c.status.value,

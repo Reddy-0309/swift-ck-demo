@@ -24,6 +24,14 @@ const FieldHome = lazy(() => import("./pages/field/FieldHome"));
 const FieldGuide = lazy(() => import("./pages/field/FieldGuide"));
 const FieldCourse = lazy(() => import("./pages/field/FieldCourse"));
 const FieldPractice = lazy(() => import("./pages/field/FieldPractice"));
+const FieldCourseOutline = lazy(() => import("./pages/field/FieldLearn").then((m) => ({ default: m.FieldCourseOutline })));
+const FieldStep = lazy(() => import("./pages/field/FieldLearn").then((m) => ({ default: m.FieldStep })));
+const FieldCertificate = lazy(() => import("./pages/field/FieldLearn").then((m) => ({ default: m.FieldCertificate })));
+const VerifyPage = lazy(() => import("./pages/Verify"));
+const Learning = lazy(() => import("./pages/console/Learning"));
+const CourseBuilder = lazy(() => import("./pages/console/CourseBuilder"));
+const CoursePreview = lazy(() => import("./pages/console/CoursePreview").then((m) => ({ default: m.CoursePreview })));
+const StepPreview = lazy(() => import("./pages/console/CoursePreview").then((m) => ({ default: m.StepPreview })));
 
 function Guard({ area, children }: { area: "console" | "field"; children: ReactNode }) {
   const { user, ready } = useSession();
@@ -40,6 +48,7 @@ export function App() {
     <Suspense fallback={<PageLoading />}>
       <Routes>
         <Route path="/signin" element={<SignInPage />} />
+        <Route path="/verify/:code" element={<VerifyPage />} />
         <Route
           path="/field"
           element={
@@ -51,6 +60,9 @@ export function App() {
           <Route index element={<FieldHome />} />
           <Route path="guide" element={<FieldGuide />} />
           <Route path="course" element={<FieldCourse />} />
+          <Route path="course/:courseId" element={<FieldCourseOutline />} />
+          <Route path="course/:courseId/:itemId" element={<FieldStep />} />
+          <Route path="certificate/:id" element={<FieldCertificate />} />
           <Route path="practice" element={<FieldPractice />} />
         </Route>
         <Route
@@ -68,6 +80,10 @@ export function App() {
           <Route path="practice" element={<Practice />} />
           <Route path="practice/new" element={<ScenarioEditor />} />
           <Route path="practice/:id" element={<ScenarioEditor />} />
+          <Route path="learning" element={<Learning />} />
+          <Route path="learning/:courseId" element={<CourseBuilder />} />
+          <Route path="learning/:courseId/preview" element={<CoursePreview />} />
+          <Route path="learning/:courseId/preview/:itemId" element={<StepPreview />} />
           <Route path="programmes" element={<Programmes />} />
           <Route path="knowledge" element={<KnowledgeList />} />
           <Route path="knowledge/:versionId" element={<KnowledgeDetail />} />

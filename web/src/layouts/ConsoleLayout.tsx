@@ -5,19 +5,51 @@ import { BrandGlyph } from "../ui/Brand";
 import { Icon, type IconName } from "../ui/icons";
 import { initials } from "../ui/kit";
 
-const NAV: { to: string; label: string; icon: IconName; anyOf?: string[]; swiftOnly?: boolean }[] = [
-  { to: "/", label: "Home", icon: "home" },
-  { to: "/clients", label: "Clients", icon: "building", swiftOnly: true },
-  { to: "/programmes", label: "Programmes", icon: "course", anyOf: ["knowledge.read"] },
-  { to: "/knowledge", label: "Knowledge", icon: "book", anyOf: ["knowledge.read"] },
-  { to: "/practice", label: "Practice", icon: "target", anyOf: ["knowledge.read"] },
-  { to: "/sources", label: "Sources", icon: "upload", anyOf: ["source.upload", "draft.edit"] },
-  { to: "/insights", label: "Insights", icon: "chart", anyOf: ["analytics.view"] },
-  { to: "/packages", label: "Packages", icon: "package", anyOf: ["package.export", "package.download"] },
-  { to: "/catalogue", label: "Catalogue", icon: "checklist", anyOf: ["org.manage"] },
-  { to: "/people", label: "People", icon: "users", anyOf: ["user.manage"] },
-  { to: "/integrations", label: "Integrations", icon: "layers", anyOf: ["host.manage"] },
-  { to: "/activity", label: "Activity", icon: "history", anyOf: ["audit.view"] },
+interface NavItem {
+  to: string;
+  label: string;
+  icon: IconName;
+  anyOf?: string[];
+  swiftOnly?: boolean;
+}
+
+// Grouped by what the person is doing, so a long list reads as a few short ones.
+const NAV: { title?: string; items: NavItem[] }[] = [
+  {
+    items: [
+      { to: "/", label: "Home", icon: "home" },
+      { to: "/clients", label: "Clients", icon: "building", swiftOnly: true },
+    ],
+  },
+  {
+    title: "Learning",
+    items: [
+      { to: "/learning", label: "Courses", icon: "course", anyOf: ["lms.manage", "lms.report"] },
+      { to: "/programmes", label: "Programmes", icon: "grid", anyOf: ["knowledge.read"] },
+      { to: "/practice", label: "Practice", icon: "target", anyOf: ["knowledge.read"] },
+    ],
+  },
+  {
+    title: "Guidance",
+    items: [
+      { to: "/knowledge", label: "Knowledge", icon: "book", anyOf: ["knowledge.read"] },
+      { to: "/sources", label: "Sources", icon: "upload", anyOf: ["source.upload", "draft.edit"] },
+      { to: "/packages", label: "Packages", icon: "package", anyOf: ["package.export", "package.download"] },
+    ],
+  },
+  {
+    title: "Understand",
+    items: [{ to: "/insights", label: "Insights", icon: "chart", anyOf: ["analytics.view"] }],
+  },
+  {
+    title: "Set up",
+    items: [
+      { to: "/people", label: "People", icon: "users", anyOf: ["user.manage"] },
+      { to: "/catalogue", label: "Catalogue", icon: "checklist", anyOf: ["org.manage"] },
+      { to: "/integrations", label: "Integrations", icon: "layers", anyOf: ["host.manage"] },
+      { to: "/activity", label: "Activity", icon: "history", anyOf: ["audit.view"] },
+    ],
+  },
 ];
 
 export function PageLoading() {
@@ -32,7 +64,10 @@ export function ConsoleLayout() {
   const { user, org, orgs, currentOrg, can, signOut, setOrg } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const visible = NAV.filter((n) => (!n.swiftOnly || user?.is_swift_staff) && (!n.anyOf || n.anyOf.some((c) => can(c))));
+  const groups = NAV.map((g) => ({
+    ...g,
+    items: g.items.filter((n) => (!n.swiftOnly || user?.is_swift_staff) && (!n.anyOf || n.anyOf.some((c) => can(c)))),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <div className="console">
@@ -66,11 +101,16 @@ export function ConsoleLayout() {
           </div>
         )}
         <nav className="nav" aria-label="Main">
-          {visible.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              <Icon name={n.icon} />
-              {n.label}
-            </NavLink>
+          {groups.map((g, i) => (
+            <div key={g.title ?? i} className="nav-group">
+              {g.title && <span className="nav-title">{g.title}</span>}
+              {g.items.map((n) => (
+                <NavLink key={n.to} to={n.to} end={n.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
+                  <Icon name={n.icon} />
+                  {n.label}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-foot">

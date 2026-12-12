@@ -20,6 +20,7 @@ import { App } from "./App";
 import { SessionProvider } from "./app/session";
 import { ToastProvider } from "./ui/kit";
 import "./styles.css";
+import "./learning.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element missing");

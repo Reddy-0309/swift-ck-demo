@@ -28,6 +28,7 @@ ALLOWED_FOR_WORKERS = {
     # a learner's own courses and certificates
     "/api/learn/courses",
     "/api/learn/certificates",
+    "/api/learn/by-task/{task_id}",
 }
 
 

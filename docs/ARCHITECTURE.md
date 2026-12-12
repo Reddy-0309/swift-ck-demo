@@ -40,6 +40,35 @@ Roles map to capabilities (for example `version.review`, `language.approve`, `ha
 | client_admin / learning_lead | A client's programmes, guides, hosts, insights |
 | worker | Field app: ask, course, practice |
 
+## Learning (LMS)
+
+A **course** is an ordered list of **steps**: a hosted package (SCORM 1.2/2004, xAPI, cmi5), a native
+lesson, a native quiz, or an external link/video. Steps can name the tasks whose approved guides they
+teach (`task_ids`), which is how learning and on-the-job guidance stay connected: the learner sees the
+guides beside the step, the field guide screen lists the learner's own steps for a task, and reports
+show whether people who finished a course go on to use those guides.
+
+- **Hosting.** A package is stored once, as the uploaded zip (database or file storage), and served file
+  by file from a cached `ZipFile`. Uploads are checked for path traversal, file count and unpacked size;
+  manifests are parsed with `defusedxml`.
+- **Isolation.** Package content is served from `/api/lms/play/{token}/…` with a CSP `sandbox` (an
+  opaque origin), so it cannot read the learner's session. It authenticates with a short-lived launch
+  token (JWT, 8 h) in the URL. A small API shim injected into each HTML page provides the SCORM runtime
+  (`API` and `API_1484_11`) and posts the data model to `…/__track`. xAPI and cmi5 content reports to
+  `/api/lms/xapi/{token}/statements`; cmi5 also gets a `fetch` endpoint. Preflight requests from the
+  opaque origin are answered by a middleware ahead of the site-wide CORS rules.
+- **Tracking.** Results map to `not started / in progress / completed / passed / failed` per step; a
+  course completes when every required step is done, which issues a certificate (numbered per
+  organisation, with a public verification code). Reopening finished content never undoes a result.
+- **Assignment.** Standing rules (everyone, or one job; optional due days) enrol current and future
+  learners; people can also be enrolled by hand, or join open courses themselves. Overdue is computed
+  from the due date. Staff previews are flagged and excluded from reports.
+- **Limits.** Only the first SCO of a multi-SCO SCORM package is launched. Serverless hosting caps
+  uploads at about 4.5 MB; the container deployment allows `SCK_MAX_UPLOAD_BYTES`.
+
+Capabilities: `lms.manage` (build, assign) and `lms.report` (results). Every learner endpoint is scoped
+to the caller's organisation.
+
 ## Governance
 
 Draft → review → publish. The approver must differ from the author. Published versions are

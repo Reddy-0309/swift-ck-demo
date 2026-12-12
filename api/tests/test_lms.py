@@ -452,3 +452,21 @@ def test_course_can_start_from_a_programme(client, lead):
     course = client.post(f"/api/lms/from-programme/{code}", headers=lead).json()
     assert course["programme_code"] == code and course["items"]
     assert all(i["kind"] == "lesson" and i["task_ids"] is not None for i in course["items"])
+
+
+def test_guides_point_back_to_the_learning_that_teaches_them(client, lead, rider):
+    cid = make_course(client, lead, "Pickups in depth")["id"]
+    add(client, lead, cid, "lesson", "Damaged parcels", LESSON, task_ids=["T-PICKUP"])
+    client.post(f"/api/lms/courses/{cid}/assignments", json={"audience": "all"}, headers=lead)
+    client.post(f"/api/lms/courses/{cid}/publish", headers=lead)
+    client.get("/api/learn/courses", headers=rider)
+    found = client.get("/api/learn/by-task/T-PICKUP", headers=rider).json()
+    assert any(
+        f["course_id"] == cid and f["item_title"] == "Damaged parcels" and not f["done"]
+        for f in found
+    )
+    assert client.get("/api/learn/by-task/T-NOTHING", headers=rider).json() == []
+    # the course page shows whether the guide is open to this learner's job
+    detail = client.get(f"/api/learn/courses/{cid}", headers=rider).json()
+    guide = detail["items"][0]["guides"][0]
+    assert guide["task_id"] == "T-PICKUP" and guide["available"] is True

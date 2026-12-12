@@ -1,26 +1,110 @@
 import { Link } from "react-router-dom";
 import { api } from "../../lib/api";
+import { dueLabel, minutesLabel, type MyCourseRow, type MyCourses } from "../../lib/lms";
 import type { Course } from "../../lib/types";
-import { useQuery } from "../../lib/useApi";
+import { useAction, useQuery } from "../../lib/useApi";
 import { useField } from "../../layouts/FieldLayout";
 import { Icon } from "../../ui/icons";
-import { ErrorNotice } from "../../ui/kit";
+import { Button, ErrorNotice, Pill } from "../../ui/kit";
+import { ProgressBar } from "../../ui/learn/CourseOutline";
 
-/** The worker's e-learning course, with the approved guides and practice linked from each module. */
+function CourseCard({ c, action }: { c: MyCourseRow; action?: React.ReactNode }) {
+  const due = c.status !== "completed" ? dueLabel(c.due_at) : null;
+  return (
+    <li className="lx-card">
+      <Link to={`/field/course/${c.id}`} className="lx-card-main">
+        <span className="lx-card-title">{c.title}</span>
+        <span className="muted small">
+          {c.steps} {c.steps === 1 ? "step" : "steps"} · {minutesLabel(c.minutes)}
+          {c.category && ` · ${c.category}`}
+        </span>
+        {c.enrolled && c.status !== "completed" && (
+          <span className="lx-progress">
+            <ProgressBar value={c.progress} label={`${c.title} progress`} />
+            <span className="num">{c.progress}%</span>
+          </span>
+        )}
+        <span className="row wrap" style={{ gap: 6 }}>
+          {due && <Pill tone={c.overdue ? "red" : "amber"}>{due}</Pill>}
+          {c.status === "completed" && <Pill tone="green">Completed</Pill>}
+          {c.status === "in_progress" && !due && <Pill tone="blue">In progress</Pill>}
+        </span>
+      </Link>
+      {action ?? <Icon name="chevronRight" size={18} />}
+    </li>
+  );
+}
+
+/** The worker's learning: courses to do, ones they can join, and finished ones with certificates. */
 export default function FieldCourse() {
   const { t, language } = useField();
-  const course = useQuery(() => api.get<Course>("/me/course"), []);
-  const programmes = course.data?.programmes ?? [];
+  const learning = useQuery(() => api.get<MyCourses>("/learn/courses"), []);
+  const programme = useQuery(() => api.get<Course>("/me/course"), []);
+  const join = useAction();
+  const data = learning.data;
+  const programmes = programme.data?.programmes ?? [];
 
   return (
     <>
       <h1>{t.myCourse}</h1>
-      <ErrorNotice error={course.error} />
-      {course.data && programmes.length === 0 && <p className="muted">{t.noTasks}</p>}
+      <ErrorNotice error={learning.error} />
+      {data && data.assigned.length === 0 && data.completed.length === 0 && data.catalogue.length === 0 && (
+        <p className="muted">Nothing has been assigned to you yet. Your manager will add courses here.</p>
+      )}
+      {data && data.assigned.length > 0 && (
+        <section aria-label="To do">
+          <h2 className="lx-h2">To do</h2>
+          <ul className="lx-cards">
+            {data.assigned.map((c) => (
+              <CourseCard key={c.id} c={c} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {data && data.catalogue.length > 0 && (
+        <section aria-label="Available to join">
+          <h2 className="lx-h2">Available to join</h2>
+          <ul className="lx-cards">
+            {data.catalogue.map((c) => (
+              <CourseCard
+                key={c.id}
+                c={c}
+                action={
+                  <Button size="sm" busy={join.busy} onClick={() => void join.run(() => api.post(`/learn/courses/${c.id}/enrol`), () => void learning.reload())}>
+                    Join
+                  </Button>
+                }
+              />
+            ))}
+          </ul>
+          <ErrorNotice error={join.error} />
+        </section>
+      )}
+      {data && data.completed.length > 0 && (
+        <section aria-label="Completed">
+          <h2 className="lx-h2">Completed</h2>
+          <ul className="lx-cards">
+            {data.completed.map((c) => (
+              <CourseCard
+                key={c.id}
+                c={c}
+                action={
+                  c.certificate_id ? (
+                    <Link className="btn btn-secondary btn-sm" to={`/field/certificate/${c.certificate_id}`}>
+                      Certificate
+                    </Link>
+                  ) : undefined
+                }
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
       {programmes.map((p) => (
-        <div key={p.code}>
-          <p className="course-title">{p.title}</p>
-          <p className="muted" style={{ margin: "2px 0 20px" }}>
+        <section key={p.code} aria-label={p.title}>
+          <h2 className="lx-h2">Guides and practice for {p.title}</h2>
+          <p className="muted small" style={{ marginTop: 0 }}>
             {t.courseIntro}
           </p>
           <ol className="modules">
@@ -33,10 +117,6 @@ export default function FieldCourse() {
                   </span>
                 </div>
                 <h2>{m.titles[language] ?? m.titles.en}</h2>
-                <p className="module-lms">
-                  <Icon name="course" size={16} />
-                  {t.inLms}
-                </p>
                 <div className="module-links">
                   {m.open_tasks.map((task) => (
                     <Link key={task} className="module-link" to={`/field/guide?task=${encodeURIComponent(task)}`}>
@@ -62,7 +142,7 @@ export default function FieldCourse() {
               </li>
             ))}
           </ol>
-        </div>
+        </section>
       ))}
     </>
   );

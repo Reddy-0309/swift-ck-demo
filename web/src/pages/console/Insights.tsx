@@ -1,6 +1,9 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { api } from "../../lib/api";
 import { LANGUAGE_NAMES, isLanguage, type ContextOptions } from "../../lib/types";
+import { useSession } from "../../app/session";
+import type { Overview } from "../../lib/lms";
 import { useQuery } from "../../lib/useApi";
 import { Notice, ErrorNotice, PageHeader, Panel, Pill, Stat, formatDate } from "../../ui/kit";
 
@@ -93,6 +96,8 @@ export default function Insights() {
   const dash = useQuery(() => api.get<Dashboard>("/analytics/dashboard"), []);
   const options = useQuery(() => api.get<ContextOptions>("/knowledge/context-options"), []);
   const names = Object.fromEntries((options.data?.catalogue.task ?? []).map((t) => [t.code, t.label]));
+  const { can } = useSession();
+  const learning = useQuery(() => (can("lms.report") ? api.get<Overview>("/lms/reports/overview") : Promise.resolve(null)), []);
   const d = dash.data;
   const by = (id: string) => d?.indicators.find((i) => i.id === id);
   const outcomes = by("retrieval_outcomes");
@@ -129,6 +134,37 @@ export default function Insights() {
               {by("media_consumption") && <Indicator names={names} ind={by("media_consumption")!} />}
               {by("governance_events") && <Indicator names={names} ind={by("governance_events")!} />}
             </div>
+            {learning.data && learning.data.by_course.some((c) => c.enrolled > 0) && (
+              <Panel title="Learning and the job" actions={<Link to="/learning" className="small">Open learning</Link>} flush>
+                <p className="muted small" style={{ margin: "12px 16px 0" }}>
+                  Of the people who finished each course, how many opened one of its linked guides at work in the last 30 days.
+                </p>
+                <div className="table-wrap">
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Course</th>
+                        <th>Completion</th>
+                        <th>Linked guides</th>
+                        <th>Finishers using guides</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {learning.data.by_course
+                        .filter((c) => c.enrolled > 0)
+                        .map((c) => (
+                          <tr key={c.id}>
+                            <td>{c.title}</td>
+                            <td className="num">{c.completion_rate}%</td>
+                            <td className="num">{c.linked_guides || "—"}</td>
+                            <td className="num">{c.guide_use === null ? "—" : `${c.guide_use}%`}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Panel>
+            )}
             <Panel title="Do the dashboard figures match the raw events?">
               <p className="row" style={{ gap: 8, marginBottom: 8 }}>
                 {d.reconciliation.all_match ? <Pill tone="green">All {d.reconciliation.checks.length} checks match</Pill> : <Pill tone="red">Mismatch found</Pill>}

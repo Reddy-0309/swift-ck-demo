@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useSession } from "../../app/session";
 import { api } from "../../lib/api";
+import type { Overview } from "../../lib/lms";
 import type { OrgOverview, VersionSummary } from "../../lib/types";
 import { LANGUAGE_NAMES, isLanguage } from "../../lib/types";
 import { useQuery } from "../../lib/useApi";
@@ -48,6 +49,7 @@ export default function Home() {
   const { user, can, currentOrg } = useSession();
   const org = useQuery(() => api.get<OrgOverview>("/orgs/current"), []);
   const versions = useQuery(() => api.get<VersionSummary[]>("/versions"), []);
+  const learning = useQuery(() => (can("lms.report") ? api.get<Overview>("/lms/reports/overview") : Promise.resolve(null)), []);
   const inbox = versions.data ? inboxOf(versions.data, can) : [];
   const o = org.data;
   const readyModules = o?.programmes.reduce((n, p) => n + p.ready_modules, 0) ?? 0;
@@ -98,6 +100,15 @@ export default function Home() {
             </ul>
           )}
         </Panel>
+        {learning.data && (learning.data.courses > 0 || learning.data.drafts > 0) && (
+          <Panel title="Learning" actions={<Link to="/learning" className="small">Open learning</Link>}>
+            <div className="home-learning">
+              <Stat value={`${learning.data.completion_rate}%`} label="Course completion" sub={`${learning.data.completed} of ${learning.data.enrolments} enrolments`} />
+              <Stat value={learning.data.overdue} label="Overdue" sub={learning.data.overdue ? "Needs a nudge" : "All on track"} />
+              <Stat value={learning.data.avg_score === null ? "—" : `${Math.round(learning.data.avg_score)}%`} label="Average score" sub={`${learning.data.certificates} certificates`} />
+            </div>
+          </Panel>
+        )}
         {o && o.programmes.length > 0 && (
           <Panel title="Programmes" actions={<Link to="/programmes" className="small">Open programmes</Link>} flush>
             <ul className="inbox">
