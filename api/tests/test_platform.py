@@ -431,3 +431,15 @@ def test_scenario_authoring_creates_new_version(platform):
     # workers can't read the answer key
     worker = login(platform, "priya.store", "retail")
     assert platform.get(f"/api/scenarios/{sid}/definition", headers=worker).status_code == 403
+
+
+def test_bootstrap_requires_token_and_never_reseeds(platform, monkeypatch):
+    from app.core.config import get_settings
+
+    assert platform.post("/api/admin/bootstrap").status_code == 403
+    monkeypatch.setattr(get_settings(), "bootstrap_token", "t" * 20)
+    assert (
+        platform.post("/api/admin/bootstrap", headers={"X-Bootstrap-Token": "x"}).status_code == 403
+    )
+    ok = platform.post("/api/admin/bootstrap", headers={"X-Bootstrap-Token": "t" * 20})
+    assert ok.status_code == 200 and ok.json() == {"schema": "ok", "seeded": False}

@@ -31,7 +31,14 @@ def _make_engine(url: str) -> Engine:
             cur.close()
 
         return engine
-    return create_engine(url, pool_pre_ping=True)
+    # prepare_threshold=None keeps psycopg compatible with pooled (pgbouncer) connections.
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_size=3,
+        max_overflow=2,
+        connect_args={"prepare_threshold": None},
+    )
 
 
 engine = _make_engine(get_settings().database_url)

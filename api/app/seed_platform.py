@@ -608,44 +608,59 @@ class Seeder:
     def narration(self, org: str, key: str) -> None:
         """English narration from the exact approved script, using the open-licence flite voice
         as a stand-in for a human recording (rights id and licence note say so)."""
-        if not shutil.which("ffmpeg"):
-            return
         s = self.staff(org)
         version = self.versions[(org, key)]
         variant = version.variant("en")
         assert variant is not None
-        script = media.narration_script(variant).replace("\n", ". ")
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "n.wav"
-            result = subprocess.run(
-                [
-                    "ffmpeg",
-                    "-hide_banner",
-                    "-loglevel",
-                    "error",
-                    "-y",
-                    "-f",
-                    "lavfi",
-                    "-i",
-                    f"flite=text='{script.replace(chr(39), '')}':voice=slt",
-                    "-ar",
-                    "16000",
-                    str(out),
-                ],
-                capture_output=True,
-                timeout=120,
-                check=False,
-            )
-            if result.returncode != 0 or not out.exists():
+        # Narration is generated once with ffmpeg and cached next to the other fixtures, so
+        # hosts without ffmpeg (serverless) seed the same audio.
+        cache = FIXTURES / "narration" / f"{org}__{key}.mp3"
+        if cache.exists():
+            data = cache.read_bytes()
+        else:
+            if not shutil.which("ffmpeg"):
                 return
-            data = out.read_bytes()
+            script = media.narration_script(variant).replace("\n", ". ")
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "n.mp3"
+                result = subprocess.run(
+                    [
+                        "ffmpeg",
+                        "-hide_banner",
+                        "-loglevel",
+                        "error",
+                        "-y",
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        f"flite=text='{script.replace(chr(39), '')}':voice=slt",
+                        "-ac",
+                        "1",
+                        "-ar",
+                        "22050",
+                        "-b:a",
+                        "32k",
+                        str(out),
+                    ],
+                    capture_output=True,
+                    timeout=120,
+                    check=False,
+                )
+                if result.returncode != 0 or not out.exists():
+                    return
+                data = out.read_bytes()
+            try:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_bytes(data)
+            except OSError:
+                pass
         self.tick(5)
         item = media.attach_narration(
             self.db,
             s["asha.author"],
             version,
             variant,
-            filename="narration-en.wav",
+            filename="narration-en.mp3",
             data=data,
             rights_id="SYN-VOICE-FLITE",
             license_note="Synthetic voice (flite, open licence) standing in for a human recording",

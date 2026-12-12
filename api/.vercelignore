@@ -1,0 +1,9 @@
+tests
+data
+benchmarks
+migrations
+alembic.ini
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache

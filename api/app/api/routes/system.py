@@ -1,11 +1,16 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+import hmac
+
+from fastapi import APIRouter, Header
 from sqlalchemy import text
 
 from app import __version__
 from app.api.deps import DB
+from app.core import db as db_module
 from app.core.config import CONTRACT_VERSION, get_settings
+from app.core.db import Base, session_scope
+from app.core.errors import Forbidden
 from app.schemas.contracts import ALL_CONTRACTS, CONTRACT_CHANGES
 
 router = APIRouter(tags=["system"])
@@ -34,3 +39,23 @@ def contracts() -> dict:
         "changes": CONTRACT_CHANGES,
         "schemas": {name: model.model_json_schema() for name, model in ALL_CONTRACTS.items()},
     }
+
+
+@router.post("/admin/bootstrap")
+def bootstrap(x_bootstrap_token: str = Header(default="")) -> dict:
+    """Create the schema and seed the synthetic demonstration data, once.
+
+    For hosts with no release step (serverless). Disabled unless SCK_BOOTSTRAP_TOKEN is set and
+    refuses to touch a database that already has people in it.
+    """
+    from app.seed_platform import seed_if_empty
+
+    expected = get_settings().bootstrap_token
+    if not expected or not hmac.compare_digest(x_bootstrap_token, expected):
+        raise Forbidden("Bootstrap is not enabled or the token is wrong")
+    Base.metadata.create_all(db_module.engine)
+    with session_scope() as db:
+        if db.get_bind().dialect.name == "postgresql":
+            db.execute(text("SELECT pg_advisory_xact_lock(7305771)"))
+        seeded = seed_if_empty(db)
+    return {"schema": "ok", "seeded": seeded}

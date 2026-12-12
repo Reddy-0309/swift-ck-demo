@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     demo_login: bool = False
     slide_template: Path | None = None
     seed_demo_data: bool = True
+    # Serverless hosts cannot run a migration or seed step before starting. When set, this token
+    # lets POST /api/admin/bootstrap create the schema and seed the synthetic demo data once.
+    bootstrap_token: str | None = Field(default=None, min_length=16)
     frontend_dist: Path | None = None
 
     @model_validator(mode="after")
