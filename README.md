@@ -70,7 +70,8 @@ python web/e2e/smoke.py                            # Playwright walk of every pa
 python web/e2e/lms.py && python web/e2e/ops.py     # learner and admin flows end to end
 python web/e2e/a11y.py                             # axe-core WCAG 2.2 AA scan at 1400 / 390 / 320 px
 python web/e2e/crawl.py                            # every screen as five people, desktop + phone: errors, odd text, overflow
-python web/e2e/devices.py                          # 15 phone, tablet and desktop profiles in Safari, Chrome and Firefox engines
+python web/e2e/devices.py <url> <out> 44 [phones|tablets|laptops|desktops|all]   # ~40 phone, tablet, laptop and zoom profiles (WebKit, Chromium, Firefox)
+python web/e2e/keyboard.py <url>                    # focus ring, Esc closes drawer and dialogs
 ```
 
 ## Configuration
