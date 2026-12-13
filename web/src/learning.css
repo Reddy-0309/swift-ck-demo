@@ -933,3 +933,10 @@ a.lx-step-row:hover {
 .lx-trend {
   height: 168px;
 }
+.lx-pathsteps li > * {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}

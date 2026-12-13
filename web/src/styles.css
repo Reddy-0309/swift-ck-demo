@@ -2319,3 +2319,186 @@ input[type="file"]::file-selector-button:hover {
     margin: 6px 0 0 -10px;
   }
 }
+
+/* ---------------------------------------------------------------- every device */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+a,
+button,
+summary,
+select,
+input {
+  -webkit-tap-highlight-color: rgba(15, 94, 90, 0.12);
+}
+button,
+.btn,
+.tab,
+.chip,
+.persona,
+summary {
+  touch-action: manipulation; /* no double-tap zoom delay */
+}
+/* Browsers whose address bar slides away need the dynamic height, not 100vh. */
+@supports (height: 100dvh) {
+  .sidebar {
+    height: 100dvh;
+  }
+}
+dialog.modal {
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+@supports (height: 100dvh) {
+  dialog.modal {
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+/* Notches, rounded corners and the home bar. */
+.field-top,
+.mobile-bar {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+.mobile-bar {
+  padding-top: calc(10px + env(safe-area-inset-top));
+}
+.field-top {
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+.field-body {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.bottom-nav {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.toasts {
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+@media (max-width: 640px) {
+  .toasts {
+    left: 12px;
+    right: 12px;
+  }
+  .toast {
+    min-width: 0;
+    max-width: none;
+  }
+  body:has(.bottom-nav) .toasts {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Touch screens: fingers need bigger targets and 16px text in fields (smaller makes iPhones zoom in). */
+@media (pointer: coarse) {
+  .btn,
+  .btn-sm,
+  .tab,
+  .chip,
+  .segmented button,
+  .link-btn,
+  .persona,
+  .side-action,
+  .icon-btn,
+  summary {
+    min-height: 44px;
+  }
+  .icon-btn {
+    min-width: 44px;
+  }
+  .lang-select {
+    min-height: 44px;
+  }
+  .segmented button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  input[type="file"] {
+    min-height: 44px;
+  }
+  input[type="file"]::file-selector-button {
+    height: 40px;
+  }
+  .bottom-nav a {
+    min-height: 56px;
+    justify-content: center;
+  }
+  .btn,
+  .btn-sm,
+  .btn-lg {
+    height: auto;
+  }
+  .link-btn,
+  .panel-head a,
+  .nav a,
+  table.table td a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .table td .btn-sm,
+  .table td .link-btn {
+    min-height: 44px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  input[type="color"] {
+    min-width: 56px;
+    min-height: 44px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+  .tick {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* Phones held sideways: little height, so trim the chrome around the content. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .bottom-nav a {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 0;
+  }
+  .field-body {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+  .field-top {
+    position: static;
+  }
+}
+
+/* Large monitors: keep lines readable instead of stretching. */
+@media (min-width: 1800px) {
+  .page {
+    max-width: 1500px;
+  }
+}
+
+/* Narrow phones: the language picker must not squeeze out the organisation name. */
+@media (max-width: 400px) {
+  .field-top .title span {
+    display: none;
+  }
+  .lang-select {
+    max-width: 120px;
+    padding-left: 8px;
+  }
+}

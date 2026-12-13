@@ -1,5 +1,5 @@
 import { Suspense, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSession } from "../app/session";
 import { BrandGlyph } from "../ui/Brand";
 import { Icon, type IconName } from "../ui/icons";
@@ -69,6 +69,12 @@ export function ConsoleLayout() {
     ...g,
     items: g.items.filter((n) => (!n.swiftOnly || user?.is_swift_staff) && (!n.anyOf || n.anyOf.some((c) => can(c)))),
   })).filter((g) => g.items.length > 0);
+
+  // A page the person may not open (typed or bookmarked address) goes home instead of showing an error.
+  const section = "/" + location.pathname.split("/")[1];
+  const known = NAV.flatMap((g) => g.items).find((n) => n.to === section && section !== "/");
+  const allowed = groups.some((g) => g.items.some((n) => n.to === section));
+  if (known && !allowed) return <Navigate to="/" replace />;
 
   return (
     <div className="console">
