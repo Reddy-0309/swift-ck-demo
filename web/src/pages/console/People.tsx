@@ -148,13 +148,13 @@ export default function People() {
           <Empty title="No one yet">Add the first person for this organisation.</Empty>
         ) : (
           <div className="table-wrap" tabIndex={0}>
-            <table className="table">
+            <table className="table table-cards">
               <thead>
                 <tr>
                   <th>Name</th>
                   <th>Role</th>
                   <th>Job</th>
-                  <th>Added</th>
+                  <th className="hide-m">Added</th>
                   <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -167,9 +167,9 @@ export default function People() {
                         {p.username} {!p.active && <Pill tone="red">Deactivated</Pill>}
                       </span>
                     </td>
-                    <td>{p.roles.map((r) => ROLE_LABELS[r] ?? r).join(", ")}</td>
-                    <td>{jobLabel(p.work_role)}</td>
-                    <td className="small muted">{formatDate(p.created_at)}</td>
+                    <td data-label="Role">{p.roles.map((r) => ROLE_LABELS[r] ?? r).join(", ")}</td>
+                    <td data-label="Job">{jobLabel(p.work_role)}</td>
+                    <td className="small muted hide-m">{formatDate(p.created_at)}</td>
                     <td className="actions">
                       <Button variant="ghost" size="sm" onClick={() => setResetting(p)}>Reset password</Button>
                       {p.id !== user?.user_id && (

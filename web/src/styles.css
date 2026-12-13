@@ -303,14 +303,14 @@ select:disabled {
   background: var(--line-soft);
   color: var(--ink-2);
 }
-.check {
+.tick {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   font-size: 13px;
   color: var(--ink-2);
 }
-.check input {
+.tick input {
   margin-top: 3px;
 }
 
@@ -2239,3 +2239,83 @@ code {
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .plain-list li { padding: 8px 0; border-top: 1px solid var(--line, #e3e7ee); }
 .plain-list li:first-child { border-top: 0; }
+
+/* ---- quality pass: phones, file inputs, chart labels */
+@media (max-width: 640px) {
+  .hide-m {
+    display: none !important;
+  }
+  .tab {
+    padding: 0 9px;
+  }
+  .inbox li a {
+    padding: 12px 14px;
+  }
+}
+input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+}
+input[type="file"]::file-selector-button {
+  height: 32px;
+  margin-right: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover {
+  background: var(--line-soft);
+}
+
+.crash {
+  max-width: 440px;
+  margin: 18vh auto 0;
+  padding: 0 20px;
+  text-align: center;
+}
+.crash p {
+  margin: 8px 0 20px;
+  color: var(--muted);
+}
+
+/* Tables that become stacked cards on phones. */
+@media (max-width: 640px) {
+  table.table.table-cards thead {
+    display: none;
+  }
+  table.table.table-cards,
+  table.table.table-cards tbody,
+  table.table.table-cards tr,
+  table.table.table-cards td {
+    display: block;
+    width: 100%;
+  }
+  table.table.table-cards tr {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  table.table.table-cards tr:last-child {
+    border-bottom: 0;
+  }
+  table.table.table-cards td {
+    padding: 2px 0;
+    border: 0;
+  }
+  table.table.table-cards td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+  }
+  table.table.table-cards td.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0 0 -10px;
+  }
+}

@@ -175,7 +175,7 @@ function SsoPanel() {
             <Field label="Allowed email domains" hint="Only people with an email at these domains can sign in, for example acme.com. Separate several with commas.">
               <input value={domains} onChange={(e) => set("domains", e.target.value)} placeholder="acme.com" />
             </Field>
-            <label className="check">
+            <label className="tick">
               <input type="checkbox" checked={v.auto_provision ?? true} onChange={(e) => set("auto_provision", e.target.checked)} />
               Create an account the first time someone signs in
             </label>
@@ -202,7 +202,7 @@ function SsoPanel() {
                 )}
               </div>
             )}
-            <label className="check">
+            <label className="tick">
               <input type="checkbox" checked={v.enabled ?? false} onChange={(e) => set("enabled", e.target.checked)} />
               Turn on single sign-on
             </label>

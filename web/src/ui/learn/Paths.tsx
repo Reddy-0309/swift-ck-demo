@@ -44,7 +44,7 @@ function PathDialog({ path, courses, onClose, onSaved }: { path?: PathRow; cours
         <Field label="Summary (optional)">
           <textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} />
         </Field>
-        <label className="check">
+        <label className="tick">
           <input type="checkbox" checked={sequential} onChange={(e) => setSequential(e.target.checked)} />
           Learners take the courses in this order. Each opens when the one before is finished.
         </label>

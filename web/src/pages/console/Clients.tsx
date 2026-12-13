@@ -107,15 +107,15 @@ export default function Clients() {
       )}
       <Panel flush>
         <div className="table-wrap" tabIndex={0}>
-          <table className="table">
+          <table className="table table-cards">
             <thead>
               <tr>
                 <th>Client</th>
                 <th>Delivery</th>
                 <th>Modules ready</th>
-                <th>Live guides</th>
-                <th>Requests (30 days)</th>
-                <th>Package</th>
+                <th className="hide-m">Live guides</th>
+                <th className="hide-m">Requests (30 days)</th>
+                <th className="hide-m">Package</th>
                 <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -133,19 +133,19 @@ export default function Clients() {
                       </span>
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Delivery">
                     <Pill tone={r.delivery_model === "B" ? "violet" : "blue"}>{r.delivery_model === "B" ? "Live service" : "Package"}</Pill>
                   </td>
-                  <td className="num">
+                  <td className="num" data-label="Modules ready">
                     {r.ready_modules}/{r.modules}
                   </td>
-                  <td className="num">
+                  <td className="num hide-m">
                     {r.counts.live}
                     {r.counts.in_progress > 0 && <span className="muted small"> (+{r.counts.in_progress} in progress)</span>}
                   </td>
-                  <td className="num">{r.views_30d.toLocaleString()}</td>
-                  <td className="small">{r.latest_package ? `v${r.latest_package.package_version} · ${timeAgo(r.latest_package.generated_at)}` : <span className="muted">{r.delivery_model === "B" ? "Not needed" : "None yet"}</span>}</td>
-                  <td>
+                  <td className="num hide-m">{r.views_30d.toLocaleString()}</td>
+                  <td className="small hide-m">{r.latest_package ? `v${r.latest_package.package_version} · ${timeAgo(r.latest_package.generated_at)}` : <span className="muted">{r.delivery_model === "B" ? "Not needed" : "None yet"}</span>}</td>
+                  <td className="hide-m">
                     <Icon name="chevronRight" size={16} />
                   </td>
                 </tr>

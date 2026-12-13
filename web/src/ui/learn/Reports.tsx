@@ -31,14 +31,17 @@ export function LearnerStatus({ status }: { status: LearnerRow["status"] }) {
 }
 
 /** Twelve weeks of completions as bars. */
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
 function Trend({ data }: { data: Overview["trend"] }) {
   const max = Math.max(1, ...data.map((d) => d.completed));
   return (
     <div className="lx-trend" role="img" aria-label={`Completions per week, last ${data.length} weeks`}>
-      {data.map((d) => (
+      {data.map((d, i) => (
         <div key={d.week} className="lx-trend-col" title={`Week of ${formatDate(d.week, false)}: ${d.completed}`}>
           <span className="lx-trend-bar" style={{ height: `${(d.completed / max) * 100}%` }} />
           <span className="lx-trend-n num">{d.completed || ""}</span>
+          <span className="lx-trend-w">{i % 3 === 0 || i === data.length - 1 ? shortDay(d.week) : ""}</span>
         </div>
       ))}
     </div>

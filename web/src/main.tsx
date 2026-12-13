@@ -18,6 +18,7 @@ import "@fontsource/noto-sans-bengali/400.css";
 import "@fontsource/noto-sans-bengali/600.css";
 import { App } from "./App";
 import { SessionProvider } from "./app/session";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { ToastProvider } from "./ui/kit";
 import "./styles.css";
 import "./learning.css";
@@ -30,7 +31,9 @@ createRoot(root).render(
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <SessionProvider>
         <ToastProvider>
-          <App />
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
         </ToastProvider>
       </SessionProvider>
     </BrowserRouter>

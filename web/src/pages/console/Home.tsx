@@ -45,6 +45,12 @@ function inboxOf(versions: VersionSummary[], can: (c: string) => boolean): Item[
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 
+/** ", Priya" for a personal name; nothing for a shared role account such as "Platform Admin". */
+function firstName(display: string | undefined): string {
+  const first = display?.replace(/\s*\(.*\)/, "").split(" ")[0] ?? "";
+  return first && first !== "Platform" ? `, ${first}` : "";
+}
+
 export default function Home() {
   const { user, can, currentOrg } = useSession();
   const org = useQuery(() => api.get<OrgOverview>("/orgs/current"), []);
@@ -60,7 +66,7 @@ export default function Home() {
   return (
     <div className="page">
       <PageHeader
-        title={`${greeting}, ${user?.display_name.replace(/\s*\(.*\)/, "").split(" ")[0] ?? ""}`}
+        title={`${greeting}${firstName(user?.display_name)}`}
         subtitle={currentOrg ? `${currentOrg.name} · ${currentOrg.industry}` : undefined}
       />
       <ErrorNotice error={org.error ?? versions.error} />
@@ -120,7 +126,7 @@ export default function Home() {
                       <strong>{p.title}</strong>
                       <span>{p.lms_note}</span>
                     </span>
-                    <span className="ready-bar small-bar" aria-hidden="true">
+                    <span className="ready-bar small-bar hide-m" aria-hidden="true">
                       {p.modules.map((m) => (
                         <span key={m.id} className={`seg ${m.status}`} />
                       ))}

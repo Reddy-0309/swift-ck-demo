@@ -281,7 +281,7 @@ export interface WorkerText {
 
 export const WORKER_TEXT: Record<Language, WorkerText> = {
   en: {
-    hello: "Hello", chooseTask: "What are you working on?", searchPlaceholder: "Describe the problem in your own words", search: "Search",
+    hello: "Hello", chooseTask: "What are you working on?", searchPlaceholder: "Describe the problem", search: "Search",
     guidance: "Guidance", practice: "Practice", situationQuestion: "Is anything unusual?", normal: "No, normal job", whichEquipment: "Which equipment?",
     back: "Back", language: "Language", noTasks: "No tasks are set up for your role yet.", switchUser: "Switch user",
     practiceIntro: "Practise real decisions before they happen on the job.", guided: "Guided practice", guidedHint: "With hints and feedback",

@@ -405,15 +405,15 @@ function SettingsTab({ course, onChange }: { course: Course; onChange: (c: Cours
               <input type="number" min={1} max={100} value={passMark} onChange={(e) => setPassMark(Number(e.target.value))} />
             </Field>
           </div>
-          <label className="check">
+          <label className="tick">
             <input type="checkbox" checked={certificate} onChange={(e) => setCertificate(e.target.checked)} />
             Give a certificate when a learner finishes
           </label>
-          <label className="check">
+          <label className="tick">
             <input type="checkbox" checked={sequential} onChange={(e) => setSequential(e.target.checked)} />
             Learners must take the steps in order
           </label>
-          <label className="check">
+          <label className="tick">
             <input type="checkbox" checked={selfEnrol} onChange={(e) => setSelfEnrol(e.target.checked)} />
             Anyone can join this course themselves
           </label>

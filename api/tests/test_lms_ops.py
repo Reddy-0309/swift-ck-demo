@@ -997,3 +997,9 @@ def test_schema_sync_adds_missing_columns_without_data_loss(tmp_path):
         assert c.execute(text("SELECT username FROM users")).scalar() == "u"
         assert c.execute(text("SELECT settings FROM organisations")).scalar() == "{}"
     assert schema_sync.sync(eng) == []
+
+
+def test_client_admin_can_list_packages_but_not_export_them(client):
+    admin = login(client, client_admin_username(client), "logistics")
+    assert client.get("/api/packages", headers=admin).status_code == 200
+    assert client.post("/api/packages", headers=admin).status_code == 403

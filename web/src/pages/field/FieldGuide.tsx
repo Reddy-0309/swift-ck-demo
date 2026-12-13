@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useSession } from "../../app/session";
 import { api } from "../../lib/api";
 import { CONTEXT_LABELS } from "../../lib/labels";
@@ -110,6 +110,8 @@ export default function FieldGuide() {
       })
       .catch(() => undefined); // usage tracking never blocks the worker
   }
+
+  if (!task && !query) return <Navigate to="/field" replace />;
 
   return (
     <>

@@ -69,6 +69,7 @@ cd web && npm run typecheck && npm test
 python web/e2e/smoke.py                            # Playwright walk of every page (needs a running API + preview)
 python web/e2e/lms.py && python web/e2e/ops.py     # learner and admin flows end to end
 python web/e2e/a11y.py                             # axe-core WCAG 2.2 AA scan at 1400 / 390 / 320 px
+python web/e2e/crawl.py                            # every screen as five people, desktop + phone: errors, odd text, overflow
 ```
 
 ## Configuration

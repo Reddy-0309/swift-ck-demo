@@ -922,3 +922,14 @@ a.lx-step-row:hover {
   max-width: 420px;
   background: var(--bg);
 }
+
+.lx-trend-w {
+  height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lx-trend {
+  height: 168px;
+}

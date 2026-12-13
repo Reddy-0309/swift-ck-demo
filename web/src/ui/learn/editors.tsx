@@ -307,7 +307,7 @@ export function StepDialog({ course, kind, step, onClose, onSaved }: StepDialogP
             </Field>
           </>
         )}
-        <label className="check">
+        <label className="tick">
           <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />
           Required to finish the course
         </label>

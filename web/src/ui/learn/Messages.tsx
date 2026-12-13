@@ -26,7 +26,7 @@ function Rules({ value, onSaved }: { value: Reminders; onSaved: (r: Reminders) =
   return (
     <Panel title="When reminders go out">
       <div className="stack">
-        <label className="check">
+        <label className="tick">
           <input type="checkbox" checked={r.enabled} onChange={(e) => setR({ ...r, enabled: e.target.checked })} />
           Send reminders by email
         </label>
@@ -41,7 +41,7 @@ function Rules({ value, onSaved }: { value: Reminders; onSaved: (r: Reminders) =
             <input type="number" min={7} max={120} value={r.expiry_days} onChange={num("expiry_days")} disabled={!r.enabled} />
           </Field>
         </div>
-        <label className="check">
+        <label className="tick">
           <input type="checkbox" checked={r.digest} onChange={(e) => setR({ ...r, digest: e.target.checked })} disabled={!r.enabled} />
           Send managers a weekly summary
         </label>

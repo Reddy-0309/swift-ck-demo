@@ -11,7 +11,7 @@ from app.models import KnowledgePackage
 from app.services import packaging, storage
 
 router = APIRouter(
-    prefix="/packages", tags=["packages"], dependencies=[requires(Capability.PACKAGE_EXPORT)]
+    prefix="/packages", tags=["packages"], dependencies=[requires(Capability.PACKAGE_DOWNLOAD)]
 )
 
 
@@ -38,7 +38,7 @@ def list_packages(db: DB, principal: CurrentPrincipal) -> list[dict]:
     return [_view(p) for p in rows]
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, dependencies=[requires(Capability.PACKAGE_EXPORT)])
 def export(db: DB, principal: CurrentPrincipal) -> dict:
     return _view(packaging.export_package(db, principal))
 
