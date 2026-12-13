@@ -144,7 +144,7 @@ export default function Clients() {
                     {r.counts.in_progress > 0 && <span className="muted small"> (+{r.counts.in_progress} in progress)</span>}
                   </td>
                   <td className="num hide-m">{r.views_30d.toLocaleString()}</td>
-                  <td className="small hide-m">{r.latest_package ? `v${r.latest_package.package_version} · ${timeAgo(r.latest_package.generated_at)}` : <span className="muted">{r.delivery_model === "B" ? "Not needed" : "None yet"}</span>}</td>
+                  <td className="small hide-m nowrap">{r.latest_package ? `v${r.latest_package.package_version} · ${timeAgo(r.latest_package.generated_at)}` : <span className="muted">{r.delivery_model === "B" ? "Not needed" : "None yet"}</span>}</td>
                   <td className="hide-m">
                     <Icon name="chevronRight" size={16} />
                   </td>

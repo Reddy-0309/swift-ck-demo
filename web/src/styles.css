@@ -2502,3 +2502,31 @@ dialog.modal {
     padding-left: 8px;
   }
 }
+
+/* ---------------------------------------------------------------- tablets and laptops */
+/* Tables keep a readable first column and scroll sideways rather than squeezing it. */
+.table td.title-cell {
+  min-width: 200px;
+}
+.table td.actions {
+  white-space: nowrap;
+}
+.table td.nowrap {
+  white-space: nowrap;
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  table.table {
+    min-width: 640px;
+  }
+  .table th,
+  .table td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media (pointer: coarse) {
+  .org-switch select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}

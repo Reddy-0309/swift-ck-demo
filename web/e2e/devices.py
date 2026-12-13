@@ -18,24 +18,57 @@ OUT.mkdir(parents=True, exist_ok=True)
 MIN_TAP = int(sys.argv[3]) if len(sys.argv) > 3 else 32
 
 # (label, engine, playwright device name or None, viewport when None, touch)
-MATRIX = [
+PHONES = [
     ("iphone-se", "webkit", "iPhone SE", None, True),
     ("iphone-14-pro-max", "webkit", "iPhone 14 Pro Max", None, True),
     ("iphone-13-landscape", "webkit", "iPhone 13 landscape", None, True),
-    ("ipad-mini", "webkit", "iPad Mini", None, True),
-    ("ipad-pro-11-landscape", "webkit", "iPad Pro 11 landscape", None, True),
     ("pixel-7", "chromium", "Pixel 7", None, True),
     ("galaxy-s9", "chromium", "Galaxy S9+", None, True),
-    ("galaxy-tab-s4", "chromium", "Galaxy Tab S4", None, True),
     ("small-phone-320", "chromium", None, (320, 568), True),
-    ("laptop-1366", "chromium", None, (1366, 768), False),
+    ("firefox-phone-size", "firefox", None, (390, 844), False),
+]
+TABLETS = [
+    ("ipad-gen7", "webkit", "iPad (gen 7)", None, True),
+    ("ipad-gen7-landscape", "webkit", "iPad (gen 7) landscape", None, True),
+    ("ipad-gen11", "webkit", "iPad (gen 11)", None, True),
+    ("ipad-mini", "webkit", "iPad Mini", None, True),
+    ("ipad-mini-landscape", "webkit", "iPad Mini landscape", None, True),
+    ("ipad-pro-11", "webkit", "iPad Pro 11", None, True),
+    ("ipad-pro-11-landscape", "webkit", "iPad Pro 11 landscape", None, True),
+    ("ipad-pro-13-portrait", "webkit", None, (1024, 1366), True),
+    ("ipad-split-view", "webkit", None, (438, 1024), True),
+    ("galaxy-tab-s4", "chromium", "Galaxy Tab S4", None, True),
+    ("galaxy-tab-s4-landscape", "chromium", "Galaxy Tab S4 landscape", None, True),
+    ("galaxy-tab-s9", "chromium", "Galaxy Tab S9", None, True),
+    ("galaxy-tab-s9-landscape", "chromium", "Galaxy Tab S9 landscape", None, True),
+    ("nexus-10", "chromium", "Nexus 10", None, True),
+    ("surface-pro-portrait", "chromium", None, (912, 1368), True),
+    ("surface-pro-landscape", "chromium", None, (1368, 912), True),
+]
+LAPTOPS = [
+    ("laptop-1024x768", "chromium", None, (1024, 768), False),
+    ("laptop-1280x720", "chromium", None, (1280, 720), False),
+    ("macbook-air-1280x800", "webkit", None, (1280, 800), False),
+    ("laptop-1440x900", "chromium", None, (1440, 900), False),
+    ("windows-125pct-1536x864", "chromium", None, (1536, 864), False),
+    ("zoom-150pct-853x480", "chromium", None, (853, 480), False),
+    ("zoom-200pct-640x360", "chromium", None, (640, 360), False),
+    ("zoom-400pct-320x180", "chromium", None, (320, 180), False),
+    ("firefox-1280x720", "firefox", None, (1280, 720), False),
+    ("firefox-1024x768", "firefox", None, (1024, 768), False),
+    ("safari-1024x768", "webkit", None, (1024, 768), False),
+]
+DESKTOPS = [
     ("desktop-1920", "chromium", None, (1920, 1080), False),
     ("monitor-2560", "chromium", None, (2560, 1440), False),
     ("safari-mac", "webkit", None, (1440, 900), False),
     ("firefox-desktop", "firefox", None, (1366, 768), False),
-    ("firefox-phone-size", "firefox", None, (390, 844), False),
 ]
+SETS = {"phones": PHONES, "tablets": TABLETS, "laptops": LAPTOPS, "desktops": DESKTOPS}
+WHICH = sys.argv[4] if len(sys.argv) > 4 else "all"
+MATRIX = [m for k, v in SETS.items() if WHICH in (k, "all") for m in v]
 ADMIN = ("Sunita", ["/", "/learning", "/people", "/insights", "/settings", "/clients"])  # /clients is not allowed: must redirect home
+STAFF = ("Platform Admin", ["/", "/clients", "/knowledge", "/sources", "/practice", "/programmes", "/catalogue", "/packages", "/integrations", "/activity", "/learning"])
 LEARNER = ("Arjun", ["/field", "/field/course", "/field/practice"])
 problems: list[str] = []
 
@@ -76,7 +109,7 @@ def main() -> None:
                 if engine == "chromium"
                 else getattr(p, engine).launch()
             )
-            for who, paths in (ADMIN, LEARNER):
+            for who, paths in (ADMIN, LEARNER, STAFF) if engine != "firefox" or WHICH != "phones" else (ADMIN, LEARNER):
                 if device:
                     ctx = browser.new_context(**p.devices[device])
                 else:

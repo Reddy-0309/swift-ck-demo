@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSession } from "../app/session";
 import { BrandGlyph } from "../ui/Brand";
@@ -64,6 +64,13 @@ export function PageLoading() {
 export function ConsoleLayout() {
   const { user, org, orgs, currentOrg, can, signOut, setOrg } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Esc closes the navigation drawer (tablets in portrait and phones).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   const location = useLocation();
   const groups = NAV.map((g) => ({
     ...g,
