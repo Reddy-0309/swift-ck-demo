@@ -29,6 +29,8 @@ ALLOWED_FOR_WORKERS = {
     "/api/learn/courses",
     "/api/learn/certificates",
     "/api/learn/by-task/{task_id}",
+    "/api/learn/paths",
+    "/api/auth/sso/{org}/status",  # public: is single sign-on on for this organisation
 }
 
 

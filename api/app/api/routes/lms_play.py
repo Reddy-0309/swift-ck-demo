@@ -15,7 +15,8 @@ from fastapi.responses import JSONResponse
 
 from app.api.deps import DB
 from app.core.errors import Forbidden, NotFound
-from app.models import LmsAttempt, LmsItem, LmsPackage, User
+from app.models import LmsAttempt, LmsItem, LmsItemKind, LmsPackage, User
+from app.services import storage
 from app.services.lms import packages, runtime, tracking
 
 router = APIRouter(tags=["learning-player"], include_in_schema=False)
@@ -171,3 +172,57 @@ def cmi5_fetch(token: str, db: DB) -> JSONResponse:
     # The launch token already authenticates every call, so the value is only a placeholder
     # for content that insists on sending an Authorization header.
     return JSONResponse({"auth-token": "c3dpZnQ6bG1z"}, headers=CORS_OPEN)
+
+
+def _range(header: str, size: int) -> tuple[int, int] | None:
+    """The byte range a browser asks for while seeking in a video."""
+    if not header.startswith("bytes="):
+        return None
+    first, _, last = header[6:].split(",")[0].partition("-")
+    try:
+        if first == "":
+            n = int(last)
+            return max(size - n, 0), size - 1
+        start = int(first)
+        end = int(last) if last else size - 1
+    except ValueError:
+        return None
+    if start >= size or end < start:
+        return None
+    return start, min(end, size - 1)
+
+
+@router.get("/lms/media/{token}")
+def media(token: str, request: Request, db: DB) -> Response:
+    att, _ = _attempt(db, token)
+    item = db.get(LmsItem, att.item_id)
+    if item is None or item.kind != LmsItemKind.VIDEO:
+        raise NotFound("Video not found")
+    path = item.config.get("blob_path", "")
+    size = storage.size_of(path)
+    mime = item.config.get("mime", "video/mp4")
+    base = {"Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600"}
+    wanted = request.headers.get("range")
+    if wanted:
+        rng = _range(wanted, size)
+        if rng is None:
+            return Response(status_code=416, headers={**base, "Content-Range": f"bytes */{size}"})
+        start, end = rng
+        # Browsers ask for open-ended ranges; answer in pieces so a long video is never read whole.
+        end = min(end, start + 4 * 1024 * 1024 - 1)
+        body = storage.read_range(path, start, end - start + 1)
+        return Response(
+            body,
+            status_code=206,
+            media_type=mime,
+            headers={**base, "Content-Range": f"bytes {start}-{end}/{size}"},
+        )
+    body = storage.read_range(path, 0, min(size, 4 * 1024 * 1024))
+    if len(body) < size:
+        return Response(
+            body,
+            status_code=206,
+            media_type=mime,
+            headers={**base, "Content-Range": f"bytes 0-{len(body) - 1}/{size}"},
+        )
+    return Response(body, media_type=mime, headers=base)

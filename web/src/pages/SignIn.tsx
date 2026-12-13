@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { isWorker, useSession } from "../app/session";
-import { api } from "../lib/api";
+import { api, apiUrl } from "../lib/api";
 import type { DemoUserGroup } from "../lib/types";
 import { BrandGlyph } from "../ui/Brand";
-import { Button, ErrorNotice, initials } from "../ui/kit";
+import { Button, ErrorNotice, Notice, initials } from "../ui/kit";
 import { useAction } from "../lib/useApi";
 
 const FLOW = [
@@ -28,10 +28,26 @@ export function SignInPage() {
   const [password, setPassword] = useState("");
   const [tenant, setTenant] = useState("swift");
   const action = useAction();
+  const [params] = useSearchParams();
+  const ssoError = params.get("sso_error");
+  const [sso, setSso] = useState<{ org: string; name: string } | null>(null);
 
   useEffect(() => {
     api.get<DemoUserGroup[]>("/auth/demo-users").then(setGroups, () => setGroups([]));
   }, []);
+
+  // Does this organisation have single sign-on? Ask once the person stops typing the code.
+  useEffect(() => {
+    const code = tenant.trim().toLowerCase();
+    setSso(null);
+    if (code.length < 2) return;
+    const timer = window.setTimeout(() => {
+      api
+        .get<{ enabled: boolean; name: string }>(`/auth/sso/${encodeURIComponent(code)}/status`)
+        .then((r) => r.enabled && setSso({ org: code, name: r.name }), () => undefined);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [tenant]);
 
   if (user) return <Navigate to={isWorker(user) ? "/field" : "/"} replace />;
 
@@ -45,7 +61,7 @@ export function SignInPage() {
 
   return (
     <div className="signin">
-      <section className="signin-intro">
+      <header className="signin-intro">
         <span className="brand-mark">
           <BrandGlyph size={22} />
         </span>
@@ -63,9 +79,14 @@ export function SignInPage() {
           ))}
         </ol>
         {groups.length > 0 && <p className="foot">Demonstration environment: five fictional client organisations, synthetic content and 90 days of sample usage.</p>}
-      </section>
+      </header>
       <main className="signin-main">
         <h2>Sign in</h2>
+        {ssoError && (
+          <div style={{ maxWidth: 420, marginBottom: 12 }}>
+            <Notice tone="warn">{ssoError}</Notice>
+          </div>
+        )}
         <form className="stack" onSubmit={onSubmit} style={{ maxWidth: 420 }}>
           <label className="field">
             <span className="field-label">Organisation code</span>
@@ -83,6 +104,16 @@ export function SignInPage() {
           <Button type="submit" busy={action.busy}>
             Sign in
           </Button>
+          {sso && (
+            <>
+              <p className="muted small" style={{ margin: 0, textAlign: "center" }}>
+                or
+              </p>
+              <a className="btn btn-secondary" href={apiUrl(`/api/auth/sso/${encodeURIComponent(sso.org)}/start`)}>
+                Sign in with {sso.name}
+              </a>
+            </>
+          )}
         </form>
 
         {groups.length > 0 && (

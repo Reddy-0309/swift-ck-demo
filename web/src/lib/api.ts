@@ -83,6 +83,17 @@ export const api = {
   upload: <T>(path: string, form: FormData) => request<T>("POST", path, undefined, { form }),
 };
 
+/** Send raw bytes (one piece of a large upload). Throws the response status so callers can decide whether to retry. */
+export async function putBytes(path: string, body: Blob): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/api${path}`, { method: "PUT", headers: headers({ "Content-Type": "application/octet-stream" }), body });
+  } catch {
+    throw new ApiError("The connection dropped", 0);
+  }
+  if (!res.ok) throw new ApiError(messageFrom(await parse(res).catch(() => null), res.status), res.status);
+}
+
 /** Fetch a protected file (media, package, source) as a blob URL the browser can show or save. */
 export async function fetchBlob(path: string): Promise<{ url: string; blob: Blob }> {
   const res = await fetch(`${BASE}${path.startsWith("/api") ? path : `/api${path}`}`, { headers: headers() });

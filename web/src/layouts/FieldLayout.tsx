@@ -2,6 +2,7 @@ import { Suspense, createContext, useCallback, useContext, useState } from "reac
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useSession } from "../app/session";
 import { WORKER_TEXT, type WorkerText } from "../lib/labels";
+import { brandVars } from "../lib/lms";
 import { LANGUAGES, LANGUAGE_NAMES, isLanguage, type Language } from "../lib/types";
 import { BrandGlyph } from "../ui/Brand";
 import { Icon } from "../ui/icons";
@@ -56,11 +57,15 @@ export function FieldLayout() {
 
   return (
     <FieldContext.Provider value={{ language, setLanguage, t }}>
-      <div className="field-app" lang={language}>
+      <div className="field-app" lang={language} style={brandVars(user?.brand?.colour) as React.CSSProperties}>
         <header className="field-top">
-          <span className="brand-mark">
-            <BrandGlyph size={16} />
-          </span>
+          {user?.brand?.logo ? (
+            <img className="field-logo" src={user.brand.logo} alt="" />
+          ) : (
+            <span className="brand-mark">
+              <BrandGlyph size={16} />
+            </span>
+          )}
           <span className="title" lang="en">
             <strong>{currentOrg?.short_name ?? "Swift Knowledge"}</strong>
             <span>Guides by Swift Solutions</span>

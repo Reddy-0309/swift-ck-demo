@@ -49,6 +49,7 @@ def bootstrap(x_bootstrap_token: str = Header(default="")) -> dict:
     demonstration deployment (SCK_DEMO_LOGIN on), where every account is fictional and the call is
     open. Either way it refuses to touch a database that already has people in it.
     """
+    from app.core import schema_sync
     from app.seed_platform import seed_if_empty
 
     settings = get_settings()
@@ -59,8 +60,9 @@ def bootstrap(x_bootstrap_token: str = Header(default="")) -> dict:
     elif not settings.demo_login:
         raise Forbidden("Bootstrap is not enabled")
     Base.metadata.create_all(db_module.engine)
+    changed = schema_sync.sync(db_module.engine)
     with session_scope() as db:
         if db.get_bind().dialect.name == "postgresql":
             db.execute(text("SELECT pg_advisory_xact_lock(7305771)"))
         seeded = seed_if_empty(db)
-    return {"schema": "ok", "seeded": seeded}
+    return {"schema": "ok", "seeded": seeded, "added": changed}

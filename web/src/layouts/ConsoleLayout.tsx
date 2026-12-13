@@ -45,6 +45,7 @@ const NAV: { title?: string; items: NavItem[] }[] = [
     title: "Set up",
     items: [
       { to: "/people", label: "People", icon: "users", anyOf: ["user.manage"] },
+      { to: "/settings", label: "Settings", icon: "cog", anyOf: ["lms.manage", "user.manage"] },
       { to: "/catalogue", label: "Catalogue", icon: "checklist", anyOf: ["org.manage"] },
       { to: "/integrations", label: "Integrations", icon: "layers", anyOf: ["host.manage"] },
       { to: "/activity", label: "Activity", icon: "history", anyOf: ["audit.view"] },
@@ -129,7 +130,7 @@ export function ConsoleLayout() {
           </button>
         </div>
       </aside>
-      <div className="main">
+      <main className="main" id="main">
         <div className="mobile-bar">
           <button type="button" className="icon-btn" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
             <Icon name="menu" />
@@ -140,7 +141,7 @@ export function ConsoleLayout() {
           {/* Re-mount pages when the working client changes so no page shows another client's data. */}
           <Outlet key={`${org}:${location.pathname}`} />
         </Suspense>
-      </div>
+      </main>
     </div>
   );
 }

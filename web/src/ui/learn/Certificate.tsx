@@ -1,5 +1,5 @@
 import { api } from "../../lib/api";
-import type { Certificate } from "../../lib/lms";
+import { certLabel, type Certificate } from "../../lib/lms";
 import { useQuery } from "../../lib/useApi";
 import { BrandGlyph } from "../Brand";
 import { Icon } from "../icons";
@@ -12,20 +12,32 @@ export function CertificateView({ id, code, verified }: { id?: string; code?: st
     [id, code],
   );
   const c = cert.data;
+  const expiry = c ? certLabel(c.state, c.expires_at) : null;
+  const lapsed = c?.state === "expired";
+  const brand = (c as (Certificate & { brand?: { colour: string; logo: string | null } | null }) | null)?.brand;
   return (
     <div className="lx-cert-wrap">
       <ErrorNotice error={cert.error} />
       {c && (
         <>
-          {verified && (
+          {verified && !lapsed && (
             <p className="lx-verified">
               <Icon name="check" size={16} /> This certificate is genuine.
             </p>
           )}
-          <article className="lx-cert" aria-label="Certificate of completion">
-            <span className="brand-mark">
-              <BrandGlyph size={20} />
-            </span>
+          {verified && lapsed && (
+            <p className="lx-verified lapsed" role="status">
+              <Icon name="history" size={16} /> This certificate is genuine but has expired. The holder needs to renew it.
+            </p>
+          )}
+          <article className="lx-cert" aria-label="Certificate of completion" style={brand?.colour ? ({ "--cert-accent": brand.colour } as React.CSSProperties) : undefined}>
+            {brand?.logo ? (
+              <img className="lx-cert-logo" src={brand.logo} alt={`${c.org_name} logo`} />
+            ) : (
+              <span className="brand-mark">
+                <BrandGlyph size={20} />
+              </span>
+            )}
             <p className="kicker">{c.org_name}</p>
             <h1>Certificate of completion</h1>
             <p>This certifies that</p>
@@ -43,11 +55,18 @@ export function CertificateView({ id, code, verified }: { id?: string; code?: st
                   <dd>{Math.round(c.score)}%</dd>
                 </div>
               )}
+              {c.expires_at && (
+                <div>
+                  <dt>{lapsed ? "Expired" : "Valid until"}</dt>
+                  <dd>{formatDate(c.expires_at, false)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Number</dt>
                 <dd className="num">{c.number}</dd>
               </div>
             </dl>
+            {expiry && <p className="sr-only">{expiry}</p>}
             <p className="small muted">
               Check this certificate at {window.location.origin}/verify/{c.verify_code}
             </p>

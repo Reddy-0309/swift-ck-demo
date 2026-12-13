@@ -57,7 +57,7 @@ export default function KnowledgeList() {
         ) : rows.length === 0 ? (
           <Empty title="No guides match">Upload a source document to create the first drafts, or change the filter.</Empty>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>

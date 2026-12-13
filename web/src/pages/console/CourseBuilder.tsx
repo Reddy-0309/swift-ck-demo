@@ -9,6 +9,8 @@ import {
   swapped,
   type AssignmentRule,
   type Course,
+  type EditableKind,
+  type Group,
   type Person,
   type Step,
   type StepKind,
@@ -16,13 +18,13 @@ import {
 import { useAction, useQuery } from "../../lib/useApi";
 import { Icon, type IconName } from "../../ui/icons";
 import { Button, ErrorNotice, Field, Modal, Notice, PageHeader, Panel, Pill, Tabs, useToast } from "../../ui/kit";
-import { PackageDialog, StepDialog } from "../../ui/learn/editors";
+import { PackageDialog, StepDialog, VideoDialog } from "../../ui/learn/editors";
 import { CourseResults } from "../../ui/learn/Reports";
 
 type Tab = "content" | "people" | "results" | "settings";
 type CourseDetail = Course & { assignments: AssignmentRule[] };
 
-const KIND_ICON: Record<StepKind, IconName> = { lesson: "book", quiz: "checklist", link: "globe", package: "layers" };
+const KIND_ICON: Record<StepKind, IconName> = { lesson: "book", quiz: "checklist", link: "globe", video: "play", package: "layers" };
 
 export default function CourseBuilder() {
   const { courseId = "" } = useParams();
@@ -92,8 +94,9 @@ export default function CourseBuilder() {
 // ---------------------------------------------------------------- content
 
 function ContentTab({ course, onChange }: { course: Course; onChange: (c: Course) => void }) {
-  const [editing, setEditing] = useState<{ kind: Exclude<StepKind, "package">; step?: Step } | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [editing, setEditing] = useState<{ kind: EditableKind; step?: Step } | null>(null);
+  const [uploading, setUploading] = useState<"package" | "video" | null>(null);
+  const toast = useToast();
   const [removing, setRemoving] = useState<Step | null>(null);
   const action = useAction<Course>();
   const locked = course.status === "archived";
@@ -118,9 +121,12 @@ function ContentTab({ course, onChange }: { course: Course; onChange: (c: Course
                 Quiz
               </Button>
               <Button variant="secondary" size="sm" icon="globe" onClick={() => setEditing({ kind: "link" })}>
-                Link or video
+                Link
               </Button>
-              <Button size="sm" icon="upload" onClick={() => setUploading(true)}>
+              <Button variant="secondary" size="sm" icon="play" onClick={() => setUploading("video")}>
+                Upload video
+              </Button>
+              <Button size="sm" icon="upload" onClick={() => setUploading("package")}>
                 Upload package
               </Button>
             </div>
@@ -157,10 +163,10 @@ function ContentTab({ course, onChange }: { course: Course; onChange: (c: Course
                     <button type="button" className="icon-btn" aria-label={`Move ${s.title} down`} disabled={i === course.items.length - 1 || action.busy} onClick={() => move(i, 1)}>
                       <Icon name="chevronDown" size={16} />
                     </button>
-                    {s.kind === "package" ? (
+                    {s.kind === "package" || s.kind === "video" ? (
                       <span className="icon-btn-spacer" aria-hidden />
                     ) : (
-                      <button type="button" className="icon-btn" aria-label={`Edit ${s.title}`} onClick={() => setEditing({ kind: s.kind as Exclude<StepKind, "package">, step: s })}>
+                      <button type="button" className="icon-btn" aria-label={`Edit ${s.title}`} onClick={() => setEditing({ kind: s.kind as EditableKind, step: s })}>
                         <Icon name="edit" size={16} />
                       </button>
                     )}
@@ -175,10 +181,29 @@ function ContentTab({ course, onChange }: { course: Course; onChange: (c: Course
         )}
       </Panel>
       <p className="muted small">
-        {KIND_LABEL.package}s keep their own content and report results here. For SCORM with several launch points only the first is used.
+        {KIND_LABEL.package}s keep their own content and report results here. A package with several lessons is split into one step for each.
       </p>
       {editing && <StepDialog course={course} kind={editing.kind} step={editing.step} onClose={() => setEditing(null)} onSaved={onChange} />}
-      {uploading && <PackageDialog course={course} onClose={() => setUploading(false)} onSaved={onChange} />}
+      {uploading === "package" && (
+        <PackageDialog
+          course={course}
+          onClose={() => setUploading(null)}
+          onSaved={(c, added) => {
+            onChange(c);
+            toast(added > 1 ? `Added ${added} steps from the package` : "Package added");
+          }}
+        />
+      )}
+      {uploading === "video" && (
+        <VideoDialog
+          course={course}
+          onClose={() => setUploading(null)}
+          onSaved={(c) => {
+            onChange(c);
+            toast("Video added");
+          }}
+        />
+      )}
       {removing && (
         <Modal
           open
@@ -212,9 +237,11 @@ function ContentTab({ course, onChange }: { course: Course; onChange: (c: Course
 
 function PeopleTab({ course, reload }: { course: CourseDetail; reload: () => Promise<void> }) {
   const people = useQuery(() => api.get<Person[]>("/lms/people"), []);
+  const groups = useQuery(() => api.get<Group[]>("/lms/groups"), []);
   const roles = [...new Set((people.data ?? []).map((p) => p.work_role).filter((r): r is string => !!r))].sort();
-  const [audience, setAudience] = useState<"all" | "role">("all");
+  const [audience, setAudience] = useState<"all" | "role" | "group">("all");
   const [role, setRole] = useState("");
+  const [group, setGroup] = useState("");
   const [days, setDays] = useState<number | "">(30);
   const [picked, setPicked] = useState<string[]>([]);
   const rule = useAction<{ enrolled: number }>();
@@ -233,8 +260,11 @@ function PeopleTab({ course, reload }: { course: CourseDetail; reload: () => Pro
             {course.assignments.map((a) => (
               <li key={a.id} className="lx-rule">
                 <span>
-                  <strong>{a.audience === "all" ? "Everyone" : (a.value ?? "").replace(/_/g, " ")}</strong>
-                  <span className="muted small"> · {a.due_days ? `due ${a.due_days} days after enrolment` : "no due date"}</span>
+                  <strong>{a.audience === "all" ? "Everyone" : a.audience === "group" ? (a.label ?? "A group") : (a.value ?? "").replace(/_/g, " ")}</strong>
+                  <span className="muted small">
+                    {a.audience === "group" && " · group"}
+                    {a.path_id && " · from a learning path"} · {a.due_days ? `due ${a.due_days} days after enrolment` : "no due date"}
+                  </span>
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => void api.del(`/lms/assignments/${a.id}`).then(reload)}>
                   Remove
@@ -245,11 +275,24 @@ function PeopleTab({ course, reload }: { course: CourseDetail; reload: () => Pro
         )}
         <div className="lx-rule-form">
           <Field label="Who">
-            <select value={audience} onChange={(e) => setAudience(e.target.value as "all" | "role")}>
+            <select value={audience} onChange={(e) => setAudience(e.target.value as "all" | "role" | "group")}>
               <option value="all">Everyone</option>
               <option value="role">One job</option>
+              <option value="group">A group</option>
             </select>
           </Field>
+          {audience === "group" && (
+            <Field label="Group" hint={groups.data && groups.data.length === 0 ? "No groups yet. Make one in Learning, Groups." : undefined}>
+              <select value={group} onChange={(e) => setGroup(e.target.value)}>
+                <option value="">Choose a group</option>
+                {groups.data?.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name} ({g.members})
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           {audience === "role" && (
             <Field label="Job">
               <select value={role} onChange={(e) => setRole(e.target.value)}>
@@ -267,10 +310,10 @@ function PeopleTab({ course, reload }: { course: CourseDetail; reload: () => Pro
           </Field>
           <Button
             busy={rule.busy}
-            disabled={audience === "role" && !role}
+            disabled={(audience === "role" && !role) || (audience === "group" && !group)}
             onClick={() =>
               void rule.run(
-                () => api.post<{ enrolled: number }>(`/lms/courses/${course.id}/assignments`, { audience, value: audience === "role" ? role : null, due_days: days || null }),
+                () => api.post<{ enrolled: number }>(`/lms/courses/${course.id}/assignments`, { audience, value: audience === "role" ? role : audience === "group" ? group : null, due_days: days || null }),
                 (r) => {
                   toast(live ? `${r.enrolled} ${r.enrolled === 1 ? "person" : "people"} enrolled` : "Rule saved. It starts when you publish.");
                   void reload();
@@ -334,6 +377,9 @@ function SettingsTab({ course, onChange }: { course: Course; onChange: (c: Cours
   const [certificate, setCertificate] = useState(course.certificate);
   const [sequential, setSequential] = useState(course.sequential);
   const [selfEnrol, setSelfEnrol] = useState(course.self_enrol);
+  const [validMonths, setValidMonths] = useState<number | "">(course.valid_months ?? "");
+  const [prereqs, setPrereqs] = useState<string[]>(course.prerequisite_ids ?? []);
+  const all = useQuery(() => api.get<{ id: string; title: string; status: string }[]>("/lms/courses"), []);
   const save = useAction<Course>();
   const other = useAction<Course>();
   const navigate = useNavigate();
@@ -371,6 +417,26 @@ function SettingsTab({ course, onChange }: { course: Course; onChange: (c: Cours
             <input type="checkbox" checked={selfEnrol} onChange={(e) => setSelfEnrol(e.target.checked)} />
             Anyone can join this course themselves
           </label>
+          {certificate && (
+            <Field label="Certificate stays valid for (months)" hint="Leave empty if it never expires. Before it runs out, learners are reminded and the course is set again so they can renew.">
+              <input type="number" min={1} max={120} value={validMonths} onChange={(e) => setValidMonths(e.target.value ? Number(e.target.value) : "")} />
+            </Field>
+          )}
+          <fieldset className="lx-linker">
+            <legend>Finish these first</legend>
+            <p className="muted small">Learners can open this course only after they have finished every course ticked here.</p>
+            <div className="lx-checks">
+              {(all.data ?? [])
+                .filter((x) => x.id !== course.id && x.status !== "archived")
+                .map((x) => (
+                  <label key={x.id}>
+                    <input type="checkbox" checked={prereqs.includes(x.id)} onChange={() => setPrereqs(prereqs.includes(x.id) ? prereqs.filter((p) => p !== x.id) : [...prereqs, x.id])} />
+                    {x.title}
+                  </label>
+                ))}
+              {all.data && all.data.length <= 1 && <span className="muted small">There are no other courses yet.</span>}
+            </div>
+          </fieldset>
           <ErrorNotice error={save.error} />
           <div>
             <Button
@@ -378,7 +444,7 @@ function SettingsTab({ course, onChange }: { course: Course; onChange: (c: Cours
               disabled={title.trim().length < 2}
               onClick={() =>
                 void save.run(
-                  () => api.patch<Course>(`/lms/courses/${course.id}`, { title: title.trim(), summary, category, pass_mark: passMark, certificate, sequential, self_enrol: selfEnrol }),
+                  () => api.patch<Course>(`/lms/courses/${course.id}`, { title: title.trim(), summary, category, pass_mark: passMark, certificate, sequential, self_enrol: selfEnrol, valid_months: certificate ? validMonths || null : null, prerequisite_ids: prereqs }),
                   (c) => {
                     onChange(c);
                     toast("Saved");

@@ -109,7 +109,51 @@ def _parse_scorm(raw: bytes) -> dict[str, Any]:
             if _strip(item.tag) == "item" and item.get("identifierref") == ref.get("identifier"):
                 params = item.get("parameters") or ""
                 break
-    return {"standard": standard, "title": title, "launch": href + params}
+    return {
+        "standard": standard,
+        "title": title,
+        "launch": href + params,
+        "scos": _scos(orgs, resources),
+    }
+
+
+def _scos(orgs: Any, resources: dict[str, Any]) -> list[dict[str, str]]:
+    """Every launchable unit in the default organisation, in course order."""
+    if orgs is None:
+        return []
+    wanted = orgs.get("default")
+    chosen = next(
+        (o for o in _children(orgs, "organization") if o.get("identifier") == wanted),
+        next(iter(_children(orgs, "organization")), None),
+    )
+    if chosen is None:
+        return []
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for item in chosen.iter():
+        if _strip(item.tag) != "item" or not item.get("identifierref"):
+            continue
+        res = resources.get(item.get("identifierref"))
+        if res is None or not res.get("href"):
+            continue
+        kind = (res.get("scormType") or res.get("scormtype") or "").lower()
+        for key, val in res.attrib.items():
+            if _strip(key).lower() == "scormtype":
+                kind = val.lower()
+        if kind == "asset":
+            continue
+        href = res.get("href", "") + (item.get("parameters") or "")
+        if href in seen:
+            continue
+        seen.add(href)
+        out.append(
+            {
+                "id": item.get("identifier") or item.get("identifierref") or "",
+                "title": _text(item, "title") or res.get("identifier", ""),
+                "launch": href,
+            }
+        )
+    return out
 
 
 def _parse_xapi(raw: bytes) -> dict[str, Any]:
@@ -165,6 +209,11 @@ def inspect_package(data: bytes) -> dict[str, Any]:
     if posixpath.normpath(launch_file) not in names:
         raise ValidationFailed(f"The launch file '{launch_file}' is missing from the package")
     info["files"] = len(names)
+    info["scos"] = [
+        sco
+        for sco in info.get("scos", [])
+        if posixpath.normpath(sco["launch"].split("?", 1)[0].split("#", 1)[0]) in names
+    ]
     return info
 
 

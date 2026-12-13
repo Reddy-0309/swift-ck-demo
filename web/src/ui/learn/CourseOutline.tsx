@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { api } from "../../lib/api";
-import { dueLabel, minutesLabel, stepLabel, type MyCourse, type MyStep } from "../../lib/lms";
+import { certLabel, dueLabel, minutesLabel, stepLabel, type MyCourse, type MyStep } from "../../lib/lms";
 import { useQuery } from "../../lib/useApi";
 import { Icon, type IconName } from "../icons";
-import { ErrorNotice, Pill } from "../kit";
+import { Button, ErrorNotice, Notice, Pill } from "../kit";
+import { useAction } from "../../lib/useApi";
 
-const KIND_ICON: Record<MyStep["kind"], IconName> = { lesson: "book", quiz: "checklist", link: "globe", package: "layers" };
+const KIND_ICON: Record<MyStep["kind"], IconName> = { lesson: "book", quiz: "checklist", link: "globe", video: "play", package: "layers" };
 
 export function ProgressBar({ value, label }: { value: number; label?: string }) {
   return (
@@ -53,6 +54,9 @@ export function CourseOutline({
   const course = useQuery(() => api.get<MyCourse>(`/learn/courses/${courseId}`), [courseId]);
   const c = course.data;
   const due = c && c.status !== "completed" ? dueLabel(c.due_at) : null;
+  const renew = useAction();
+  const cert = c ? certLabel(c.certificate_state, c.certificate_expires_at) : null;
+  const canRenew = !!c && (c.certificate_state === "expiring" || c.certificate_state === "expired") && c.status === "completed";
   const next = c?.items.find((s) => s.id === c.next_item_id);
 
   return (
@@ -61,7 +65,18 @@ export function CourseOutline({
         <Icon name="chevronLeft" size={16} />
         All courses
       </Link>
-      <ErrorNotice error={course.error} />
+      <ErrorNotice error={course.error ?? renew.error} />
+      {c && (c.blocked_by?.length ?? 0) > 0 && (
+        <Notice tone="warn">
+          Finish {c.blocked_by?.map((b, i, all) => (
+            <span key={b.id}>
+              <Link to={`${base.replace(/\/course\/.*/, "/course")}/${b.id}`}>{b.title}</Link>
+              {i < all.length - 2 ? ", " : i === all.length - 2 ? " and " : ""}
+            </span>
+          ))}{" "}
+          first. This course opens afterwards.
+        </Notice>
+      )}
       {c && (
         <>
           <header className="lx-head">
@@ -73,6 +88,7 @@ export function CourseOutline({
               </span>
               {due && <Pill tone={c.overdue ? "red" : "amber"}>{due}</Pill>}
               {c.status === "completed" && <Pill tone="green">Completed</Pill>}
+              {cert && <Pill tone={c.certificate_state === "valid" ? "gray" : c.certificate_state === "expired" ? "red" : "amber"}>{cert}</Pill>}
             </div>
             <div className="lx-progress">
               <ProgressBar value={c.progress} label={`${c.title} progress`} />
@@ -90,6 +106,16 @@ export function CourseOutline({
                   <Icon name="shield" size={16} />
                   View certificate
                 </Link>
+              )}
+              {canRenew && (
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  busy={renew.busy}
+                  onClick={() => void renew.run(() => api.post(`/learn/courses/${c.id}/renew`), () => void course.reload())}
+                >
+                  Renew this course
+                </Button>
               )}
             </div>
           </header>

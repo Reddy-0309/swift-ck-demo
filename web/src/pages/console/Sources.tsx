@@ -112,7 +112,7 @@ export default function Sources() {
             Start with the client's SOPs and the course brief.
           </Empty>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>
@@ -120,7 +120,7 @@ export default function Sources() {
                   <th>Revision</th>
                   <th>Uploaded</th>
                   <th>Rights</th>
-                  <th />
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

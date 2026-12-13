@@ -27,6 +27,8 @@ const FieldPractice = lazy(() => import("./pages/field/FieldPractice"));
 const FieldCourseOutline = lazy(() => import("./pages/field/FieldLearn").then((m) => ({ default: m.FieldCourseOutline })));
 const FieldStep = lazy(() => import("./pages/field/FieldLearn").then((m) => ({ default: m.FieldStep })));
 const FieldCertificate = lazy(() => import("./pages/field/FieldLearn").then((m) => ({ default: m.FieldCertificate })));
+const SsoComplete = lazy(() => import("./pages/SsoComplete"));
+const OrgSettings = lazy(() => import("./pages/console/OrgSettings"));
 const VerifyPage = lazy(() => import("./pages/Verify"));
 const Learning = lazy(() => import("./pages/console/Learning"));
 const CourseBuilder = lazy(() => import("./pages/console/CourseBuilder"));
@@ -49,6 +51,7 @@ export function App() {
       <Routes>
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/verify/:code" element={<VerifyPage />} />
+        <Route path="/sso/complete" element={<SsoComplete />} />
         <Route
           path="/field"
           element={
@@ -77,6 +80,7 @@ export function App() {
           <Route path="clients" element={<Clients />} />
           <Route path="people" element={<People />} />
           <Route path="catalogue" element={<Catalogue />} />
+          <Route path="settings" element={<OrgSettings />} />
           <Route path="practice" element={<Practice />} />
           <Route path="practice/new" element={<ScenarioEditor />} />
           <Route path="practice/:id" element={<ScenarioEditor />} />

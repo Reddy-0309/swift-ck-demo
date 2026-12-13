@@ -23,7 +23,7 @@ export default function Activity() {
         {rows.length === 0 ? (
           <Empty title={audit.loading ? "Loading…" : "Nothing matches"} />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>

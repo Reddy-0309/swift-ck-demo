@@ -47,7 +47,7 @@ export default function Packages() {
         ) : rows.length === 0 ? (
           <Empty title="No package issued yet">Issue the first package once at least one general guide is live.</Empty>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>
@@ -56,7 +56,7 @@ export default function Packages() {
                   <th>Guides</th>
                   <th>Languages</th>
                   <th>Checksum</th>
-                  <th />
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

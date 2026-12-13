@@ -125,6 +125,39 @@ def scorm2004(title: str = "Reading the label: sample SCORM 2004 module") -> byt
     return _zip({"imsmanifest.xml": manifest, "index.html": _slides(title, _SLIDES, _QUESTION, js)})
 
 
+def scorm12_multi(title: str = "Working safely: sample SCORM 1.2 course with two lessons") -> bytes:
+    """A package with two launchable units, each reporting on its own."""
+    js = """
+    var api=window.API; api.LMSInitialize("");
+    api.LMSSetValue("cmi.core.score.raw",ok?"100":"0");
+    api.LMSSetValue("cmi.core.lesson_status",ok?"passed":"failed");
+    api.LMSCommit("");api.LMSFinish("");
+    document.getElementById("msg").textContent=ok?"Well done. Your result was saved.":"Not quite. Open the module to try again.";"""
+    parts = [
+        ("Lesson 1: before you start", "lesson1.html"),
+        ("Lesson 2: on the floor", "lesson2.html"),
+    ]
+    items = "".join(
+        f'<item identifier="i{n}" identifierref="r{n}"><title>{escape(t)}</title></item>'
+        for n, (t, _) in enumerate(parts, 1)
+    )
+    res = "".join(
+        f'<resource identifier="r{n}" type="webcontent" adlcp:scormtype="sco" href="{h}">'
+        f'<file href="{h}"/></resource>'
+        for n, (_, h) in enumerate(parts, 1)
+    )
+    manifest = f"""<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="sck-sample-multi" version="1" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+ xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
+ <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
+ <organizations default="org1"><organization identifier="org1"><title>{escape(title)}</title>
+  {items}</organization></organizations><resources>{res}</resources></manifest>"""
+    files = {"imsmanifest.xml": manifest}
+    for t, h in parts:
+        files[h] = _slides(t, _SLIDES, _QUESTION, js)
+    return _zip(files)
+
+
 _XAPI_JS = """
     var q=new URLSearchParams(location.search), ep=q.get("endpoint"), actor=JSON.parse(q.get("actor")||"{}");
     var act=q.get("activity_id")||"https://example.org/activity/sample";
@@ -166,7 +199,13 @@ def cmi5(title: str = "Handover notes: sample cmi5 course") -> bytes:
     return _zip({"cmi5.xml": xml, "index.html": _slides(title, _SLIDES, _QUESTION, js)})
 
 
-SAMPLES = {"scorm12": scorm12, "scorm2004": scorm2004, "xapi": xapi, "cmi5": cmi5}
+SAMPLES = {
+    "scorm12": scorm12,
+    "scorm12_multi": scorm12_multi,
+    "scorm2004": scorm2004,
+    "xapi": xapi,
+    "cmi5": cmi5,
+}
 
 
 def manifest_summary(data: bytes) -> str:

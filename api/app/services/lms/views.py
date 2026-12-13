@@ -21,7 +21,7 @@ from app.models import (
     utcnow,
 )
 from app.services import delivery
-from app.services.lms import tracking
+from app.services.lms import groups, tracking
 
 
 def ordered(c: LmsCourse) -> list[LmsItem]:
@@ -98,6 +98,8 @@ def course_detail(db: Session, c: LmsCourse) -> dict[str, Any]:
         "certificate": c.certificate,
         "sequential": c.sequential,
         "self_enrol": c.self_enrol,
+        "prerequisite_ids": c.prerequisite_ids or [],
+        "valid_months": c.valid_months,
         "programme_code": c.programme_code,
         "published_at": c.published_at,
         "items": [item_view(i, pkgs.get(i.package_id or ""), manager=True) for i in ordered(c)],
@@ -135,7 +137,9 @@ def my_course_row(db: Session, c: LmsCourse, e: LmsEnrolment | None) -> dict[str
     now = utcnow()
     nxt = None
     cert = None
+    waiting: list[dict[str, str]] = []
     if e is not None:
+        waiting = [] if e.preview else groups.blockers(db, c, e.user_id)
         attempts = {
             a.item_id: a
             for a in db.scalars(select(LmsAttempt).where(LmsAttempt.enrolment_id == e.id))
@@ -143,7 +147,13 @@ def my_course_row(db: Session, c: LmsCourse, e: LmsEnrolment | None) -> dict[str
         nxt = next(
             (i.id for i in ordered(c) if i.required and _state(attempts.get(i.id)) != "done"), None
         )
-        cert = db.scalar(select(LmsCertificate.id).where(LmsCertificate.enrolment_id == e.id))
+        cert = db.scalar(
+            select(LmsCertificate)
+            .where(LmsCertificate.enrolment_id == e.id)
+            .order_by(LmsCertificate.issued_at.desc())
+            .limit(1)
+        )
+    expires = cert.expires_at if cert else None
     return {
         "id": c.id,
         "title": c.title,
@@ -159,7 +169,10 @@ def my_course_row(db: Session, c: LmsCourse, e: LmsEnrolment | None) -> dict[str
         "overdue": bool(e and e.due_at and e.status != "completed" and e.due_at < now),
         "completed_at": e.completed_at if e else None,
         "next_item_id": nxt,
-        "certificate_id": cert,
+        "certificate_id": cert.id if cert else None,
+        "certificate_expires_at": expires,
+        "certificate_state": tracking.cert_state(expires, now),
+        "blocked_by": waiting,
     }
 
 
@@ -177,6 +190,7 @@ def my_course(db: Session, principal: Principal, c: LmsCourse, e: LmsEnrolment) 
     }
     items = []
     locked = False
+    waiting = [] if e.preview else groups.blockers(db, c, e.user_id)
     for it in ordered(c):
         att = attempts.get(it.id)
         state = _state(att)
@@ -185,7 +199,7 @@ def my_course(db: Session, principal: Principal, c: LmsCourse, e: LmsEnrolment) 
             {
                 "state": state,
                 "score": att.score if att else None,
-                "locked": locked,
+                "locked": locked or bool(waiting),
                 "guides": _guides(db, principal, it.task_ids),
             }
         )
@@ -205,6 +219,11 @@ def my_item(
         body = {"blocks": it.config.get("blocks", [])}
     elif it.kind == LmsItemKind.LINK:
         body = {"url": it.config.get("url", ""), "note": it.config.get("note", "")}
+    elif it.kind == LmsItemKind.VIDEO:
+        body = {
+            "mime": it.config.get("mime", "video/mp4"),
+            "size_bytes": it.config.get("size_bytes"),
+        }
     elif it.kind == LmsItemKind.QUIZ:
         body = {
             "questions": tracking.public_questions(it.config),

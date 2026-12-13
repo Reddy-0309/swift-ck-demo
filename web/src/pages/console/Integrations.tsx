@@ -111,7 +111,7 @@ export default function Integrations() {
         ) : rows.length === 0 ? (
           <Empty title="No apps connected yet">Connect the app or LMS that will show this client's guidance.</Empty>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>
@@ -119,7 +119,7 @@ export default function Integrations() {
                   <th>Delivery</th>
                   <th>Content status</th>
                   <th>Last contact</th>
-                  {manage && <th />}
+                  {manage && <th><span className="sr-only">Actions</span></th>}
                 </tr>
               </thead>
               <tbody>

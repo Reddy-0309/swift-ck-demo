@@ -1,6 +1,7 @@
 // Learning (LMS) types and the small pure helpers the screens share.
 
-export type StepKind = "package" | "lesson" | "quiz" | "link";
+export type StepKind = "package" | "lesson" | "quiz" | "link" | "video";
+export type EditableKind = "lesson" | "quiz" | "link";
 export type CourseStatus = "draft" | "published" | "archived";
 export type Standard = "scorm12" | "scorm2004" | "xapi" | "cmi5";
 
@@ -73,9 +74,46 @@ export interface CourseRow {
 
 export interface AssignmentRule {
   id: string;
-  audience: "all" | "role";
+  audience: "all" | "role" | "group";
   value: string | null;
+  label?: string | null;
+  path_id?: string | null;
   due_days: number | null;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  description: string;
+  members: number;
+}
+export interface GroupDetail extends Group {
+  people: { id: string; name: string; work_role: string | null; email: string | null }[];
+}
+
+export interface PathRule {
+  audience: "all" | "role" | "group";
+  value: string | null;
+  label: string | null;
+  due_days: number | null;
+}
+export interface PathRow {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  sequential: boolean;
+  courses: { id: string; title: string; status: CourseStatus; minutes: number }[];
+  rules: PathRule[];
+}
+export interface MyPath {
+  id: string;
+  title: string;
+  summary: string;
+  sequential: boolean;
+  done: number;
+  total: number;
+  courses: MyCourseRow[];
 }
 
 export interface Course {
@@ -90,6 +128,8 @@ export interface Course {
   sequential: boolean;
   self_enrol: boolean;
   programme_code: string | null;
+  prerequisite_ids?: string[];
+  valid_months?: number | null;
   items: Step[];
   assignments?: AssignmentRule[];
 }
@@ -144,11 +184,23 @@ export interface LearnerRow {
   last_activity_at: string | null;
   source: string;
 }
+export interface QuestionStat {
+  item: string;
+  id: string;
+  prompt: string;
+  answered: number;
+  correct_rate: number;
+  first_try_rate: number | null;
+  options: { id: string; text: string; correct: boolean; chosen_pct: number }[];
+  top_wrong: string | null;
+  top_wrong_pct: number | null;
+  flag: "check_key" | "hard" | "easy" | null;
+}
 export interface CourseReport {
   course: { id: string; title: string };
   summary: { enrolled: number; completed: number; overdue: number };
   items: { id: string; title: string; kind: StepKind; started: number; completed: number; avg_score: number | null; avg_minutes: number }[];
-  questions: { item: string; id: string; prompt: string; answered: number; correct_rate: number }[];
+  questions: QuestionStat[];
   learners: LearnerRow[];
   on_the_job: { tasks: string[]; lookups_30d: number; completers: number; completers_using: number };
 }
@@ -176,7 +228,11 @@ export interface MyCourseRow {
   completed_at: string | null;
   next_item_id: string | null;
   certificate_id: string | null;
+  certificate_expires_at?: string | null;
+  certificate_state?: CertState | null;
+  blocked_by?: { id: string; title: string }[];
 }
+export type CertState = "valid" | "expiring" | "expired" | "no_expiry";
 export interface MyCourses {
   assigned: MyCourseRow[];
   completed: MyCourseRow[];
@@ -233,6 +289,8 @@ export interface Certificate {
   org_name: string;
   score: number | null;
   issued_at: string;
+  expires_at?: string | null;
+  state?: CertState;
 }
 
 // ---- helpers
@@ -240,9 +298,139 @@ export interface Certificate {
 export const KIND_LABEL: Record<StepKind, string> = {
   lesson: "Lesson",
   quiz: "Quiz",
-  link: "Link or video",
+  link: "Link",
+  video: "Video",
   package: "Package",
 };
+
+// ---- who is stuck, certificates, messages
+
+export type StuckReason = "quiz_failed" | "overdue" | "stalled" | "not_started";
+export interface StuckRow {
+  enrolment_id: string;
+  user_id: string;
+  learner: string;
+  work_role: string | null;
+  course_id: string;
+  course: string;
+  reason: StuckReason;
+  detail: string;
+  idle_days: number;
+  due_at: string | null;
+  progress: number;
+  email: boolean;
+}
+export interface StuckReport {
+  people: StuckRow[];
+  counts: Partial<Record<StuckReason, number>>;
+}
+export const STUCK_LABEL: Record<StuckReason, string> = {
+  quiz_failed: "Failing the quiz",
+  overdue: "Overdue",
+  stalled: "Gone quiet",
+  not_started: "Not started",
+};
+export interface CertDue {
+  certificate_id: string;
+  enrolment_id: string;
+  learner: string;
+  course: string;
+  expires_at: string;
+  state: CertState;
+  days: number;
+}
+
+export interface Reminders {
+  enabled: boolean;
+  due_soon_days: number;
+  overdue_every_days: number;
+  expiry_days: number;
+  digest: boolean;
+  digest_weekday: number;
+}
+export interface Brand {
+  name: string;
+  short_name: string;
+  colour: string;
+  logo: string | null;
+}
+export interface OrgSettings {
+  reminders: Reminders;
+  brand: Brand;
+  mail: { backend: string; sends_real_email: boolean };
+}
+export interface MailRow {
+  id: string;
+  kind: string;
+  to: string;
+  subject: string;
+  body: string;
+  status: "queued" | "recorded" | "sent" | "failed";
+  error: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+export interface ImportRow {
+  row: number;
+  action: "create" | "update" | "error";
+  name: string;
+  email: string;
+  username: string;
+  role: string;
+  work_role: string;
+  groups: string[];
+  problems: string[];
+}
+export interface ImportPreview {
+  dry_run: boolean;
+  summary: { create: number; update: number; error: number };
+  rows: ImportRow[];
+}
+export interface ImportResult {
+  dry_run: false;
+  summary: ImportPreview["summary"];
+  created: { name: string; username: string; password: string }[];
+  updated: number;
+}
+
+export interface SsoSettings {
+  enabled: boolean;
+  issuer: string;
+  client_id: string;
+  has_secret: boolean;
+  email_domains: string[];
+  default_role: string;
+  default_work_role: string | null;
+  auto_provision: boolean;
+  redirect_uri: string;
+}
+
+/** How a certificate stands today, in words a learner understands. */
+export function certLabel(state: CertState | null | undefined, expires: string | null | undefined): string | null {
+  if (!state || state === "no_expiry" || !expires) return null;
+  const when = new Date(expires).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  if (state === "expired") return `Expired ${when}`;
+  if (state === "expiring") return `Renew by ${when}`;
+  return `Valid until ${when}`;
+}
+
+/** A CSV with the given rows, quoted so commas and quotes in names survive. */
+export function toCsv(rows: string[][]): string {
+  return rows.map((r) => r.map((v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(",")).join("\r\n");
+}
+
+/** Hex colour to a readable foreground: white or near-black, whichever has more contrast. */
+export function contrastRatio(hex: string, other: string = "#ffffff"): number {
+  const lum = (h: string) => {
+    const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * (v[0] ?? 0) + 0.7152 * (v[1] ?? 0) + 0.0722 * (v[2] ?? 0);
+  };
+  const a = lum(hex);
+  const b = lum(other);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
 
 export function stepLabel(step: Pick<Step, "kind" | "package">): string {
   if (step.kind === "package") return step.package ? STANDARD_LABEL[step.package.standard] : "Package";
@@ -324,4 +512,23 @@ export function swapped<T>(list: readonly T[], i: number, j: number): T[] {
   next[i] = b;
   next[j] = a;
   return next;
+}
+
+function rgb(hex: string): [number, number, number] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+}
+function toHex(v: [number, number, number]): string {
+  return `#${v.map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("")}`;
+}
+/** Mix a colour towards black (amount < 0) or white (amount > 0). */
+export function mix(hex: string, amount: number): string {
+  const target = amount < 0 ? 0 : 255;
+  const a = Math.abs(amount);
+  return toHex(rgb(hex).map((c) => c + (target - c) * a) as [number, number, number]);
+}
+
+/** CSS variables that re-colour the learner screens with a client's colour. Empty when there is none. */
+export function brandVars(colour: string | null | undefined): Record<string, string> {
+  if (!colour || !/^#[0-9a-f]{6}$/i.test(colour) || contrastRatio(colour) < 4.5) return {};
+  return { "--blue": colour, "--blue-ink": mix(colour, -0.25), "--blue-soft": mix(colour, 0.9) };
 }

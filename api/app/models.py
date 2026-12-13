@@ -175,6 +175,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(128))
     roles: Mapped[list[str]] = mapped_column(JSON, default=list)
     work_role: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
+    external_id: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
 
@@ -518,6 +520,8 @@ class Organisation(Base):
     maturity: Mapped[str] = mapped_column(String(16), default="knowledge")
     delivery_note: Mapped[str] = mapped_column(Text, default="")
     colour: Mapped[str] = mapped_column(String(16), default="#2457a6")
+    logo: Mapped[str | None] = mapped_column(Text, nullable=True)  # small image as a data URI
+    settings: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # reminders and the like
     languages: Mapped[list[str]] = mapped_column(JSON, default=list)
     document_prefixes: Mapped[list[str]] = mapped_column(JSON, default=list)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -631,6 +635,7 @@ class LmsItemKind(enum.StrEnum):
     LESSON = "lesson"  # native: text, lists, callouts, embedded media
     QUIZ = "quiz"  # native: graded questions
     LINK = "link"  # external web page, video or document
+    VIDEO = "video"  # a video file hosted here
 
 
 class LmsPackage(Base):
@@ -669,6 +674,8 @@ class LmsCourse(Base):
     certificate: Mapped[bool] = mapped_column(Boolean, default=True)
     sequential: Mapped[bool] = mapped_column(Boolean, default=False)
     self_enrol: Mapped[bool] = mapped_column(Boolean, default=False)
+    prerequisite_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    valid_months: Mapped[int | None] = mapped_column(Integer, nullable=True)  # certificate life
     programme_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
@@ -709,9 +716,10 @@ class LmsAssignment(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
     course_id: Mapped[str] = mapped_column(ForeignKey("lms_courses.id"), index=True)
-    audience: Mapped[str] = mapped_column(String(16))  # all | role
+    audience: Mapped[str] = mapped_column(String(16))  # all | role | group
     value: Mapped[str | None] = mapped_column(String(64), nullable=True)
     due_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    path_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     created_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
 
@@ -734,6 +742,7 @@ class LmsEnrolment(Base):
     started_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
     last_activity_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+    cycle: Mapped[int] = mapped_column(Integer, default=1)  # goes up each time it is renewed
 
 
 class LmsAttempt(Base):
@@ -778,9 +787,9 @@ class LmsCertificate(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
-    enrolment_id: Mapped[str] = mapped_column(
-        ForeignKey("lms_enrolments.id"), unique=True, index=True
-    )
+    enrolment_id: Mapped[str] = mapped_column(ForeignKey("lms_enrolments.id"), index=True)
+    cycle: Mapped[int] = mapped_column(Integer, default=1)
+    expires_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
     course_id: Mapped[str] = mapped_column(String(36))
     user_id: Mapped[str] = mapped_column(String(36), index=True)
     number: Mapped[str] = mapped_column(String(32))
@@ -790,6 +799,118 @@ class LmsCertificate(Base):
     org_name: Mapped[str] = mapped_column(String(200))
     score: Mapped[float | None] = mapped_column(nullable=True)
     issued_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class LmsGroup(Base):
+    """A named set of learners in one organisation, such as a store or a shift."""
+
+    __tablename__ = "lms_groups"
+    __table_args__ = (UniqueConstraint("tenant_id", "name"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class LmsGroupMember(Base):
+    __tablename__ = "lms_group_members"
+    __table_args__ = (UniqueConstraint("group_id", "user_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    group_id: Mapped[str] = mapped_column(ForeignKey("lms_groups.id"), index=True)
+    user_id: Mapped[str] = mapped_column(String(36), index=True)
+
+
+class LmsPath(Base):
+    """A learning path: courses taken together, optionally in order."""
+
+    __tablename__ = "lms_paths"
+    __table_args__ = (UniqueConstraint("tenant_id", "code"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    code: Mapped[str] = mapped_column(String(64))
+    title: Mapped[str] = mapped_column(String(300))
+    summary: Mapped[str] = mapped_column(Text, default="")
+    sequential: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class LmsPathCourse(Base):
+    __tablename__ = "lms_path_courses"
+    __table_args__ = (UniqueConstraint("path_id", "course_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    path_id: Mapped[str] = mapped_column(ForeignKey("lms_paths.id"), index=True)
+    course_id: Mapped[str] = mapped_column(ForeignKey("lms_courses.id"), index=True)
+    ordinal: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class LmsNotification(Base):
+    """An email waiting to go, or sent. ``dedupe_key`` stops a reminder going out twice."""
+
+    __tablename__ = "lms_notifications"
+    __table_args__ = (UniqueConstraint("tenant_id", "dedupe_key"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    user_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    kind: Mapped[str] = mapped_column(String(32))  # due_soon | overdue | expiring | digest | invite
+    to_email: Mapped[str] = mapped_column(String(200))
+    subject: Mapped[str] = mapped_column(String(300))
+    body: Mapped[str] = mapped_column(Text)
+    html: Mapped[str] = mapped_column(Text, default="")
+    dedupe_key: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(16), default="queued")  # queued | sent | failed
+    error: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow, index=True)
+    sent_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+
+
+class LmsUpload(Base):
+    """A large file arriving in pieces, because a serverless host limits each request."""
+
+    __tablename__ = "lms_uploads"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    user_id: Mapped[str] = mapped_column(String(36))
+    filename: Mapped[str] = mapped_column(String(300))
+    purpose: Mapped[str] = mapped_column(String(16))  # package | video
+    total_bytes: Mapped[int] = mapped_column(Integer)
+    chunks: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow, index=True)
+
+
+class LmsUploadChunk(Base):
+    __tablename__ = "lms_upload_chunks"
+    __table_args__ = (UniqueConstraint("upload_id", "idx"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    upload_id: Mapped[str] = mapped_column(ForeignKey("lms_uploads.id"), index=True)
+    idx: Mapped[int] = mapped_column(Integer)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class SsoConnection(Base):
+    """An organisation's own identity provider (OpenID Connect)."""
+
+    __tablename__ = "sso_connections"
+
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    issuer: Mapped[str] = mapped_column(String(300), default="")
+    client_id: Mapped[str] = mapped_column(String(200), default="")
+    client_secret_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
+    email_domains: Mapped[list[str]] = mapped_column(JSON, default=list)
+    default_role: Mapped[str] = mapped_column(String(32), default="worker")
+    default_work_role: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    auto_provision: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
 
 
 # --------------------------------------------------------------------------- guards

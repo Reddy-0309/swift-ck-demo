@@ -106,7 +106,7 @@ export default function Clients() {
         </div>
       )}
       <Panel flush>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="table">
             <thead>
               <tr>
@@ -116,7 +116,7 @@ export default function Clients() {
                 <th>Live guides</th>
                 <th>Requests (30 days)</th>
                 <th>Package</th>
-                <th />
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>

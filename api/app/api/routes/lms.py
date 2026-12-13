@@ -22,14 +22,16 @@ from app.models import (
     LmsCourse,
     LmsCourseStatus,
     LmsEnrolment,
+    LmsGroup,
     LmsItem,
     LmsItemKind,
     LmsPackage,
+    Organisation,
     Programme,
     User,
     utcnow,
 )
-from app.services.lms import packages, reports, runtime, tracking, views
+from app.services.lms import groups, packages, reports, runtime, tracking, uploads, views
 
 router = APIRouter(tags=["learning"])
 manage = requires(Capability.LMS_MANAGE)
@@ -57,6 +59,8 @@ class CoursePatch(BaseModel):
     certificate: bool | None = None
     sequential: bool | None = None
     self_enrol: bool | None = None
+    prerequisite_ids: list[str] | None = Field(default=None, max_length=20)
+    valid_months: int | None = Field(default=None, ge=0, le=120)
 
 
 class ItemIn(BaseModel):
@@ -83,7 +87,7 @@ class OrderIn(BaseModel):
 
 
 class AssignmentIn(BaseModel):
-    audience: Literal["all", "role"] = "all"
+    audience: Literal["all", "role", "group"] = "all"
     value: str | None = Field(default=None, max_length=64)
     due_days: int | None = Field(default=None, ge=1, le=730)
 
@@ -162,8 +166,19 @@ def create_course(body: CourseIn, db: DB, principal: CurrentPrincipal) -> dict:
 def get_course(course_id: str, db: DB, principal: CurrentPrincipal) -> dict:
     course = _course(db, principal, course_id)
     out = views.course_detail(db, course)
+    names = {
+        g.id: g.name
+        for g in db.scalars(select(LmsGroup).where(LmsGroup.tenant_id == principal.tenant_id))
+    }
     out["assignments"] = [
-        {"id": a.id, "audience": a.audience, "value": a.value, "due_days": a.due_days}
+        {
+            "id": a.id,
+            "audience": a.audience,
+            "value": a.value,
+            "label": names.get(a.value or "", a.value) if a.audience == "group" else a.value,
+            "due_days": a.due_days,
+            "path_id": a.path_id,
+        }
         for a in db.scalars(select(LmsAssignment).where(LmsAssignment.course_id == course.id))
     ]
     return out
@@ -173,7 +188,12 @@ def get_course(course_id: str, db: DB, principal: CurrentPrincipal) -> dict:
 def update_course(course_id: str, body: CoursePatch, db: DB, principal: CurrentPrincipal) -> dict:
     course = _course(db, principal, course_id)
     _editable(course)
-    for k, v in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    if "prerequisite_ids" in changes:
+        groups.set_prerequisites(db, course, changes.pop("prerequisite_ids") or [])
+    if "valid_months" in changes:
+        course.valid_months = changes.pop("valid_months") or None
+    for k, v in changes.items():
         if v is not None:
             setattr(course, k, v)
     tracking.log(db, principal, "lms.course_updated", "lms_course", course.id)
@@ -307,6 +327,85 @@ def add_item(course_id: str, body: ItemIn, db: DB, principal: CurrentPrincipal) 
     return views.course_detail(db, tracking.course_with_items(db, course.tenant_id, course.id))
 
 
+def _attach_package(
+    db: DB,
+    principal: CurrentPrincipal,
+    course: LmsCourse,
+    data: bytes,
+    filename: str,
+    title: str,
+    minutes: int,
+) -> int:
+    """Store a package and add it to the course: one step, or one per launchable unit."""
+    pkg = packages.store_package(
+        db,
+        tenant_id=course.tenant_id,
+        data=data,
+        filename=filename or "package.zip",
+        user_id=principal.user_id,
+    )
+    scos = pkg.manifest.get("scos") or []
+    base = len(course.items)
+    if len(scos) > 1:
+        each = max(1, minutes // len(scos))
+        for n, sco in enumerate(scos, 1):
+            db.add(
+                LmsItem(
+                    course_id=course.id,
+                    tenant_id=course.tenant_id,
+                    ordinal=base + n,
+                    kind=LmsItemKind.PACKAGE,
+                    title=sco["title"][:300],
+                    minutes=each,
+                    package_id=pkg.id,
+                    config={"launch": sco["launch"], "sco": sco["id"]},
+                )
+            )
+        added = len(scos)
+    else:
+        db.add(
+            LmsItem(
+                course_id=course.id,
+                tenant_id=course.tenant_id,
+                ordinal=base + 1,
+                kind=LmsItemKind.PACKAGE,
+                title=(title.strip() or pkg.title)[:300],
+                minutes=minutes,
+                package_id=pkg.id,
+                config={},
+            )
+        )
+        added = 1
+    tracking.log(
+        db, principal, "lms.package_uploaded", "lms_course", course.id, standard=pkg.standard
+    )
+    return added
+
+
+def _attach_video(
+    db: DB,
+    principal: CurrentPrincipal,
+    course: LmsCourse,
+    data: bytes,
+    filename: str,
+    title: str,
+    minutes: int,
+) -> None:
+    info = uploads.store_video(course.tenant_id, filename, data)
+    db.add(
+        LmsItem(
+            course_id=course.id,
+            tenant_id=course.tenant_id,
+            ordinal=len(course.items) + 1,
+            kind=LmsItemKind.VIDEO,
+            title=(title.strip() or filename.rsplit(".", 1)[0])[:300],
+            minutes=minutes,
+            config=info,
+        )
+    )
+    tracking.log(db, principal, "lms.video_uploaded", "lms_course", course.id)
+
+
 @router.post("/lms/courses/{course_id}/packages", status_code=201, dependencies=[manage])
 async def add_package(
     course_id: str,
@@ -319,28 +418,69 @@ async def add_package(
     course = _course(db, principal, course_id)
     _editable(course)
     data = await read_upload(file)
-    pkg = packages.store_package(
+    _attach_package(db, principal, course, data, file.filename or "package.zip", title, minutes)
+    db.commit()
+    return views.course_detail(db, tracking.course_with_items(db, course.tenant_id, course.id))
+
+
+# ---- big files in pieces
+
+
+class UploadStart(BaseModel):
+    filename: str = Field(min_length=1, max_length=300)
+    size: int = Field(gt=0)
+    purpose: Literal["package", "video"]
+
+
+class UploadFinish(BaseModel):
+    course_id: str
+    title: str = Field(default="", max_length=300)
+    minutes: int = Field(default=15, ge=0, le=600)
+
+
+@router.post("/lms/uploads", status_code=201, dependencies=[manage])
+def start_upload(body: UploadStart, db: DB, principal: CurrentPrincipal) -> dict:
+    out = uploads.start(
         db,
-        tenant_id=course.tenant_id,
-        data=data,
-        filename=file.filename or "package.zip",
+        tenant_id=principal.tenant_id,
         user_id=principal.user_id,
+        filename=body.filename,
+        size=body.size,
+        purpose=body.purpose,
     )
-    db.add(
-        LmsItem(
-            course_id=course.id,
-            tenant_id=course.tenant_id,
-            ordinal=len(course.items) + 1,
-            kind=LmsItemKind.PACKAGE,
-            title=(title.strip() or pkg.title)[:300],
-            minutes=minutes,
-            package_id=pkg.id,
-            config={},
-        )
+    db.commit()
+    return out
+
+
+@router.put("/lms/uploads/{upload_id}/chunks/{index}", dependencies=[manage])
+async def put_chunk(
+    upload_id: str, index: int, request: Request, db: DB, principal: CurrentPrincipal
+) -> dict:
+    data = await request.body()
+    have = uploads.put_chunk(
+        db,
+        tenant_id=principal.tenant_id,
+        user_id=principal.user_id,
+        upload_id=upload_id,
+        index=index,
+        data=data,
     )
-    tracking.log(
-        db, principal, "lms.package_uploaded", "lms_course", course.id, standard=pkg.standard
+    db.commit()
+    return {"received": have}
+
+
+@router.post("/lms/uploads/{upload_id}/finish", status_code=201, dependencies=[manage])
+def finish_upload(upload_id: str, body: UploadFinish, db: DB, principal: CurrentPrincipal) -> dict:
+    course = _course(db, principal, body.course_id)
+    _editable(course)
+    row, data = uploads.assemble(
+        db, tenant_id=principal.tenant_id, user_id=principal.user_id, upload_id=upload_id
     )
+    if row.purpose == "package":
+        _attach_package(db, principal, course, data, row.filename, body.title, body.minutes)
+    else:
+        _attach_video(db, principal, course, data, row.filename, body.title, body.minutes)
+    uploads.finish(db, row)
     db.commit()
     return views.course_detail(db, tracking.course_with_items(db, course.tenant_id, course.id))
 
@@ -400,11 +540,15 @@ def add_assignment(course_id: str, body: AssignmentIn, db: DB, principal: Curren
     course = _course(db, principal, course_id)
     if body.audience == "role" and not body.value:
         raise ValidationFailed("Choose a work role for this rule")
+    if body.audience == "group":
+        if not body.value:
+            raise ValidationFailed("Choose a group for this rule")
+        groups.group_in_tenant(db, course.tenant_id, body.value)
     rule = LmsAssignment(
         course_id=course.id,
         tenant_id=course.tenant_id,
         audience=body.audience,
-        value=body.value if body.audience == "role" else None,
+        value=body.value if body.audience in {"role", "group"} else None,
         due_days=body.due_days,
     )
     db.add(rule)
@@ -674,6 +818,8 @@ def my_item(item_id: str, db: DB, principal: CurrentPrincipal) -> dict:
 
 
 def _guard_order(db: DB, course: LmsCourse, item: LmsItem, e: LmsEnrolment) -> None:
+    if not e.preview:
+        groups.require_unblocked(db, course, e.user_id)
     if not course.sequential:
         return
     attempts = {
@@ -691,6 +837,19 @@ def launch(item_id: str, request: Request, db: DB, principal: CurrentPrincipal) 
     """Open a SCORM, xAPI or cmi5 step. Returns the address of the content for the player."""
     item, course = tracking.item_in_tenant(db, principal.tenant_id, item_id)
     course = tracking.course_with_items(db, principal.tenant_id, course.id)
+    if item.kind == LmsItemKind.VIDEO:
+        e = _my_enrolment(db, principal, course)
+        _guard_order(db, course, item, e)
+        att = tracking.get_attempt(db, e, item)
+        tracking.touch(db, e)
+        db.commit()
+        token = runtime.issue_launch_token(att.id, principal.user_id, principal.tenant_id)
+        return {
+            "url": f"/api/lms/media/{token}",
+            "standard": "video",
+            "attempt_id": att.id,
+            "mime": item.config.get("mime", "video/mp4"),
+        }
     if item.kind != LmsItemKind.PACKAGE or not item.package_id:
         raise InvalidState("This step is not a package")
     e = _my_enrolment(db, principal, course)
@@ -702,7 +861,7 @@ def launch(item_id: str, request: Request, db: DB, principal: CurrentPrincipal) 
     tracking.touch(db, e)
     db.commit()
     token = runtime.issue_launch_token(att.id, principal.user_id, principal.tenant_id)
-    url = f"/api/lms/play/{token}/{pkg.launch_path}"
+    url = f"/api/lms/play/{token}/{item.config.get('launch') or pkg.launch_path}"
     if pkg.standard in {"xapi", "cmi5"}:
         # xAPI and cmi5 content learns where to report from the address it is opened with.
         origin = request.headers.get("origin") or str(request.base_url).rstrip("/")
@@ -730,7 +889,7 @@ def complete(item_id: str, db: DB, principal: CurrentPrincipal) -> dict:
     """Mark a lesson or link as done."""
     item, course = tracking.item_in_tenant(db, principal.tenant_id, item_id)
     course = tracking.course_with_items(db, principal.tenant_id, course.id)
-    if item.kind not in {LmsItemKind.LESSON, LmsItemKind.LINK}:
+    if item.kind not in {LmsItemKind.LESSON, LmsItemKind.LINK, LmsItemKind.VIDEO}:
         raise InvalidState("This step is completed by its own content")
     e = _my_enrolment(db, principal, course)
     _guard_order(db, course, item, e)
@@ -797,8 +956,10 @@ def learning_for_task(task_id: str, db: DB, principal: CurrentPrincipal) -> list
 # ---- certificates
 
 
-def _cert_view(c: LmsCertificate) -> dict:
+def _cert_view(c: LmsCertificate, db: DB | None = None) -> dict:
+    org = db.get(Organisation, c.tenant_id) if db is not None else None
     return {
+        "brand": {"colour": org.colour, "logo": org.logo} if org else None,
         "id": c.id,
         "number": c.number,
         "verify_code": c.verify_code,
@@ -807,6 +968,8 @@ def _cert_view(c: LmsCertificate) -> dict:
         "org_name": c.org_name,
         "score": c.score,
         "issued_at": c.issued_at,
+        "expires_at": c.expires_at,
+        "state": tracking.cert_state(c.expires_at),
     }
 
 
@@ -820,7 +983,7 @@ def my_certificates(db: DB, principal: CurrentPrincipal) -> list[dict]:
         )
         .order_by(LmsCertificate.issued_at.desc())
     ).all()
-    return [_cert_view(c) for c in rows]
+    return [_cert_view(c, db) for c in rows]
 
 
 @router.get("/learn/certificates/{certificate_id}")
@@ -830,7 +993,7 @@ def my_certificate(certificate_id: str, db: DB, principal: CurrentPrincipal) -> 
         raise NotFound("Certificate not found")
     if c.user_id != principal.user_id and not principal.can(Capability.LMS_REPORT):
         raise Forbidden("This certificate belongs to someone else")
-    return _cert_view(c)
+    return _cert_view(c, db)
 
 
 @router.get("/lms/verify/{code}")
@@ -839,4 +1002,5 @@ def verify_certificate(code: str, db: DB) -> dict:
     c = db.scalar(select(LmsCertificate).where(LmsCertificate.verify_code == code))
     if c is None:
         raise NotFound("No certificate matches this code")
-    return {**_cert_view(c), "valid": True, "verify_code": c.verify_code}
+    view = _cert_view(c, db)
+    return {**view, "valid": view["state"] != "expired", "verify_code": c.verify_code}

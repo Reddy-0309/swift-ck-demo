@@ -243,7 +243,7 @@ export default function Programmes() {
             <p>{programme.summary}</p>
             <p className="muted small">{programme.lms_note} · {programme.ready_modules} of {programme.modules.length} modules ready</p>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>
@@ -252,7 +252,7 @@ export default function Programmes() {
                   <th>Languages</th>
                   <th>Practice</th>
                   <th>Status</th>
-                  {manage && <th />}
+                  {manage && <th><span className="sr-only">Actions</span></th>}
                 </tr>
               </thead>
               <tbody>

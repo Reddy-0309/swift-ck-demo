@@ -63,8 +63,31 @@ show whether people who finished a course go on to use those guides.
 - **Assignment.** Standing rules (everyone, or one job; optional due days) enrol current and future
   learners; people can also be enrolled by hand, or join open courses themselves. Overdue is computed
   from the due date. Staff previews are flagged and excluded from reports.
-- **Limits.** Only the first SCO of a multi-SCO SCORM package is launched. Serverless hosting caps
-  uploads at about 4.5 MB; the container deployment allows `SCK_MAX_UPLOAD_BYTES`.
+- **Large files.** Uploads go up in 3 MB pieces (`PUT` per piece, retried, then a finish call), up to
+  200 MB, so they pass the 4.5 MB request cap on serverless hosting. Hosted video is served with HTTP
+  `Range` requests. A multi-SCO SCORM package becomes one step per SCO.
+- **Groups and paths.** Groups ("Store 14", "Night shift") hold people and can be an audience for a
+  course. A learning path is an ordered list of courses; a course can also name prerequisites, and a
+  blocked course says which course to finish first. Cycles are rejected.
+- **Reminders.** Due-soon and overdue reminders and a weekly manager summary are written to an outbox
+  (`LmsNotification`) and sent by `/api/jobs/run` (a daily Vercel Cron, or any scheduler; protected by
+  `SCK_CRON_SECRET` / `CRON_SECRET` when set). Mail backend `outbox` records only; `smtp` sends and
+  retries. No email leaves the system until SMTP is configured.
+- **Certificates.** A course can set `valid_months`; expired certificates show as lapsed on the public
+  verify page and the learner can renew (a new cycle). Brand colour and logo appear on the certificate.
+- **Reports.** Per-question analysis, a "who is stuck" view (not started, idle, failing, overdue) and
+  certificates due for renewal, each exportable as CSV.
+- **People and sign-in.** CSV import (dry run, then apply; temporary passwords are shown once). OIDC
+  single sign-on per organisation: authorization code with PKCE, client secret sealed with Fernet,
+  just-in-time provisioning limited to allowed email domains. The redirect URI is built from
+  `SCK_PUBLIC_URL` when set; set it to the web origin on hosts that proxy the API.
+- **Branding.** Per-organisation colour (must reach 4.5:1 contrast against white) and logo (≤ 200 KB),
+  applied to learner screens and certificates.
+- **Schema on stateless hosts.** `core/schema_sync.py` adds missing tables and columns (additive only);
+  `POST /api/admin/bootstrap` runs it. Alembic remains the source of truth for container deployments.
+- **Accessibility.** `web/e2e/a11y.py` runs axe-core (WCAG 2.2 AA tags) over the main screens at 1400,
+  390 and 320 px and fails on serious findings or sideways scrolling. It is a machine check; it does not
+  replace screen-reader and real-device testing.
 
 Capabilities: `lms.manage` (build, assign) and `lms.report` (results). Every learner endpoint is scoped
 to the caller's organisation.

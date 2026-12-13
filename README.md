@@ -16,13 +16,14 @@ languages, and measured.
 | Knowledge production | Upload a source (PDF, DOCX, scan), extract draft procedures, edit, submit for review, publish. No self-approval. Published versions are immutable. |
 | Languages | Per-language translation, bilingual review and an independent hazard check before a language goes live. Eight languages. |
 | Media | Slide decks and narration generated from approved wording; marked stale when the source changes or is withdrawn. |
-| Learning (LMS) | Clients host courses here: SCORM 1.2 / 2004, xAPI and cmi5 packages run in the app and report progress; native lessons, quizzes, links and video; assignment rules with due dates; certificates anyone can verify; manager reports. Each step links to the approved guides it teaches, and guides link back to the course. |
+| Learning (LMS) | Clients host courses here: SCORM 1.2 / 2004, xAPI and cmi5 packages run in the app and report progress; native lessons, quizzes, links and video; groups, learning paths and prerequisites; assignment rules with due dates; reminders; certificates with expiry and renewal; question-level and who-is-stuck reports. Each step links to the approved guides it teaches, and guides link back to the course. |
 | Programmes | A client's course modules linked to guides. Readiness (ready / partial / gap) is computed from governed state. |
 | Delivery | Worker field app: ask by task, situation and equipment; answers come only from approved content, or the app abstains. |
 | Practice | Authors write decision scenarios (rules, guided and unseen questions); workers practise with hints and fixed, explainable scoring tied to the approved guide. |
 | People & clients | Swift staff onboard client organisations, define their tasks, jobs, equipment and situations, and manage people. Client admins manage their own people. |
 | Analytics | Unanswered-need gaps, usage by task, review time. Small counts are suppressed. |
 | Packages & hosts | Model A: exported general-only package. Model B: live governed API with per-host keys and signed claims. Deployment status per host (current, stale, withdrawn content). |
+| Sign-in & branding | Per-client OIDC single sign-on, CSV bulk import of learners, and client logo and colour on learner screens and certificates. The persona picker is demo-only. |
 | Multi-tenancy | Every record is scoped to an organisation. Swift staff choose a working organisation; client staff and workers are locked to their own. |
 
 ## Layout
@@ -66,12 +67,14 @@ cd api && pytest                                   # SQLite
 TEST_DATABASE_URL=postgresql+psycopg://... pytest  # PostgreSQL
 cd web && npm run typecheck && npm test
 python web/e2e/smoke.py                            # Playwright walk of every page (needs a running API + preview)
+python web/e2e/lms.py && python web/e2e/ops.py     # learner and admin flows end to end
+python web/e2e/a11y.py                             # axe-core WCAG 2.2 AA scan at 1400 / 390 / 320 px
 ```
 
 ## Configuration
 
 Environment variables, all prefixed `SCK_`: `DATABASE_URL`, `JWT_SECRET` (required in
 production), `ENVIRONMENT`, `CORS_ORIGINS`, `STORAGE_DIR`, `FRONTEND_DIST`, `EXTRACTOR`
-(`heuristic` or `ollama`), `OCR_ENGINE`, `DEMO_LOGIN`, `SEED_DEMO_DATA`, `SEED_HOST_SECRET`.
+(`heuristic` or `ollama`), `OCR_ENGINE`, `DEMO_LOGIN`, `SEED_DEMO_DATA`, `SEED_HOST_SECRET`, `PUBLIC_URL` (web origin, used for SSO redirects), `CRON_SECRET`, `MAIL_BACKEND` (`outbox` or `smtp`).
 
 See `docs/ARCHITECTURE.md` and `docs/RUNBOOK.md`.

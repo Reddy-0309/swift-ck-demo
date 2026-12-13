@@ -21,12 +21,15 @@ from app.api.routes import (
     hosts,
     knowledge,
     lms,
+    lms_groups,
+    lms_ops,
     lms_play,
     media,
     orgs,
     packages,
     practice,
     sources,
+    sso,
     system,
     users,
 )
@@ -133,7 +136,10 @@ def create_app() -> FastAPI:
         orgs,
         users,
         lms,
+        lms_groups,
+        lms_ops,
         lms_play,
+        sso,
     ):
         app.include_router(module.router, prefix="/api")
     app.include_router(hosts.console, prefix="/api")

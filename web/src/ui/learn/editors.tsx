@@ -1,17 +1,19 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { api } from "../../lib/api";
+import { uploadInPieces, type Purpose } from "../../lib/upload";
 import {
   lessonProblem,
   newId,
   quizProblem,
+  sizeLabel,
   swapped,
   type Block,
   type Course,
   type QuizConfig,
   type QuizQuestion,
   type Step,
-  type StepKind,
+  type EditableKind,
 } from "../../lib/lms";
 import type { ContextCodeRow } from "../../lib/types";
 import { useAction, useQuery } from "../../lib/useApi";
@@ -216,7 +218,7 @@ export function QuizEditor({ config, onChange }: { config: QuizConfig; onChange:
 
 interface StepDialogProps {
   course: Course;
-  kind: Exclude<StepKind, "package">;
+  kind: EditableKind;
   step?: Step;
   onClose: () => void;
   onSaved: (course: Course) => void;
@@ -319,60 +321,141 @@ export function StepDialog({ course, kind, step, onClose, onSaved }: StepDialogP
 
 // ---------------------------------------------------------------- package upload
 
-export function PackageDialog({ course, onClose, onSaved }: { course: Course; onClose: () => void; onSaved: (c: Course) => void }) {
+/** Shared by the package and video dialogs: choose a file, send it in pieces, show progress. */
+function UploadDialog({
+  course,
+  purpose,
+  heading,
+  intro,
+  accept,
+  fileLabel,
+  fileHint,
+  titleHint,
+  maxBytes,
+  onClose,
+  onSaved,
+}: {
+  course: Course;
+  purpose: Purpose;
+  heading: string;
+  intro: string;
+  accept: string;
+  fileLabel: string;
+  fileHint: string;
+  titleHint: string;
+  maxBytes: number;
+  onClose: () => void;
+  onSaved: (c: Course, added: number) => void;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
-  const [minutes, setMinutes] = useState(15);
+  const [minutes, setMinutes] = useState(purpose === "video" ? 5 : 15);
+  const [progress, setProgress] = useState<number | null>(null);
   const action = useAction<Course>();
+  const tooBig = !!file && file.size > maxBytes;
   const upload = () => {
     if (!file) return;
-    const form = new FormData();
-    form.append("file", file);
-    form.append("title", title);
-    form.append("minutes", String(minutes));
+    const before = course.items.length;
     void action.run(
-      () => api.upload<Course>(`/lms/courses/${course.id}/packages`, form),
+      () => uploadInPieces<Course>({ file, purpose, courseId: course.id, title: title.trim(), minutes, onProgress: setProgress }),
       (c) => {
-        onSaved(c);
+        onSaved(c, c.items.length - before);
         onClose();
       },
     );
   };
+  const sending = action.busy && progress !== null && progress < 1;
   return (
     <Modal
       open
-      title="Upload a SCORM, xAPI or cmi5 package"
-      onClose={onClose}
+      title={heading}
+      onClose={action.busy ? () => undefined : onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" disabled={action.busy} onClick={onClose}>
             Cancel
           </Button>
-          <Button busy={action.busy} disabled={!file} onClick={upload}>
-            Upload
+          <Button busy={action.busy} disabled={!file || tooBig} onClick={upload}>
+            {sending ? `Uploading ${Math.round((progress ?? 0) * 100)}%` : action.busy ? "Processing…" : "Upload"}
           </Button>
         </>
       }
     >
       <div className="stack">
         <p className="muted" style={{ margin: 0 }}>
-          Upload the .zip your authoring tool exported. SCORM 1.2, SCORM 2004, xAPI (Tin Can) and cmi5 are recognised automatically. The package runs inside the
-          course and its results are tracked here.
+          {intro}
         </p>
-        <Field label="Package file (.zip)" hint="The manifest (imsmanifest.xml, tincan.xml or cmi5.xml) must be at the top of the zip, not inside a folder.">
-          <input type="file" accept=".zip,application/zip" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <Field label={fileLabel} hint={fileHint}>
+          <input
+            type="file"
+            accept={accept}
+            disabled={action.busy}
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setProgress(null);
+            }}
+          />
         </Field>
+        {file && (
+          <p className="muted small" style={{ margin: 0 }}>
+            {file.name} · {sizeLabel(file.size)}
+            {tooBig && ` — over the ${sizeLabel(maxBytes)} limit`}
+          </p>
+        )}
+        {progress !== null && (
+          <progress className="lx-upload" max={1} value={progress} aria-label="Upload progress">
+            {Math.round(progress * 100)}%
+          </progress>
+        )}
         <div className="grid-2">
-          <Field label="Title" hint="Leave blank to use the name in the package.">
-            <input value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Field label="Title" hint={titleHint}>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} disabled={action.busy} />
           </Field>
           <Field label="Minutes">
-            <input type="number" min={0} max={600} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+            <input type="number" min={0} max={600} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} disabled={action.busy} />
           </Field>
         </div>
         <ErrorNotice error={action.error} />
       </div>
     </Modal>
+  );
+}
+
+export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
+
+export function PackageDialog({ course, onClose, onSaved }: { course: Course; onClose: () => void; onSaved: (c: Course, added: number) => void }) {
+  return (
+    <UploadDialog
+      course={course}
+      purpose="package"
+      heading="Upload a SCORM, xAPI or cmi5 package"
+      intro="Upload the .zip your authoring tool exported. SCORM 1.2, SCORM 2004, xAPI (Tin Can) and cmi5 are recognised automatically. A package with several lessons becomes one step for each."
+      accept=".zip,application/zip"
+      fileLabel="Package file (.zip)"
+      fileHint="The manifest (imsmanifest.xml, tincan.xml or cmi5.xml) must be at the top of the zip, not inside a folder. Up to 200 MB."
+      titleHint="Leave blank to use the name in the package."
+      maxBytes={MAX_UPLOAD_BYTES}
+      onClose={onClose}
+      onSaved={onSaved}
+    />
+  );
+}
+
+export function VideoDialog({ course, onClose, onSaved }: { course: Course; onClose: () => void; onSaved: (c: Course, added: number) => void }) {
+  return (
+    <UploadDialog
+      course={course}
+      purpose="video"
+      heading="Upload a video"
+      intro="The video is stored with the course and plays in the learner's browser. It counts as done when they have watched nearly all of it."
+      accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov"
+      fileLabel="Video file"
+      fileHint="MP4 (H.264) plays everywhere. WebM and MOV also work. Up to 200 MB."
+      titleHint="Leave blank to use the file name."
+      maxBytes={MAX_UPLOAD_BYTES}
+      onClose={onClose}
+      onSaved={onSaved}
+    />
   );
 }
 

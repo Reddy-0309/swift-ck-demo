@@ -73,3 +73,43 @@ def read_bytes(relative_path: str) -> bytes:
     if get_settings().storage_backend == "db":
         return _db_get(relative_path)
     return resolve(relative_path).read_bytes()
+
+
+def size_of(relative_path: str) -> int:
+    """Size in bytes of a stored file, without reading it."""
+    if get_settings().storage_backend == "db":
+        from sqlalchemy import select
+
+        from app.core.db import session_scope
+        from app.models import StorageBlob
+
+        with session_scope() as db:
+            size = db.scalar(
+                select(StorageBlob.size_bytes).where(StorageBlob.path == relative_path)
+            )
+        if size is None:
+            raise NotFound("Stored file not found")
+        return int(size)
+    return resolve(relative_path).stat().st_size
+
+
+def read_range(relative_path: str, start: int, length: int) -> bytes:
+    """Part of a stored file, for video seeking. Reads only that part from the database or disk."""
+    if get_settings().storage_backend == "db":
+        from sqlalchemy import func, select
+
+        from app.core.db import session_scope
+        from app.models import StorageBlob
+
+        with session_scope() as db:
+            part = db.scalar(
+                select(func.substr(StorageBlob.data, start + 1, length)).where(
+                    StorageBlob.path == relative_path
+                )
+            )
+        if part is None:
+            raise NotFound("Stored file not found")
+        return bytes(part)
+    with resolve(relative_path).open("rb") as fh:
+        fh.seek(start)
+        return fh.read(length)

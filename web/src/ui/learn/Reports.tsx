@@ -2,14 +2,20 @@ import { useState } from "react";
 import { api, downloadFile } from "../../lib/api";
 import {
   KIND_LABEL,
+  STUCK_LABEL,
   dueLabel,
   percent,
+  toCsv,
+  type CertDue,
   type CourseReport,
   type LearnerRow,
   type Overview,
+  type QuestionStat,
+  type StuckReport,
+  type StuckRow,
 } from "../../lib/lms";
-import { useQuery } from "../../lib/useApi";
-import { Button, Empty, ErrorNotice, Panel, Pill, SearchInput, Segmented, Stat, formatDate, personName, timeAgo } from "../kit";
+import { useAction, useQuery } from "../../lib/useApi";
+import { Button, Empty, ErrorNotice, Panel, Pill, SearchInput, Segmented, Stat, formatDate, personName, timeAgo, useToast } from "../kit";
 import { ProgressBar } from "./CourseOutline";
 
 const STATUS_PILL: Record<LearnerRow["status"], ["gray" | "blue" | "green" | "red", string]> = {
@@ -82,7 +88,7 @@ export function ReportsOverview({ onOpenCourse }: { onOpenCourse: (id: string) =
             {o.by_course.length === 0 ? (
               <Empty title="No courses yet" />
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="table">
                   <thead>
                     <tr>
@@ -162,7 +168,7 @@ export function CourseResults({ courseId, onChanged }: { courseId: string; onCha
           </div>
 
           <Panel title="Where people get to" flush>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table className="table">
                 <thead>
                   <tr>
@@ -190,35 +196,7 @@ export function CourseResults({ courseId, onChanged }: { courseId: string; onCha
             </div>
           </Panel>
 
-          {r.questions.length > 0 && (
-            <Panel title="Hardest questions" flush>
-              <div className="table-wrap">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Question</th>
-                      <th>Answered</th>
-                      <th>Got it right</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.questions.map((x) => (
-                      <tr key={`${x.item}-${x.id}`}>
-                        <td>{x.prompt}</td>
-                        <td className="num">{x.answered}</td>
-                        <td>
-                          <span className="lx-progress compact">
-                            <ProgressBar value={x.correct_rate} label="Correct" />
-                            <span className="num">{x.answered ? `${x.correct_rate}%` : "—"}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Panel>
-          )}
+          {r.questions.length > 0 && <QuestionAnalysis questions={r.questions} />}
 
           <Panel
             title="Learners"
@@ -246,7 +224,7 @@ export function CourseResults({ courseId, onChanged }: { courseId: string; onCha
             {learners.length === 0 ? (
               <Empty title="No learners to show">{r.learners.length === 0 ? "Assign the course to see results here." : "Try another filter."}</Empty>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="table">
                   <thead>
                     <tr>
@@ -256,7 +234,7 @@ export function CourseResults({ courseId, onChanged }: { courseId: string; onCha
                       <th>Score</th>
                       <th>Due</th>
                       <th>Last active</th>
-                      <th />
+                      <th><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -289,6 +267,235 @@ export function CourseResults({ courseId, onChanged }: { courseId: string; onCha
             )}
           </Panel>
         </>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- questions
+
+const FLAG: Record<NonNullable<QuestionStat["flag"]>, [string, "red" | "amber" | "gray", string]> = {
+  check_key: ["Check the answer key", "red", "More people choose one wrong answer than the right one. The question or its marked answer may be wrong."],
+  hard: ["Hard", "amber", "Fewer than half got this right in the end. The teaching before it may need work."],
+  easy: ["Very easy", "gray", "Nearly everyone got it right first time. It may not be testing anything."],
+};
+
+/** How each quiz question went: who got it right, which wrong answer drew people, and whether the key may be at fault. */
+export function QuestionAnalysis({ questions }: { questions: QuestionStat[] }) {
+  const rows = [...questions].sort((a, b) => (a.answered === 0 ? 1 : 0) - (b.answered === 0 ? 1 : 0) || a.correct_rate - b.correct_rate);
+  return (
+    <Panel title="Question by question">
+      <p className="muted small" style={{ marginTop: 0 }}>
+        Sorted hardest first. The bars show how many people chose each answer on their last try.
+      </p>
+      {rows.map((q) => {
+        const flag = q.flag ? FLAG[q.flag] : null;
+        return (
+          <section key={`${q.item}-${q.id}`} className="lx-qstat" aria-label={q.prompt}>
+            <div className="row wrap" style={{ justifyContent: "space-between", gap: 8 }}>
+              <strong>{q.prompt}</strong>
+              {flag && <Pill tone={flag[1]}>{flag[0]}</Pill>}
+            </div>
+            <p className="muted small" style={{ margin: "2px 0 6px" }}>
+              {q.item} · {q.answered} {q.answered === 1 ? "answer" : "answers"}
+              {q.answered > 0 && ` · ${q.correct_rate}% right in the end${q.first_try_rate !== null ? `, ${q.first_try_rate}% first time` : ""}`}
+            </p>
+            {q.answered > 0 &&
+              q.options.map((o) => (
+                <div key={o.id} className={`lx-optbar ${o.correct ? "right" : "wrong"}`}>
+                  <span>
+                    {o.text}
+                    {o.correct && <span className="sr-only"> (correct answer)</span>}
+                    {o.correct && (
+                      <span aria-hidden className="muted small">
+                        {" "}
+                        ✓
+                      </span>
+                    )}
+                  </span>
+                  <ProgressBar value={o.chosen_pct} label={`${o.text}: ${o.chosen_pct}% chose this`} />
+                  <span className="num">{o.chosen_pct}%</span>
+                </div>
+              ))}
+            {flag && <p className="small" style={{ margin: "6px 0 0" }}>{flag[2]}{q.flag !== "easy" && q.top_wrong ? ` Most common wrong answer: “${q.top_wrong}” (${q.top_wrong_pct}%).` : ""}</p>}
+          </section>
+        );
+      })}
+    </Panel>
+  );
+}
+
+// ---------------------------------------------------------------- who is stuck
+
+type StuckFilter = "all" | StuckRow["reason"];
+
+export function StuckView() {
+  const report = useQuery(() => api.get<StuckReport>("/lms/reports/stuck"), []);
+  const [filter, setFilter] = useState<StuckFilter>("all");
+  const [sent, setSent] = useState<string[]>([]);
+  const nudge = useAction();
+  const toast = useToast();
+  const data = report.data;
+  const rows = (data?.people ?? []).filter((p) => filter === "all" || p.reason === filter);
+  const total = data?.people.length ?? 0;
+
+  return (
+    <div className="stack" style={{ gap: 16 }}>
+      <ErrorNotice error={report.error ?? nudge.error} />
+      {data && total === 0 && <Empty title="Nobody is stuck">Everyone is moving, finished, or not due yet.</Empty>}
+      {data && total > 0 && (
+        <>
+          <div className="stats auto">
+            {(Object.keys(STUCK_LABEL) as StuckRow["reason"][]).map((k) => (
+              <Stat key={k} value={data.counts[k] ?? 0} label={STUCK_LABEL[k]} />
+            ))}
+          </div>
+          <Panel
+            title="Who needs help"
+            actions={
+              <span className="row wrap" style={{ gap: 6 }}>
+                <Segmented
+                  label="Reason"
+                  value={filter}
+                  onChange={setFilter}
+                  options={[{ id: "all", label: "All" }, ...(Object.keys(STUCK_LABEL) as StuckRow["reason"][]).filter((k) => data.counts[k]).map((k) => ({ id: k, label: STUCK_LABEL[k] }))]}
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon="download"
+                  onClick={() => {
+                    const csv = toCsv([["Name", "Job", "Course", "Reason", "Detail"], ...data.people.map((p) => [personName(p.learner), p.work_role ?? "", p.course, STUCK_LABEL[p.reason], p.detail])]);
+                    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "who-is-stuck.csv";
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                  }}
+                >
+                  Download CSV
+                </Button>
+              </span>
+            }
+            flush
+          >
+            <div className="table-wrap" tabIndex={0}>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Learner</th>
+                    <th>Course</th>
+                    <th>Why</th>
+                    <th>Progress</th>
+                    <th><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((p) => (
+                    <tr key={p.enrolment_id}>
+                      <td>
+                        {personName(p.learner)}
+                        {p.work_role && <span className="muted small"> · {p.work_role.replace(/_/g, " ")}</span>}
+                      </td>
+                      <td>{p.course}</td>
+                      <td>
+                        <Pill tone={p.reason === "quiz_failed" || p.reason === "overdue" ? "red" : "amber"}>{STUCK_LABEL[p.reason]}</Pill>
+                        <span className="muted small" style={{ display: "block" }}>
+                          {p.detail}
+                        </span>
+                      </td>
+                      <td className="num">{p.progress}%</td>
+                      <td className="row-actions">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={!p.email || sent.includes(p.enrolment_id)}
+                          title={p.email ? undefined : "This person has no email address"}
+                          onClick={() =>
+                            void nudge.run(
+                              () => api.post(`/lms/enrolments/${p.enrolment_id}/nudge`),
+                              () => {
+                                setSent([...sent, p.enrolment_id]);
+                                toast(`Reminder sent to ${personName(p.learner)}`);
+                              },
+                            )
+                          }
+                        >
+                          {sent.includes(p.enrolment_id) ? "Reminded" : "Remind"}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- certificates
+
+export function CertificatesView() {
+  const report = useQuery(() => api.get<{ certificates: CertDue[] }>("/lms/reports/certificates?days=90"), []);
+  const renew = useAction();
+  const toast = useToast();
+  const rows = report.data?.certificates ?? [];
+  return (
+    <div className="stack" style={{ gap: 16 }}>
+      <ErrorNotice error={report.error ?? renew.error} />
+      {report.data && rows.length === 0 && (
+        <Empty title="No certificates are due">Certificates that expire in the next 90 days, or already have, are listed here. Set how long a certificate lasts in the course’s Settings.</Empty>
+      )}
+      {rows.length > 0 && (
+        <Panel title="Expiring and expired" flush>
+          <div className="table-wrap" tabIndex={0}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Learner</th>
+                  <th>Course</th>
+                  <th>Expires</th>
+                  <th><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((c) => (
+                  <tr key={c.certificate_id}>
+                    <td>{personName(c.learner)}</td>
+                    <td>{c.course}</td>
+                    <td>
+                      <Pill tone={c.state === "expired" ? "red" : "amber"}>{c.state === "expired" ? "Expired" : `In ${c.days} days`}</Pill>
+                      <span className="muted small" style={{ display: "block" }}>
+                        {formatDate(c.expires_at, false)}
+                      </span>
+                    </td>
+                    <td className="row-actions">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          void renew.run(
+                            () => api.post(`/lms/enrolments/${c.enrolment_id}/renew`),
+                            () => {
+                              toast(`Renewal set for ${personName(c.learner)}`);
+                              void report.reload();
+                            },
+                          )
+                        }
+                      >
+                        Start renewal
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
       )}
     </div>
   );

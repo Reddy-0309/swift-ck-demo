@@ -442,7 +442,7 @@ def test_bootstrap_requires_token_and_never_reseeds(platform, monkeypatch):
         platform.post("/api/admin/bootstrap", headers={"X-Bootstrap-Token": "x"}).status_code == 403
     )
     ok = platform.post("/api/admin/bootstrap", headers={"X-Bootstrap-Token": "t" * 20})
-    assert ok.status_code == 200 and ok.json() == {"schema": "ok", "seeded": False}
+    assert ok.status_code == 200 and ok.json() == {"schema": "ok", "seeded": False, "added": []}
 
 
 def test_bootstrap_open_only_in_demo_mode(platform, monkeypatch):

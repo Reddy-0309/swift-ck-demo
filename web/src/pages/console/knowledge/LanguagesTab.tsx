@@ -87,7 +87,7 @@ export function LanguagesTab({ version, onChanged }: { version: VersionDetail; o
       {!published && <Notice>Translations start once the English version is published, so every language is drafted from the approved wording.</Notice>}
       <ErrorNotice error={action.error} />
       <Panel flush>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="table">
             <thead>
               <tr>
@@ -96,7 +96,7 @@ export function LanguagesTab({ version, onChanged }: { version: VersionDetail; o
                 <th>Translated by</th>
                 <th>Reviewed by</th>
                 <th>Safety check</th>
-                <th />
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>

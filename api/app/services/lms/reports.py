@@ -154,19 +154,7 @@ def course_report(db: Session, course: LmsCourse) -> dict[str, Any]:
             }
         )
         if it.kind.value == "quiz":
-            for q in it.config.get("questions", []):
-                graded = [
-                    r for a in rows for r in a.data.get("results", []) if r.get("id") == q["id"]
-                ]
-                questions.append(
-                    {
-                        "item": it.title,
-                        "id": q["id"],
-                        "prompt": q["prompt"],
-                        "answered": len(graded),
-                        "correct_rate": _pct(sum(1 for r in graded if r["correct"]), len(graded)),
-                    }
-                )
+            questions.extend(question_analysis(it, rows))
     learners = []
     for e in sorted(
         enrolments, key=lambda x: users.get(x.user_id).display_name if users.get(x.user_id) else ""
@@ -195,7 +183,7 @@ def course_report(db: Session, course: LmsCourse) -> dict[str, Any]:
             "overdue": sum(1 for e in enrolments if _is_overdue(e, now)),
         },
         "items": items,
-        "questions": sorted(questions, key=lambda q: q["correct_rate"]),
+        "questions": sorted(questions, key=lambda q: (q["correct_rate"], q["prompt"])),
         "learners": learners,
         "on_the_job": on_the_job(db, course, enrolments, users),
     }
@@ -256,3 +244,175 @@ def learner_csv(report: dict[str, Any]) -> str:
             ]
         )
     return buf.getvalue()
+
+
+# --------------------------------------------------------------------------- quiz questions
+
+
+def question_analysis(item: Any, attempts: list[LmsAttempt]) -> list[dict[str, Any]]:
+    """How each question of a quiz went: how many got it right, first time and in the end, which
+    wrong answer drew people, and whether the question or its answer key may be at fault."""
+    out = []
+    for q in item.config.get("questions", []):
+        correct = set(q.get("correct", []))
+        latest: list[set[str]] = []
+        first: list[set[str]] = []
+        chosen_count: dict[str, int] = defaultdict(int)
+        for a in attempts:
+            tries = a.data.get("history") or (
+                [{"answers": a.data["answers"]}] if a.data.get("answers") else []
+            )
+            if not tries:
+                continue
+            first.append(set(tries[0]["answers"].get(q["id"], [])))
+            last = set(tries[-1]["answers"].get(q["id"], []))
+            latest.append(last)
+            for oid in last:
+                chosen_count[oid] += 1
+        n = len(latest)
+        right = sum(1 for c in latest if c == correct)
+        first_right = sum(1 for c in first if c == correct)
+        options = [
+            {
+                "id": o["id"],
+                "text": o["text"],
+                "correct": o["id"] in correct,
+                "chosen": chosen_count.get(o["id"], 0),
+                "chosen_pct": _pct(chosen_count.get(o["id"], 0), n),
+            }
+            for o in q.get("options", [])
+        ]
+        wrong = [o for o in options if not o["correct"] and o["chosen"]]
+        top_wrong = max(wrong, key=lambda o: o["chosen"], default=None)
+        best_right = max((o["chosen"] for o in options if o["correct"]), default=0)
+        flag = None
+        if n >= 5:
+            if top_wrong and top_wrong["chosen"] > best_right and n and right / n < 0.4:
+                flag = "check_key"  # more people pick a wrong answer than the right one
+            elif right / n < 0.5:
+                flag = "hard"
+            elif first_right / max(len(first), 1) > 0.95:
+                flag = "easy"
+        out.append(
+            {
+                "item": item.title,
+                "id": q["id"],
+                "prompt": q["prompt"],
+                "answered": n,
+                "correct_rate": _pct(right, n),
+                "first_try_rate": _pct(first_right, len(first)),
+                "options": options,
+                "top_wrong": top_wrong["text"] if top_wrong else None,
+                "top_wrong_pct": top_wrong["chosen_pct"] if top_wrong else 0,
+                "flag": flag,
+            }
+        )
+    return out
+
+
+# --------------------------------------------------------------------------- who is stuck
+
+
+STALLED_DAYS = 10
+NOT_STARTED_DAYS = 7
+
+
+def stuck(db: Session, tenant_id: str, now: Any = None) -> list[dict[str, Any]]:
+    """People who need a nudge or a conversation, most urgent first."""
+    now = now or utcnow()
+    rows = db.execute(
+        select(LmsEnrolment, LmsCourse, User)
+        .join(LmsCourse, LmsCourse.id == LmsEnrolment.course_id)
+        .join(User, User.id == LmsEnrolment.user_id)
+        .where(
+            LmsEnrolment.tenant_id == tenant_id,
+            ~LmsEnrolment.preview,
+            LmsEnrolment.status != "completed",
+            LmsCourse.status == LmsCourseStatus.PUBLISHED,
+            User.active,
+        )
+    ).all()
+    failed: dict[str, LmsAttempt] = {}
+    for a in db.scalars(
+        select(LmsAttempt).where(
+            LmsAttempt.tenant_id == tenant_id, LmsAttempt.status == "failed", LmsAttempt.tries >= 2
+        )
+    ):
+        failed[a.enrolment_id] = a
+    out = []
+    for e, c, u in rows:
+        quiet_since = e.last_activity_at or e.enrolled_at
+        idle = (now - quiet_since).days
+        reason = detail = None
+        rank = 9
+        if e.id in failed:
+            reason, rank = "quiz_failed", 1
+            detail = f"Failed a quiz {failed[e.id].tries} times"
+        elif _is_overdue(e, now):
+            reason, rank = "overdue", 2
+            detail = f"{(now - e.due_at).days} days past due, {e.progress}% done"
+        elif e.status == "in_progress" and idle >= STALLED_DAYS:
+            reason, rank = "stalled", 3
+            detail = f"No activity for {idle} days, {e.progress}% done"
+        elif e.status == "not_started" and (now - e.enrolled_at).days >= NOT_STARTED_DAYS:
+            reason, rank = "not_started", 4
+            detail = f"Not started after {(now - e.enrolled_at).days} days"
+        if reason is None:
+            continue
+        out.append(
+            {
+                "enrolment_id": e.id,
+                "user_id": u.id,
+                "learner": u.display_name,
+                "work_role": u.work_role,
+                "email": bool(u.email),
+                "course_id": c.id,
+                "course": c.title,
+                "reason": reason,
+                "detail": detail,
+                "progress": e.progress,
+                "due_at": e.due_at,
+                "idle_days": idle,
+                "_rank": rank,
+            }
+        )
+    out.sort(key=lambda r: (r["_rank"], -r["idle_days"], r["learner"]))
+    for r in out:
+        r.pop("_rank")
+    return out
+
+
+# --------------------------------------------------------------------------- certificates
+
+
+def certificates_due(db: Session, tenant_id: str, within_days: int = 90) -> list[dict[str, Any]]:
+    """Certificates that have lapsed or will soon, for the round the person is currently on."""
+    now = utcnow()
+    rows = db.execute(
+        select(LmsCertificate, LmsEnrolment, LmsCourse)
+        .join(LmsEnrolment, LmsEnrolment.id == LmsCertificate.enrolment_id)
+        .join(LmsCourse, LmsCourse.id == LmsCertificate.course_id)
+        .where(
+            LmsCertificate.tenant_id == tenant_id,
+            LmsCertificate.expires_at.is_not(None),
+            LmsCertificate.expires_at <= now + timedelta(days=within_days),
+            LmsCertificate.cycle == LmsEnrolment.cycle,
+        )
+        .order_by(LmsCertificate.expires_at)
+    ).all()
+    out = []
+    for cert, enrol, course in rows:
+        out.append(
+            {
+                "certificate_id": cert.id,
+                "enrolment_id": enrol.id,
+                "learner": cert.holder_name,
+                "course": course.title,
+                "expires_at": cert.expires_at,
+                "state": "expired" if cert.expires_at <= now else "expiring",
+                "days": (cert.expires_at - now).days,
+                "renewal_started": False,
+            }
+        )
+    # People already on the next round (the enrolment cycle moved on) are not listed above.
+    return out

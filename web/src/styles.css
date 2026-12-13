@@ -5,7 +5,7 @@
 :root {
   --ink: #17202b;
   --ink-2: #3f4a59;
-  --muted: #687384;
+  --muted: #566174;
   --line: #e1e5eb;
   --line-soft: #eef1f5;
   --bg: #f3f5f8;
@@ -270,6 +270,10 @@ code,
 input[type="text"],
 input[type="search"],
 input[type="datetime-local"],
+input[type="number"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
 input:not([type]),
 select,
 textarea {
@@ -364,6 +368,7 @@ select:disabled {
 }
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
@@ -434,6 +439,7 @@ select:disabled {
 
 /* ---------------------------------------------------------------- tables */
 .table-wrap {
+  position: relative; /* keeps visually hidden header text inside the scroller */
   overflow-x: auto;
 }
 table.table {
@@ -495,6 +501,8 @@ table.table {
 }
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 3px;
   background: var(--line-soft);
   border-radius: 8px;
@@ -852,6 +860,9 @@ dialog.modal.wide {
 .main {
   min-width: 0;
 }
+code {
+  overflow-wrap: anywhere;
+}
 .page {
   max-width: 1240px;
   margin: 0 auto;
@@ -859,13 +870,14 @@ dialog.modal.wide {
 }
 .page-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
   margin-bottom: 24px;
 }
 .page-head .titles {
   flex: 1;
-  min-width: 0;
+  min-width: min(100%, 260px);
 }
 .page-head p {
   margin-top: 4px;

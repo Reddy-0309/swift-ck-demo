@@ -15,6 +15,10 @@ interface SessionValue {
   signOut: () => void;
   setOrg: (key: string) => void;
   refreshOrgs: () => Promise<void>;
+  /** Reload who is signed in (after something about them, like their organisation's branding, changed). */
+  refreshMe: () => Promise<void>;
+  /** Complete a sign-in that happened elsewhere (single sign-on) with the token it produced. */
+  adopt: (token: string) => Promise<Principal>;
 }
 
 const Ctx = createContext<SessionValue | null>(null);
@@ -96,6 +100,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [start],
   );
 
+  const adopt = useCallback((token: string) => start(token, null), [start]);
+  const refreshMe = useCallback(async () => {
+    setUser(await api.get<Principal>("/auth/me"));
+  }, []);
+
   const value = useMemo<SessionValue>(
     () => ({
       user,
@@ -108,9 +117,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut,
       setOrg: (key) => setOrg(key),
       refreshOrgs: async () => setOrgs(await api.get<OrgBrief[]>("/orgs")),
+      refreshMe,
+      adopt,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [user, org, orgs, ready, signIn, signOut],
+    [user, org, orgs, ready, signIn, signOut, adopt, refreshMe],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

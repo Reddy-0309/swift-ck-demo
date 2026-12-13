@@ -26,7 +26,7 @@ export default function Practice() {
         ) : rows.length === 0 ? (
           <Empty title="No scenarios yet">{manage ? "Write the first scenario from a live guide." : "Scenarios appear here once Swift writes them."}</Empty>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>
@@ -34,7 +34,7 @@ export default function Practice() {
                   <th>Guide it practises</th>
                   <th>Languages</th>
                   <th>Version</th>
-                  {manage && <th />}
+                  {manage && <th><span className="sr-only">Actions</span></th>}
                 </tr>
               </thead>
               <tbody>

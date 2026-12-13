@@ -64,6 +64,7 @@ export function StepPlayer({ courseId, itemId, base, guideHref, certificateHref 
 
           {it.kind === "lesson" && <LessonStep item={it} onDone={refresh} />}
           {it.kind === "link" && <LinkStep item={it} onDone={refresh} />}
+          {it.kind === "video" && <VideoStep item={it} onDone={refresh} />}
           {it.kind === "quiz" && <QuizStep item={it} onChange={refresh} />}
           {it.kind === "package" && <PackageStep item={it} onProgress={refresh} />}
 
@@ -132,6 +133,64 @@ function LinkStep({ item, onDone }: { item: MyItem; onDone: () => Promise<void> 
         <Button size="lg" busy={action.busy} onClick={() => void action.run(() => api.post(`/learn/items/${item.id}/complete`), () => void onDone())}>
           <Icon name="check" size={16} />
           Mark as done
+        </Button>
+      )}
+    </>
+  );
+}
+
+/** A video the course hosts. It counts as watched at the end, or once nearly all of it has played. */
+function VideoStep({ item, onDone }: { item: MyItem; onDone: () => Promise<void> }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const launch = useAction<{ url: string }>();
+  const action = useAction();
+  const sent = useRef(false);
+  const finish = useCallback(() => {
+    if (sent.current || item.state === "done") return;
+    sent.current = true;
+    void action.run(
+      () => api.post(`/learn/items/${item.id}/complete`),
+      () => void onDone(),
+    ).then((r) => {
+      if (r === null) sent.current = false;
+    });
+  }, [action, item.id, item.state, onDone]);
+
+  useEffect(() => {
+    void launch.run(
+      () => api.post<{ url: string }>(`/learn/items/${item.id}/launch`),
+      (r) => setSrc(apiUrl(r.url)),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id]);
+
+  return (
+    <>
+      <ErrorNotice error={launch.error ?? action.error} />
+      {src && (
+        <video
+          className="lx-video"
+          controls
+          preload="metadata"
+          playsInline
+          src={src}
+          aria-label={item.title}
+          onEnded={finish}
+          onTimeUpdate={(e) => {
+            const v = e.currentTarget;
+            if (v.duration > 0 && v.currentTime / v.duration >= 0.9) finish();
+          }}
+        >
+          Your browser cannot play this video.
+        </video>
+      )}
+      {item.state !== "done" && (
+        <p className="muted small">This step is marked done when you have watched nearly all of the video.</p>
+      )}
+      {item.state !== "done" && (
+        <Button variant="secondary" busy={action.busy} onClick={() => void action.run(() => api.post(`/learn/items/${item.id}/complete`), () => void onDone())}>
+          <Icon name="check" size={16} />
+          I have watched it
         </Button>
       )}
     </>

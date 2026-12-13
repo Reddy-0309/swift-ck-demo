@@ -32,6 +32,7 @@ export interface Principal {
   work_role: string | null;
   capabilities: string[];
   actor: string;
+  brand?: { name: string; short_name: string; colour: string; logo: string | null } | null;
 }
 
 export interface OrgBrief {

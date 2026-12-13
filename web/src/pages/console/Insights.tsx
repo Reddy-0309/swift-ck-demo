@@ -139,7 +139,7 @@ export default function Insights() {
                 <p className="muted small" style={{ margin: "12px 16px 0" }}>
                   Of the people who finished each course, how many opened one of its linked guides at work in the last 30 days.
                 </p>
-                <div className="table-wrap">
+                <div className="table-wrap" tabIndex={0}>
                   <table className="table">
                     <thead>
                       <tr>

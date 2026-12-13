@@ -18,6 +18,7 @@ from app.models import (
     LmsCourse,
     LmsCourseStatus,
     LmsEnrolment,
+    LmsGroupMember,
     LmsItem,
     LmsItemKind,
     LmsStatement,
@@ -69,6 +70,11 @@ def audience_users(db: Session, tenant_id: str, audience: str, value: str | None
     out = [u for u in rows if "worker" in (u.roles or [])]
     if audience == "role":
         out = [u for u in out if u.work_role == value]
+    elif audience == "group":
+        members = set(
+            db.scalars(select(LmsGroupMember.user_id).where(LmsGroupMember.group_id == value))
+        )
+        out = [u for u in out if u.id in members]
     return out
 
 
@@ -91,6 +97,9 @@ def sync_rules_for(db: Session, tenant_id: str, user: User) -> None:
     """People who joined after a rule was made get their courses the first time they look."""
     if "worker" not in (user.roles or []):
         return
+    groups = set(
+        db.scalars(select(LmsGroupMember.group_id).where(LmsGroupMember.user_id == user.id))
+    )
     rules = db.execute(
         select(LmsAssignment, LmsCourse)
         .join(LmsCourse, LmsCourse.id == LmsAssignment.course_id)
@@ -98,6 +107,8 @@ def sync_rules_for(db: Session, tenant_id: str, user: User) -> None:
     ).all()
     for rule, course in rules:
         if rule.audience == "role" and rule.value != user.work_role:
+            continue
+        if rule.audience == "group" and rule.value not in groups:
             continue
         enrol(db, course, user.id, source="rule", due_days=rule.due_days)
 
@@ -182,8 +193,26 @@ def refresh_enrolment(db: Session, enrolment: LmsEnrolment) -> None:
         enrolment.completed_at = None
 
 
+RENEW_WINDOW_DAYS = 60
+
+
+def cert_state(expires_at: Any, now: Any = None) -> str:
+    """valid | expiring (within the renewal window) | expired | no_expiry"""
+    if expires_at is None:
+        return "no_expiry"
+    now = now or utcnow()
+    if expires_at <= now:
+        return "expired"
+    return "expiring" if expires_at - now <= timedelta(days=RENEW_WINDOW_DAYS) else "valid"
+
+
 def issue_certificate(db: Session, course: LmsCourse, enrolment: LmsEnrolment) -> LmsCertificate:
-    existing = db.scalar(select(LmsCertificate).where(LmsCertificate.enrolment_id == enrolment.id))
+    existing = db.scalar(
+        select(LmsCertificate).where(
+            LmsCertificate.enrolment_id == enrolment.id,
+            LmsCertificate.cycle == enrolment.cycle,
+        )
+    )
     if existing:
         return existing
     user = db.get(User, enrolment.user_id)
@@ -210,10 +239,40 @@ def issue_certificate(db: Session, course: LmsCourse, enrolment: LmsEnrolment) -
         org_name=org.name if org else course.tenant_id,
         score=enrolment.score,
         issued_at=when,
+        cycle=enrolment.cycle,
+        expires_at=(
+            when + timedelta(days=round(course.valid_months * 30.4375))
+            if course.valid_months
+            else None
+        ),
     )
     db.add(cert)
     db.flush()
     return cert
+
+
+def renew(db: Session, enrolment: LmsEnrolment) -> LmsEnrolment:
+    """Start another round of a completed course. The old certificate stays on record."""
+    latest = db.scalar(
+        select(LmsCertificate)
+        .where(LmsCertificate.enrolment_id == enrolment.id)
+        .order_by(LmsCertificate.issued_at.desc())
+        .limit(1)
+    )
+    for att in db.scalars(select(LmsAttempt).where(LmsAttempt.enrolment_id == enrolment.id)):
+        db.delete(att)
+    now = utcnow()
+    enrolment.cycle += 1
+    enrolment.status, enrolment.progress, enrolment.score = "not_started", 0, None
+    enrolment.started_at = enrolment.completed_at = enrolment.last_activity_at = None
+    enrolment.enrolled_at = now
+    # The new round is due when the old certificate lapses, or soon if it already has.
+    if latest and latest.expires_at and latest.expires_at > now:
+        enrolment.due_at = latest.expires_at
+    else:
+        enrolment.due_at = now + timedelta(days=14)
+    db.flush()
+    return enrolment
 
 
 # --------------------------------------------------------------------------- quiz
@@ -262,7 +321,17 @@ def grade_quiz(
     passed = score >= mark
     att.tries += 1
     best = max(score, att.score or 0)
-    att.data = {**att.data, "answers": answers, "results": results, "last_score": score}
+    history = [
+        *att.data.get("history", [])[-9:],
+        {"at": utcnow().isoformat(), "score": score, "answers": answers},
+    ]
+    att.data = {
+        **att.data,
+        "answers": answers,
+        "results": results,
+        "last_score": score,
+        "history": history,
+    }
     apply_outcome(db, att, status="passed" if passed else "failed", score=best if passed else score)
     return {
         "score": score,

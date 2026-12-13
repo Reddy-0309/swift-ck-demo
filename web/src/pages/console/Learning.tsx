@@ -7,10 +7,14 @@ import { useAction, useQuery } from "../../lib/useApi";
 import { Icon } from "../../ui/icons";
 import { Button, Empty, ErrorNotice, Field, Modal, PageHeader, Pill, SearchInput, Segmented, Tabs } from "../../ui/kit";
 import { ProgressBar } from "../../ui/learn/CourseOutline";
-import { ReportsOverview } from "../../ui/learn/Reports";
+import { GroupsTab } from "../../ui/learn/Groups";
+import { MessagesTab } from "../../ui/learn/Messages";
+import { PathsTab } from "../../ui/learn/Paths";
+import { CertificatesView, ReportsOverview, StuckView } from "../../ui/learn/Reports";
 
 type Filter = "all" | "published" | "draft" | "archived";
-type View = "courses" | "results";
+type View = "courses" | "paths" | "groups" | "results" | "messages";
+type ResultsView = "overview" | "stuck" | "certificates";
 
 const STATUS: Record<CourseRow["status"], [string, "green" | "gray" | "amber"]> = {
   published: ["Live", "green"],
@@ -67,15 +71,18 @@ function NewCourseDialog({ onClose, onCreated }: { onClose: () => void; onCreate
 }
 
 function KindIcons({ course }: { course: CourseRow }) {
-  const names: Record<CourseRow["kinds"][number], string> = { lesson: "Lessons", quiz: "Quiz", link: "Links and video", package: "Hosted packages" };
+  const names: Record<CourseRow["kinds"][number], string> = { lesson: "Lessons", quiz: "Quiz", link: "Links", video: "Video", package: "Hosted packages" };
   return <span className="muted small">{course.kinds.map((k) => names[k]).join(" · ") || "No steps yet"}</span>;
 }
 
 export default function Learning() {
-  const { currentOrg } = useSession();
+  const { currentOrg, can } = useSession();
   const navigate = useNavigate();
   const courses = useQuery(() => api.get<CourseRow[]>("/lms/courses"), [currentOrg?.key]);
   const [view, setView] = useState<View>("courses");
+  const [resultsView, setResultsView] = useState<ResultsView>("overview");
+  const manage = can("lms.manage");
+  const report = can("lms.report");
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
   const [creating, setCreating] = useState(false);
@@ -96,11 +103,34 @@ export default function Learning() {
         value={view}
         onChange={setView}
         tabs={[
-          { id: "courses", label: "Courses", count: courses.data?.filter((c) => c.status !== "archived").length },
-          { id: "results", label: "Results" },
+          { id: "courses" as const, label: "Courses", count: courses.data?.filter((c) => c.status !== "archived").length },
+          ...(manage ? [{ id: "paths" as const, label: "Paths" }, { id: "groups" as const, label: "Groups" }] : []),
+          ...(report ? [{ id: "results" as const, label: "Results" }] : []),
+          ...(manage ? [{ id: "messages" as const, label: "Reminders" }] : []),
         ]}
       />
-      {view === "results" && <ReportsOverview onOpenCourse={(id) => navigate(`/learning/${id}`)} />}
+      {view === "paths" && <PathsTab />}
+      {view === "groups" && <GroupsTab />}
+      {view === "messages" && <MessagesTab />}
+      {view === "results" && (
+        <>
+          <div className="lx-tools">
+            <Segmented
+              label="Results view"
+              value={resultsView}
+              onChange={setResultsView}
+              options={[
+                { id: "overview", label: "Overview" },
+                { id: "stuck", label: "Who is stuck" },
+                { id: "certificates", label: "Certificates" },
+              ]}
+            />
+          </div>
+          {resultsView === "overview" && <ReportsOverview onOpenCourse={(id) => navigate(`/learning/${id}`)} />}
+          {resultsView === "stuck" && <StuckView />}
+          {resultsView === "certificates" && <CertificatesView />}
+        </>
+      )}
       {view === "courses" && (
         <>
           <ErrorNotice error={courses.error} />

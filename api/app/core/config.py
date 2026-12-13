@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 CONTRACT_VERSION = "0.1-demo"
@@ -49,6 +49,28 @@ class Settings(BaseSettings):
     min_cell_size: int = Field(default=5, ge=1)
     event_retention_days: int = Field(default=365, ge=1)
     max_upload_bytes: int = 20 * 1024 * 1024
+    # Packages and videos sent in pieces (so each request stays small enough for a serverless host).
+    max_chunked_upload_bytes: int = 200 * 1024 * 1024
+    upload_chunk_bytes: int = 3 * 1024 * 1024
+
+    # Email. "outbox" only records messages (the console shows them); "smtp" also sends them.
+    mail_backend: Literal["outbox", "smtp"] = "outbox"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "Swift Knowledge <no-reply@example.invalid>"
+    smtp_starttls: bool = True
+    # Links in emails point here. Defaults to the first allowed web origin.
+    public_url: str = ""
+    # Lets a scheduler call POST /api/jobs/run. Open without it only while demo login is on.
+    cron_secret: str | None = Field(
+        default=None,
+        min_length=16,
+        validation_alias=AliasChoices(
+            "SCK_CRON_SECRET", "CRON_SECRET"
+        ),  # Vercel Cron sets the latter
+    )
 
     synthetic_mode: bool = True
     # Lists the synthetic sign-in personas. Off by default in production; the hosted

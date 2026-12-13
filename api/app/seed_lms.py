@@ -16,12 +16,17 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password
 from app.models import (
     LmsAssignment,
+    LmsAttempt,
     LmsCertificate,
     LmsCourse,
     LmsCourseStatus,
     LmsEnrolment,
+    LmsGroup,
+    LmsGroupMember,
     LmsItem,
     LmsItemKind,
+    LmsPath,
+    LmsPathCourse,
     Organisation,
     OrgKind,
     Programme,
@@ -126,9 +131,48 @@ def _blocks(title: str, minutes: int) -> dict:
 
 def seed_lms_if_empty(db: Session) -> bool:
     if db.scalar(select(func.count()).select_from(LmsCourse)):
+        upgrade_lms(db)
         return False
     seed_lms(db)
     return True
+
+
+def upgrade_lms(db: Session) -> None:
+    """Add the groups, path, renewal period and email addresses to a demo that predates them."""
+    if db.scalar(select(func.count()).select_from(LmsGroup)):
+        return
+    rng = random.Random(2027)
+    for org in db.scalars(select(Organisation).where(Organisation.kind == OrgKind.CLIENT)):
+        _emails(db, org.key)
+        courses = {
+            c.code: c for c in db.scalars(select(LmsCourse).where(LmsCourse.tenant_id == org.key))
+        }
+        refresher, essentials = courses.get("refresher"), courses.get("essentials")
+        if refresher and essentials:
+            refresher.prerequisite_ids = [essentials.id]
+            refresher.valid_months = refresher.valid_months or 12
+        learners = list(
+            db.scalars(
+                select(User).where(User.tenant_id == org.key, User.active).order_by(User.username)
+            )
+        )
+        learners = [u for u in learners if "worker" in (u.roles or [])]
+        _groups_and_path(db, org.key, learners, courses, rng)
+        for att in db.scalars(
+            select(LmsAttempt)
+            .join(LmsItem, LmsItem.id == LmsAttempt.item_id)
+            .where(LmsAttempt.tenant_id == org.key, LmsItem.kind == LmsItemKind.QUIZ)
+        ):
+            if att.score is not None and "answers" not in (att.data or {}):
+                answers, results = _answers(rng, att.score)
+                stamp = (att.updated_at or utcnow()).isoformat()
+                att.data = {
+                    "answers": answers,
+                    "results": results,
+                    "last_score": att.score,
+                    "history": [{"at": stamp, "score": att.score, "answers": answers}],
+                }
+    db.flush()
 
 
 def seed_lms(db: Session) -> None:
@@ -137,13 +181,66 @@ def seed_lms(db: Session) -> None:
     orgs = db.scalars(select(Organisation).where(Organisation.kind == OrgKind.CLIENT)).all()
     for org in orgs:
         learners = _learners(db, org.key, pw, rng)
+        _emails(db, org.key)
         courses = _courses(db, org.key)
         db.flush()
+        by_code = {c.code: c for c, _ in courses}
+        finished: set[str] = set()
         for course, due_days in courses:
             if course.status != LmsCourseStatus.PUBLISHED:
                 continue
-            _enrol_and_progress(db, course, learners, due_days, rng)
+            # A course that waits on another only has progress for people who finished that one.
+            waiting = bool(course.prerequisite_ids)
+            allowed = [u for u in learners if not waiting or u.id in finished]
+            done = _enrol_and_progress(db, course, learners, due_days, rng, allowed)
+            if course.code == "essentials":
+                finished = done
+        _groups_and_path(db, org.key, learners, by_code, rng)
     db.flush()
+
+
+def _emails(db: Session, org: str) -> None:
+    """Fictional addresses on a reserved domain, so reminders have somewhere (pretend) to go."""
+    for u in db.scalars(select(User).where(User.tenant_id == org)):
+        if not u.email:
+            u.email = f"{u.username}@{org}.example.invalid"
+
+
+def _groups_and_path(
+    db: Session, org: str, learners: list[User], by_code: dict[str, LmsCourse], rng: random.Random
+) -> None:
+    names = [("Morning shift", "Starts before noon"), ("Night shift", "Starts after 6 pm")]
+    groups = []
+    for name, desc in names:
+        g = LmsGroup(tenant_id=org, name=name, description=desc)
+        db.add(g)
+        groups.append(g)
+    db.flush()
+    for n, u in enumerate(learners):
+        db.add(LmsGroupMember(tenant_id=org, group_id=groups[n % 2].id, user_id=u.id))
+    essentials, refresher = by_code.get("essentials"), by_code.get("refresher")
+    if essentials and refresher:
+        path = LmsPath(
+            tenant_id=org,
+            code="new-joiner-path",
+            title="New joiner path",
+            summary="Start with the essentials, then the refresher.",
+            sequential=True,
+        )
+        db.add(path)
+        db.flush()
+        for n, c in enumerate((essentials, refresher), 1):
+            db.add(LmsPathCourse(tenant_id=org, path_id=path.id, course_id=c.id, ordinal=n))
+            db.add(
+                LmsAssignment(
+                    tenant_id=org,
+                    course_id=c.id,
+                    audience="group",
+                    value=groups[0].id,
+                    due_days=30 if c is essentials else 45,
+                    path_id=path.id,
+                )
+            )
 
 
 def _learners(db: Session, org: str, pw: str, rng: random.Random) -> list[User]:
@@ -247,7 +344,10 @@ def _courses(db: Session, org: str) -> list[tuple[LmsCourse, int | None]]:
         LmsCourseStatus.PUBLISHED,
         pass_mark=80,
         self_enrol=True,
+        valid_months=12,
     )
+    if out:
+        c.prerequisite_ids = [out[0][0].id]  # the essentials come first
     item(c, 1, LmsItemKind.PACKAGE, pkg.title, 10, package_id=pkg.id, config={})
     item(
         c,
@@ -273,14 +373,42 @@ def _courses(db: Session, org: str) -> list[tuple[LmsCourse, int | None]]:
     return out
 
 
+def _answers(rng: random.Random, score: float) -> tuple[dict, list]:
+    """Quiz answers that match a score, with wrong choices that lean towards one distractor."""
+    answers, results = {}, []
+    for q in QUESTIONS:
+        correct = set(q["correct"])
+        ok = rng.random() < score / 100
+        if ok:
+            chosen = sorted(correct)
+        else:
+            wrong = [o["id"] for o in q["options"] if o["id"] not in correct]
+            chosen = [wrong[0] if rng.random() < 0.7 else rng.choice(wrong)]
+        answers[q["id"]] = chosen
+        results.append(
+            {
+                "id": q["id"],
+                "correct": set(chosen) == correct,
+                "chosen": chosen,
+                "correct_ids": sorted(correct),
+                "explanation": q["explanation"],
+            }
+        )
+    return answers, results
+
+
 def _enrol_and_progress(
     db: Session,
     course: LmsCourse,
     learners: list[User],
     due_days: int | None,
     rng: random.Random,
-) -> None:
+    allowed: list[User] | None = None,
+) -> set[str]:
+    """Enrol everyone and give some of them history. Returns who finished the course."""
     now = utcnow()
+    can_progress = {u.id for u in (allowed if allowed is not None else learners)}
+    finished: set[str] = set()
     items = list(
         db.scalars(select(LmsItem).where(LmsItem.course_id == course.id).order_by(LmsItem.ordinal))
     )
@@ -299,7 +427,7 @@ def _enrol_and_progress(
         )
         db.add(e)
         db.flush()
-        if roll < 0.2:
+        if roll < 0.2 or u.id not in can_progress:
             continue  # not started
         upto = rng.randint(1, max(1, len(items) - 1)) if roll < 0.55 else len(items)
         start = enrolled_at + timedelta(days=rng.randint(0, min(6, max(0, age - 2))))
@@ -309,18 +437,23 @@ def _enrol_and_progress(
             att = tracking.get_attempt(db, e, it)
             at = start + timedelta(days=n, hours=rng.randint(0, 6))
             if it.kind in {LmsItemKind.QUIZ, LmsItemKind.PACKAGE}:
-                score = float(rng.choice([67, 80, 87, 93, 100]))
+                score = float(rng.choice([34, 67, 67, 80, 87, 93, 100]))
                 passed = score >= course.pass_mark
                 att.status = "passed" if passed else "failed"
                 att.score, att.passed = score, passed
                 att.tries = 1
                 if it.kind == LmsItemKind.QUIZ:
+                    answers, results = _answers(rng, score)
+                    right = sum(1 for r in results if r["correct"])
+                    score = round(100 * right / len(results), 1)
+                    att.score = score
+                    att.passed = passed = score >= int(course.pass_mark)
+                    att.status = "passed" if passed else "failed"
                     att.data = {
+                        "answers": answers,
+                        "results": results,
                         "last_score": score,
-                        "results": [
-                            {"id": q["id"], "correct": rng.random() < score / 100}
-                            for q in QUESTIONS
-                        ],
+                        "history": [{"at": at.isoformat(), "score": score, "answers": answers}],
                     }
             else:
                 att.status, att.passed = "completed", None
@@ -331,8 +464,15 @@ def _enrol_and_progress(
         e.last_activity_at = start + timedelta(days=upto)
         tracking.refresh_enrolment(db, e)
         if e.status == "completed":
+            finished.add(u.id)
             done_at = start + timedelta(days=upto, hours=2)
+            # Some refresher certificates were earned nearly a year ago, so renewals have a story.
+            if course.valid_months and rng.random() < 0.35:
+                done_at -= timedelta(days=rng.randint(300, 380))
             e.completed_at = e.last_activity_at = done_at
             cert = db.scalar(select(LmsCertificate).where(LmsCertificate.enrolment_id == e.id))
             if cert:
                 cert.issued_at = done_at
+                if course.valid_months:
+                    cert.expires_at = done_at + timedelta(days=round(course.valid_months * 30.4375))
+    return finished

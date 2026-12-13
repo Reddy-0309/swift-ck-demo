@@ -4,6 +4,7 @@ import { api } from "../../lib/api";
 import type { ContextOptions, PersonRow } from "../../lib/types";
 import { useAction, useQuery } from "../../lib/useApi";
 import { Icon } from "../../ui/icons";
+import { PeopleImport } from "../../ui/PeopleImport";
 import { Button, Empty, ErrorNotice, Field, Modal, Notice, PageHeader, Panel, Pill, formatDate, useToast } from "../../ui/kit";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -24,7 +25,9 @@ interface Listing {
 }
 
 function AddModal({ roles, workRoles, onClose, onDone }: { roles: string[]; workRoles: { code: string; label: string }[]; onClose: () => void; onDone: () => void }) {
-  const [form, setForm] = useState({ display_name: "", username: "", role: roles.includes("worker") ? "worker" : roles[0] ?? "", work_role: "", password: "" });
+  const [chosen, setForm] = useState({ display_name: "", username: "", role: "", work_role: "", password: "" });
+  // Until the person picks a role, offer worker (or the first role the list allows).
+  const form = { ...chosen, role: chosen.role || (roles.includes("worker") ? "worker" : (roles[0] ?? "")) };
   const action = useAction();
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const valid = form.display_name.trim().length > 0 && /^[a-z0-9][a-z0-9._-]{2,}$/.test(form.username) && form.password.length >= 8 && (form.role !== "worker" || form.work_role !== "");
@@ -112,6 +115,7 @@ export default function People() {
   const list = useQuery(() => api.get<Listing>("/users"), [currentOrg?.key]);
   const options = useQuery(() => api.get<ContextOptions>("/knowledge/context-options"), [currentOrg?.key]);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [resetting, setResetting] = useState<PersonRow | null>(null);
   const toggle = useAction();
   const toast = useToast();
@@ -124,7 +128,16 @@ export default function People() {
       <PageHeader
         title="People"
         subtitle={`Who can sign in to ${currentOrg?.name ?? "this organisation"} and what they can do.`}
-        actions={<Button onClick={() => setAdding(true)}><Icon name="plus" size={16} />Add a person</Button>}
+        actions={
+          <>
+            {currentOrg?.kind === "client" && (
+              <Button variant="secondary" onClick={() => setImporting(true)}>
+                <Icon name="upload" size={16} />Add from a file
+              </Button>
+            )}
+            <Button onClick={() => setAdding(true)}><Icon name="plus" size={16} />Add a person</Button>
+          </>
+        }
       />
       <ErrorNotice error={list.error ?? toggle.error} />
       <Notice>Changes here are recorded in Activity. Deactivated people can no longer sign in; their past actions stay on record.</Notice>
@@ -134,7 +147,7 @@ export default function People() {
         ) : rows.length === 0 ? (
           <Empty title="No one yet">Add the first person for this organisation.</Empty>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>
@@ -142,7 +155,7 @@ export default function People() {
                   <th>Role</th>
                   <th>Job</th>
                   <th>Added</th>
-                  <th />
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -178,6 +191,7 @@ export default function People() {
         )}
       </Panel>
       {adding && <AddModal roles={list.data?.assignable_roles ?? []} workRoles={workRoles} onClose={() => setAdding(false)} onDone={() => { toast("Person added"); list.reload(); }} />}
+      {importing && <PeopleImport onClose={() => setImporting(false)} onDone={() => void list.reload()} />}
       {resetting && <ResetModal person={resetting} onClose={() => setResetting(null)} />}
     </div>
   );

@@ -20,7 +20,17 @@ class LoginRequest(BaseModel):
     tenant_id: str = Field(default="swift", min_length=1, max_length=64)
 
 
-def _me(principal: Principal) -> dict:
+def _brand(db, tenant_id: str) -> dict:
+    org = db.get(Organisation, tenant_id)
+    return {
+        "name": org.name if org else "",
+        "short_name": org.short_name if org else "",
+        "colour": org.colour if org else "#1f4f99",
+        "logo": org.logo if org else None,
+    }
+
+
+def _me(principal: Principal, db=None) -> dict:
     return {
         "user_id": principal.user_id,
         "tenant_id": principal.tenant_id,
@@ -31,6 +41,7 @@ def _me(principal: Principal) -> dict:
         "work_role": principal.work_role,
         "capabilities": sorted(c.value for c in principal.capabilities),
         "actor": pseudonym(principal.user_id),
+        "brand": _brand(db, principal.tenant_id) if db is not None else None,
     }
 
 
@@ -51,12 +62,16 @@ def login(body: LoginRequest, db: DB) -> dict:
         roles=tuple(user.roles),
         work_role=user.work_role,
     )
-    return {"access_token": issue_token(principal), "token_type": "bearer", "user": _me(principal)}
+    return {
+        "access_token": issue_token(principal),
+        "token_type": "bearer",
+        "user": _me(principal, db),
+    }
 
 
 @router.get("/me")
-def me(principal: CurrentPrincipal) -> dict:
-    return _me(principal)
+def me(principal: CurrentPrincipal, db: DB) -> dict:
+    return _me(principal, db)
 
 
 @router.get("/demo-users")

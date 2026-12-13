@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
 import { api } from "../../lib/api";
-import { dueLabel, minutesLabel, type MyCourseRow, type MyCourses } from "../../lib/lms";
+import { certLabel, dueLabel, minutesLabel, type MyCourseRow, type MyCourses, type MyPath } from "../../lib/lms";
 import type { Course } from "../../lib/types";
 import { useAction, useQuery } from "../../lib/useApi";
 import { useField } from "../../layouts/FieldLayout";
 import { Icon } from "../../ui/icons";
 import { Button, ErrorNotice, Pill } from "../../ui/kit";
+import { LearningPaths } from "../../ui/learn/MyPaths";
 import { ProgressBar } from "../../ui/learn/CourseOutline";
 
 function CourseCard({ c, action }: { c: MyCourseRow; action?: React.ReactNode }) {
   const due = c.status !== "completed" ? dueLabel(c.due_at) : null;
+  const cert = certLabel(c.certificate_state, c.certificate_expires_at);
+  const blocked = (c.blocked_by?.length ?? 0) > 0;
   return (
     <li className="lx-card">
       <Link to={`/field/course/${c.id}`} className="lx-card-main">
@@ -27,6 +30,8 @@ function CourseCard({ c, action }: { c: MyCourseRow; action?: React.ReactNode })
         <span className="row wrap" style={{ gap: 6 }}>
           {due && <Pill tone={c.overdue ? "red" : "amber"}>{due}</Pill>}
           {c.status === "completed" && <Pill tone="green">Completed</Pill>}
+          {c.status === "completed" && cert && <Pill tone={c.certificate_state === "expired" ? "red" : c.certificate_state === "expiring" ? "amber" : "gray"}>{cert}</Pill>}
+          {blocked && <Pill tone="gray">Finish {c.blocked_by?.[0]?.title} first</Pill>}
           {c.status === "in_progress" && !due && <Pill tone="blue">In progress</Pill>}
         </span>
       </Link>
@@ -40,6 +45,7 @@ export default function FieldCourse() {
   const { t, language } = useField();
   const learning = useQuery(() => api.get<MyCourses>("/learn/courses"), []);
   const programme = useQuery(() => api.get<Course>("/me/course"), []);
+  const paths = useQuery(() => api.get<MyPath[]>("/learn/paths"), []);
   const join = useAction();
   const data = learning.data;
   const programmes = programme.data?.programmes ?? [];
@@ -51,6 +57,7 @@ export default function FieldCourse() {
       {data && data.assigned.length === 0 && data.completed.length === 0 && data.catalogue.length === 0 && (
         <p className="muted">Nothing has been assigned to you yet. Your manager will add courses here.</p>
       )}
+      {(paths.data?.length ?? 0) > 0 && <LearningPaths paths={paths.data ?? []} />}
       {data && data.assigned.length > 0 && (
         <section aria-label="To do">
           <h2 className="lx-h2">To do</h2>
@@ -89,7 +96,11 @@ export default function FieldCourse() {
                 key={c.id}
                 c={c}
                 action={
-                  c.certificate_id ? (
+                  c.certificate_state === "expiring" || c.certificate_state === "expired" ? (
+                    <Button size="sm" busy={join.busy} onClick={() => void join.run(() => api.post(`/learn/courses/${c.id}/renew`), () => void learning.reload())}>
+                      Renew
+                    </Button>
+                  ) : c.certificate_id ? (
                     <Link className="btn btn-secondary btn-sm" to={`/field/certificate/${c.certificate_id}`}>
                       Certificate
                     </Link>

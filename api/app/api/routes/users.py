@@ -3,6 +3,8 @@ only their own organisation's client-side roles."""
 
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -33,6 +35,8 @@ def _view(u: User) -> dict:
         "display_name": u.display_name,
         "roles": u.roles,
         "work_role": u.work_role,
+        "email": u.email,
+        "sso": bool(u.external_id),
         "active": u.active,
         "created_at": u.created_at,
     }
@@ -43,6 +47,7 @@ class UserIn(BaseModel):
     display_name: str = Field(min_length=1, max_length=128)
     role: PlatformRole
     work_role: str | None = Field(default=None, max_length=64)
+    email: str | None = Field(default=None, max_length=200, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str = Field(min_length=8, max_length=128)
 
 
@@ -51,6 +56,7 @@ class UserPatch(BaseModel):
     role: PlatformRole | None = None
     work_role: str | None = Field(default=None, max_length=64)
     active: bool | None = None
+    email: str | None = Field(default=None, max_length=200)
     password: str | None = Field(default=None, min_length=8, max_length=128)
 
 
@@ -83,6 +89,7 @@ def create_user(body: UserIn, db: DB, principal: CurrentPrincipal) -> dict:
         password_hash=hash_password(body.password),
         roles=[body.role.value],
         work_role=body.work_role,
+        email=body.email.lower() if body.email else None,
     )
     db.add(user)
     db.flush()
@@ -122,6 +129,11 @@ def update_user(user_id: str, body: UserPatch, db: DB, principal: CurrentPrincip
     if body.work_role is not None:
         user.work_role = body.work_role or None
         changes["work_role"] = user.work_role
+    if body.email is not None:
+        email = body.email.strip().lower()
+        if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValidationFailed("That email address does not look right")
+        user.email = email or None
     if body.password is not None:
         user.password_hash = hash_password(body.password)
         changes["password_reset"] = True
