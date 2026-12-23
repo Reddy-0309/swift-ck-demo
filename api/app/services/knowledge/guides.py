@@ -633,7 +633,6 @@ def resolve_comment(db: TenantSession, actor: Principal, comment_id: uuid.UUID) 
 class Problem:
     code: str
     block_key: uuid.UUID | None = None
-    values: tuple[str, ...] = ()
 
 
 def problems(version: GuideVersion, rows: Sequence[GuideBlock]) -> list[Problem]:

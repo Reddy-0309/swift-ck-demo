@@ -35,6 +35,8 @@ x-app-env: &app-env
   SCK_SMTP_HOST: mail
   SCK_SMTP_PORT: "1025"
   SCK_SMTP_STARTTLS: "false"
+  SCK_LLM_URL: ${SCK_LLM_URL:-} # http://ollama:11434 with "--profile ai"
+  SCK_LLM_MODEL: ${SCK_LLM_MODEL:-}
 
 services:
   postgres:
@@ -181,7 +183,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
-  # Optional local model for drafting: docker compose --profile ai up. Used from phase 2.
+  # Optional local model for drafting. See "Draft with a local model" in the README.
   ollama:
     image: ollama/ollama:0.12.6
     profiles: [ai]

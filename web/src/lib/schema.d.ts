@@ -1598,6 +1598,13 @@ export interface components {
             /** Zone Ids */
             zone_ids?: string[];
         };
+        /** DraftProblemOut */
+        DraftProblemOut: {
+            /** Block Key */
+            block_key: string | null;
+            /** Code */
+            code: string;
+        };
         /** EnrolOut */
         EnrolOut: {
             /** Otpauth Url */
@@ -2747,7 +2754,7 @@ export interface components {
             /** Number */
             number: number;
             /** Problems */
-            problems: components["schemas"]["ProblemOut"][];
+            problems: components["schemas"]["DraftProblemOut"][];
             /** Published At */
             published_at: string | null;
             /** Published By */

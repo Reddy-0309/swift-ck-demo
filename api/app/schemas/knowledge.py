@@ -184,9 +184,12 @@ class BlockOut(Out):
     differs: list[str]
 
 
-class ProblemOut(Out):
+class DraftProblemOut(Out):
     code: str
     block_key: uuid.UUID | None
+
+
+class ProblemOut(DraftProblemOut):
     missing: list[str]
     added: list[str]
 
@@ -244,7 +247,7 @@ class VersionOut(VersionRef):
     content_hash: str | None
     hazard_check_required: bool
     blocks: list[BlockOut]
-    problems: list[ProblemOut]
+    problems: list[DraftProblemOut]
     not_minor: list[str]
     decisions: list[DecisionOut]
     comments: list[CommentOut]

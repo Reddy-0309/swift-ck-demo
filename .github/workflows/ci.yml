@@ -102,6 +102,7 @@ jobs:
       matrix:
         include:
           - { name: api, build: "--target api api" }
+          - { name: worker, build: "--target worker api" }
           - { name: web, build: "web" }
     steps:
       - uses: actions/checkout@v4

@@ -2,8 +2,9 @@
 
 A multi-tenant e-learning operating system for Swift Solution Pvt Ltd.
 
-Phase 1, the foundation, is built: people can sign in, work in the right organisation and nowhere else, and every
-governed action is recorded. Studio, Learn, Knowledge and Impact follow in later phases.
+Two phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
+action is recorded. Swift Knowledge: a client manual becomes a reviewed guide with translations, slides, audio and diagrams.
+Search, packages, courses and analytics follow in later phases.
 
 | Read | For |
 |---|---|
@@ -40,10 +41,33 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | Organisation code | Sign-in name | Try |
 |---|---|---|
 | `swift` | `admin` | Open a client, add people, give staff access, check the audit trail |
+| `swift` | `designer` | Open Navdhara Logistics and continue the draft of "Standard parcel pickup" |
+| `swift` | `sme`, `hazard` | Open Kaveri Cooperative Bank or Tungabhadra Engineering and see what waits under Reviews |
+| `swift` | `bilingual` | Open Navdhara Logistics and review a sample translation |
+| `swift` | `media` | Add a rights record, then slides or a diagram for a published guide |
 | `retail` | `client.admin` | The same people screen, limited to one client |
 | `retail` | `worker.kn` | The interface in Kannada on a phone |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.
+
+### Draft with a local model
+
+Fixed rules draft guides by default. To use a model on your own computer, start Ollama, fetch a model and name it:
+
+```bash
+docker compose --profile ai up -d ollama
+```
+
+```bash
+docker compose exec ollama ollama pull qwen3:8b
+```
+
+```bash
+SCK_LLM_URL=http://ollama:11434 SCK_LLM_MODEL=qwen3:8b docker compose up -d --wait
+```
+
+A model only suggests which passages belong in a draft. Its text must be in the document word for word, and people still approve
+every guide.
 
 To remove everything, including the data and the generated secrets:
 
