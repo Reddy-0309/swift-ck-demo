@@ -16,8 +16,13 @@ export const ORG = {
 };
 export const ME = {
   id: "u1", display_name: "Priya", login_id: "priya", language: "en", roles: ["admin"], is_swift: true,
-  capabilities: ["user.manage", "org.manage", "audit.view"], mfa_enrolled: true, mfa_required: true, org: ORG,
+  capabilities: ["user.manage", "org.manage", "audit.view"], mfa_enrolled: true, mfa_required: true, has_password: true, org: ORG,
   working_in: null as string | null,
+};
+/** The look of a client that has set nothing. */
+export const PORTAL = {
+  known: true, name: "Swift", default_language: "en", brand_colour: "#1F4E79", accent_colour: "#1F4E79", logo_url: null as string | null,
+  words: {} as Record<string, { heading: string; welcome: string; help: string }>, sso: false,
 };
 export const TOKEN = { access_token: "secret-access-token", expires_in: 900, recovery_codes: [] };
 export const problem = (code: string, message = code) => ({ code, message, correlation_id: "ref-12345", fields: [] });
@@ -28,6 +33,8 @@ export function serve(handlers: Record<string, Handler>): Request[] {
   const defaults: Record<string, Handler> = {
     "POST /api/auth/refresh": () => [200, TOKEN],
     "GET /api/me": () => [200, ME],
+    "GET /api/portal": () => [200, PORTAL],
+    "GET /api/portal-at": () => [200, { org: null, portal: null }],
   };
   vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
     const request = new Request(typeof input === "string" ? `https://app.test${input}` : input, init);

@@ -281,6 +281,7 @@ export const ar: Catalogue = {
   "sso.title": "الدخول بحساب المؤسسة",
   "sso.linked": "تم ربط حساب مؤسستك.",
   "sso.confirmed": "تم التأكيد. ارجع وأجرِ التغيير مرة أخرى.",
+  "account.confirmAway": "أنت تدخل عبر مؤسستك. اذهب إليها وادخل مرة أخرى، ثم ارجع وأعد التغيير.",
   "account.ssoHelp": "اربطه مرة واحدة، ثم يمكنك الدخول من دون كلمة مرور منفصلة.",
   "account.ssoLink": "اربط حساب مؤسستي",
   "account.ssoSince": "مرتبط منذ {date}",

@@ -2178,6 +2178,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal-at": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Portal At */
+        get: operations["portal_at_api_portal_at_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portal/{org}": {
         parameters: {
             query?: never;
@@ -3746,6 +3763,8 @@ export interface components {
             sender_address: string;
             /** Sender Name */
             sender_name: string;
+            /** Sso */
+            sso: boolean;
             /** Words */
             words: {
                 [key: string]: components["schemas"]["PortalWords"];
@@ -5916,6 +5935,15 @@ export interface components {
             width: number;
         };
         /**
+         * PortalHere
+         * @description Whose address this is. Both are null at the common address.
+         */
+        PortalHere: {
+            /** Org */
+            org: string | null;
+            portal: components["schemas"]["PortalOut"] | null;
+        };
+        /**
          * PortalOut
          * @description What anybody sees who opens the sign-in page. ``known`` is false for a wrong code.
          */
@@ -5932,6 +5960,8 @@ export interface components {
             logo_url: string | null;
             /** Name */
             name: string;
+            /** Sso */
+            sso: boolean;
             /** Words */
             words: {
                 [key: string]: components["schemas"]["PortalWords"];
@@ -12764,6 +12794,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_at_api_portal_at_get: {
+        parameters: {
+            query: {
+                origin: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalHere"];
                 };
             };
             /** @description Default Response */

@@ -4,6 +4,7 @@ import { ErrorNotice, Loading, Page } from "@/design/ui";
 import { Account } from "@/features/account/Account";
 import { Activate } from "@/features/auth/Activate";
 import { Forgot } from "@/features/auth/Forgot";
+import { LtiReturn, SsoReturn } from "@/features/auth/Returned";
 import { SignIn } from "@/features/auth/SignIn";
 import { Home } from "@/features/Home";
 import { useI18n } from "@/lib/i18n";
@@ -84,6 +85,9 @@ function Broken() {
 
 export const routes: RouteObject[] = [
   { path: "/verify/:code", errorElement: <Broken />, hydrateFallbackElement: <Loading />, lazy: () => import("@/features/public/Verify") },
+  // Outside the two groups: somebody can be signed in already when they come back.
+  { path: "/sso", element: <SsoReturn />, errorElement: <Broken /> },
+  { path: "/lti", element: <LtiReturn />, errorElement: <Broken /> },
   {
     element: <SignedOut />,
     errorElement: <Broken />,
@@ -192,7 +196,7 @@ export const routes: RouteObject[] = [
             children: [{ path: "/audit", lazy: () => import("@/features/admin/Audit") }],
           },
           {
-            element: <Can any={["org.manage", "branding.manage"]} />,
+            element: <Can any={["org.manage", "branding.manage", "sso.manage"]} />,
             children: [{ path: "/settings", lazy: () => import("@/features/admin/Settings") }],
           },
         ],

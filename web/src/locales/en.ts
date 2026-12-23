@@ -281,6 +281,7 @@ const worker = {
   "sso.title": "Organisation sign-in",
   "sso.linked": "Your organisation account is linked.",
   "sso.confirmed": "Confirmed. Go back and make your change again.",
+  "account.confirmAway": "You sign in at your organisation. Go there and sign in again, then come back and repeat the change.",
   "account.ssoHelp": "Link it once, then you can sign in without a separate password.",
   "account.ssoLink": "Link my organisation account",
   "account.ssoSince": "Linked since {date}",

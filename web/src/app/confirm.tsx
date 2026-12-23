@@ -30,6 +30,10 @@ export function useConfirmed<T, V>(change: (values: V) => Promise<T>, onSuccess?
       setWaiting(null);
     },
   });
+  // Somebody without a password here shows it where they do sign in.
+  const away = useMutation({
+    mutationFn: async () => location.assign((await unwrap(client.POST("/api/me/sso", { body: { purpose: "confirm" }, ...HOME }))).url),
+  });
   const submit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = formValues(e.currentTarget);
@@ -37,14 +41,25 @@ export function useConfirmed<T, V>(change: (values: V) => Promise<T>, onSuccess?
   };
   const dialog: ReactNode = waiting && (
     <Dialog title={t("account.confirm")} onClose={() => setWaiting(null)}>
-      <form className="grid gap-4" onSubmit={submit}>
+      {!me.has_password && (
+        <div className="grid gap-4">
+          <p>{t("account.confirmAway")}</p>
+          <ErrorNotice error={away.error} />
+          <div>
+            <Button kind="primary" busy={away.isPending} onClick={() => away.mutate()}>
+              {t("signin.sso")}
+            </Button>
+          </div>
+        </div>
+      )}
+      {me.has_password && <form className="grid gap-4" onSubmit={submit}>
         <ErrorNotice error={confirm.error} />
         <TextField name="password" type="password" autoComplete="current-password" label={t("signin.password")} dir="ltr" required />
         {me.mfa_enrolled && <TextField name="code" label={t("mfa.code")} autoComplete="one-time-code" dir="ltr" required />}
         <Button type="submit" kind="primary" busy={confirm.isPending}>
           {t("mfa.submit")}
         </Button>
-      </form>
+      </form>}
     </Dialog>
   );
   return { mutate: send.mutate, isPending: send.isPending, error: needsConfirming(send.error) ? null : send.error, dialog };

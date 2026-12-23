@@ -2,19 +2,23 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, type SubmitEvent } from "react";
 import { useMe, useSession } from "@/app/session";
 import { Button, Check, ErrorNotice, Notice, Page, Panel, SelectField, TextField } from "@/design/ui";
+import { useView, Views } from "@/features/courses/parts";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { formValues, ticked } from "@/lib/forms";
-import { contrastWithWhite, readableShade, roleName } from "@/lib/format";
+import { roleName } from "@/lib/format";
 import { LANGUAGES, useI18n } from "@/lib/i18n";
+import type { Key } from "@/locales/en";
+import { ColourField, readable } from "./Colour";
+import { Directory } from "./Directory";
+import { Look } from "./Look";
+import { LearningSystems } from "./LearningSystems";
+import { Webhooks } from "./Webhooks";
 
-export function Component() {
+function General() {
   const { t } = useI18n();
-  const { org, can } = useMe();
+  const { org } = useMe();
   const { reload } = useSession();
-  const full = can("org.manage");
   const [colour, setColour] = useState(org.brand_colour);
-  const ratio = contrastWithWhite(colour);
-  const shade = ratio < 4.5 ? readableShade(colour) : "";
   const save = useMutation({
     mutationFn: async (body: Schemas["OrgChange"]) => {
       await unwrap(client.PATCH("/api/org", { body }));
@@ -24,50 +28,23 @@ export function Component() {
   const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = formValues(e.currentTarget);
-    const body: Schemas["OrgChange"] = { row_version: org.row_version, brand_colour: colour };
-    if (full) {
-      body.name = v.name ?? org.name;
-      body.timezone = v.timezone ?? org.timezone;
-      body.default_language = v.language ?? org.default_language;
-      body.mfa_roles = ticked(e.currentTarget, "mfa_roles");
-      body.single_session = v.single_session === "on";
-    }
-    save.mutate(body);
+    save.mutate({
+      row_version: org.row_version,
+      brand_colour: colour,
+      name: v.name ?? org.name,
+      timezone: v.timezone ?? org.timezone,
+      default_language: v.language ?? org.default_language,
+      mfa_roles: ticked(e.currentTarget, "mfa_roles"),
+      single_session: v.single_session === "on",
+    });
   };
   return (
-    <Page title={t("settings.title", { name: org.name })}>
-      <Panel>
+      <Panel title={t("settings.general")}>
         <ErrorNotice error={save.error} />
         {save.isSuccess && <Notice kind="done">{t("app.saved")}</Notice>}
         <form className="grid max-w-xl gap-5" onSubmit={submit}>
-          {full && <TextField name="name" label={t("orgs.name")} defaultValue={org.name} maxLength={200} required />}
-          <div className="grid gap-2">
-            <TextField
-              label={t("settings.colour")}
-              hint={t("settings.colourHint")}
-              value={colour}
-              pattern="#[0-9a-fA-F]{6}"
-              maxLength={7}
-              onChange={(e) => setColour(e.target.value)}
-              error={ratio < 4.5 ? t("settings.contrast", { ratio: ratio.toFixed(1) }) : undefined}
-              required
-            />
-            {shade && (
-              <div>
-                <Button onClick={() => setColour(shade)}>{t("settings.useShade", { colour: shade })}</Button>
-              </div>
-            )}
-            {ratio >= 4.5 && (
-              <div className="flex items-center gap-3">
-                <span aria-hidden className="rounded-md px-4 py-2 font-semibold text-white" style={{ background: colour }}>
-                  {org.name}
-                </span>
-                <span className="text-sm text-muted">{t("settings.contrast", { ratio: ratio.toFixed(1) })}</span>
-              </div>
-            )}
-          </div>
-          {full && (
-            <>
+          <TextField name="name" label={t("orgs.name")} defaultValue={org.name} maxLength={200} required />
+          <ColourField label={t("settings.colour")} hint={t("settings.colourHint")} sample={org.name} value={colour} onChange={setColour} />
               <SelectField name="language" label={t("settings.language")} defaultValue={org.default_language}>
                 {Object.entries(LANGUAGES).map(([code, name]) => (
                   <option key={code} value={code} lang={code}>
@@ -89,15 +66,33 @@ export function Component() {
                 </div>
               </fieldset>
               <Check name="single_session" label={t("settings.single")} defaultChecked={org.single_session} />
-            </>
-          )}
           <div>
-            <Button type="submit" kind="primary" busy={save.isPending} disabled={ratio < 4.5}>
+            <Button type="submit" kind="primary" busy={save.isPending} disabled={!readable(colour)}>
               {t("app.save")}
             </Button>
           </div>
         </form>
       </Panel>
+  );
+}
+
+const VIEWS = ["general", "look", "directory", "lti", "webhooks"] as const;
+const NEEDS = { general: "org.manage", look: "branding.manage", directory: "sso.manage", lti: "sso.manage", webhooks: "sso.manage" } as const;
+
+export function Component() {
+  const { t } = useI18n();
+  const { org, can } = useMe();
+  const wanted = useView(VIEWS);
+  const mine = VIEWS.filter((v) => can(NEEDS[v]));
+  const view = mine.find((v) => v === wanted) ?? mine[0];
+  return (
+    <Page title={t("settings.title", { name: org.name })}>
+      {mine.length > 1 && <Views label={t("nav.settings")} views={mine.map((v): [string, Key] => [v, `settings.${v}`])} now={view ?? ""} />}
+      {view === "general" && <General />}
+      {view === "look" && <Look />}
+      {view === "directory" && <Directory />}
+      {view === "lti" && <LearningSystems />}
+      {view === "webhooks" && <Webhooks />}
     </Page>
   );
 }

@@ -21,7 +21,7 @@ export function Views({ label, views, now }: { label: string; views: readonly (r
             <Link
               to={`?view=${view}`}
               aria-current={view === now ? "page" : undefined}
-              className={`flex min-h-11 items-center border-b-4 px-2 font-semibold ${view === now ? "border-brand text-ink" : "border-transparent text-muted"}`}
+              className={`flex min-h-11 items-center border-b-4 px-2 font-semibold ${view === now ? "border-accent text-ink" : "border-transparent text-muted"}`}
             >
               {t(name)}
             </Link>

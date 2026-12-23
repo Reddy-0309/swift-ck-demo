@@ -68,12 +68,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void start();
   }, [start, end]);
 
-  const org = state.status === "in" ? state.org : null;
-  useEffect(() => {
-    if (org) document.documentElement.style.setProperty("--brand", org.brand_colour);
-    else document.documentElement.style.removeProperty("--brand");
-  }, [org]);
-
   const value = useMemo<Session>(
     () => ({
       state,

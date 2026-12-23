@@ -66,6 +66,52 @@ function Password() {
   );
 }
 
+/** Shown when the organisation has its own sign-in, or when a link from that time is still there. */
+function OrganisationSignIn() {
+  const { t, language } = useI18n();
+  const { me } = useMe();
+  const queries = useQueryClient();
+  const portal = useQuery({ queryKey: ["portal", me.org.id], queryFn: () => unwrap(client.GET("/api/portal", HOME)) });
+  const list = useQuery({ queryKey: ["identities"], queryFn: () => unwrap(client.GET("/api/me/sso", HOME)) });
+  const link = useConfirmed(async () => location.assign((await unwrap(client.POST("/api/me/sso", { body: { purpose: "link" }, ...HOME }))).url));
+  const end = useConfirmed(
+    (id: string) => unwrap(client.DELETE("/api/me/sso/{identity_id}", { params: { path: { identity_id: id } }, ...HOME })),
+    () => void queries.invalidateQueries({ queryKey: ["identities"] }),
+  );
+  const links = list.data ?? [];
+  if (!portal.data?.sso && links.length === 0) return null;
+  return (
+    <Panel title={t("sso.title")}>
+      <p>{t("account.ssoHelp")}</p>
+      <ErrorNotice error={list.error ?? link.error ?? end.error} />
+      <ul className="divide-y divide-line">
+        {links.map((x) => (
+          <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <div className="min-w-0">
+              <p className="font-semibold break-all">
+                <bdi>{x.issuer}</bdi>
+              </p>
+              <p className="text-sm text-muted">{t("account.ssoSince", { date: dateTime(x.created_at, language) })}</p>
+            </div>
+            <Button busy={end.isPending} onClick={() => end.mutate(x.id)}>
+              {t("account.ssoEnd")}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {portal.data?.sso && links.length === 0 && (
+        <div>
+          <Button busy={link.isPending} onClick={() => link.mutate(undefined)}>
+            {t("account.ssoLink")}
+          </Button>
+        </div>
+      )}
+      {link.dialog}
+      {end.dialog}
+    </Panel>
+  );
+}
+
 function Authenticator() {
   const { t } = useI18n();
   const { me } = useMe();
@@ -146,11 +192,13 @@ function Devices() {
 
 export function Account() {
   const { t } = useI18n();
+  const { me } = useMe();
   return (
     <Page title={t("nav.account")}>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <LanguageChoice />
-        <Password />
+        {me.has_password && <Password />}
+        <OrganisationSignIn />
         <EnglishOnly>
           <Authenticator />
         </EnglishOnly>

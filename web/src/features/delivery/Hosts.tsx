@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type SyntheticEvent } from "react";
 import { useConfirmed } from "@/app/confirm";
+import { Secret } from "@/design/Secret";
 import { Button, Check, Dialog, ErrorNotice, Loading, Notice, Page, Panel, Table, Tag, TextField } from "@/design/ui";
 import { useKeys, useRefresh } from "@/features/knowledge/data";
 import { StateTag } from "@/features/knowledge/parts";
@@ -13,17 +14,6 @@ type Host = Schemas["HostListed"];
 type Secrets = Schemas["HostSecrets"];
 
 const roles = (text: string | undefined) => [...new Set((text ?? "").split(",").map((r) => r.trim()).filter(Boolean))];
-
-function Secret({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="font-semibold">{label}</p>
-      <p className="rounded-md border border-line bg-paper p-3 break-all">
-        <bdi>{value}</bdi>
-      </p>
-    </div>
-  );
-}
 
 function SecretsDialog({ made, onClose }: { made: Secrets; onClose: () => void }) {
   const { t } = useI18n();
