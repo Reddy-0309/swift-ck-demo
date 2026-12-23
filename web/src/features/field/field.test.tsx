@@ -50,7 +50,7 @@ it("reaches a guide by equipment, and offers other languages without choosing on
   expect(screen.getByText("Note")).toHaveAttribute("lang", "en");
   expect(screen.getByText("SOP-1").parentElement).toHaveTextContent("SOP-1, संस्करण 2, Pumps");
   expect(screen.getByText("Channel 4")).toBeInTheDocument();
-  expect(seen.filter((r) => r.url.includes("/a.pump")).map((r) => new URL(r.url).searchParams.get("language"))).toEqual(["hi", "en"]);
+  expect(seen.filter((r) => r.url.includes("/knowledge/guides/a.pump")).map((r) => new URL(r.url).searchParams.get("language"))).toEqual(["hi", "en"]);
 });
 
 it("says what to do when nothing fits, and keeps the question out of the address", async () => {

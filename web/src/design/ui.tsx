@@ -11,7 +11,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { ApiError } from "@/lib/api";
-import { useI18n, type Translate } from "@/lib/i18n";
+import { direction, useI18n, type Translate } from "@/lib/i18n";
 import { en, type Key } from "@/locales/en";
 
 type Kind = "plain" | "primary" | "danger";
@@ -218,7 +218,8 @@ export function Panel({ title, children }: { title?: string; children: ReactNode
   );
 }
 
-export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+/** ``language`` is for a title that is content, such as the name of a course. */
+export function Page({ title, language, actions, children }: { title: string; language?: string | undefined; actions?: ReactNode; children: ReactNode }) {
   const { t } = useI18n();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -229,7 +230,7 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 ref={heading} tabIndex={-1} className="outline-none">
+        <h1 ref={heading} tabIndex={-1} lang={language} dir={language && direction(language)} className="outline-none">
           {title}
         </h1>
         {actions}

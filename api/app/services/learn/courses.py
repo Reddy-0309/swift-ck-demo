@@ -121,7 +121,7 @@ def _version(db: TenantSession, v: CourseVersion) -> dict[str, Any]:
     steps = repo.steps(db, [v.id])
     links = repo.step_guides(db, [x.id for x in steps])
     return {
-        **fields(s.VersionOut, v),
+        **fields(s.CourseVersionOut, v),
         "steps": [
             {
                 **fields(s.StepOut, x),
@@ -132,6 +132,13 @@ def _version(db: TenantSession, v: CourseVersion) -> dict[str, Any]:
         ],
         "problems": [vars(p) for p in problems(db, v, steps, links)],
     }
+
+
+def linkable(db: TenantSession) -> list[s.GuideChoice]:
+    return [
+        s.GuideChoice(id=i, key=key, title=title, language=language)
+        for i, key, title, language in delivery.live_titles(db)
+    ]
 
 
 def problems(

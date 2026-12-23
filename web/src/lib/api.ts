@@ -66,7 +66,8 @@ export function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-async function send(request: Request): Promise<Response> {
+/** A request as the signed-in person. For what the typed client cannot fetch, such as playlists. */
+export async function send(request: Request): Promise<Response> {
   const attempt = () => {
     const headers = new Headers(request.headers);
     if (token) headers.set("Authorization", `Bearer ${token}`);

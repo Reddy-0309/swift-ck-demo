@@ -100,7 +100,9 @@ def _card(me: Mine, course: Course, waits: set[uuid.UUID]) -> dict[str, object] 
         "steps": len(required),
         "steps_done": len(required & done),
         "waits_for": [
-            {"id": c, "title": me.live[c].title if c in me.live else ""}
+            {"id": c, "title": me.live[c].title, "language": me.live[c].language}
+            if c in me.live
+            else {"id": c, "title": "", "language": "en"}
             for c in sorted(waits)
             if not (e and e.started_at)
         ],
@@ -490,14 +492,14 @@ def submit_work(
 # ---------------------------------------------------------------------------- from a guide
 
 
-def teaching(db: TenantSession, who: Principal, key: str) -> list[s.Needs]:
+def teaching(db: TenantSession, who: Principal, key: str) -> list[s.CourseRef]:
     """Courses about a guide, for somebody who is reading it."""
     guide = next((g for g in delivery.library(db, who, "en") if g.key == key), None)
     if guide is None:
         return []
     me = _mine(db, who)
     return [
-        s.Needs(id=c.id, title=v.title)
+        s.CourseRef(id=c.id, title=v.title, language=v.language)
         for c, v in repo.courses_linking(db, guide.guide_id)
         if c.id in me.courses
     ]

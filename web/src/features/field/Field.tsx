@@ -7,6 +7,7 @@ import { Button, ErrorNotice, Loading, Notice, Page, Panel, Tag, TextField } fro
 import { Answer, type Reply } from "@/features/knowledge/Answer";
 import { useAnswer, useKeys } from "@/features/knowledge/data";
 import { In, LanguageSelect } from "@/features/knowledge/parts";
+import { CoursesAbout } from "@/features/learn/parts";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
@@ -192,6 +193,7 @@ export function FieldGuide() {
       {answer.error && <ErrorNotice error={answer.error} onRetry={() => void answer.refetch()} />}
       {answer.isPending && <Loading />}
       {answer.data && <Answer reply={answer.data} language={language} onLanguage={setLanguage} />}
+      {answer.data?.outcome === "answer" && <CoursesAbout guideKey={guideKey} />}
     </Page>
   );
 }

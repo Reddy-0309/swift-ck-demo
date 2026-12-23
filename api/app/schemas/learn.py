@@ -222,7 +222,7 @@ class CourseProblem(Out):
     step: uuid.UUID | None
 
 
-class VersionOut(Out):
+class CourseVersionOut(Out):
     id: uuid.UUID
     number: int
     state: str
@@ -259,8 +259,8 @@ class CourseOut(Out):
     requires: list[uuid.UUID]
     group_ids: list[uuid.UUID]
     row_version: int
-    draft: VersionOut | None
-    published: VersionOut | None
+    draft: CourseVersionOut | None
+    published: CourseVersionOut | None
 
 
 # ---------------------------------------------------------------------------- courseware and video
@@ -404,6 +404,13 @@ class Answered(Out):
 # ---------------------------------------------------------------------------- learners
 
 
+class GuideChoice(Out):
+    id: uuid.UUID
+    key: str
+    title: str
+    language: str
+
+
 class GuideLink(Out):
     key: str
     title: str
@@ -421,9 +428,10 @@ class LearnerStep(Out):
     guides: list[GuideLink]
 
 
-class Needs(Out):
+class CourseRef(Out):
     id: uuid.UUID
     title: str
+    language: str
 
 
 class LearnerCourse(Out):
@@ -438,7 +446,7 @@ class LearnerCourse(Out):
     completed_at: datetime | None
     steps: int
     steps_done: int
-    waits_for: list[Needs]
+    waits_for: list[CourseRef]
 
 
 class LearnerCourseOut(LearnerCourse):
@@ -607,7 +615,7 @@ class EnrolIn(In):
     due_on: date | None = None
 
 
-class EnrolOut(Out):
+class EnrolledOut(Out):
     added: int
     unchanged: int
 

@@ -1,6 +1,6 @@
 import { ApiError, client, unwrap } from "./api";
 
-type Kind = "document" | "image" | "template" | "audio";
+type Kind = "document" | "image" | "template" | "audio" | "package" | "video" | "work";
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 async function sha256(data: ArrayBuffer): Promise<string> {

@@ -91,6 +91,14 @@ def library(db: TenantSession, who: Principal, language: str) -> list[Item]:
     return sorted(out, key=lambda i: i.title.casefold())
 
 
+def live_titles(db: TenantSession) -> list[tuple[uuid.UUID, str, str, str]]:
+    """Id, key, title and language of each guide in effect. For staff who link to guides."""
+    versions = list(repo.effective(db, utcnow()))
+    keys = {g.id: g.key for g in repo.guides(db, [v.guide_id for v in versions])}
+    rows = [(v.guide_id, keys[v.guide_id], v.title, v.language) for v in versions]
+    return sorted(rows, key=lambda r: r[2].casefold())
+
+
 def live_guides(db: TenantSession, guide_ids: set[uuid.UUID]) -> set[uuid.UUID]:
     """Which of these guides have a version in effect now."""
     if not guide_ids:

@@ -7,6 +7,18 @@ export function dateTime(value: string, language: Language): string {
   return new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
+/** A day without a time, such as "2027-01-10". It is the same day everywhere. */
+export function day(value: string, language: Language): string {
+  return new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
+}
+
+/** "3:07", for a place in a video. */
+export function clock(seconds: number): string {
+  const s = Math.floor(seconds);
+  const tail = `${String(Math.floor(s / 60) % 60).padStart(s >= 3600 ? 2 : 1, "0")}:${String(s % 60).padStart(2, "0")}`;
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${tail}` : tail;
+}
+
 export function roleName(role: string): string {
   const words = role.replaceAll("_", " ");
   return (words.charAt(0).toUpperCase() + words.slice(1)).replace("Sme", "Subject expert (SME)").replace("Qa", "QA");

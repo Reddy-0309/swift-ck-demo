@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from tests.school import enrolments_of, lesson
+from tests.school import School, enrolments_of, lesson
 from tests.team import audit_of, code, ok
 
 
@@ -139,6 +139,17 @@ def test_who_sees_a_course(school) -> None:
     assert code(one("POST", f"{path}/start")) == (409, "course_closed")
 
 
+def test_who_writes_courses_can_choose_from_the_published_guides(school, client) -> None:
+    other = School(client)
+    draft = school.draft()
+    assert ok(school.lead("GET", "/api/course-guides")) == []
+    live = school.publish(draft, minor=False)
+    [choice] = ok(school.lead("GET", "/api/course-guides"))
+    assert (choice["id"], choice["title"]) == (live["guide_id"], live["title"])
+    assert ok(other.lead("GET", "/api/course-guides")) == []
+    assert code(school.learner()("GET", "/api/course-guides")) == (403, "missing_capability")
+
+
 def test_guide_links_work_both_ways_and_a_withdrawn_guide_disappears(school) -> None:
     guide = school.publish(school.draft(), minor=False)
     course = school.live(lesson("Restart", guide_ids=[guide["guide_id"]]))
@@ -163,8 +174,6 @@ def test_guide_links_work_both_ways_and_a_withdrawn_guide_disappears(school) -> 
 
 
 def test_a_course_of_another_organisation_does_not_exist(school, client) -> None:
-    from tests.school import School
-
     other = School(client)
     course = school.live()
     draft = school.course()["draft"]

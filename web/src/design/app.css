@@ -159,6 +159,26 @@ html[data-outdoor] {
     }
   }
 
+  .progress {
+    display: block;
+    width: 100%;
+    height: 0.625rem;
+    appearance: none;
+    border: 1px solid var(--control);
+    border-radius: 0.1875rem;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .progress::-webkit-progress-bar {
+    background: var(--surface);
+  }
+  .progress::-webkit-progress-value {
+    background: var(--safe);
+  }
+  .progress::-moz-progress-bar {
+    background: var(--safe);
+  }
+
   .table {
     width: 100%;
     border-collapse: collapse;

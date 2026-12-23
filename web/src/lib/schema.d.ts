@@ -208,6 +208,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course-guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Course Guides
+         * @description Published guides that a step can link to. Titles only.
+         */
+        get: operations["list_course_guides_api_course_guides_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/course-versions/{version_id}": {
         parameters: {
             query?: never;
@@ -2866,7 +2886,7 @@ export interface components {
             archived: boolean;
             /** Code */
             code: string;
-            draft: components["schemas"]["app__schemas__learn__VersionOut"] | null;
+            draft: components["schemas"]["CourseVersionOut"] | null;
             /** Group Ids */
             group_ids: string[];
             /**
@@ -2874,7 +2894,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            published: components["schemas"]["app__schemas__learn__VersionOut"] | null;
+            published: components["schemas"]["CourseVersionOut"] | null;
             /** Requires */
             requires: string[];
             /** Row Version */
@@ -2896,6 +2916,46 @@ export interface components {
             code: string;
             /** Step */
             step: string | null;
+        };
+        /** CourseRef */
+        CourseRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Title */
+            title: string;
+        };
+        /** CourseVersionOut */
+        CourseVersionOut: {
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Number */
+            number: number;
+            /** Ordered */
+            ordered: boolean;
+            /** Problems */
+            problems: components["schemas"]["CourseProblem"][];
+            /** Published At */
+            published_at: string | null;
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /** Title */
+            title: string;
         };
         /** CoursewareOut */
         CoursewareOut: {
@@ -3097,6 +3157,20 @@ export interface components {
              */
             user_ids?: string[];
         };
+        /** EnrolOut */
+        EnrolOut: {
+            /** Otpauth Url */
+            otpauth_url: string;
+            /** Secret */
+            secret: string;
+        };
+        /** EnrolledOut */
+        EnrolledOut: {
+            /** Added */
+            added: number;
+            /** Unchanged */
+            unchanged: number;
+        };
         /** Entered */
         Entered: {
             /** Id */
@@ -3197,6 +3271,20 @@ export interface components {
             row_version: number;
             /** Teacher Ids */
             teacher_ids: string[];
+        };
+        /** GuideChoice */
+        GuideChoice: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Language */
+            language: string;
+            /** Title */
+            title: string;
         };
         /** GuideLink */
         GuideLink: {
@@ -3472,7 +3560,7 @@ export interface components {
              */
             track: "general" | "onboarding" | "compliance" | "sales" | "university";
             /** Waits For */
-            waits_for: components["schemas"]["Needs"][];
+            waits_for: components["schemas"]["CourseRef"][];
         };
         /** LearnerCourseOut */
         LearnerCourseOut: {
@@ -3514,7 +3602,7 @@ export interface components {
              */
             track: "general" | "onboarding" | "compliance" | "sales" | "university";
             /** Waits For */
-            waits_for: components["schemas"]["Needs"][];
+            waits_for: components["schemas"]["CourseRef"][];
         };
         /** LearnerHome */
         LearnerHome: {
@@ -3825,16 +3913,6 @@ export interface components {
             reason: string;
             /** Reason Detail */
             reason_detail: string | null;
-        };
-        /** Needs */
-        Needs: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Title */
-            title: string;
         };
         /** OrgChange */
         OrgChange: {
@@ -5237,6 +5315,104 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** VersionOut */
+        VersionOut: {
+            /** Actions */
+            actions: string[];
+            /** Asset Ids */
+            asset_ids: string[];
+            /** Audience */
+            audience: string[];
+            /** Blocks */
+            blocks: components["schemas"]["BlockOut"][];
+            /** Comments */
+            comments: components["schemas"]["CommentOut"][];
+            /** Content Hash */
+            content_hash: string | null;
+            /** Decisions */
+            decisions: components["schemas"]["DecisionOut"][];
+            /** Editors */
+            editors: string[];
+            /** Effective From */
+            effective_from: string | null;
+            /** Effective To */
+            effective_to: string | null;
+            /** Equipment Models */
+            equipment_models: string[];
+            /** Escalation Route */
+            escalation_route: string | null;
+            /**
+             * Guide Id
+             * Format: uuid
+             */
+            guide_id: string;
+            /** Guide Key */
+            guide_key: string;
+            /** Hazard Check Required */
+            hazard_check_required: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Minor */
+            minor: boolean;
+            /** Newer Source Id */
+            newer_source_id: string | null;
+            /** Next Role */
+            next_role: string | null;
+            /** Not Minor */
+            not_minor: string[];
+            /** Number */
+            number: number;
+            /** Problems */
+            problems: components["schemas"]["DraftProblemOut"][];
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            /** Risk */
+            risk: string;
+            /** Round */
+            round: number;
+            /** Row Version */
+            row_version: number;
+            /** Run Id */
+            run_id: string | null;
+            /** Screen Ids */
+            screen_ids: string[];
+            /** Section */
+            section: string | null;
+            /** Situation Codes */
+            situation_codes: string[];
+            /** Source Changed */
+            source_changed: boolean;
+            /** Source Id */
+            source_id: string | null;
+            /** Source Label */
+            source_label: string | null;
+            /** State */
+            state: string;
+            /** Stop Reason */
+            stop_reason: string | null;
+            /** Task Ids */
+            task_ids: string[];
+            /** Title */
+            title: string;
+            /** Translations */
+            translations: components["schemas"]["TranslationRef"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Workflow States */
+            workflow_states: string[];
+            /** Zone Ids */
+            zone_ids: string[];
+        };
         /** VersionRef */
         VersionRef: {
             /** Effective From */
@@ -5412,146 +5588,6 @@ export interface components {
             submitted_at: string;
             /** Text */
             text: string;
-        };
-        /** EnrolOut */
-        app__schemas__identity__EnrolOut: {
-            /** Otpauth Url */
-            otpauth_url: string;
-            /** Secret */
-            secret: string;
-        };
-        /** VersionOut */
-        app__schemas__knowledge__VersionOut: {
-            /** Actions */
-            actions: string[];
-            /** Asset Ids */
-            asset_ids: string[];
-            /** Audience */
-            audience: string[];
-            /** Blocks */
-            blocks: components["schemas"]["BlockOut"][];
-            /** Comments */
-            comments: components["schemas"]["CommentOut"][];
-            /** Content Hash */
-            content_hash: string | null;
-            /** Decisions */
-            decisions: components["schemas"]["DecisionOut"][];
-            /** Editors */
-            editors: string[];
-            /** Effective From */
-            effective_from: string | null;
-            /** Effective To */
-            effective_to: string | null;
-            /** Equipment Models */
-            equipment_models: string[];
-            /** Escalation Route */
-            escalation_route: string | null;
-            /**
-             * Guide Id
-             * Format: uuid
-             */
-            guide_id: string;
-            /** Guide Key */
-            guide_key: string;
-            /** Hazard Check Required */
-            hazard_check_required: boolean;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Language */
-            language: string;
-            /** Minor */
-            minor: boolean;
-            /** Newer Source Id */
-            newer_source_id: string | null;
-            /** Next Role */
-            next_role: string | null;
-            /** Not Minor */
-            not_minor: string[];
-            /** Number */
-            number: number;
-            /** Problems */
-            problems: components["schemas"]["DraftProblemOut"][];
-            /** Published At */
-            published_at: string | null;
-            /** Published By */
-            published_by: string | null;
-            /** Risk */
-            risk: string;
-            /** Round */
-            round: number;
-            /** Row Version */
-            row_version: number;
-            /** Run Id */
-            run_id: string | null;
-            /** Screen Ids */
-            screen_ids: string[];
-            /** Section */
-            section: string | null;
-            /** Situation Codes */
-            situation_codes: string[];
-            /** Source Changed */
-            source_changed: boolean;
-            /** Source Id */
-            source_id: string | null;
-            /** Source Label */
-            source_label: string | null;
-            /** State */
-            state: string;
-            /** Stop Reason */
-            stop_reason: string | null;
-            /** Task Ids */
-            task_ids: string[];
-            /** Title */
-            title: string;
-            /** Translations */
-            translations: components["schemas"]["TranslationRef"][];
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Workflow States */
-            workflow_states: string[];
-            /** Zone Ids */
-            zone_ids: string[];
-        };
-        /** EnrolOut */
-        app__schemas__learn__EnrolOut: {
-            /** Added */
-            added: number;
-            /** Unchanged */
-            unchanged: number;
-        };
-        /** VersionOut */
-        app__schemas__learn__VersionOut: {
-            /** Description */
-            description: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Language */
-            language: string;
-            /** Number */
-            number: number;
-            /** Ordered */
-            ordered: boolean;
-            /** Problems */
-            problems: components["schemas"]["CourseProblem"][];
-            /** Published At */
-            published_at: string | null;
-            /** Row Version */
-            row_version: number;
-            /** State */
-            state: string;
-            /** Steps */
-            steps: components["schemas"]["StepOut"][];
-            /** Title */
-            title: string;
         };
     };
     responses: never;
@@ -5798,7 +5834,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__identity__EnrolOut"];
+                    "application/json": components["schemas"]["EnrolOut"];
                 };
             };
             /** @description Default Response */
@@ -5926,6 +5962,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_course_guides_api_course_guides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideChoice"][];
+                };
             };
             /** @description Default Response */
             default: {
@@ -6310,7 +6375,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__learn__EnrolOut"];
+                    "application/json": components["schemas"]["EnrolledOut"];
                 };
             };
             /** @description Default Response */
@@ -6874,7 +6939,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -6996,7 +7061,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -7821,7 +7886,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Needs"][];
+                    "application/json": components["schemas"]["CourseRef"][];
                 };
             };
             /** @description Default Response */
@@ -8751,7 +8816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__learn__EnrolOut"];
+                    "application/json": components["schemas"]["EnrolledOut"];
                 };
             };
             /** @description Default Response */
@@ -9983,7 +10048,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10018,7 +10083,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10117,7 +10182,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10183,7 +10248,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10214,7 +10279,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10276,7 +10341,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10311,7 +10376,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10379,7 +10444,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10414,7 +10479,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */
@@ -10484,7 +10549,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__knowledge__VersionOut"];
+                    "application/json": components["schemas"]["VersionOut"];
                 };
             };
             /** @description Default Response */

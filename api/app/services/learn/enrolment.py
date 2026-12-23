@@ -103,7 +103,7 @@ def _chosen(
 
 def enrol_many(
     db: TenantSession, actor: Principal, course_id: uuid.UUID, body: s.EnrolIn
-) -> s.EnrolOut:
+) -> s.EnrolledOut:
     _open_course(db, course_id)
     people = _chosen(db, body.user_ids, body.group_ids)
     added = sum(
@@ -112,7 +112,7 @@ def enrol_many(
         )
         for u, how in people.items()
     )  # fmt: skip
-    return s.EnrolOut(added=added, unchanged=len(people) - added)
+    return s.EnrolledOut(added=added, unchanged=len(people) - added)
 
 
 def get(db: TenantSession, enrolment_id: uuid.UUID, *, lock: bool = False) -> Enrolment:
@@ -376,7 +376,7 @@ def join_path(
 
 def enrol_on_path(
     db: TenantSession, actor: Principal, path_id: uuid.UUID, body: s.EnrolIn
-) -> s.EnrolOut:
+) -> s.EnrolledOut:
     get_path(db, path_id)
     people = _chosen(db, body.user_ids, body.group_ids)
     added = sum(
@@ -385,7 +385,7 @@ def enrol_on_path(
         )
         for u, how in people.items()
     )  # fmt: skip
-    return s.EnrolOut(added=added, unchanged=len(people) - added)
+    return s.EnrolledOut(added=added, unchanged=len(people) - added)
 
 
 # ---------------------------------------------------------------------------- standing rules

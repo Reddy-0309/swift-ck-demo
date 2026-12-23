@@ -32,6 +32,8 @@ export async function signIn(page: Page, org: string, login: string) {
 export async function expectAccessible(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   const { violations } = await new AxeBuilder({ page })
+    // What is inside an uploaded package belongs to its author. Our own frame around it is checked.
+    .exclude([".package", "#content"])
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);

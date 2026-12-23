@@ -22,7 +22,7 @@ def people(course_id: uuid.UUID, db: DB) -> list[s.LearnerRow]:
 
 
 @router.post("/courses/{course_id}/people", dependencies=MANAGE)
-def add_people(course_id: uuid.UUID, body: s.EnrolIn, who: CurrentUser, db: DB) -> s.EnrolOut:
+def add_people(course_id: uuid.UUID, body: s.EnrolIn, who: CurrentUser, db: DB) -> s.EnrolledOut:
     return enrolment.enrol_many(db, who, course_id, body)
 
 
@@ -94,7 +94,7 @@ def change_path(path_id: uuid.UUID, body: s.PathIn, who: CurrentUser, db: DB) ->
 
 
 @router.post("/paths/{path_id}/people", dependencies=MANAGE)
-def add_to_path(path_id: uuid.UUID, body: s.EnrolIn, who: CurrentUser, db: DB) -> s.EnrolOut:
+def add_to_path(path_id: uuid.UUID, body: s.EnrolIn, who: CurrentUser, db: DB) -> s.EnrolledOut:
     return enrolment.enrol_on_path(db, who, path_id, body)
 
 

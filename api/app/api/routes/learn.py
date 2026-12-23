@@ -47,7 +47,7 @@ def start(course_id: uuid.UUID, who: CurrentUser, db: HomeDB) -> None:
 @router.get("/learn/guides/{key}/courses", dependencies=LEARN)
 def courses_about(
     key: Annotated[str, Path(max_length=120)], who: CurrentUser, db: HomeDB
-) -> list[s.Needs]:
+) -> list[s.CourseRef]:
     """Courses that use this guide and are open to the reader."""
     return learner.teaching(db, who, key)
 

@@ -73,6 +73,12 @@ def discard_draft(version_id: uuid.UUID, who: CurrentUser, db: DB) -> None:
     courses.discard(db, who, version_id)
 
 
+@router.get("/course-guides", dependencies=MANAGE)
+def list_course_guides(db: DB) -> list[s.GuideChoice]:
+    """Published guides that a step can link to. Titles only."""
+    return courses.linkable(db)
+
+
 @router.post("/courses/{course_id}/move", dependencies=needs(Cap.ENROLMENT_MANAGE))
 def move_people(course_id: uuid.UUID, who: CurrentUser, db: DB) -> s.Moved:
     """Everyone in progress goes on with the newest version."""

@@ -10,8 +10,13 @@ export function Home() {
     <Page title={t("home.welcome", { name: me.display_name })}>
       <Panel>
         {away || !me.is_swift ? (
-          <p>
-            <Link to="/field" className="btn btn-primary">
+          <p className="flex flex-wrap gap-3">
+            {!away && (
+              <Link to="/learn" className="btn btn-primary">
+                {t("nav.learn")}
+              </Link>
+            )}
+            <Link to="/field" className={`btn ${away ? "btn-primary" : ""}`}>
               {t("field.title")}
             </Link>
           </p>

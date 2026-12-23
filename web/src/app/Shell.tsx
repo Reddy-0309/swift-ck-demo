@@ -19,6 +19,7 @@ function useItems(): Item[] {
   const knowledge = away || !me.is_swift;
   return [
     { to: "/", label: "nav.home", show: true },
+    { to: "/learn", label: "nav.learn", show: !away },
     { to: "/field", label: "field.title", show: knowledge },
     { to: "/reviews", label: "nav.reviews", show: knowledge && can("knowledge.read") },
     { to: "/guides", label: "nav.guides", show: knowledge && can("knowledge.read") },
@@ -27,6 +28,9 @@ function useItems(): Item[] {
     { to: "/needs", label: "nav.needs", show: knowledge && can("knowledge.read") },
     { to: "/packages", label: "nav.packages", show: knowledge && (can("package.export") || can("package.download")) },
     { to: "/hosts", label: "nav.hosts", show: knowledge && can("host.manage") },
+    { to: "/courses", label: "nav.courses", show: knowledge && can("course.manage") },
+    { to: "/enrolment", label: "nav.enrolment", show: knowledge && can("enrolment.manage") },
+    { to: "/grading", label: "nav.grading", show: knowledge && can("assignment.grade") },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/audit", label: "nav.audit", show: can("audit.view") },

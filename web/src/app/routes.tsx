@@ -98,6 +98,9 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <Home /> },
       { path: "/account", element: <Account /> },
+      { path: "/learn", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.LearnHome })) },
+      { path: "/learn/:courseId", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.CoursePage })) },
+      { path: "/learn/:courseId/:stepId", lazy: () => import("@/features/learn/StepPage") },
       {
         element: <InClient any={["knowledge.query"]} title="field.title" />,
         children: [
@@ -141,6 +144,25 @@ export const routes: RouteObject[] = [
           {
             element: <InClient any={["host.manage"]} title="nav.hosts" />,
             children: [{ path: "/hosts", lazy: () => import("@/features/delivery/Hosts") }],
+          },
+          {
+            element: <InClient any={["course.manage"]} title="nav.courses" />,
+            children: [
+              { path: "/courses", lazy: () => import("@/features/courses/Courses") },
+              { path: "/courses/questions/:bankId", lazy: () => import("@/features/courses/BankPage") },
+              { path: "/courses/:courseId", lazy: () => import("@/features/courses/CoursePage") },
+            ],
+          },
+          {
+            element: <InClient any={["enrolment.manage"]} title="nav.enrolment" />,
+            children: [
+              { path: "/enrolment", lazy: () => import("@/features/courses/Enrolment") },
+              { path: "/courses/:courseId/people", lazy: () => import("@/features/courses/Roster") },
+            ],
+          },
+          {
+            element: <InClient any={["assignment.grade"]} title="nav.grading" />,
+            children: [{ path: "/grading", lazy: () => import("@/features/courses/Grading") }],
           },
           {
             element: <Can any={["user.manage"]} />,
