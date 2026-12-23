@@ -4,6 +4,75 @@
  */
 
 export interface paths {
+    "/api/asset-uses/{use_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Undeclare */
+        delete: operations["undeclare_api_asset_uses__use_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assets */
+        get: operations["assets_api_assets_get"];
+        put?: never;
+        /** Add */
+        post: operations["add_api_assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change */
+        put: operations["change_api_assets__asset_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets/{asset_id}/uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare */
+        post: operations["declare_api_assets__asset_id__uses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/attempt-flags/{flag_id}/review": {
         parameters: {
             query?: never;
@@ -3076,6 +3145,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rights-uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rights Uses
+         * @description Every licence with the courses and guides that it reaches.
+         */
+        get: operations["rights_uses_api_rights_uses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rights/{rights_id}": {
         parameters: {
             query?: never;
@@ -4695,6 +4784,126 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** AssetChange */
+        AssetChange: {
+            /**
+             * Alt Text
+             * @default
+             */
+            alt_text?: string;
+            /**
+             * Archived
+             * @default false
+             */
+            archived?: boolean;
+            /**
+             * Colours
+             * @default []
+             */
+            colours?: components["schemas"]["Colour"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brand_kit" | "template" | "character" | "image" | "icon" | "audio" | "music" | "video" | "font" | "document";
+            /** Kit Id */
+            kit_id?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Rights Id
+             * Format: uuid
+             */
+            rights_id: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** AssetNew */
+        AssetNew: {
+            /**
+             * Alt Text
+             * @default
+             */
+            alt_text?: string;
+            /**
+             * Colours
+             * @default []
+             */
+            colours?: components["schemas"]["Colour"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brand_kit" | "template" | "character" | "image" | "icon" | "audio" | "music" | "video" | "font" | "document";
+            /** Kit Id */
+            kit_id?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Rights Id
+             * Format: uuid
+             */
+            rights_id: string;
+            /** Title */
+            title: string;
+            /** Upload Id */
+            upload_id?: string | null;
+        };
+        /** AssetOut */
+        AssetOut: {
+            /** Alt Text */
+            alt_text: string;
+            /** Archived At */
+            archived_at: string | null;
+            /** Colours */
+            colours: components["schemas"]["Colour"][];
+            /** Expires At */
+            expires_at: string | null;
+            /** Filename */
+            filename: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brand_kit" | "template" | "character" | "image" | "icon" | "audio" | "music" | "video" | "font" | "document";
+            /** Kit Id */
+            kit_id: string | null;
+            /** Media Type */
+            media_type: string | null;
+            /** Note */
+            note: string;
+            /** Rights */
+            rights: string;
+            /**
+             * Rights Id
+             * Format: uuid
+             */
+            rights_id: string;
+            /**
+             * Rights State
+             * @enum {string}
+             */
+            rights_state: "valid" | "expiring" | "expired";
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
         /** AssignmentBody */
         AssignmentBody: {
             /**
@@ -5592,6 +5801,18 @@ export interface components {
             /** One Time Code */
             one_time_code?: string | null;
         };
+        /** Colour */
+        Colour: {
+            /** Name */
+            name: string;
+            /**
+             * Use
+             * @default
+             */
+            use?: string;
+            /** Value */
+            value: string;
+        };
         /** CommentIn */
         CommentIn: {
             /** Block Key */
@@ -6061,6 +6282,16 @@ export interface components {
             note: string | null;
             /** Round */
             round: number;
+        };
+        /**
+         * Declared
+         * @description The asset is inside this video or package, where the system cannot see it.
+         */
+        Declared: {
+            /** Courseware Id */
+            courseware_id?: string | null;
+            /** Video Id */
+            video_id?: string | null;
         };
         /** DeliverableChange */
         DeliverableChange: {
@@ -8349,6 +8580,11 @@ export interface components {
         };
         /** Recording */
         Recording: {
+            /**
+             * Rights Id
+             * Format: uuid
+             */
+            rights_id: string;
             /** Row Version */
             row_version: number;
             /**
@@ -8498,6 +8734,12 @@ export interface components {
             expires_at?: string | null;
             /** Holder */
             holder: string;
+            /**
+             * Kind
+             * @default licence
+             * @enum {string}
+             */
+            kind?: "licence" | "voice_release" | "own_work";
             /** Licence */
             licence: string;
             /** Title */
@@ -8514,12 +8756,37 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Kind */
+            kind: string;
             /** Licence */
             licence: string;
             /** Row Version */
             row_version: number;
             /** Title */
             title: string;
+        };
+        /** RightsUse */
+        RightsUse: {
+            /** Expires At */
+            expires_at: string | null;
+            /** Holder */
+            holder: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Rights Id
+             * Format: uuid
+             */
+            rights_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "valid" | "expiring" | "expired";
+            /** Title */
+            title: string;
+            /** Uses */
+            uses: components["schemas"]["UseOut"][];
         };
         /** RiskIn */
         RiskIn: {
@@ -10223,6 +10490,27 @@ export interface components {
             /** Meter */
             meter: string;
         };
+        /** UseOut */
+        UseOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /** Declared */
+            declared: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "guide" | "strings";
+            /** Live */
+            live: boolean;
+            /** Title */
+            title: string;
+        };
         /** UserChange */
         UserChange: {
             /** Department */
@@ -10789,6 +11077,165 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    undeclare_api_asset_uses__use_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                use_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    assets_api_assets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_api_assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_api_assets__asset_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    declare_api_assets__asset_id__uses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Declared"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     review_flag_api_attempt_flags__flag_id__review_post: {
         parameters: {
             query?: never;
@@ -17729,6 +18176,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RightsOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rights_uses_api_rights_uses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RightsUse"][];
                 };
             };
             /** @description Default Response */

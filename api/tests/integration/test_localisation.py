@@ -328,6 +328,11 @@ def spoken(studio: Studio, hub: Hub, key: str) -> dict[str, Any]:
     )
 
 
+def release(studio: Studio) -> str:
+    body = {"title": "Voice", "holder": "Speaker", "licence": "Yes", "kind": "voice_release"}
+    return str(ok(studio.media("POST", "/api/rights", json=body), 201)["id"])
+
+
 def test_the_listening_check_covers_codes_units_and_hazards(studio: Studio) -> None:
     hub = Hub(studio)
     voice = f"{hub.path}/voice"
@@ -347,7 +352,12 @@ def test_the_listening_check_covers_codes_units_and_hazards(studio: Studio) -> N
     early = {"ok": True, "heard": everything, "row_version": warn["row_version"]}
     assert code(studio.bilingual("PUT", f"{path}/check", json=early)) == (409, "not_recorded")
     upload = studio.upload(studio.media, "audio", "warn.mp3", b"ID3\x03" + b"\0" * 400)
-    take = {"upload_id": upload, "voice": "Demo voice", "row_version": warn["row_version"]}
+    take = {
+        "upload_id": upload,
+        "rights_id": release(studio),
+        "voice": "Demo voice",
+        "row_version": warn["row_version"],
+    }
     ok(studio.media("PUT", f"{path}/recording", json=take), 204)
     warn = spoken(studio, hub, "warn")
     for left_out in everything:
@@ -375,7 +385,12 @@ def test_a_new_wording_needs_a_new_recording(studio: Studio) -> None:
     now = [x for x in ok(studio.media("GET", "/api/voice-items")) if x["id"] == old["id"]]
     assert now[0]["outdated"] is True
     upload = studio.upload(studio.media, "audio", "bye.mp3", b"ID3\x03" + b"\0" * 400)
-    take = {"upload_id": upload, "voice": "Demo", "row_version": old["row_version"]}
+    take = {
+        "upload_id": upload,
+        "rights_id": release(studio),
+        "voice": "Demo",
+        "row_version": old["row_version"],
+    }
     r = studio.media("PUT", f"/api/voice-items/{old['id']}/recording", json=take)
     assert code(r) == (409, "voice_outdated")
     assert ok(studio.author("POST", f"{hub.path}/voice", json={}))["moved"] == 1

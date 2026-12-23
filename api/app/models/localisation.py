@@ -150,6 +150,7 @@ class VoiceItem(Keyed, TimeMixin, VersionMixin, Base):
         UniqueConstraint("tenant_id", "id"),
         _to("string_translations", "translation_id", ondelete="CASCADE"),
         _to("uploads", "upload_id"),
+        _to("rights_records", "rights_id"),
         CheckConstraint(_in("state", VOICE_STATES), name="state"),
         CheckConstraint(
             "(state = 'queued') = (upload_id IS NULL) AND (upload_id IS NULL) ="
@@ -171,6 +172,8 @@ class VoiceItem(Keyed, TimeMixin, VersionMixin, Base):
     voice: Mapped[str] = mapped_column(String(200), default="")
     synthetic: Mapped[bool] = mapped_column(default=False)
     upload_id: Mapped[uuid.UUID | None]
+    #: The speaker's release, or the licence of the synthetic voice.
+    rights_id: Mapped[uuid.UUID | None]
     #: What the listener confirmed, one by one.
     heard: Mapped[list[str]] = mapped_column(ARRAY(Text))
     note: Mapped[str] = mapped_column(String(1000), default="")

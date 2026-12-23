@@ -252,6 +252,7 @@ class VoiceOut(Out):
 
 class Recording(In):
     upload_id: uuid.UUID
+    rights_id: uuid.UUID
     voice: Term
     synthetic: bool = False
     row_version: RowVersion

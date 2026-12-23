@@ -248,6 +248,10 @@ ROWS: dict[str, str] = {
     "conversions": "(id, tenant_id, source_id, title, status, requested_engine, warnings, exported,"
     " created_by_ref) VALUES (gen_random_uuid(), :t, :source, 'x', 'queued', 'rules', '[]', '[]',"
     " 'r')",
+    "assets": "(id, tenant_id, title, kind, rights_id, alt_text, note, colours, created_by_ref)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'font', :rights, '', '', '[]', 'r')",
+    "asset_uses": "(id, tenant_id, asset_id, video_id, by_ref) VALUES (gen_random_uuid(), :t,"
+    " :asset, :video, 'r')",
     "glossary_terms": "(id, tenant_id, source_language, language, term, translation, note, locked,"
     " created_by_ref) VALUES (gen_random_uuid(), :t, 'en', 'hi', gen_random_uuid()::text, 'x', '',"
     " false, 'r')",
@@ -315,6 +319,7 @@ PARENTS: dict[str, tuple[str, str]] = {
     "build": ("builds", ROWS["builds"]),
     "pin": ("review_pins", ROWS["review_pins"]),
     "conversion": ("conversions", ROWS["conversions"]),
+    "asset": ("assets", ROWS["assets"]),
     "strings": ("string_tables", ROWS["string_tables"]),
     "entry": ("string_entries", ROWS["string_entries"]),
     "string": ("string_translations", ROWS["string_translations"]),

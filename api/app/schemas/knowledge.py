@@ -405,6 +405,7 @@ class TranslationDecision(In):
 
 
 class RightsNew(In):
+    kind: Literal["licence", "voice_release", "own_work"] = "licence"
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     holder: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     licence: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -418,6 +419,7 @@ class RightsChange(Versioned):
 
 class RightsOut(Out):
     id: uuid.UUID
+    kind: str
     title: str
     holder: str
     licence: str

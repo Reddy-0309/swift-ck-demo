@@ -1,3 +1,4 @@
+from app.models.assets import Asset, AssetUse
 from app.models.awards import Certificate, CertificateRule, CourseSkill, RoleSkill, Skill
 from app.models.base import Base
 from app.models.branding import Branding
@@ -135,6 +136,8 @@ from app.models.workbench import Conversion, ConversionItem
 __all__ = [
     "RLS_EXEMPT_TABLES",
     "Approval",
+    "Asset",
+    "AssetUse",
     "AttemptFlag",
     "AuditEntry",
     "AuditHead",

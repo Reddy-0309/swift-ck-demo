@@ -311,6 +311,7 @@ def replace_files(db: TenantSession, courseware_id: uuid.UUID, files: list[dict[
                     "path": f["path"],
                     "size": f["size"],
                     "media_type": f["type"],
+                    "sha256": f["sha256"],
                 }
                 for f in files
             ],

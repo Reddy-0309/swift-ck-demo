@@ -288,6 +288,12 @@ These fill gaps the PRD leaves open.
   - Approved strings and a complete cultural checklist make subtitles, or a course draft in that language. A course made from
     a project's course joins the project as its own deliverable, with the same gates.
   - The listener of a recording confirms the words, each code and value, and the hazard, one by one.
+- **Assets and rights.** Every asset names a rights record. Usage is found by the hash of the file: in lessons, videos, packages
+  and the files inside them, and guide media. Nothing can see a song inside a finished film, so people declare that.
+  - An asset whose rights have expired blocks publishing a course that contains it and approving guide media. The text of a guide
+    holds no assets, so a safety correction is never held up. Published content stays up, and the warning names it.
+  - Warnings go out once at 60, 30 and 7 days and on expiry. A new end date starts them again.
+  - A recording by a person needs that person's voice release.
 
 ### Numbered records
 

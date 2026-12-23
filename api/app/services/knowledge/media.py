@@ -48,7 +48,7 @@ def expired(rights: RightsRecord, now: datetime) -> bool:
     return rights.expires_at is not None and rights.expires_at <= now
 
 
-def _rights(db: TenantSession, rights_id: uuid.UUID) -> RightsRecord:
+def valid_rights(db: TenantSession, rights_id: uuid.UUID) -> RightsRecord:
     row = repo.one(db, RightsRecord, rights_id)
     if row is None:
         raise Invalid("Choose a rights record", code="rights_required")
@@ -65,11 +65,13 @@ def record_rights(
     holder: str,
     licence: str,
     expires_at: datetime | None,
+    kind: str = "licence",
 ) -> RightsRecord:
     row = RightsRecord(
         id=uuid.uuid4(),
         tenant_id=db.tenant_id,
         title=title,
+        kind=kind,
         holder=holder,
         licence=licence,
         expires_at=expires_at,
@@ -95,6 +97,8 @@ def change_rights(
         raise NotFound("Rights record not found")
     if row.row_version != row_version:
         raise Conflict("Someone else changed this record first", code="stale")
+    if row.expires_at != expires_at:
+        row.alerted_days = None
     row.licence, row.expires_at = licence, expires_at
     db.flush()
     _rights_event(db, "rights.changed", row, actor)
@@ -193,7 +197,7 @@ def create(
 ) -> MediaAsset:
     version = guides.get_version(db, version_id)
     text = approved_text(db, version, language)
-    _rights(db, rights_id)
+    valid_rights(db, rights_id)
     row = MediaAsset(
         id=uuid.uuid4(),
         tenant_id=db.tenant_id,
@@ -361,7 +365,7 @@ def approve(
 ) -> MediaAsset:
     actor.require(Cap.MEDIA_APPROVE)
     row = _checkable(db, actor, media_id, row_version)
-    _rights(db, row.rights_id)
+    valid_rights(db, row.rights_id)
     if row.kind == "audio" and row.checked_by_ref is None:
         raise Conflict("Someone must listen to it first", code="not_listened")
     text = approved_text(db, guides.get_version(db, row.plays_with_id), row.language)

@@ -18,7 +18,7 @@ from app.parsing import ParseError
 from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
-from app.services.studio import builds, drafting, workbench
+from app.services.studio import builds, drafting, rights, workbench
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -243,7 +243,7 @@ def sweep(timestamp: int) -> None:
 @app.periodic(cron="11 * * * *")
 @app.task(name="learn.hourly", queue="default", queueing_lock="learn.hourly")
 def learning(timestamp: int) -> None:
-    """Rules and reminders, each organisation on its own so that one failure stays there."""
+    """Rules, reminders and licences. Each organisation runs alone, so a failure stays there."""
     failed = 0
     for tenant_id in _tenants():
         try:
@@ -254,6 +254,8 @@ def learning(timestamp: int) -> None:
                 training.remind(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 enrolment.renew_due(db)
+            with session_scope(tenant_id, worker_engine()) as db:
+                rights.remind(db)
         except Exception:
             log.exception("learning run failed", extra={"tenant_id": tenant_id})
             failed += 1

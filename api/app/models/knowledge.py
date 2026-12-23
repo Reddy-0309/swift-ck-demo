@@ -359,16 +359,27 @@ class GuideComment(IdMixin, TenantMixin, Base):
     resolved_by_ref: Mapped[str | None] = mapped_column(REF)
 
 
+RIGHTS_KINDS = ("licence", "voice_release", "own_work")
+
+
 class RightsRecord(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
     """Permission to use a voice, photo, template or drawing."""
 
+    # A voice release is a person's own permission to use their voice.
+
     __tablename__ = "rights_records"
-    __table_args__ = (UniqueConstraint("tenant_id", "id"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        CheckConstraint(_in("kind", RIGHTS_KINDS), name="kind"),
+    )
 
     title: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(16), server_default="licence")
     holder: Mapped[str] = mapped_column(String(200))
     licence: Mapped[str] = mapped_column(String(500))
     expires_at: Mapped[datetime | None]
+    #: The last warning that went out, in days before the end. A new date starts again.
+    alerted_days: Mapped[int | None]
     created_by_ref: Mapped[str] = mapped_column(REF)
 
 

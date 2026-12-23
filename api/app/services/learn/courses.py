@@ -29,7 +29,7 @@ from app.schemas.knowledge import fields
 from app.services.knowledge import delivery
 from app.services.knowledge.people import check_language
 from app.services.learn import graph, questions
-from app.services.studio import gate
+from app.services.studio import gate, rights
 
 #: How each solution track starts. Staff can change both.
 TRACKS: dict[str, dict[str, Any]] = {
@@ -190,6 +190,8 @@ class Scene:
     lines: list[tuple[str, str]]
     courseware_id: uuid.UUID | None = None
     video_id: uuid.UUID | None = None
+    #: Uploads shown in a lesson.
+    images: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -230,7 +232,8 @@ def snapshot(db: TenantSession, version: CourseVersion) -> Snapshot:
             extra = [upload.sha256]
             if x.video_id:
                 extra += [[c.language, c.cues] for c in repo.captions(db, [x.video_id])]
-        scenes.append(Scene(str(x.key), x.title, lines, x.courseware_id, x.video_id))
+        images = tuple(b["upload_id"] for b in x.body.get("blocks", []) if b.get("upload_id"))
+        scenes.append(Scene(str(x.key), x.title, lines, x.courseware_id, x.video_id, images))
         content.append(
             [
                 str(x.key),
@@ -495,6 +498,7 @@ def publish(
     links = repo.step_guides(db, [x.id for x in steps])
     if found := problems(db, version, steps, links):
         raise Invalid(f"The course is not ready: {found[0].code}", code="course_not_ready")
+    rights.check_publish(db, steps)
     gate.check_publish(db, snapshot(db, version).sha256, course_id=course.id)
     for x in steps:
         if x.kind == "quiz" and x.bank_id:

@@ -19,7 +19,7 @@ from app.schemas import studio as s
 from app.services import uploads
 from app.services.knowledge import people
 from app.services.learn import courseware, videos
-from app.services.studio import builds, gate, projects
+from app.services.studio import builds, gate, projects, rights
 
 RTL = frozenset({"ar"})
 _ACCESS = ("keyboard", "screen_reader", "contrast", "alt_text")
@@ -27,6 +27,7 @@ _ACCESS = ("keyboard", "screen_reader", "contrast", "alt_text")
 CHECKS: dict[str, tuple[str, ...]] = {
     "course": (
         "comments",
+        "rights",
         "tracking",
         "captions",
         "rtl",
@@ -35,9 +36,9 @@ CHECKS: dict[str, tuple[str, ...]] = {
         "alt_text",
         "text",
     ),
-    "video": ("comments", "captions", "contrast", "flashing", "sound", "text"),
-    "guide": ("comments", "rtl", "responsive", "text"),
-    "document": ("comments", "rtl", "headings", "contrast", "alt_text", "text"),
+    "video": ("comments", "rights", "captions", "contrast", "flashing", "sound", "text"),
+    "guide": ("comments", "rights", "rtl", "responsive", "text"),
+    "document": ("comments", "rights", "rtl", "headings", "contrast", "alt_text", "text"),
 }
 
 
@@ -95,8 +96,29 @@ def _rtl(db: TenantSession, build: Build, at: builds.Place) -> Seen | None:
     return Seen("not_applicable", "No language in this project is written from right to left")
 
 
+def _rights(db: TenantSession, build: Build, at: builds.Place) -> Seen | None:
+    files = rights.Files(
+        {uuid.UUID(i) for x in build.scenes for i in x.get("images", [])},
+        set(_parts(build, "video_id")),
+        set(_parts(build, "courseware_id")),
+    )
+    if build.upload_id:
+        files.uploads.add(build.upload_id)
+    if not files:
+        return Seen("not_applicable", "No files in this build")
+    found = rights.standing(db, files)
+    if found.expired:
+        return Seen("fail", f"Expired: {', '.join(found.expired)}"[:2000])
+    # Files without a record, and whatever else is inside a package, need a person.
+    if found.unknown or files.packages:
+        return None
+    soon = f". Ending within 60 days: {', '.join(found.expiring)}" if found.expiring else ""
+    return Seen("pass", f"Every file has valid rights{soon}"[:2000])
+
+
 LOOKS: dict[str, Look] = {
     "comments": _comments,
+    "rights": _rights,
     "tracking": _tracking,
     "captions": _captions,
     "rtl": _rtl,

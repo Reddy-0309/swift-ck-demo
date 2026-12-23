@@ -221,12 +221,15 @@ class CoursewareFile(TenantMixin, Base):
     __table_args__ = (
         PrimaryKeyConstraint("courseware_id", "path"),
         _to("courseware", "courseware_id", ondelete="CASCADE"),
+        Index("ix_courseware_files_sha256", "tenant_id", "sha256"),
     )
 
     courseware_id: Mapped[uuid.UUID]
     path: Mapped[str] = mapped_column(String(500))
     size: Mapped[int] = mapped_column(BigInteger)
     media_type: Mapped[str] = mapped_column(String(100))
+    #: Finds licensed files inside packages. Null for packages from before phase 5.
+    sha256: Mapped[str | None] = mapped_column(String(64))
 
 
 # ---------------------------------------------------------------------------- video

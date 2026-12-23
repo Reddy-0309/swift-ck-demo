@@ -59,6 +59,17 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nWe estimated the change {change} for the project {project}. "
         "Work starts after you accept it.\n\nOpen {link}\n\n{org}\n",
     ),
+    "rights_expiring": (
+        "Ending soon: rights for {rights}",
+        "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "
+        "or replace the files before that date.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "rights_expired": (
+        "Expired: rights for {rights}",
+        "Hello {name},\n\nThe rights for {rights} ended on {when}. Used in: {used}.\n\nNothing "
+        "with these files can be published until you renew the rights or replace the files.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
     "session_soon": (
         "Soon: {session}",
         "Hello {name},\n\n{session} starts {when}. {place}\n\nOpen {link}\n\n{org}\n",

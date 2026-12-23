@@ -138,6 +138,7 @@ def _fill(
                 "key": x.key, "title": x.title, "lines": [list(line) for line in x.lines],
                 "courseware_id": str(x.courseware_id) if x.courseware_id else None,
                 "video_id": str(x.video_id) if x.video_id else None,
+                "images": list(x.images),
             }
             for x in found.scenes
         ]  # fmt: skip

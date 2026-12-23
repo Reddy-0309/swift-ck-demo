@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import stat
 import zipfile
@@ -133,8 +134,9 @@ def _root(entries: dict[str, zipfile.ZipInfo]) -> str:
 
 def _extract(archive: zipfile.ZipFile, entries: dict[str, zipfile.ZipInfo]) -> list[dict[str, Any]]:
     files, total = [], 0
+    # Hashes show which licensed files a package contains.
     for number, (path, info) in enumerate(entries.items()):
-        name, size = f"file{number:05d}", 0
+        name, size, digest = f"file{number:05d}", 0, hashlib.sha256()
         try:
             with archive.open(info) as source, Path(name).open("wb") as target:
                 while chunk := source.read(MB):
@@ -144,11 +146,17 @@ def _extract(archive: zipfile.ZipFile, entries: dict[str, zipfile.ZipInfo]) -> l
                         raise ParseError("too_large")
                     if size > 10 * MB and size > info.compress_size * MAX_RATIO:
                         raise ParseError("too_compressed")
+                    digest.update(chunk)
                     target.write(chunk)
         except (zipfile.BadZipFile, NotImplementedError, EOFError, RuntimeError):
             raise ParseError("damaged") from None
         kind = TYPES.get(PurePosixPath(path).suffix.lower(), "application/octet-stream")
-        files.append({"path": path, "name": name, "size": size, "type": kind})
+        files.append(
+            {
+                "path": path, "name": name, "size": size, "type": kind,
+                "sha256": digest.hexdigest(),
+            }
+        )  # fmt: skip
     packed = sum(i.compress_size for i in entries.values())
     if total > 10 * MB and total > packed * MAX_RATIO:
         raise ParseError("too_compressed")

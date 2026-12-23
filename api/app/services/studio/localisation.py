@@ -32,7 +32,7 @@ from app.schemas import localisation as z
 from app.schemas.knowledge import fields
 from app.schemas.learn import BankIn, QuestionIn, VersionIn
 from app.services import uploads
-from app.services.knowledge import people, wording
+from app.services.knowledge import media, people, wording
 from app.services.learn import captions, courses, questions, videos
 from app.services.studio import projects, strings, xliff
 from app.services.studio.strings import Found, Known
@@ -794,6 +794,10 @@ def record(db: TenantSession, who: Principal, item_id: uuid.UUID, body: z.Record
     upload = uploads.get(db, who, body.upload_id)
     if upload.kind != "audio" or upload.status != "ready":
         raise Conflict("The upload is not ready", code="upload_not_ready")
+    rights = media.valid_rights(db, body.rights_id)
+    if not body.synthetic and rights.kind != "voice_release":
+        raise Invalid("Choose the release of the speaker", code="voice_release_required")
+    row.rights_id = rights.id
     row.upload_id, row.voice, row.synthetic = upload.id, body.voice, body.synthetic
     row.state, row.heard, row.note = "recorded", [], ""
     row.recorded_by_ref, row.checked_by_ref = who.actor_ref, None
