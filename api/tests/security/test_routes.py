@@ -18,6 +18,11 @@ IDS = [f"{next(iter(r.methods))} {r.path}" for r in ROUTES]
 #: A route may be public only if it is listed here too.
 PUBLIC = {
     "/api/verify/{code}",
+    "/api/lti/{org}/login",
+    "/api/lti/{org}/launch",
+    "/api/lti/{org}/select",
+    "/api/lti/{org}/keys",
+    "/api/lti/finish",
     "/api/sso/start",
     "/api/sso/callback",
     "/api/sso/finish",

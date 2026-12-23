@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import CheckConstraint, Index, String, UniqueConstraint
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Keyed, TenantMixin, TimeMixin, VersionMixin
@@ -74,6 +75,8 @@ class SignInAttempt(Keyed, Base):
     returned_at: Mapped[datetime | None]
     verified_at: Mapped[datetime | None]
     used_at: Mapped[datetime | None]
+    #: What an LTI launch asked for.
+    detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     #: When the person last proved to the other system who they are, if it said.
     proved_at: Mapped[datetime | None]
 

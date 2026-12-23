@@ -296,7 +296,7 @@ def _time(value: object) -> datetime | None:
         return None
 
 
-def _join(db: TenantSession, user: User, kind: str, issuer: str, subject: str) -> None:
+def join(db: TenantSession, user: User, kind: str, issuer: str, subject: str) -> None:
     db.add(
         ExternalIdentity(
             id=uuid.uuid4(), tenant_id=db.tenant_id, user_id=user.id, kind=kind, issuer=issuer,
@@ -325,7 +325,7 @@ def _person(db: TenantSession, config: SsoConnection, subject: str, claims: dict
     made = [u for u in listed if u and u.origin == "scim" and u.roles == ["worker"]]
     if len(made) == 1:
         user = _usable(made[0])
-        _join(db, user, "sso", config.issuer, subject)
+        join(db, user, "sso", config.issuer, subject)
         return user
     if not config.create_accounts:
         raise Unauthenticated("Ask your administrator for an account", code="account_unknown")
@@ -338,20 +338,27 @@ def _person(db: TenantSession, config: SsoConnection, subject: str, claims: dict
         db, login=email, name=str(claims.get("name") or email.split("@")[0]), email=email,
         origin="sso",
     )  # fmt: skip
-    _join(db, user, "sso", config.issuer, subject)
+    join(db, user, "sso", config.issuer, subject)
     return user
 
 
 def new_person(
-    db: TenantSession, *, login: str, name: str, origin: str, email: str | None = None, **more: Any
+    db: TenantSession,
+    *,
+    login: str,
+    name: str,
+    origin: str,
+    email: str | None = None,
+    role: str = "worker",
+    **more: Any,
 ) -> User:
-    """An open account without a password. It always starts as a worker."""
+    """An open account without a password. A worker, unless an LTI setting says otherwise."""
     org = identity.organisation(db)
     assert org is not None
     clean = " ".join("".join(c if c.isprintable() else " " for c in name).split())
     user = User(
         id=uuid.uuid4(), tenant_id=db.tenant_id, login_id=login[:120], email=email,
-        display_name=clean[:120] or login[:120], roles=["worker"], status=UserStatus.ACTIVE.value,
+        display_name=clean[:120] or login[:120], roles=[role], status=UserStatus.ACTIVE.value,
         origin=origin, language=org.default_language, **more,
     )  # fmt: skip
     if identity.user_by_login(db, user.login_id):
@@ -377,7 +384,7 @@ def _link(db: TenantSession, row: SignInAttempt, config: SsoConnection, subject:
         raise Conflict("This is connected to another account", code="identity_taken")
     if known is None:
         assert row.user_id
-        _join(db, _usable(identity.user(db, row.user_id)), "sso", config.issuer, subject)
+        join(db, _usable(identity.user(db, row.user_id)), "sso", config.issuer, subject)
 
 
 def _confirm(

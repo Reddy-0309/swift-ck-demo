@@ -25,6 +25,9 @@ TASKS = {
     "courseware.unpack": "documents",
     "video.convert": "media",
     "learn.rules": "default",
+    "lti.grade": "default",
+    "lti.people": "default",
+    "webhook.send": "default",
 }
 
 

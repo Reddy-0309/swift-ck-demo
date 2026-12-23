@@ -20,6 +20,7 @@ from app.core.db import (
     tenant_scope,
     worker_engine,
 )
+from app.core.security import seal
 from app.models import RLS_EXEMPT_TABLES, Base
 from tests.conftest import DB, SUPER, make_org, make_user, url
 
@@ -42,7 +43,7 @@ ROWS: dict[str, str] = {
     " now(), now(), now(), now(), false, '')",
     "one_time_codes": "(id, tenant_id, user_id, purpose, code_hash, created_at, expires_at) VALUES"
     " (gen_random_uuid(), :t, :u, 'reset', 'h', now(), now())",
-    "totp_devices": "(tenant_id, user_id, sealed_secret, last_step) VALUES (:t, :u, 's', 0)",
+    "totp_devices": "(tenant_id, user_id, sealed_secret, last_step) VALUES (:t, :u, :sealed, 0)",
     "recovery_codes": "(id, tenant_id, user_id, code_hash) VALUES (gen_random_uuid(), :t, :u, 'h')",
     "audit_heads": "(tenant_id, seq, entry_hash) VALUES (:t, 0, 'h')",
     "audit_entries": "(tenant_id, seq, at, action, entity_type, entity_id, details, prev_hash,"
@@ -98,7 +99,7 @@ ROWS: dict[str, str] = {
     " row_version) VALUES (gen_random_uuid(), :t, gen_random_uuid()::text, 'active', '{}', 'a',"
     " now(), 1)",
     "host_keys": "(id, tenant_id, host_app_id, key_hash, sealed_secret, created_at)"
-    " VALUES (gen_random_uuid(), :t, :host, 'h', 's', now())",
+    " VALUES (gen_random_uuid(), :t, :host, 'h', :sealed, now())",
     "host_claims": "(tenant_id, host_app_id, jti, expires_at) VALUES (:t, :host, 'j', now())",
     "packages": "(id, tenant_id, name, languages, key_id, object_key, sha256, size, issued_at,"
     " expires_at, created_by_ref) VALUES (gen_random_uuid(), :t, 'p', '{en}', 'k', 'o', 'h', 1,"
@@ -167,7 +168,7 @@ ROWS: dict[str, str] = {
     " (:t, :enrolment, 'day', '2026-01-01', now())",
     "training_sessions": "(id, tenant_id, course_id, step_key, title, language, place, starts_at,"
     " ends_at, capacity, sealed_secret, created_by_ref) VALUES (gen_random_uuid(), :t, :course,"
-    " gen_random_uuid(), 'x', 'en', '', now(), now() + interval '1 hour', 1, 's', 'r')",
+    " gen_random_uuid(), 'x', 'en', '', now(), now() + interval '1 hour', 1, :sealed, 'r')",
     "session_bookings": "(id, tenant_id, session_id, user_id, state, asked_at, comment) VALUES"
     " (gen_random_uuid(), :t, :session, :u, 'booked', now(), '')",
     "certificate_rules": "(tenant_id, course_id, renew_days) VALUES (:t, :course, 30)",
@@ -199,6 +200,18 @@ ROWS: dict[str, str] = {
     " (gen_random_uuid(), :t, 'h', 'r', now())",
     "scim_users": "(tenant_id, user_id, given_name, family_name) VALUES (:t, :u, '', '')",
     "scim_groups": "(tenant_id, group_id) VALUES (:t, :group)",
+    "lti_platforms": "(id, tenant_id, name, issuer, client_id, auth_url, token_url, keys_url,"
+    " deployments, enabled, sealed_key, public_key, row_version) VALUES (gen_random_uuid(), :t,"
+    " 'x', gen_random_uuid()::text, 'c', 'u', 'u', 'u', '{1}', true, :sealed, '{}', 1)",
+    "lti_grades": "(id, tenant_id, enrolment_id, platform_id, line_item, subject, created_at)"
+    " VALUES (gen_random_uuid(), :t, :enrolment, :platform, gen_random_uuid()::text, 's', now())",
+    "lti_rosters": "(id, tenant_id, platform_id, course_id, context_id, title, members_url, found,"
+    " added) VALUES (gen_random_uuid(), :t, :platform, :course, gen_random_uuid()::text, 't', 'u',"
+    " 0, 0)",
+    "webhooks": "(id, tenant_id, name, url, style, events, enabled, sealed_secret, created_by_ref,"
+    " row_version) VALUES (gen_random_uuid(), :t, 'x', 'u', 'signed', '{}', true, :sealed, 'r', 1)",
+    "webhook_deliveries": "(id, tenant_id, webhook_id, event, data, created_at, attempts) VALUES"
+    " (gen_random_uuid(), :t, :webhook, 'ping', '{}', now(), 0)",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
@@ -240,11 +253,13 @@ PARENTS: dict[str, tuple[str, str]] = {
     "session": ("training_sessions", ROWS["training_sessions"]),
     "skill": ("skills", ROWS["skills"]),
     "card": ("feed_cards", ROWS["feed_cards"]),
+    "platform": ("lti_platforms", ROWS["lti_platforms"]),
+    "webhook": ("webhooks", ROWS["webhooks"]),
 }
 
 
 def parents(tenant: str) -> dict[str, object]:
-    ids: dict[str, object] = {"t": tenant, "u": make_user(tenant).id}
+    ids: dict[str, object] = {"t": tenant, "u": make_user(tenant).id, "sealed": seal("x")}
     with session_scope(tenant) as db:
         for name, (table, sql) in PARENTS.items():
             ids[name] = uuid.uuid4()

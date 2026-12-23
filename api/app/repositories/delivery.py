@@ -205,10 +205,6 @@ def live_key(db: TenantSession, host_id: uuid.UUID) -> HostKey | None:
     ).one_or_none()
 
 
-def sealed_host_keys(db: TenantSession) -> Sequence[HostKey]:
-    return db.scalars(select(HostKey).where(HostKey.tenant_id == db.tenant_id)).all()
-
-
 def host_used(db: TenantSession, host_id: uuid.UUID, now: datetime) -> None:
     """Outside the row version, so that traffic never spoils an administrator's edit."""
     table = HostApp.__table__

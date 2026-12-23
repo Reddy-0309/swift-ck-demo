@@ -447,3 +447,16 @@ def test_a_step_up_is_needed_to_make_a_key(client) -> None:
         )
     r = boss("POST", "/api/hosts", json={"name": "X"})
     assert code(r) == (403, "reauthentication_required")
+
+
+def test_every_lasting_sealed_value_moves_to_a_new_key() -> None:
+    from app.models import Base
+    from app.repositories import sealed
+
+    lasting = {
+        (t.name, c.name)
+        for t in Base.metadata.tables.values()
+        for c in t.columns
+        if c.name.startswith("sealed_") and t.name not in sealed.SHORT_LIVED
+    }
+    assert lasting == {(m.__tablename__, c) for m, c in sealed.COLUMNS}

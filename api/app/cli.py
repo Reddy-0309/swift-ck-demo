@@ -9,7 +9,7 @@ import re
 import sys
 from collections.abc import Callable
 
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from app.core.config import SWIFT_TENANT, ConfigError, get_settings
 from app.core.db import session_scope, worker_engine
@@ -159,17 +159,13 @@ def reseal(_: Args) -> int:
     """After adding a new first key to SCK_FERNET_KEY, move stored values onto it."""
     from app.core import security
     from app.core.db import app_engine
-    from app.models import TotpDevice
-    from app.repositories import delivery
+    from app.repositories import sealed
 
     count = 0
     for tenant_id in _tenants(None):
         with session_scope(tenant_id, app_engine()) as db:
-            for device in db.scalars(select(TotpDevice).where(TotpDevice.tenant_id == tenant_id)):
-                device.sealed_secret = security.reseal(device.sealed_secret)
-                count += 1
-            for key in delivery.sealed_host_keys(db):
-                key.sealed_secret = security.reseal(key.sealed_secret)
+            for row, column in sealed.every(db):
+                setattr(row, column, security.reseal(getattr(row, column)))
                 count += 1
     print(f"Resealed {count} values. The old key can be removed once queued mail has been sent.")
     return 0

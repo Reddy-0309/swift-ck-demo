@@ -41,6 +41,13 @@ from app.models.identity import (
     UserSession,
     UserStatus,
 )
+from app.models.integrations import (
+    LtiGrade,
+    LtiPlatform,
+    LtiRoster,
+    Webhook,
+    WebhookDelivery,
+)
 from app.models.knowledge import (
     Approval,
     ExtractionRun,
@@ -143,6 +150,9 @@ __all__ = [
     "LeaderboardMember",
     "LearningPath",
     "LoginThrottle",
+    "LtiGrade",
+    "LtiPlatform",
+    "LtiRoster",
     "MailMessage",
     "MediaAsset",
     "OneTimeCode",
@@ -192,5 +202,7 @@ __all__ = [
     "UserStatus",
     "Video",
     "VideoCaption",
+    "Webhook",
+    "WebhookDelivery",
     "WorkerHeartbeat",
 ]

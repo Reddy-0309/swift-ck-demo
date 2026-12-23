@@ -18,7 +18,7 @@ from app.models import Certificate, CertificateRule, CourseVersion, Enrolment, O
 from app.repositories import awards as store
 from app.repositories import identity, ops, rows
 from app.schemas import awards as a
-from app.services import limits
+from app.services import limits, webhooks
 
 _ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
@@ -72,7 +72,16 @@ def issue(db: TenantSession, enrolment: Enrolment, version: CourseVersion) -> Ce
         actor_ref=None, course_id=str(row.course_id), number=row.number,
         expires=row.expires_on.isoformat() if row.expires_on else None,
     )  # fmt: skip
+    _tell(db, "certificate.issued", row, str(holder.actor_ref))
     return row
+
+
+def _tell(db: TenantSession, event: str, row: Certificate, person: str) -> None:
+    webhooks.emit(
+        db, event, person=person, course_id=str(row.course_id), certificate_id=str(row.id),
+        label=label(db.tenant_id, row.number),
+        expires_on=row.expires_on.isoformat() if row.expires_on else None,
+    )  # fmt: skip
 
 
 def set_rule(db: TenantSession, course_id: uuid.UUID, new: a.CertificateRuleIn | None) -> None:
@@ -131,6 +140,9 @@ def revoke(db: TenantSession, who: Principal, certificate_id: uuid.UUID, reason:
         db, "certificate.revoked", entity_type="certificate", entity_id=str(row.id),
         actor_ref=who.actor_ref, number=row.number, reason=reason,
     )  # fmt: skip
+    holder = identity.user(db, row.user_id)
+    assert holder is not None
+    _tell(db, "certificate.revoked", row, str(holder.actor_ref))
 
 
 # ---------------------------------------------------------------------------- the public check

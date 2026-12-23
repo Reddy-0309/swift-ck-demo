@@ -388,7 +388,7 @@ class EnrolmentRule(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
     created_by_ref: Mapped[str] = mapped_column(REF)
 
 
-class Enrolment(IdMixin, TenantMixin, TimeMixin, Base):
+class Enrolment(Keyed, TimeMixin, Base):
     __tablename__ = "enrolments"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id"),
@@ -405,7 +405,7 @@ class Enrolment(IdMixin, TenantMixin, TimeMixin, Base):
         _to("courses", "course_id"),
         _to("course_versions", "version_id"),
         CheckConstraint(
-            _in("source", ("self", "staff", "group", "path", "rule", "import", "renewal")),
+            _in("source", ("self", "staff", "group", "path", "rule", "import", "renewal", "lti")),
             name="source",
         ),
         CheckConstraint("(started_at IS NULL) = (version_id IS NULL)", name="version_when_started"),

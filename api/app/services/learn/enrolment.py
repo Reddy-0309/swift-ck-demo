@@ -64,7 +64,7 @@ def enrol(
     if added is None:
         old = repo.enrolment(db, user_id, course_id, lock=True)
         assert old is not None
-        if old.removed_at is None or source in ("rule", "path"):
+        if old.removed_at is None or source in ("rule", "path", "lti"):
             return False
         old.removed_at, old.source, old.due_on = None, source, due_on
         added = old.id
@@ -83,7 +83,7 @@ def _learners(db: TenantSession, ids: Iterable[uuid.UUID]) -> list[User]:
     return [u for u in found.values() if u.status != "suspended"]
 
 
-def _open_course(db: TenantSession, course_id: uuid.UUID) -> Course:
+def open_course(db: TenantSession, course_id: uuid.UUID) -> Course:
     course = courses.get(db, course_id)
     if course.archived_at or courses.published(db, course.id) is None:
         raise Conflict("Publish the course first", code="course_not_published")
@@ -104,7 +104,7 @@ def _chosen(
 def enrol_many(
     db: TenantSession, actor: Principal, course_id: uuid.UUID, body: s.EnrolIn
 ) -> s.EnrolledOut:
-    _open_course(db, course_id)
+    open_course(db, course_id)
     people = _chosen(db, body.user_ids, body.group_ids)
     added = sum(
         enrol(
@@ -449,7 +449,7 @@ def save_rule(
     db: TenantSession, actor: Principal, rule_id: uuid.UUID | None, body: s.RuleIn
 ) -> EnrolmentRule:
     if body.course_id:
-        _open_course(db, body.course_id)
+        open_course(db, body.course_id)
     if body.path_id:
         get_path(db, body.path_id)
     if rule_id is None:

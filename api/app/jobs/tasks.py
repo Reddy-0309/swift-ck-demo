@@ -9,12 +9,13 @@ from collections.abc import Iterator
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 
+from app.adapters.outbound import OutboundError
 from app.core.db import TenantSession, session_scope, worker_engine
 from app.core.security import utcnow
 from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
-from app.services import checkpoints, limits, mail, sso, uploads
+from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
 
@@ -117,6 +118,51 @@ def run_rules(tenant_id: str) -> None:
         enrolment.run_rules(db)
 
 
+class NotSent(RuntimeError):
+    """Another system did not take what we sent. The job runs again later."""
+
+
+@app.task(name="webhook.send", queue=TASKS["webhook.send"], retry=Backoff())
+def send_webhook(tenant_id: str, delivery_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = webhooks.job(db, uuid.UUID(delivery_id))
+    if job is None:
+        return
+    status, problem = webhooks.send(job)
+    with session_scope(tenant_id, worker_engine()) as db:
+        again = webhooks.finish(db, uuid.UUID(delivery_id), status, problem)
+    if again:
+        raise NotSent(problem)
+
+
+@app.task(name="lti.grade", queue=TASKS["lti.grade"], retry=Backoff())
+def send_grade(tenant_id: str, grade_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = lti.grade_job(db, uuid.UUID(grade_id))
+    if job is None:
+        return
+    problem = lti.send_grade(job)
+    with session_scope(tenant_id, worker_engine()) as db:
+        lti.grade_done(db, uuid.UUID(grade_id), problem)
+    if problem:
+        raise NotSent(problem)
+
+
+@app.task(name="lti.people", queue=TASKS["lti.people"], retry=Backoff())
+def read_people(tenant_id: str, roster_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = lti.people_job(db, uuid.UUID(roster_id))
+    if job is None:
+        return
+    found, problem = [], None
+    try:
+        found = lti.fetch_people(*job)
+    except OutboundError as exc:
+        problem = exc.reason
+    with session_scope(tenant_id, worker_engine()) as db:
+        lti.people_done(db, uuid.UUID(roster_id), found, problem)
+
+
 def beat(db: TenantSession) -> None:
     now = utcnow()
     db.execute(
@@ -159,6 +205,7 @@ def sweep(timestamp: int) -> None:
             search.index_missing(db)
             events.forget_old(db)
             sso.forget_old(db)
+            webhooks.forget_old(db, utcnow())
             progress.count_waiting(db)
             courseware.forget_old(db)
 

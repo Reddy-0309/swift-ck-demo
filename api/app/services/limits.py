@@ -39,6 +39,8 @@ UPLOADS = Limit("upload", 10, 3600)
 IMPORTS = Limit("import", 10, 3600)
 LAUNCHES = Limit("launch", 60, 3600)
 SSO_IP = Limit("sso-ip", 20, 60)
+#: A whole class opens a course at once, often from one address.
+LAUNCH_IP = Limit("lti-ip", 240, 60)
 SCIM = Limit("scim", 1200, 60)
 VERIFY_IP = Limit("verify-ip", 20, 60)
 QUESTIONS = Limit("questions", 10, 3600)
