@@ -186,7 +186,19 @@ export function Component() {
               {
                 label: t("enrol.actions"),
                 cell: (r) =>
-                  !r.completed_at && (
+                  r.completed_at ? (
+                    <Button
+                      aria-label={t("enrol.renewOf", { name: r.name })}
+                      busy={change.isPending}
+                      onClick={() => {
+                        if (confirm(t("enrol.renewSure", { name: r.name }))) {
+                          change.mutate(() => unwrap(client.POST("/api/enrolments/{enrolment_id}/renew", { params: { path: { enrolment_id: r.enrolment_id } } })));
+                        }
+                      }}
+                    >
+                      {t("enrol.renew")}
+                    </Button>
+                  ) : (
                     <div className="flex flex-wrap gap-2">
                       <Button aria-label={t("enrol.dueOf", { name: r.name })} onClick={() => setDue(r)}>
                         {t("enrol.due")}

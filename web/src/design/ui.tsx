@@ -229,7 +229,7 @@ export function Page({ title, language, actions, children }: { title: string; la
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <h1 ref={heading} tabIndex={-1} lang={language} dir={language && direction(language)} className="outline-none">
           {title}
         </h1>

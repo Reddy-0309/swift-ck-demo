@@ -83,6 +83,7 @@ function Broken() {
 }
 
 export const routes: RouteObject[] = [
+  { path: "/verify/:code", errorElement: <Broken />, hydrateFallbackElement: <Loading />, lazy: () => import("@/features/public/Verify") },
   {
     element: <SignedOut />,
     errorElement: <Broken />,
@@ -101,6 +102,7 @@ export const routes: RouteObject[] = [
       { path: "/learn", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.LearnHome })) },
       { path: "/learn/:courseId", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.CoursePage })) },
       { path: "/learn/:courseId/:stepId", lazy: () => import("@/features/learn/StepPage") },
+      { path: "/learn/certificates/:certificateId", lazy: () => import("@/features/learn/Certificate") },
       { path: "/check-in/:sessionId", lazy: () => import("@/features/learn/CheckIn") },
       {
         element: <InClient any={["knowledge.query"]} title="field.title" />,
@@ -168,6 +170,14 @@ export const routes: RouteObject[] = [
               { path: "/sessions/:sessionId", lazy: () => import("@/features/training/SessionPage") },
               { path: "/sessions/:sessionId/code", lazy: () => import("@/features/training/CodePage") },
             ],
+          },
+          {
+            element: <InClient any={["enrolment.manage", "analytics.view", "course.manage"]} title="nav.awards" />,
+            children: [{ path: "/awards", lazy: () => import("@/features/awards/Awards") }],
+          },
+          {
+            element: <InClient any={["course.manage", "assignment.grade"]} title="nav.engagement" />,
+            children: [{ path: "/engagement", lazy: () => import("@/features/engagement/Engagement") }],
           },
           {
             element: <InClient any={["assignment.grade"]} title="nav.grading" />,

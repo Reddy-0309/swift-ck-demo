@@ -8,6 +8,8 @@ import { In } from "@/features/knowledge/parts";
 import { client, unwrap } from "@/lib/api";
 import { day } from "@/lib/format";
 import { direction, useI18n } from "@/lib/i18n";
+import { Awards } from "./Awards";
+import { CourseQuestions, Extras } from "./Extras";
 import { ComingSessions } from "./LiveSession";
 import { percent, StepStatus, useCourse, useLearnChange, useLearnKeys, type Course, type CourseDetail } from "./parts";
 
@@ -101,6 +103,8 @@ export function LearnHome() {
               </ul>
             </Panel>
           )}
+          <Extras />
+          <Awards />
         </>
       )}
     </Page>
@@ -241,6 +245,7 @@ export function CoursePage() {
           <Panel title={t("learn.parts")}>
             <Steps course={course} />
           </Panel>
+          {course.status !== "available" && <CourseQuestions courseId={course.id} />}
         </>
       )}
     </Page>

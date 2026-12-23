@@ -32,6 +32,8 @@ function useItems(): Item[] {
     { to: "/enrolment", label: "nav.enrolment", show: knowledge && can("enrolment.manage") },
     { to: "/sessions", label: "nav.sessions", show: knowledge && (can("session.manage") || can("session.run")) },
     { to: "/grading", label: "nav.grading", show: knowledge && can("assignment.grade") },
+    { to: "/engagement", label: "nav.engagement", show: knowledge && (can("course.manage") || can("assignment.grade")) },
+    { to: "/awards", label: "nav.awards", show: knowledge && (can("enrolment.manage") || can("analytics.view") || can("course.manage")) },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/audit", label: "nav.audit", show: can("audit.view") },
@@ -108,7 +110,7 @@ export function Shell() {
       <a href="#main" className="btn sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10">
         {t("app.skip")}
       </a>
-      <header className="border-b border-line bg-surface">
+      <header className="no-print border-b border-line bg-surface">
         <ClientPlate />
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
           <Button className="lg:hidden" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>

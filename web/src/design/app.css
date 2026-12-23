@@ -246,6 +246,16 @@ html[data-outdoor] {
   }
 }
 
+/* Paper gets the certificate only, without the parts for operating the page. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html {
+    background: #fff;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
