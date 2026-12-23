@@ -1,6 +1,6 @@
 # 0002: SeaweedFS for local object storage
 
-**Status:** proposed, waits for approval at the phase 1 review. It changes default D-05.
+**Status:** accepted at the phase 1 review. It changes default D-05.
 
 **Decision.** Compose and CI use SeaweedFS as the S3-compatible server in place of a MinIO image.
 

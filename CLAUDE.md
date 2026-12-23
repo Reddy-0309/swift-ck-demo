@@ -8,9 +8,8 @@ Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs
 
 ## Current state
 
-**Phase 1 (foundation) is built and waits for review.** It has identity, sessions, MFA, capabilities,
-forced RLS, the audit chain, storage, the worker, the CLI and the web shell. No Studio, Learn,
-Knowledge or Impact feature exists yet. The second prototype is at commit `c4220a8` (branch
+**Phase 1 (foundation) is approved. Phase 2 (Knowledge core) is in progress.** Phase 1 has identity,
+sessions, MFA, capabilities, forced RLS, the audit chain, storage, the worker, the CLI and the web shell. The second prototype is at commit `c4220a8` (branch
 `platform`). Use it as reference for domain concepts and synthetic fixtures only; never copy its
 storage, auth, seeding or schema code.
 Update this section when a phase is approved.
@@ -40,7 +39,7 @@ uv run pytest tests/rls                    # cross-tenant leak suite
 uv run alembic check                       # models and migrations agree
 ```
 
-The benchmark gate (`python -m benchmarks.run --gate`) arrives with the resolver in phase 2.
+The benchmark gate (`python -m benchmarks.run --gate`) arrives with the resolver in phase 3 (P3.3).
 
 In `web/` (first `npm ci`):
 

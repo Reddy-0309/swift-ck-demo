@@ -234,6 +234,25 @@ Points that are easy to get wrong:
   events record the exact version seen.
 - **Block order and hazard hashes** are stored, so tier rules can compare versions without parsing text.
 
+### Knowledge rules added in phase 2
+
+These fill gaps the PRD leaves open. Each one takes the stricter reading.
+
+- **Approvals and publishing are separate steps.** After the last approval the version waits, frozen, until an SME
+  who did not edit it publishes it. The publish screen first lists what will change.
+- **Everyone who edited a draft counts as its author** (`editor_refs`), not only the person who created it.
+- **Each submission is a new round.** Approvals from before a return do not count again.
+- **Translations belong to one version.** They can be reviewed while the source version is frozen in review, and are
+  delivered only once it is published. A new version starts with copies of the old translations as drafts.
+- **A correction to an approved translation** is a new revision. The old one is served until the new one is approved.
+- **Hazard hash of a translation** covers the source hazard text as well, so changing either asks for a new check.
+- **Audience is part of the version**, so changing who may read a guide needs approval like any other change.
+- **`suspended`** is a pause an SME can lift. Readers get `WITHDRAWN` with the detail `suspended`.
+- **A block without a source passage** needs a written reason before it can be submitted. Reviewers see both.
+- **Files from clients are parsed in a separate process** with memory, CPU and time limits and no secrets in its
+  environment. OCR is limited to 200 scanned pages for each document.
+- **Media records the version it was made from and the version it plays with.** They differ only after a minor revision.
+
 ### Numbered records
 
 Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in
