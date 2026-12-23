@@ -8,10 +8,11 @@ Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs
 
 ## Current state
 
-**Phase 0: specifications only. No v2 application code exists yet.** The root `src/`, `e2e/`,
-`index.html` and `package.json` are the old browser demo; slice P1.1 removes them. The second
-prototype is at commit `c4220a8` (branch `platform`). Use both as reference for domain concepts and
-synthetic fixtures only; never copy their storage, auth, seeding or schema code.
+**Phase 1 (foundation) is built and waits for review.** It has identity, sessions, MFA, capabilities,
+forced RLS, the audit chain, storage, the worker, the CLI and the web shell. No Studio, Learn,
+Knowledge or Impact feature exists yet. The second prototype is at commit `c4220a8` (branch
+`platform`). Use it as reference for domain concepts and synthetic fixtures only; never copy its
+storage, auth, seeding or schema code.
 Update this section when a phase is approved.
 
 ## Working rules
@@ -22,29 +23,31 @@ Update this section when a phase is approved.
 - If a slice conflicts with a spec, stop and say so. Change the spec first, then the code.
 - Report what was not run or not verified.
 
-## Commands (available from slice P1.1)
+## Commands
 
 ```bash
-docker compose up --build                  # full local stack
-docker compose run --rm api alembic upgrade head
+docker compose up --build -d --wait                       # full stack: http://localhost:8080
 docker compose run --rm api python -m app.cli seed-demo   # refuses to run in production
+docker compose -f docker-compose.test.yml up -d --wait    # PostgreSQL 16 and S3 for the API tests
 ```
 
-In `api/`:
+In `api/` (first `uv sync`):
 
 ```bash
-ruff check . && ruff format --check . && mypy app
-pytest                                     # needs PostgreSQL 16; there is no SQLite mode
-pytest -m rls                              # cross-tenant leak suite
-alembic upgrade head && alembic check      # models and migrations agree
-python -m benchmarks.run --gate            # B1/B2/B4 pass or fail
+uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run lint-imports
+uv run pytest -n 4                         # needs docker-compose.test.yml; there is no SQLite mode
+uv run pytest tests/rls                    # cross-tenant leak suite
+uv run alembic check                       # models and migrations agree
 ```
 
-In `web/`:
+The benchmark gate (`python -m benchmarks.run --gate`) arrives with the resolver in phase 2.
+
+In `web/` (first `npm ci`):
 
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build
-npm run e2e -- --trace off                 # Playwright + axe
+npm run api-types                          # after any change to an API schema
+npm run e2e -- --trace off                 # needs the stack and demo data; see README.md
 ```
 
 ## Invariants

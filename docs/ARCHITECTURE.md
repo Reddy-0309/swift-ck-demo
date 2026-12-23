@@ -82,11 +82,11 @@ Read from the prototype at `c4220a8`:
 │   └── commands/{new-migration,phase-gate,security-pass}.md
 ├── .env.example                      # names and generation commands, no usable secrets
 ├── .github/workflows/ci.yml
-├── docker-compose.yml                # api, content, worker, web, postgres, minio, mailpit, keycloak; profile ai
+├── docker-compose.yml                # api, content, worker, web, postgres, seaweedfs, mailpit, keycloak; profile ai
 ├── docs/{PRD,ARCHITECTURE,SECURITY,BACKLOG}.md
 ├── docs/adr/                         # later architecture decisions
 ├── api/
-│   ├── Dockerfile                    # targets: api, content, worker
+│   ├── Dockerfile                    # targets: api, content, worker, and dev for local use
 │   ├── pyproject.toml
 │   ├── alembic.ini
 │   ├── migrations/versions/
@@ -191,7 +191,8 @@ against missed filters and wrong ids, not against full SQL injection. Bound para
 
 ### Exempt tables
 
-`alembic_version`, the queue's own tables, and `rate_limit_buckets`. Job arguments contain ids only, never
+`alembic_version`, the queue's own tables, `rate_limit_buckets`, `login_throttles` and `worker_heartbeats`. The two counter
+tables are written before the tenant is known and hold only keyed hashes. Job arguments contain ids only, never
 content or personal data. `organisations` uses its own `id` in the policy.
 
 ## 5. Data model
@@ -422,7 +423,7 @@ One React app with route-level code splitting: console, learner, `/field` and re
 holds server state. The API client is generated from OpenAPI.
 
 - **Design tokens:** neutral surfaces, one brand colour per tenant, and fixed semantic colours for hazards that
-  tenant branding cannot change. A brand colour below 4.5:1 is refused with a suggested alternative.
+  tenant branding cannot change. A brand colour below 4.5:1 is refused, and the form shows the measured contrast.
 - **Type:** Noto Sans families, subset by script and loaded by language, so a Kannada worker does not download Arabic.
 - **RTL:** `dir` follows the content language; the interface and a guide can differ. Tests render key screens both ways.
 - **Hazard card:** colour, icon, type label and text. An outdoor mode raises contrast and size on `/field`.
@@ -442,8 +443,8 @@ Settings are read once at start and validated. The secrets that must exist are i
 | `SCK_EXTRACTOR`, `SCK_OLLAMA_URL` | `heuristic` by default |
 | `SCK_MIN_CELL_SIZE` | Default 5 |
 
-**Local images.** MinIO no longer publishes community images. Compose uses a maintained build pinned by digest and
-hides it behind generic `SCK_S3_*` settings, so another server can replace it (D-05).
+**Local images.** MinIO no longer publishes community images. Compose uses SeaweedFS pinned by digest, behind generic
+`SCK_S3_*` settings, so another server can replace it (D-05, [ADR 0002](adr/0002-local-object-storage.md)).
 
 **Deployment order:** back up, migrate as `swift_owner`, deploy the worker, deploy the API and gateway, deploy the web. Migrations
 stay compatible with the previous release, so a rollback needs no schema change.
