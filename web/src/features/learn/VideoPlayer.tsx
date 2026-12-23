@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Maximize, Play } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref, type SyntheticEvent } from "react";
 import { Button, ErrorNotice, Notice, Panel, SelectField, TextField } from "@/design/ui";
 import { Isolated, LanguageName } from "@/features/knowledge/parts";
 import { ApiError, client, unwrap, type Schemas } from "@/lib/api";
@@ -105,7 +105,13 @@ function VideoQuestion({ session, asked, language, onDone }: { session: Session;
   );
 }
 
-export function VideoView({ session, language, onAgain, onDone }: { session: Session; language: string; onAgain: () => void; onDone?: () => void }) {
+export interface Place {
+  now: () => number;
+  go: (seconds: number) => void;
+}
+
+/** ``place`` lets the page around it read and set the time, for comments on a moment. */
+export function VideoView({ session, language, onAgain, onDone, place }: { session: Session; language: string; onAgain: () => void; onDone?: () => void; place?: Ref<Place> }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -185,6 +191,15 @@ export function VideoView({ session, language, onAgain, onDone }: { session: Ses
   const seek = (to: number) => {
     if (video.current) video.current.currentTime = to;
   };
+
+  useImperativeHandle(place, () => ({
+    now: () => video.current?.currentTime ?? 0,
+    go: (seconds) => {
+      video.current?.pause();
+      seek(seconds);
+      video.current?.focus();
+    },
+  }));
 
   if (!supported) return <Notice kind="error">{t("video.unsupported")}</Notice>;
   if (stopped) {

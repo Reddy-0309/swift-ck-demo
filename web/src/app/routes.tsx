@@ -127,6 +127,46 @@ export const routes: RouteObject[] = [
           { path: "/clients", lazy: () => import("@/features/admin/Clients") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },
           {
+            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.projects" />,
+            children: [
+              { path: "/projects", lazy: () => import("@/features/projects/Projects") },
+              { path: "/projects/:projectId", lazy: () => import("@/features/projects/ProjectPage") },
+              { path: "/projects/:projectId/items/:itemId", lazy: () => import("@/features/projects/ItemPage") },
+              { path: "/builds/:buildId", lazy: () => import("@/features/projects/BuildPage") },
+              { path: "/builds/:buildId/release", lazy: () => import("@/features/projects/ReleasePage") },
+              {
+                element: <Can any={["project.manage"]} />,
+                children: [{ path: "/projects/new/:briefId", lazy: () => import("@/features/projects/Intake") }],
+              },
+            ],
+          },
+          {
+            element: <Can any={["review.comment"]} />,
+            children: [
+              { path: "/reviews/builds", lazy: () => import("@/features/projects/ClientReview").then((m) => ({ Component: m.ReviewList })) },
+              { path: "/reviews/builds/:buildId", lazy: () => import("@/features/projects/ClientReview").then((m) => ({ Component: m.ReviewBuild })) },
+              { path: "/reviews/projects/:projectId", lazy: () => import("@/features/projects/ClientReview").then((m) => ({ Component: m.ReviewProject })) },
+            ],
+          },
+          {
+            element: <InClient any={["storyboard.edit"]} title="nav.workbench" />,
+            children: [
+              { path: "/workbench", lazy: () => import("@/features/workbench/Conversions") },
+              { path: "/workbench/:conversionId", lazy: () => import("@/features/workbench/ConversionPage") },
+            ],
+          },
+          {
+            element: <InClient any={["language.draft", "language.approve", "media.produce"]} title="nav.localisation" />,
+            children: [
+              { path: "/localisation", lazy: () => import("@/features/localisation/Hub") },
+              { path: "/localisation/:tableId/:language", lazy: () => import("@/features/localisation/SheetPage") },
+            ],
+          },
+          {
+            element: <InClient any={["asset.manage", "rights.manage", "project.manage", "storyboard.edit", "qa.signoff"]} title="nav.assets" />,
+            children: [{ path: "/assets", lazy: () => import("@/features/assets/Assets") }],
+          },
+          {
             element: <InClient any={["knowledge.read"]} title="nav.guides" />,
             children: [
               { path: "/reviews", lazy: () => import("@/features/knowledge/Reviews") },

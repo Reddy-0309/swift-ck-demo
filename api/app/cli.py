@@ -100,6 +100,7 @@ def seed_demo(args: Args) -> int:
     print(f"Added {result.created} demo people.")
     print(f"Added {result.guides} demo guides and drafts.")
     print(f"Added {result.courses} demo courses.")
+    print(f"Added {result.projects} demo projects.")
     if not demo.finish(wait_seconds=90):
         print("Two demo courses are not ready. Start the worker, then run seed-demo again.")
     if result.password:

@@ -1,6 +1,6 @@
-import { ApiError, client, unwrap } from "./api";
+import { ApiError, client, unwrap, type Schemas } from "./api";
 
-type Kind = "document" | "image" | "template" | "audio" | "package" | "video" | "work";
+type Kind = Schemas["UploadNew"]["kind"];
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 async function sha256(data: ArrayBuffer): Promise<string> {

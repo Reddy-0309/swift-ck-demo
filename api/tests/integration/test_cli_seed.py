@@ -59,6 +59,7 @@ def test_seed_twice_changes_nothing_the_second_time(client) -> None:
     assert (second.created, second.guides, second.password, second.totp_secrets) == (0, 0, None, {})
     assert totals() == before
     assert (first.courses, second.courses) == (3, 0)
+    assert (first.projects, second.projects) == (1, 0)
     assert demo.finish(wait_seconds=0) is False  # nothing is ready before the worker ran
     run_jobs("logistics")
     assert demo.finish(wait_seconds=0) is demo.finish(wait_seconds=0) is True
@@ -88,6 +89,10 @@ def test_demo_guides_never_claim_a_native_review(client) -> None:
         assert states["published"] == 6 and states["draft"] >= 1
         rows = db.execute(text("SELECT DISTINCT origin, state FROM core.translations")).all()
         assert set(rows) == {("sample", "draft"), ("sample", "bilingual_review")}
+        strings = db.execute(text("SELECT DISTINCT state FROM core.string_translations")).all()
+        assert set(strings) == {("in_review",)}
+        # Nor does the demo project pretend that a client signed anything.
+        assert db.scalar(text("SELECT count(*) FROM core.sign_offs")) == 0
         # The new revision of the document is waiting to be compared with the guide in use.
         assert db.scalar(text("SELECT count(*) FROM core.guides WHERE source_changed")) >= 1
 

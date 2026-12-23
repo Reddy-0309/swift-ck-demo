@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type SyntheticEvent } from "react";
-import { Button, Dialog, ErrorNotice, Loading, Notice, Page, Panel, Table, TextArea, TextField } from "@/design/ui";
+import { Link } from "react-router";
+import { Button, Dialog, ErrorNotice, Loading, Notice, Page, Panel, SelectField, Table, TextArea, TextField } from "@/design/ui";
 import { client, unwrap, type Schemas } from "@/lib/api";
+import { named } from "@/lib/content";
 import { dateTime } from "@/lib/format";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
@@ -9,6 +11,7 @@ import { upload } from "@/lib/upload";
 import { useChange, useKeys } from "./data";
 
 type Rights = Schemas["RightsOut"];
+const KINDS = ["licence", "voice_release", "own_work"] as const;
 
 export function useRights() {
   const key = useKeys();
@@ -43,7 +46,9 @@ function RightsDialog({ record, onClose }: { record?: Rights; onClose: () => voi
               body: { row_version: record.row_version, licence, expires_at },
             }),
           )
-        : unwrap(client.POST("/api/rights", { body: { title: v["title"] ?? "", holder: v["holder"] ?? "", licence, expires_at } })),
+        : unwrap(client.POST("/api/rights", {
+              body: { kind: KINDS.find((k) => k === v["kind"]) ?? "licence", title: v["title"] ?? "", holder: v["holder"] ?? "", licence, expires_at },
+            })),
     );
   };
   return (
@@ -52,6 +57,13 @@ function RightsDialog({ record, onClose }: { record?: Rights; onClose: () => voi
         <ErrorNotice error={save.error} />
         {!record && (
           <>
+            <SelectField name="kind" label={t("rights.kind")} defaultValue="licence">
+              {KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`rightsKind.${k}`)}
+                </option>
+              ))}
+            </SelectField>
             <TextField name="title" label={t("rights.what")} maxLength={200} required />
             <TextField name="holder" label={t("rights.holder")} maxLength={200} required />
           </>
@@ -114,6 +126,9 @@ export function Component() {
         </div>
       }
     >
+      <p>
+        <Link to="/assets?view=uses">{t("assets.uses")}</Link>
+      </p>
       <Panel title={t("rights.records")}>
         {rights.error && <ErrorNotice error={rights.error} onRetry={() => void rights.refetch()} />}
         {rights.isPending && <Loading />}
@@ -125,6 +140,7 @@ export function Component() {
             rowKey={(r) => r.id}
             columns={[
               { label: t("rights.what"), cell: (r) => r.title },
+              { label: t("rights.kind"), cell: (r) => named(t, "rightsKind", r.kind) },
               { label: t("rights.holder"), cell: (r) => r.holder },
               { label: t("rights.licence"), cell: (r) => r.licence },
               {

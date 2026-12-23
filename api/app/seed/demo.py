@@ -14,7 +14,7 @@ from app.core.db import TenantSession, session_scope, tenant_scope
 from app.core.security import hash_password, new_totp_secret, seal, utcnow
 from app.models import StaffAssignment, TotpDevice, User, UserStatus
 from app.repositories import identity as repo
-from app.seed import hosts, knowledge, learn
+from app.seed import hosts, knowledge, learn, studio
 from app.services import orgs, users
 
 
@@ -77,6 +77,7 @@ class Result:
     created: int
     guides: int
     courses: int
+    projects: int
     password: str | None
     totp_secrets: dict[str, str]
 
@@ -118,7 +119,7 @@ def run(password: str | None = None) -> Result:
     _refuse_in_production()
     password = password or f"demo-{secrets.token_urlsafe(12)}"
     hashed, created, added, secrets_shown = hash_password(password), 0, 0, {}
-    courses = 0
+    courses = projects = 0
     region = get_settings().region
     with session_scope(SWIFT_TENANT) as db:
         if repo.organisation(db) is None:
@@ -177,7 +178,8 @@ def run(password: str | None = None) -> Result:
                 added += knowledge.load(db)
                 hosts.load(db, knowledge.person(db, "admin"))
                 courses += learn.load(db)
-    return Result(created, added, courses, password if created else None, secrets_shown)
+                projects += studio.load(db)
+    return Result(created, added, courses, projects, password if created else None, secrets_shown)
 
 
 def finish(wait_seconds: float) -> bool:

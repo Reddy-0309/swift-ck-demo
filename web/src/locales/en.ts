@@ -1,3 +1,4 @@
+import { projects } from "./en.projects";
 import { studio } from "./en.studio";
 
 /** Shown to workers. Every language must have all of these. */
@@ -404,6 +405,6 @@ const admin = {
   "design.title": "Design reference",
 } as const;
 
-export const en = { ...worker, ...admin, ...studio };
+export const en = { ...worker, ...admin, ...studio, ...projects };
 export type WorkerKey = keyof typeof worker;
 export type Key = keyof typeof en;
