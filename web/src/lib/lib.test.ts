@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { en } from "@/locales/en";
-import { contrastWithWhite, deviceName } from "./format";
+import { contrastWithWhite, deviceName, readableShade } from "./format";
 import { direction, LANGUAGES, translate, type Language } from "./i18n";
 
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
@@ -49,6 +49,9 @@ it("computes contrast like the service does", () => {
   expect(contrastWithWhite("#1F4E79")).toBeGreaterThan(8);
   expect(contrastWithWhite("#FFD700")).toBeLessThan(1.5);
   expect(contrastWithWhite("red")).toBe(0);
+  expect(contrastWithWhite(readableShade("#FFD700"))).toBeGreaterThanOrEqual(4.5);
+  expect(readableShade("#1F4E79")).toBe("#1F4E79");
+  expect(readableShade("red")).toBe("");
 });
 
 it("names devices", () => {

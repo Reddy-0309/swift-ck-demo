@@ -151,6 +151,7 @@ const admin = {
   "settings.title": "Settings for {name}",
   "settings.colour": "Brand colour",
   "settings.colourHint": "Used for buttons and links. White text must be readable on it.",
+  "settings.useShade": "Use {colour}",
   "settings.contrast": "Contrast with white text: {ratio}. The minimum is 4.5.",
   "settings.timezone": "Time zone",
   "settings.language": "Default language",

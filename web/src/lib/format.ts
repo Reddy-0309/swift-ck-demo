@@ -41,3 +41,15 @@ export function contrastWithWhite(colour: string): number {
   };
   return 1.05 / (0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5) + 0.05);
 }
+
+/** The nearest darker shade that white text is readable on. The service uses the same steps. */
+export function readableShade(colour: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(colour)) return "";
+  let rgb = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+  let shade = colour;
+  while (contrastWithWhite(shade) < 4.5) {
+    rgb = rgb.map((c) => Math.floor(c * 0.94));
+    shade = `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  }
+  return shade;
+}

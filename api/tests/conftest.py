@@ -173,7 +173,9 @@ class Made:
     def next_code(self) -> str:
         """A code that has not been used: the window accepts one step either side of now."""
         assert self.totp
-        step = max(int(time.time()) // 30 - 1, self.used + 1)
+        # Near the end of a step the oldest accepted code could expire before the API checks it.
+        oldest = int(time.time() + 5) // 30 - 1
+        step = max(oldest, self.used + 1)
         self.used = step
         return totp_at(self.totp, step)
 

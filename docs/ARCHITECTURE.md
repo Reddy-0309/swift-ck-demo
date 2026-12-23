@@ -423,7 +423,7 @@ One React app with route-level code splitting: console, learner, `/field` and re
 holds server state. The API client is generated from OpenAPI.
 
 - **Design tokens:** neutral surfaces, one brand colour per tenant, and fixed semantic colours for hazards that
-  tenant branding cannot change. A brand colour below 4.5:1 is refused, and the form shows the measured contrast.
+  tenant branding cannot change. A brand colour below 4.5:1 is refused with a suggested alternative.
 - **Type:** Noto Sans families, subset by script and loaded by language, so a Kannada worker does not download Arabic.
 - **RTL:** `dir` follows the content language; the interface and a guide can differ. Tests render key screens both ways.
 - **Hazard card:** colour, icon, type label and text. An outdoor mode raises contrast and size on `/field`.

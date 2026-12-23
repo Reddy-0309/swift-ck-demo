@@ -4,7 +4,7 @@ import { useMe, useSession } from "@/app/session";
 import { Button, Check, ErrorNotice, Notice, Page, Panel, SelectField, TextField } from "@/design/ui";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { formValues, ticked } from "@/lib/forms";
-import { contrastWithWhite, roleName } from "@/lib/format";
+import { contrastWithWhite, readableShade, roleName } from "@/lib/format";
 import { LANGUAGES, useI18n } from "@/lib/i18n";
 
 export function Component() {
@@ -14,6 +14,7 @@ export function Component() {
   const full = can("org.manage");
   const [colour, setColour] = useState(org.brand_colour);
   const ratio = contrastWithWhite(colour);
+  const shade = ratio < 4.5 ? readableShade(colour) : "";
   const save = useMutation({
     mutationFn: async (body: Schemas["OrgChange"]) => {
       await unwrap(client.PATCH("/api/org", { body }));
@@ -51,6 +52,11 @@ export function Component() {
               error={ratio < 4.5 ? t("settings.contrast", { ratio: ratio.toFixed(1) }) : undefined}
               required
             />
+            {shade && (
+              <div>
+                <Button onClick={() => setColour(shade)}>{t("settings.useShade", { colour: shade })}</Button>
+              </div>
+            )}
             {ratio >= 4.5 && (
               <div className="flex items-center gap-3">
                 <span aria-hidden className="rounded-md px-4 py-2 font-semibold text-white" style={{ background: colour }}>

@@ -68,4 +68,6 @@ test("a Swift administrator adds a worker to a client, who then signs in", async
   await page.getByLabel("Brand colour").fill("#FFD700");
   await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
   await expectGoodScreen(page);
+  await page.getByRole("button", { name: /^Use #/ }).click();
+  await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
 });
