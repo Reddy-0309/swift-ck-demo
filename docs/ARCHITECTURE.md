@@ -93,6 +93,7 @@ Read from the prototype at `c4220a8`:
 │   ├── app/
 │   │   ├── main.py                   # API app
 │   │   ├── content_main.py           # isolated content gateway
+│   │   ├── player/                   # player shell that the gateway serves
 │   │   ├── worker.py
 │   │   ├── cli.py                    # create-tenant, create-admin, seed-demo, audit-verify, rotate-keys
 │   │   ├── core/                     # config, db, security, errors, audit, logging, rate limits
@@ -117,7 +118,6 @@ Read from the prototype at `c4220a8`:
 │   │   ├── field/                    # PWA shell, service worker, encrypted store
 │   │   ├── lib/                      # generated API client, i18n, formatting
 │   │   └── locales/
-│   ├── player/                       # player shell served from the content origin
 │   └── e2e/
 ├── hosts/{bank,portal}/              # demo hosts for Models A and B
 └── infra/
@@ -280,10 +280,14 @@ Unpacking happens once, in the worker, to storage. Each file gets an index row (
 gateway serves only known paths and never touches a zip.
 
 Video: the worker builds 360p, 480p, 720p and 1080p HLS, never above the source resolution, plus a
-thumbnail and captions. The gateway checks the launch session on every playlist request and writes
+thumbnail and captions. The API checks the viewing session on every playlist request and writes
 segment URLs that expire within minutes. The player refreshes the playlist before they expire. A session
 heartbeat enforces one active stream. The watermark is a client-side overlay and can be removed by a
 determined user.
+
+*Changed in phase 4:* the first draft sent video through the content gateway. Our own player runs no third-party code, so it
+stays in the app, where captions, questions and languages already work, and the API serves the playlists. The browser needs Media
+Source Extensions, which iPhones have from iOS 17.1. Segments still come straight from storage.
 
 ## 7. Playing untrusted packages
 
@@ -313,9 +317,30 @@ sequenceDiagram
 - `content.domain` is the same *site* as `app.domain`, so `SameSite` alone does not separate them. The
   refresh cookie is `__Host-` prefixed (host-only), and the refresh route also checks `Origin`.
 - Inside a client's LMS (LTI), browsers may block cookies in frames. LTI launches open in a new window by default.
+- **Cookie:** `__Host-launch` is `SameSite=None; Partitioned`, because a browser may treat the frame as third-party. The
+  gateway therefore also checks `Origin` on every write.
+- **Codes and cookies name their tenant,** like host keys, so the lookup runs under row-level security and needs no special function.
+- **The gateway never decides that a course is complete.** Its database role can read the package index and write attempts and flags,
+  and nothing else. The API and the worker turn attempts into progress, so a hostile package cannot reach enrolments or the audit trail.
+- **A launch ends soon after its person does.** It lives 15 minutes and is extended only by the signed-in app. Signing out,
+  suspension or a second launch of the same step ends it.
+- **xAPI and cmi5** ask for a token in the address. They get a fixed placeholder; the cookie is what counts. The gateway understands
+  the statements that carry progress and keeps their effect. It is not a general learning record store.
 - Tracking accepts the CMI model, xAPI statements and cmi5 verbs for the launched attempt only.
   Implausible results are flagged for a person to check, not rejected, because some authoring tools do
   report odd but honest values.
+
+### Learning rules added in phase 4
+
+- **A course version is a whole document.** Staff edit one draft. Publishing freezes it, together with a copy of its quiz questions.
+- **The version is chosen when a person starts,** not when they are enrolled. People who have not started always get the newest one.
+- **A step keeps its key across versions,** so staff can move someone to a new version without losing finished steps.
+- **Completion is never undone.** A later attempt can raise the best score but cannot lower it or reopen the step.
+- **Prerequisites form one graph** together with the order of courses in each path. A change that closes a cycle is refused.
+- **A rule enrols a person once.** If staff remove that person, the rule does not add them again.
+- **Reminders** are decided by the date and hour in the tenant's timezone and sent at most once each: a week before, a day before
+  and once after the due date.
+- **Instructors see only people in groups they teach.**
 
 ## 8. Knowledge resolve
 

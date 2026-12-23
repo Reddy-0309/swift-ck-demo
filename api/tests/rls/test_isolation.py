@@ -4,14 +4,22 @@ from __future__ import annotations
 
 import re
 import uuid
+from functools import lru_cache
 
 import psycopg
 import pytest
-from sqlalchemy import text
+from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.core import audit
-from app.core.db import app_engine, new_session, session_scope, tenant_scope, worker_engine
+from app.core.db import (
+    app_engine,
+    build_engine,
+    new_session,
+    session_scope,
+    tenant_scope,
+    worker_engine,
+)
 from app.models import RLS_EXEMPT_TABLES, Base
 from tests.conftest import DB, SUPER, make_org, make_user, url
 
@@ -99,7 +107,78 @@ ROWS: dict[str, str] = {
     " VALUES (:t, :package, :version, :version, 'en')",
     "host_deployments": "(tenant_id, host_app_id, package_id, host_version, reported_at)"
     " VALUES (:t, :host, :package, '1', now())",
+    "courses": "(id, tenant_id, code, track, visibility, created_by_ref, row_version) VALUES"
+    " (gen_random_uuid(), :t, gen_random_uuid()::text, 'general', 'private', 'r', 1)",
+    "course_versions": "(id, tenant_id, course_id, number, state, title, description, language,"
+    " ordered, row_version) VALUES (gen_random_uuid(), :t, :course2, 1, 'draft', 'x', '', 'en',"
+    " true, 1)",
+    "course_steps": "(id, tenant_id, version_id, key, position, kind, title, required, minutes,"
+    " body, frozen) VALUES (gen_random_uuid(), :t, :course_version, gen_random_uuid(), 9, 'lesson',"
+    " 'x', true, 0, '{}', '[]')",
+    "step_guides": "(tenant_id, step_id, guide_id) VALUES (:t, :step, :guide)",
+    "course_prerequisites": "(tenant_id, course_id, requires_id) VALUES (:t, :course, :course2)",
+    "course_groups": "(tenant_id, course_id, group_id) VALUES (:t, :course, :group)",
+    "question_banks": "(id, tenant_id, title, language, created_by_ref, row_version) VALUES"
+    " (gen_random_uuid(), :t, 'x', 'en', 'r', 1)",
+    "questions": "(id, tenant_id, bank_id, position, kind, prompt, choices, tolerance, explanation,"
+    " points) VALUES (gen_random_uuid(), :t, :bank, 0, 'number', 'x', '[]', 0, '', 1)",
+    "courseware": "(id, tenant_id, upload_id, title, status, label, items, warnings, files, size,"
+    " created_by_ref) VALUES (gen_random_uuid(), :t, :upload, 'x', 'processing',"
+    " gen_random_uuid()::text, '[]', '{}', 0, 0, 'r')",
+    "courseware_files": "(tenant_id, courseware_id, path, size, media_type) VALUES"
+    " (:t, :courseware, 'index.html', 1, 'text/html')",
+    "videos": "(id, tenant_id, upload_id, title, status, seconds, width, height, renditions,"
+    " watermark, created_by_ref) VALUES (gen_random_uuid(), :t, :upload, 'x', 'processing', 0, 0,"
+    " 0, '[]', false, 'r')",
+    "video_captions": "(tenant_id, video_id, language, cues, added_by_ref, updated_at) VALUES"
+    " (:t, :video, 'en', '[]', 'r', now())",
+    "play_sessions": "(id, tenant_id, viewer_ref, video_id, started_at, last_beat_at) VALUES"
+    " (gen_random_uuid(), :t, gen_random_uuid()::text, :video, now(), now())",
+    "usage_days": "(tenant_id, day, meter, amount) VALUES (:t, '2026-01-01', 'x', 1)",
+    "groups": "(id, tenant_id, name, row_version) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, 1)",
+    "group_members": "(tenant_id, group_id, user_id, teaches) VALUES (:t, :group, :u, false)",
+    "learning_paths": "(id, tenant_id, code, title, row_version) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, 'x', 1)",
+    "path_courses": "(tenant_id, path_id, course_id, position) VALUES (:t, :path, :course, 0)",
+    "path_members": "(tenant_id, path_id, user_id) VALUES (:t, :path, :u)",
+    "enrolment_rules": "(id, tenant_id, name, active, course_id, work_roles, departments,"
+    " locations, created_by_ref, row_version) VALUES (gen_random_uuid(), :t, 'x', true, :course,"
+    " '{}', '{}', '{}', 'r', 1)",
+    "enrolments": "(id, tenant_id, user_id, course_id, source) VALUES (gen_random_uuid(), :t, :u,"
+    " :course2, 'staff')",
+    "step_attempts": "(id, tenant_id, enrolment_id, step_key, step_id, number, completed, seconds,"
+    " state, started_at, changed_at) VALUES (gen_random_uuid(), :t, :enrolment, gen_random_uuid(),"
+    " :step, 1, false, 0, '{}', now(), now())",
+    "step_progress": "(tenant_id, enrolment_id, step_key, seconds) VALUES"
+    " (:t, :enrolment, gen_random_uuid(), 0)",
+    "package_states": "(tenant_id, attempt_id, item_id, values, completed, seconds,"
+    " earlier_seconds, launch_id, seq) VALUES (:t, :attempt, 'x', '{}', false, 0, 0,"
+    " gen_random_uuid(), 0)",
+    "attempt_flags": "(id, tenant_id, attempt_id, code, at) VALUES (gen_random_uuid(), :t,"
+    " :attempt, 'too_fast', now())",
+    "launch_sessions": "(id, tenant_id, courseware_id, attempt_id, viewer_ref, viewer_name,"
+    " language, expected_seconds, code_hash, code_expires_at, created_at, expires_at) VALUES"
+    " (gen_random_uuid(), :t, :courseware, :attempt, 'r', '', 'en', 0, 'h', now(), now(), now())",
+    "submissions": "(id, tenant_id, attempt_id, user_id, user_ref, text, state, submitted_at,"
+    " marks, feedback, row_version) VALUES (gen_random_uuid(), :t, :attempt, :u, 'r', '',"
+    " 'submitted', now(), '{}', '', 1)",
+    "reminders": "(tenant_id, enrolment_id, kind, due_on, sent_at) VALUES"
+    " (:t, :enrolment, 'day', '2026-01-01', now())",
 }
+#: Tables that the API itself may not write, and the role that does.
+WRITERS = {
+    "courseware_files": "swift_worker",
+    "reminders": "swift_worker",
+    "package_states": "swift_content",
+}
+
+
+@lru_cache
+def engine_for(table: str) -> Engine:
+    return build_engine(url(WRITERS.get(table, "swift_app")), pool_size=1)
+
+
 #: Rows that other rows point at: parameter name to table and how to make one.
 PARENTS: dict[str, tuple[str, str]] = {
     "source": ("sources", ROWS["sources"]),
@@ -112,6 +191,18 @@ PARENTS: dict[str, tuple[str, str]] = {
     "rights": ("rights_records", ROWS["rights_records"]),
     "host": ("host_apps", ROWS["host_apps"]),
     "package": ("packages", ROWS["packages"]),
+    "upload": ("uploads", ROWS["uploads"]),
+    "course": ("courses", ROWS["courses"]),
+    "course2": ("courses", ROWS["courses"]),
+    "course_version": ("course_versions", ROWS["course_versions"].replace(":course2", ":course")),
+    "step": ("course_steps", ROWS["course_steps"].replace("9,", "8,")),
+    "group": ("groups", ROWS["groups"]),
+    "bank": ("question_banks", ROWS["question_banks"]),
+    "courseware": ("courseware", ROWS["courseware"]),
+    "video": ("videos", ROWS["videos"]),
+    "path": ("learning_paths", ROWS["learning_paths"]),
+    "enrolment": ("enrolments", ROWS["enrolments"].replace(":course2", ":course")),
+    "attempt": ("step_attempts", ROWS["step_attempts"]),
 }
 
 
@@ -238,7 +329,8 @@ def test_rows_are_invisible_and_untouchable(
     a, b = ours["t"], theirs["t"]
     assert isinstance(a, str) and isinstance(b, str)
     insert = text(f"INSERT INTO core.{table} {ROWS[table]}")
-    with session_scope(b) as db:
+    writer = engine_for(table)
+    with session_scope(b, writer) as db:
         db.execute(insert, theirs)
     count = text(f"SELECT count(*) FROM core.{table} WHERE tenant_id = :t")
     with session_scope(b) as db:
@@ -249,7 +341,7 @@ def test_rows_are_invisible_and_untouchable(
         assert db.scalar(count, {"t": b}) == 0
     with session_scope("") as db:
         assert db.scalar(text(f"SELECT count(*) FROM core.{table}")) == 0
-    with pytest.raises(DBAPIError, match="row-level security"), session_scope(a) as db:
+    with pytest.raises(DBAPIError, match="row-level security"), session_scope(a, writer) as db:
         db.execute(insert, theirs)
 
     # As the owner, which holds every privilege: forced policies still hide the rows.
@@ -275,7 +367,8 @@ def test_a_row_cannot_point_at_another_tenants_row(
     table: str, name: str, families: tuple[dict[str, object], dict[str, object]]
 ) -> None:
     ours, theirs = families
-    with pytest.raises(IntegrityError, match="foreign key"), session_scope(str(ours["t"])) as db:
+    writer = session_scope(str(ours["t"]), engine_for(table))
+    with pytest.raises(IntegrityError, match="foreign key"), writer as db:
         db.execute(text(f"INSERT INTO core.{table} {ROWS[table]}"), {**ours, name: theirs[name]})
 
 
@@ -383,3 +476,35 @@ def test_definer_functions_are_not_open_to_everyone() -> None:
             "AND (proconfig IS NULL OR NOT proconfig::text LIKE '%%search_path=pg_catalog%%')"
         ).fetchall()
     assert not loose
+
+
+def test_the_content_gateway_reaches_almost_nothing() -> None:
+    """It runs next to code that strangers wrote, so its database role is the narrowest."""
+    with psycopg.connect(f"{SUPER}/{DB}") as c:
+        found = c.execute(
+            "SELECT table_name, privilege_type FROM information_schema.table_privileges"
+            " WHERE grantee = 'swift_content'"
+        ).fetchall()
+        columns = c.execute(
+            "SELECT table_name, column_name FROM information_schema.column_privileges"
+            " WHERE grantee = 'swift_content' AND privilege_type = 'UPDATE'"
+            " AND table_name IN ('step_attempts', 'launch_sessions')"
+        ).fetchall()
+    held: dict[str, set[str]] = {}
+    for table, privilege in found:
+        held.setdefault(table, set()).add(privilege)
+    assert held == {
+        "courseware": {"SELECT"},
+        "courseware_files": {"SELECT"},
+        "step_attempts": {"SELECT"},
+        "launch_sessions": {"SELECT"},
+        "attempt_flags": {"SELECT", "INSERT"},
+        "package_states": {"SELECT", "INSERT", "UPDATE"},
+    }
+    assert set(columns) == {
+        *(
+            ("step_attempts", x)
+            for x in ("completed", "passed", "score", "seconds", "changed_at", "counted_at")
+        ),
+        *(("launch_sessions", x) for x in ("cookie_hash", "opened_at")),
+    }

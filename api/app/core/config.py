@@ -24,9 +24,21 @@ class ConfigError(RuntimeError):
     """Raised at start-up. Messages name variables and never include their values."""
 
 
-class Settings(BaseSettings):
+class StorageSettings(BaseSettings):
+    """Shared with the content gateway, which has its own narrower key."""
+
     model_config = SettingsConfigDict(env_prefix="SCK_", extra="ignore")
 
+    s3_endpoint: str = ""
+    s3_public_endpoint: str = ""  # what browsers use; defaults to s3_endpoint
+    s3_region: str = "ap-south-1"
+    s3_access_key: SecretStr = SecretStr("")
+    s3_secret_key: SecretStr = SecretStr("")
+    s3_bucket_content: str = "swift-content"
+    presign_ttl_seconds: int = Field(default=900, ge=60, le=3600)
+
+
+class Settings(StorageSettings):
     environment: Literal["development", "test", "staging", "production"] = "production"
     region: str = "ap-south-1"
 
@@ -46,15 +58,8 @@ class Settings(BaseSettings):
     # Reverse proxies in front of the API whose X-Forwarded-For entry is trusted. 0 = none.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
-    s3_endpoint: str = ""
-    s3_public_endpoint: str = ""  # what browsers use; defaults to s3_endpoint
-    s3_region: str = "ap-south-1"
-    s3_access_key: SecretStr = SecretStr("")
-    s3_secret_key: SecretStr = SecretStr("")
     s3_bucket_private: str = "swift-private"
-    s3_bucket_content: str = "swift-content"
     s3_bucket_audit: str = "swift-audit"
-    presign_ttl_seconds: int = Field(default=900, ge=60, le=3600)
 
     smtp_host: str = ""
     smtp_port: int = 587

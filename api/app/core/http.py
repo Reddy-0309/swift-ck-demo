@@ -44,7 +44,7 @@ class Shell:
                 status, replied = message["status"], True
                 headers = MutableHeaders(scope=message)
                 for name, value in self.headers.items():
-                    headers[name] = value
+                    headers.setdefault(name, value)
                 headers["X-Correlation-Id"] = cid
             await send(message)
 

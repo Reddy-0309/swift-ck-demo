@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,11 +31,19 @@ class ParseError(Exception):
 
 
 @contextmanager
-def run(task: str, data: bytes, timeout: float = TIMEOUT, **options: Any) -> Iterator[Output]:
-    """Run ``task`` on ``data``. The files it wrote exist until the ``with`` block ends."""
+def run(
+    task: str, data: bytes | Path, timeout: float = TIMEOUT, **options: Any
+) -> Iterator[Output]:
+    """Run ``task`` on ``data``. The files it wrote exist until the ``with`` block ends.
+
+    A path is moved into the working folder, so a large file is never held in memory.
+    """
     with tempfile.TemporaryDirectory(prefix="swift-parse-") as folder:
         work = Path(folder)
-        (work / "input").write_bytes(data)
+        if isinstance(data, Path):
+            shutil.move(data, work / "input")
+        else:
+            (work / "input").write_bytes(data)
         (work / "options.json").write_text(json.dumps(options), encoding="utf-8")
         env = {
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
@@ -71,5 +80,8 @@ class Output:
     def __init__(self, reply: dict[str, Any], folder: Path) -> None:
         self.reply, self.folder = reply, folder
 
+    def path(self, name: str) -> Path:
+        return self.folder / Path(name).name
+
     def file(self, name: str) -> bytes:
-        return (self.folder / Path(name).name).read_bytes()
+        return self.path(name).read_bytes()

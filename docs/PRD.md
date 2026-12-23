@@ -183,7 +183,7 @@ Acceptance criteria for each item are in [BACKLOG.md](BACKLOG.md).
 
 ## 8. Roles and capabilities
 
-Routes check capabilities. Roles are only bundles of them. Everyone has `knowledge.query` and `practice.attempt`.
+Routes check capabilities. Roles are only bundles of them. Everyone has `knowledge.query`, `practice.attempt` and `course.learn`.
 
 | Role | Capabilities (beyond baseline) |
 |---|---|

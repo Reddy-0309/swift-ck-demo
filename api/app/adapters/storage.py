@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 import boto3
+from boto3.exceptions import S3UploadFailedError
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.core.config import get_settings
+from app.core.config import StorageSettings, get_settings
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
@@ -19,7 +22,7 @@ if TYPE_CHECKING:
 INLINE = frozenset(
     {
         "image/png", "image/jpeg", "image/webp",
-        "audio/mpeg", "audio/wav", "audio/mp4", "audio/ogg",
+        "audio/mpeg", "audio/wav", "audio/mp4", "audio/ogg", "video/mp2t",
     }
 )  # fmt: skip
 
@@ -34,27 +37,28 @@ class StorageBackend(Protocol):
     def finish_multipart(self, key: str, multipart_id: str, etags: list[str]) -> None: ...
     def abort_multipart(self, key: str, multipart_id: str) -> None: ...
     def size(self, key: str) -> int | None: ...
-    def read(self, key: str) -> Iterator[bytes]: ...
+    def read(self, key: str, start: int = 0, end: int | None = None) -> Iterator[bytes]: ...
+    def save(self, key: str, target: Path) -> None: ...
+    def put_files(self, files: Iterable[tuple[str, Path, str]]) -> None: ...
     def put(self, key: str, data: bytes, content_type: str) -> None: ...
     def move(self, source: str, target: str, content_type: str) -> None: ...
     def delete(self, key: str) -> None: ...
     def presign_download(self, key: str, filename: str) -> str: ...
-    def presign_view(self, key: str, content_type: str) -> str: ...
+    def presign_view(self, key: str, content_type: str, ttl: int | None = None) -> str: ...
     def ready(self) -> bool: ...
 
 
 class S3Storage:
-    def __init__(self, bucket: str) -> None:
-        s = get_settings()
+    def __init__(self, bucket: str, settings: StorageSettings | None = None) -> None:
+        s = settings or get_settings()
         self.bucket = bucket
         self.ttl = s.presign_ttl_seconds
-        self.client = self._client(s.s3_endpoint)
+        self.client = self._client(s, s.s3_endpoint)
         # Signatures cover the host name, so browser links are signed for the public address.
-        self.public = self._client(s.s3_public_endpoint or s.s3_endpoint)
+        self.public = self._client(s, s.s3_public_endpoint or s.s3_endpoint)
 
     @staticmethod
-    def _client(endpoint: str) -> S3Client:
-        s = get_settings()
+    def _client(s: StorageSettings, endpoint: str) -> S3Client:
         client: S3Client = boto3.client(
             "s3",
             endpoint_url=endpoint or None,
@@ -118,9 +122,15 @@ class S3Storage:
                 return None
             raise StorageError("could not read the object") from exc
 
-    def read(self, key: str) -> Iterator[bytes]:
+    def read(self, key: str, start: int = 0, end: int | None = None) -> Iterator[bytes]:
+        """The object, or the bytes from ``start`` to ``end`` with both included."""
+        span = {"Range": f"bytes={start}-{'' if end is None else end}"} if start or end else {}
         try:
-            body = self.client.get_object(Bucket=self.bucket, Key=key)["Body"]
+            body = self.client.get_object(
+                Bucket=self.bucket,
+                Key=key,
+                **span,  # type: ignore[arg-type]
+            )["Body"]
             yield from body.iter_chunks(1024 * 1024)
         except (ClientError, BotoCoreError) as exc:
             raise StorageError("could not read the object") from exc
@@ -130,6 +140,29 @@ class S3Storage:
             self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
         except (ClientError, BotoCoreError) as exc:
             raise StorageError("could not store the object") from exc
+
+    def save(self, key: str, target: Path) -> None:
+        """Copy an object to a local file without holding it in memory."""
+        try:
+            self.client.download_file(self.bucket, key, str(target))
+        except (ClientError, BotoCoreError) as exc:
+            raise StorageError("could not read the object") from exc
+
+    def put_files(self, files: Iterable[tuple[str, Path, str]]) -> None:
+        """Key, local file and media type of each. Several at a time: packages hold thousands."""
+
+        def one(item: tuple[str, Path, str]) -> None:
+            key, path, content_type = item
+            try:
+                self.client.upload_file(
+                    str(path), self.bucket, key, ExtraArgs={"ContentType": content_type}
+                )
+            except (ClientError, BotoCoreError, S3UploadFailedError) as exc:
+                raise StorageError("could not store the object") from exc
+
+        with ThreadPoolExecutor(8) as pool:
+            for _ in pool.map(one, files):
+                pass
 
     def move(self, source: str, target: str, content_type: str) -> None:
         try:
@@ -162,7 +195,7 @@ class S3Storage:
             ExpiresIn=self.ttl,
         )
 
-    def presign_view(self, key: str, content_type: str) -> str:
+    def presign_view(self, key: str, content_type: str, ttl: int | None = None) -> str:
         """Shown in a page only if it is a picture or a recording. Anything else downloads."""
         inline = content_type in INLINE
         return self.public.generate_presigned_url(
@@ -173,7 +206,7 @@ class S3Storage:
                 "ResponseContentDisposition": "inline" if inline else "attachment",
                 "ResponseContentType": content_type if inline else "application/octet-stream",
             },
-            ExpiresIn=self.ttl,
+            ExpiresIn=ttl or self.ttl,
         )
 
     def ready(self) -> bool:
@@ -187,6 +220,11 @@ class S3Storage:
 @lru_cache
 def private_storage() -> S3Storage:
     return S3Storage(get_settings().s3_bucket_private)
+
+
+@lru_cache
+def content_storage() -> S3Storage:
+    return S3Storage(get_settings().s3_bucket_content)
 
 
 @lru_cache

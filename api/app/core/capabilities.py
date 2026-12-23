@@ -8,6 +8,7 @@ import enum
 class Cap(enum.StrEnum):
     KNOWLEDGE_QUERY = "knowledge.query"
     PRACTICE_ATTEMPT = "practice.attempt"
+    COURSE_LEARN = "course.learn"
     ORG_MANAGE = "org.manage"
     USER_MANAGE = "user.manage"
     HOST_MANAGE = "host.manage"
@@ -55,7 +56,7 @@ class Cap(enum.StrEnum):
     LEARNER_NUDGE = "learner.nudge"
 
 
-BASELINE = frozenset({Cap.KNOWLEDGE_QUERY, Cap.PRACTICE_ATTEMPT})
+BASELINE = frozenset({Cap.KNOWLEDGE_QUERY, Cap.PRACTICE_ATTEMPT, Cap.COURSE_LEARN})
 
 ROLE_CAPS: dict[str, frozenset[Cap]] = {
     "admin": frozenset(

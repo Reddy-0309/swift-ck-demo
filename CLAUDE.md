@@ -8,9 +8,11 @@ Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs
 
 ## Current state
 
-**Phases 1 (foundation) and 2 (Knowledge core) are approved. Phase 3 (delivery, benchmarks and hosts) is in progress.**
+**Phases 1 (foundation), 2 (Knowledge core) and 3 (delivery and hosts) are approved. Phase 4 (Learn) is in progress, with a review
+after P4.6.**
 Phase 1 has identity, sessions, MFA, capabilities, forced RLS, the audit chain, storage, the worker, the CLI and the web
-shell. Phase 2 has documents, drafting with citations, review, translation, withdrawal and media. The second prototype is at commit `c4220a8` (branch
+shell. Phase 2 has documents, drafting with citations, review, translation, withdrawal and media.
+Phase 3 has search, benchmarks, `/field`, signed packages, the host API and two demo hosts. The second prototype is at commit `c4220a8` (branch
 `platform`). Use it as reference for domain concepts and synthetic fixtures only; never copy its
 storage, auth, seeding or schema code.
 Update this section when a phase is approved.

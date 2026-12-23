@@ -17,15 +17,18 @@ LIMITS = {
     resource.RLIMIT_NOFILE: 256,
     resource.RLIMIT_CORE: 0,
 }
+#: Turning four hours of video into four sizes takes far longer than reading a document.
+LONGER = {"video": {resource.RLIMIT_CPU: 12 * 3600, resource.RLIMIT_AS: 6 * GB}}
 
 
 def main() -> int:
-    for what, most in LIMITS.items():
+    task = sys.argv[1]
+    for what, most in (LIMITS | LONGER.get(task, {})).items():
         hard = resource.getrlimit(what)[1]
         most = most if hard == resource.RLIM_INFINITY else min(most, hard)
         resource.setrlimit(what, (most, most))
 
-    from app.parsing import ParseError, documents, slides
+    from app.parsing import ParseError, courseware, documents, slides, video
 
     options = json.loads(Path("options.json").read_text(encoding="utf-8"))
     tasks: dict[str, Callable[..., dict[str, Any]]] = {
@@ -33,9 +36,16 @@ def main() -> int:
         "slides": slides.build,
         "template": slides.check_template,
     }
+    on_disk: dict[str, Callable[..., dict[str, Any]]] = {
+        "package": lambda: courseware.unpack(Path("input")),
+        "video": video.build,
+    }
     reply: dict[str, object]
     try:
-        reply = tasks[sys.argv[1]](Path("input").read_bytes(), **options)
+        if task in on_disk:
+            reply = on_disk[task](**options)
+        else:
+            reply = tasks[task](Path("input").read_bytes(), **options)
     except ParseError as exc:
         reply = {"error": exc.code}
     except MemoryError:

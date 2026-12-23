@@ -70,6 +70,20 @@ KINDS = {
         5120 * MB,
         {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm"},
     ),
+    #: What a learner hands in for an assignment.
+    "work": Kind(
+        (Cap.COURSE_LEARN,),
+        50 * MB,
+        {
+            ".pdf": "application/pdf",
+            ".docx": f"{OFFICE}.wordprocessingml.document",
+            ".pptx": f"{OFFICE}.presentationml.presentation",
+            ".xlsx": f"{OFFICE}.spreadsheetml.sheet",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+        },
+    ),
 }
 
 

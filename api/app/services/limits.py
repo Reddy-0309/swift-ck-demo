@@ -36,6 +36,8 @@ RESOLVE_USER = Limit("resolve", 60, 60)
 RESOLVE_HOST = Limit("host", 600, 60)
 HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)
+IMPORTS = Limit("import", 10, 3600)
+LAUNCHES = Limit("launch", 60, 3600)
 
 _HIT = text(
     "INSERT INTO core.rate_limit_buckets AS b (key, slot, count, expires_at) "

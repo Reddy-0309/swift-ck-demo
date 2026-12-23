@@ -46,7 +46,7 @@ Everything that crosses a numbered line is untrusted, including package JavaScri
 | T8 | A document instructs the AI | Text is data, no tools, strict schema, citation check, human approval | Injection corpus |
 | T9 | Someone forges or replays a host claim | HMAC key check, short claim, `jti`, sealed secret | Replay, expiry, wrong issuer, `alg=none` |
 | T10 | A stale Model A package shows withdrawn steps | Signature, `expires_at`, deployment report, key revocation | Reference host refuses expired or altered packages |
-| T11 | Faked course completion | Server-side state, plausibility flags | Instant completion, backward jump, impossible score |
+| T11 | Faked course completion | Server-side state, plausibility flags that a person checks | Instant completion, more time than the clock allows, backward jump, impossible score |
 | T12 | Spreadsheet formula in an export | One export helper prefixes risky text cells | All six trigger characters |
 | T13 | Audit history is altered | Hash chain, insert-only grants, write-once checkpoints | Edit, delete, reorder, truncate |
 | T14 | Server-side request forgery through SSO, webhooks or links | HTTPS only, block private and metadata addresses after DNS resolution, no redirects | DNS rebinding and redirect tests |
