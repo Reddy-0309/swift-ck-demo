@@ -212,6 +212,31 @@ test("staff see packages, videos and their captions", async ({ page }) => {
   await expectGoodScreen(page);
   await page.getByRole("button", { name: /^Preview Handling parcels/ }).click();
   await expect(page.frameLocator("iframe").frameLocator("iframe").getByRole("heading", { name: "Lift without injury" })).toBeVisible();
+  // What a hostile package would try, run with the package's own rights in a real browser.
+  const inside = page.frames().at(-1);
+  const reached = await inside?.evaluate(async (app) => {
+    const tries: Record<string, () => unknown> = {
+      page: () => window.top?.document.body.innerHTML,
+      cookie: () => document.cookie || Promise.reject(new Error("nothing")),
+      api: () => fetch(`${app}/api/me`, { credentials: "include" }),
+      refresh: () => fetch(`${app}/api/auth/refresh`, { method: "POST", credentials: "include", mode: "no-cors" }),
+      leave: () => {
+        if (window.top) window.top.location.href = "about:blank";
+      },
+    };
+    const got: string[] = [];
+    for (const [name, attempt] of Object.entries(tries)) {
+      try {
+        await attempt();
+        got.push(name);
+      } catch {
+        // Refused, as it should be.
+      }
+    }
+    return { got, origin: location.origin };
+  }, new URL(page.url()).origin);
+  expect(reached?.origin).toContain(".content.");
+  expect(reached?.got).toEqual([]);
   await expectGoodScreen(page);
   await button(page, "Close").click();
   await page.getByRole("link", { name: "Videos" }).click();

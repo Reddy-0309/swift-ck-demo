@@ -36,6 +36,7 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | Address | What |
 |---|---|
 | http://localhost:8080 | The platform |
+| http://*.content.localhost:8081 | Uploaded packages. The platform opens these addresses in a frame; there is no page to visit |
 | http://localhost:8091 | Demo client application of the bank, see [hosts/](hosts/README.md) |
 | http://localhost:8092 | Demo client application of the delivery company |
 | http://localhost:8025 | Outgoing mail |
@@ -50,6 +51,9 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `swift` | `media` | Add a rights record, then slides or a diagram for a published guide |
 | `retail` | `client.admin` | The same people screen, limited to one client |
 | `swift` | `admin` | In a client: Applications (keys) and Packages (signed copies) |
+| `logistics` | `lead` | Courses, question sets, packages, videos, groups, enrolment rules and CSV import |
+| `logistics` | `worker.kn` | Learning: a course with a package and a quiz, and a video that asks a question |
+| `logistics` | `trainer` | Mark handed-in work, once `lead` has made a group with this instructor |
 | `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.
@@ -107,5 +111,17 @@ native reader of each language.
 If the package signing key leaks, run `python -m app.cli revoke-package-key <key id>` and set a new key. Packages signed with a
 replaced key stay valid until they expire; packages signed with a revoked key do not.
 
-Serve the content gateway from a different domain than the app, and end TLS in front of both. The production images do not contain
+**Content gateway.** Uploaded packages are other people's code, so they get their own host names and their own credentials:
+
+- Point `*.<SCK_CONTENT_DOMAIN>` at the `content` service, with a wildcard certificate. Never serve it on the app's host name.
+- Give it the `swift_content` database role (`SCK_CONTENT_DATABASE_URL`) and a storage key that can only read the
+  `swift-content` bucket. It needs no other secret.
+- Set `CONTENT_ORIGINS=https://*.<SCK_CONTENT_DOMAIN>` on the web container, so that the app may show these frames.
+
+**Storage.** Both buckets stay private. Allow cross-origin `PUT` and `GET` from the app's origin and expose the `ETag` header:
+browsers upload files and read video segments directly with short-lived signed addresses.
+
+**Worker.** Converting a video needs `ffmpeg` (in the image) and free disk space of about three times the video at `/work`.
+
+End TLS in front of the app and the gateway. The production images do not contain
 the demo data.

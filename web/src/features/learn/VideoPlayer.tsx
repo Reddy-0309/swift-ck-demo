@@ -7,7 +7,7 @@ import { ApiError, client, unwrap, type Schemas } from "@/lib/api";
 import { clock } from "@/lib/format";
 import { direction, useI18n } from "@/lib/i18n";
 import { attach, canPlay, type Player } from "./hls";
-import { useProgress, type StepPath } from "./parts";
+import { useProgress, useProgressOnLeave, type StepPath } from "./parts";
 import { isAnswered, QuestionField, type Given } from "./Quiz";
 import { Watched } from "./watched";
 
@@ -281,6 +281,7 @@ export function VideoView({ session, language, onAgain, onDone }: { session: Ses
 export function VideoStep({ path, language }: { path: StepPath; language: string }) {
   const { t } = useI18n();
   const progress = useProgress();
+  useProgressOnLeave();
   const open = useMutation({
     mutationFn: () => unwrap(client.POST("/api/learn/courses/{course_id}/steps/{step_id}/play", { params: { path } })),
   });

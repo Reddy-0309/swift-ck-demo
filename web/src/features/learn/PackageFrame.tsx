@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, ErrorNotice, Loading, Notice, Panel } from "@/design/ui";
 import { ApiError, client, unwrap, type Schemas } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { StepStatus, useProgress, type Content, type StepPath } from "./parts";
+import { StepStatus, useProgress, useProgressOnLeave, type Content, type StepPath } from "./parts";
 
 type Launch = Schemas["LaunchOut"];
 type Said = "ready" | "saved" | "offline" | "finished" | "closed";
@@ -86,6 +86,7 @@ export function PackageView({ launch, onDone }: { launch: Launch; onDone?: () =>
 export function PackageFrame({ content, path }: { content: Content; path: StepPath }) {
   const { t } = useI18n();
   const progress = useProgress();
+  useProgressOnLeave();
   const open = useMutation({
     mutationFn: (fresh: boolean) =>
       unwrap(client.POST("/api/learn/courses/{course_id}/steps/{step_id}/launch", { params: { path }, body: { fresh } })),

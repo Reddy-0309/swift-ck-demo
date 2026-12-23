@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Circle, CircleDot, Lock } from "lucide-react";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import { useMe } from "@/app/session";
 import { Panel } from "@/design/ui";
@@ -35,6 +36,21 @@ export function useProgress() {
   const key = useLearnKeys();
   const queries = useQueryClient();
   return () => queries.invalidateQueries({ queryKey: key() });
+}
+
+/**
+ * A package or a video sends its last report while it closes. Load progress again just after that, so
+ * the course does not show what was true before.
+ */
+export function useProgressOnLeave() {
+  const { me } = useMe();
+  const queries = useQueryClient();
+  useEffect(
+    () => () => {
+      setTimeout(() => void queries.invalidateQueries({ queryKey: ["learn", me.id] }), 1000);
+    },
+    [queries, me.id],
+  );
 }
 
 export function useLearnChange<T>(after?: (result: T) => void) {
