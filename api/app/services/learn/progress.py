@@ -78,6 +78,7 @@ def count(db: TenantSession, enrolment: Enrolment) -> None:
             row.seconds = sum(a.seconds for a in own)
             if row.completed_at is None and any(succeeded(a) for a in own):
                 row.completed_at = now
+                outcomes.step_completed(db, enrolment, key)
             for a in own:
                 a.counted_at = now
         db.flush()

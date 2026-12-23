@@ -178,6 +178,16 @@ ROWS: dict[str, str] = {
     " gen_random_uuid()::text, '', 1)",
     "course_skills": "(tenant_id, course_id, skill_id, level) VALUES (:t, :course, :skill, 1)",
     "role_skills": "(tenant_id, skill_id, work_role, level) VALUES (:t, :skill, 'x', 1)",
+    "engagement_settings": "(tenant_id, rewards, leaderboard, feed, questions, row_version)"
+    " VALUES (:t, false, false, false, false, 1)",
+    "leaderboard_members": "(tenant_id, user_id, joined_at) VALUES (:t, :u, now())",
+    "point_entries": "(id, tenant_id, user_id, kind, ref, points, day) VALUES (gen_random_uuid(),"
+    " :t, :u, 'step', gen_random_uuid(), 10, '2026-01-01')",
+    "feed_cards": "(id, tenant_id, title, text, language, state, created_by_ref, row_version)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'x', 'en', 'draft', 'r', 1)",
+    "feed_seen": "(tenant_id, card_id, user_id, at) VALUES (:t, :card, :u, now())",
+    "course_questions": "(id, tenant_id, course_id, user_id, user_ref, text, state, answer,"
+    " asked_at) VALUES (gen_random_uuid(), :t, :course, :u, 'r', 'x', 'waiting', '', now())",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
@@ -218,6 +228,7 @@ PARENTS: dict[str, tuple[str, str]] = {
     "attempt": ("step_attempts", ROWS["step_attempts"]),
     "session": ("training_sessions", ROWS["training_sessions"]),
     "skill": ("skills", ROWS["skills"]),
+    "card": ("feed_cards", ROWS["feed_cards"]),
 }
 
 

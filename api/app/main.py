@@ -12,6 +12,7 @@ from app.api.routes import (
     auth,
     awards,
     courses,
+    engagement,
     enrolment,
     guides,
     hosts,
@@ -46,6 +47,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     learn.router,
     training.router,
     awards.router,
+    engagement.router,
     system.router,
 )
 HEADERS = {

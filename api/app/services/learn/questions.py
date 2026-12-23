@@ -105,6 +105,13 @@ def freeze(row: Question | QuestionIn) -> Frozen:
     }
 
 
+def thaw(frozen: Frozen) -> QuestionIn:
+    """The question as its author typed it."""
+    kept = {k: v for k, v in frozen.items() if k != "id"}
+    choices = [{k: v for k, v in c.items() if k != "id"} for c in frozen["choices"]]
+    return QuestionIn.model_validate({**kept, "choices": choices})
+
+
 def draw(frozen: Sequence[Frozen], count: int, *, shuffle: bool) -> list[Frozen]:
     """The questions of one attempt, as ids in the order they are shown."""
     rng = random.SystemRandom()

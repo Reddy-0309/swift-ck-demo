@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, IdMixin, TenantMixin, TimeMixin, VersionMixin
+from app.models.base import Base, IdMixin, Keyed, TenantMixin, TimeMixin, VersionMixin
 from app.models.knowledge import CODES, REF, _in, _to
 
 TRACKS = ("general", "onboarding", "compliance", "sales", "university")
@@ -306,7 +306,7 @@ class UsageDay(TenantMixin, Base):
 # ---------------------------------------------------------------------------- people and progress
 
 
-class Group(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
+class Group(Keyed, TimeMixin, VersionMixin, Base):
     __tablename__ = "groups"
     __table_args__ = (UniqueConstraint("tenant_id", "id"), UniqueConstraint("tenant_id", "name"))
 
