@@ -6,13 +6,14 @@ The production image does not contain this package, and it also refuses to run t
 from __future__ import annotations
 
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from app.core.config import SWIFT_TENANT, get_settings
 from app.core.db import TenantSession, session_scope, tenant_scope
 from app.core.security import hash_password, new_totp_secret, seal, utcnow
 from app.models import StaffAssignment, TotpDevice, User, UserStatus
 from app.repositories import identity as repo
+from app.seed import knowledge
 from app.services import orgs, users
 
 
@@ -41,7 +42,9 @@ SWIFT_STAFF = (
     Person("designer", "Asha Designer (demo)", ("instructional_designer",), "kn"),
     Person("qa", "Farhan QA (demo)", ("qa_reviewer",)),
     Person("sme", "Vikram Expert (demo)", ("sme",)),
-    Person("bilingual", "Kavya Bilingual (demo)", ("bilingual_reviewer",), "kn", ("kn", "hi")),
+    Person(
+        "bilingual", "Kavya Bilingual (demo)", ("bilingual_reviewer",), "kn", ("en", "kn", "hi")
+    ),
     Person("hazard", "Ravi Hazard (demo)", ("hazard_reviewer",), "en", ("en", "kn", "hi")),
     Person("media", "Leela Media (demo)", ("media_producer",)),
     Person("analyst", "Nisha Analyst (demo)", ("analyst",)),
@@ -59,9 +62,19 @@ CLIENT_STAFF = (
 )
 
 
+#: The job roles in each client's documents, for the demo operator and supervisor.
+WORK_ROLES = {
+    "logistics": ("delivery_associate", "hub_supervisor"),
+    "manufacturing": ("maintenance_technician", "forklift_operator"),
+    "bank": ("branch_officer", "branch_manager"),
+    "retail": ("store_associate", "store_associate"),
+}
+
+
 @dataclass(frozen=True)
 class Result:
     created: int
+    guides: int
     password: str | None
     totp_secrets: dict[str, str]
 
@@ -69,6 +82,12 @@ class Result:
 def _refuse_in_production() -> None:
     if get_settings().is_production:
         raise RuntimeError("Synthetic data cannot be loaded when SCK_ENVIRONMENT=production")
+
+
+def _client_staff(org_id: str) -> list[Person]:
+    operator, supervisor = WORK_ROLES.get(org_id, ("operator", "supervisor"))
+    names = {"operator": operator, "supervisor": supervisor}
+    return [replace(p, work_role=names.get(p.work_role or "")) for p in CLIENT_STAFF]
 
 
 def _person(db: TenantSession, p: Person, password_hash: str) -> User | None:
@@ -96,7 +115,7 @@ def run(password: str | None = None) -> Result:
     """Safe to run again: existing organisations and people are left as they are."""
     _refuse_in_production()
     password = password or f"demo-{secrets.token_urlsafe(12)}"
-    hashed, created, secrets_shown = hash_password(password), 0, {}
+    hashed, created, added, secrets_shown = hash_password(password), 0, 0, {}
     region = get_settings().region
     with session_scope(SWIFT_TENANT) as db:
         if repo.organisation(db) is None:
@@ -138,7 +157,7 @@ def run(password: str | None = None) -> Result:
                     brand_colour=colour,
                 )
             with tenant_scope(db, org_id):
-                created += sum(_person(db, p, hashed) is not None for p in CLIENT_STAFF)
+                created += sum(_person(db, p, hashed) is not None for p in _client_staff(org_id))
             for p in SWIFT_STAFF:
                 staff = repo.user_by_login(db, p.login)
                 if staff and repo.assignment(db, staff.id, org_id) is None:
@@ -150,4 +169,7 @@ def run(password: str | None = None) -> Result:
                             created_at=utcnow(),
                         )
                     )
-    return Result(created, password if created else None, secrets_shown)
+            db.flush()
+            with tenant_scope(db, org_id):
+                added += knowledge.load(db)
+    return Result(created, added, password if created else None, secrets_shown)

@@ -98,6 +98,7 @@ def seed_demo(args: Args) -> int:
 
     result = demo.run(args.password)
     print(f"Added {result.created} demo people.")
+    print(f"Added {result.guides} demo guides and drafts.")
     if result.password:
         print(f"Password for the new demo people: {result.password}")
     for login, secret in result.totp_secrets.items():

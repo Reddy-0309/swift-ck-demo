@@ -48,9 +48,10 @@ def test_seed_twice_changes_nothing_the_second_time(client) -> None:
                 out.append(db.scalar(count))
         return out
 
+    assert first.guides > 0
     before = totals()
     second = demo.run("a-different-password")
-    assert (second.created, second.password, second.totp_secrets) == (0, None, {})
+    assert (second.created, second.guides, second.password, second.totp_secrets) == (0, 0, None, {})
     assert totals() == before
 
     c = client()
@@ -67,3 +68,16 @@ def test_seed_refuses_in_production(monkeypatch, capsys) -> None:
         demo.run("x")
     assert cli.main(["seed-demo"]) == 2
     assert "Refused" in capsys.readouterr().err
+
+
+def test_demo_guides_never_claim_a_native_review(client) -> None:
+    demo.run("demo-password-for-tests")
+    with session_scope("logistics") as db:
+        states = dict(
+            db.execute(text("SELECT state, count(*) FROM core.guide_versions GROUP BY state")).all()
+        )
+        assert states["published"] == 4 and states["draft"] >= 1
+        rows = db.execute(text("SELECT DISTINCT origin, state FROM core.translations")).all()
+        assert set(rows) == {("sample", "draft"), ("sample", "bilingual_review")}
+        # The new revision of the document is waiting to be compared with the guide in use.
+        assert db.scalar(text("SELECT count(*) FROM core.guides WHERE source_changed")) >= 1

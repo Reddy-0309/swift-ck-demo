@@ -97,7 +97,9 @@ def create(
         revision=ops.next_number(db, f"tr:{version.id}:{language}"),
         state="draft",
         title=copy.title if copy else (sample or {}).get("title", ""),
-        escalation_route=copy.escalation_route if copy else None,
+        escalation_route=(
+            copy.escalation_route if copy else (sample or {}).get("escalation_route")
+        ),
         origin=origin,
         # A copy keeps the people behind its words, so they cannot approve them later.
         translator_refs=sorted({actor_ref, *(copy.translator_refs if copy else [])}),
