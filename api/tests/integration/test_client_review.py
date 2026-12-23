@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 import psycopg
 import pytest
 
-from tests.school import LESSON
+from tests.school import LESSON, movie, scorm
 from tests.studio import Studio, pdf, sql
-from tests.team import code, ok
+from tests.team import code, ok, run_jobs
 
 
 def pin(studio: Studio, build: str, **body: object) -> str:
@@ -176,6 +176,39 @@ def test_pins_on_a_pdf_are_fractions_of_the_page(studio: Studio) -> None:
     ):  # fmt: skip
         r = studio.reviewer("POST", path, json={**base, "anchor": wrong})
         assert code(r) == (422, status), wrong
+
+
+def test_pins_on_a_storyboard_a_film_and_a_live_build(studio: Studio) -> None:
+    def shared(item: str, **body: object) -> str:
+        build = studio.build(item, **body)
+        ok(studio.pm("POST", f"/api/builds/{build}/share"), 204)
+        return build
+
+    item = studio.project()["deliverables"][0]["id"]
+    clip = {"upload_id": studio.upload(studio.media, "video", "f.mp4", movie()), "title": "Film"}
+    film = ok(studio.media("POST", "/api/videos", json=clip), 201)["id"]
+    zipped = studio.upload(studio.media, "package", "p.zip", scorm("One"))
+    body = {"upload_id": zipped, "title": "Pack"}
+    package = ok(studio.media("POST", "/api/courseware", json=body), 201)["id"]
+    run_jobs(studio.org)
+
+    def check(build: str, right: dict[str, object], *wrong: dict[str, object]) -> None:
+        pin(studio, build, anchor=right)
+        seen = ok(studio.reviewer("GET", f"/api/client/builds/{build}"))["pins"]
+        kept = [{k: v for k, v in x["anchor"].items() if v is not None} for x in seen]
+        assert right in kept
+        for place in wrong:
+            sent = {"category": "design", "body": "x", "anchor": place}
+            r = studio.reviewer("POST", f"/api/client/builds/{build}/comments", json=sent)
+            assert code(r) == (422, "wrong_place"), place
+
+    board = shared(item, kind="storyboard", scenes=[{"title": "One", "screen": "Text"}])
+    scene = ok(studio.reviewer("GET", f"/api/client/builds/{board}"))["scenes"][0]["key"]
+    check(board, {"scene": scene}, {"scene": "nope"}, {"seconds": 1})
+    on_film = shared(item, kind="video", target_id=film)
+    check(on_film, {"seconds": 2.5, "x": 0.4, "y": 0.2}, {"seconds": 5000})
+    live = shared(item, kind="live", target_id=package)
+    check(live, {"scene": "Screen 3, the menu"}, {"page": 1}, {"seconds": 4})
 
 
 def test_a_broken_pdf_fails_with_a_reason(studio: Studio) -> None:

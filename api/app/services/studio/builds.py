@@ -469,7 +469,7 @@ def _check_anchor(db: TenantSession, build: Build, a: s.Anchor) -> None:
         (a.page is not None and a.page > len(build.pages))
         or (a.scene is not None and build.kind != "live" and a.scene not in keys)
         or (a.seconds is not None and video is not None and a.seconds > video.seconds + 1)
-        or (a.seconds is not None and build.kind in ("pdf", "storyboard", "guide"))
+        or (a.seconds is not None and build.kind in ("pdf", "storyboard", "guide", "live"))
         or (a.x is not None and build.kind == "pdf" and a.page is None)
     )
     if wrong:
