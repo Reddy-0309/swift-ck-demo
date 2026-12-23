@@ -164,6 +164,8 @@ ACTIONS: dict[str, frozenset[str]] = {
     "change.asked": frozenset({"number"}),
     "change.estimated": frozenset({"billing", "minutes", "days"}),
     "change.decided": frozenset({"accepted", "billing", "minutes", "days"}),
+    "conversion.drafted": frozenset({"engine", "items"}),
+    "conversion.exported": frozenset({"kind", "drafts"}),
     "change.moved": frozenset({"state"}),
 }
 

@@ -245,6 +245,11 @@ ROWS: dict[str, str] = {
     "change_requests": "(id, tenant_id, number, project_id, title, body, state, hours, days,"
     " asked_by_ref) VALUES (gen_random_uuid(), :t, (random() * 1e9)::int, :project, 'x', 'x',"
     " 'asked', 0, 0, 'r')",
+    "conversions": "(id, tenant_id, source_id, title, status, requested_engine, warnings, exported,"
+    " created_by_ref) VALUES (gen_random_uuid(), :t, :source, 'x', 'queued', 'rules', '[]', '[]',"
+    " 'r')",
+    "conversion_items": "(id, tenant_id, conversion_id, position, kind, content, origin, state)"
+    " VALUES (gen_random_uuid(), :t, :conversion, 1, 'gap', '{}', 'written', 'proposed')",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
@@ -293,6 +298,7 @@ PARENTS: dict[str, tuple[str, str]] = {
     "deliverable": ("deliverables", ROWS["deliverables"]),
     "build": ("builds", ROWS["builds"]),
     "pin": ("review_pins", ROWS["review_pins"]),
+    "conversion": ("conversions", ROWS["conversions"]),
 }
 
 

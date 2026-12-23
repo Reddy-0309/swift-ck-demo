@@ -230,6 +230,10 @@ class Page:
         return self.row.confidence is not None and self.row.confidence < LOW_CONFIDENCE
 
 
+def texts(db: TenantSession, source_id: uuid.UUID) -> Sequence[SourcePage]:
+    return repo.pages(db, get(db, source_id).id)
+
+
 def pages(db: TenantSession, source_id: uuid.UUID) -> list[Page]:
     source = get(db, source_id)
     storage = private_storage()

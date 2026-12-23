@@ -30,6 +30,7 @@ from app.api.routes import (
     training,
     trust,
     users,
+    workbench,
 )
 from app.core.config import get_settings
 from app.core.http import COMMON, install
@@ -58,6 +59,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     integrations.router,
     branding.router,
     studio.router,
+    workbench.router,
     system.router,
 )
 HEADERS = {

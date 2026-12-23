@@ -353,6 +353,13 @@ def _draft(db: TenantSession, version_id: uuid.UUID) -> CourseVersion:
     return version
 
 
+def open_draft(db: TenantSession, course_id: uuid.UUID) -> CourseVersion:
+    found = next((v for v in repo.versions(db, [course_id]) if v.state == "draft"), None)
+    if found is None:
+        raise NotFound("This course has no draft")
+    return found
+
+
 def start_draft(db: TenantSession, actor: Principal, course_id: uuid.UUID) -> CourseVersion:
     course = get(db, course_id, lock=True)
     all_ = repo.versions(db, [course.id])

@@ -18,7 +18,7 @@ from app.parsing import ParseError
 from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
-from app.services.studio import builds
+from app.services.studio import builds, drafting, workbench
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -111,6 +111,20 @@ def convert_video(tenant_id: str, video_id: str) -> None:
         error = exc.code
     with session_scope(tenant_id, worker_engine()) as db:
         videos.finish(db, uuid.UUID(video_id), found, error)
+
+
+@app.task(name="conversion.draft", queue=TASKS["conversion.draft"], retry=Backoff())
+def draft_conversion(tenant_id: str, conversion_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        found = workbench.begin(db, uuid.UUID(conversion_id))
+        if found is None:
+            return
+        row, source = found
+        title, engine = source.title, row.requested_engine
+        pages = extraction.page_texts(list(sources.texts(db, source.id)))
+    result = drafting.compute(title, pages, engine)
+    with session_scope(tenant_id, worker_engine()) as db:
+        workbench.finish(db, uuid.UUID(conversion_id), result)
 
 
 @app.task(name="build.render", queue=TASKS["build.render"], retry=Backoff())

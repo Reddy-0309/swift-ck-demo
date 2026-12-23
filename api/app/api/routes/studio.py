@@ -175,17 +175,17 @@ def comment(build_id: uuid.UUID, body: s.StaffPinNew, who: CurrentUser, db: DB) 
     return Made(id=builds.add_pin(db, who, build_id, body))
 
 
-@router.post("/comments/{pin_id}/replies", status_code=201, dependencies=TEAM)
+@router.post("/pins/{pin_id}/replies", status_code=201, dependencies=TEAM)
 def reply(pin_id: uuid.UUID, body: s.StaffReplyNew, who: CurrentUser, db: DB) -> Made:
     return Made(id=builds.reply(db, who, pin_id, body))
 
 
-@router.put("/comments/{pin_id}/state", status_code=204, dependencies=EITHER)
+@router.put("/pins/{pin_id}/state", status_code=204, dependencies=EITHER)
 def comment_state(pin_id: uuid.UUID, body: s.PinState, who: CurrentUser, db: DB) -> None:
     builds.set_pin_state(db, who, pin_id, body)
 
 
-@router.put("/comments/{pin_id}/owner", status_code=204, dependencies=TEAM)
+@router.put("/pins/{pin_id}/owner", status_code=204, dependencies=TEAM)
 def comment_owner(pin_id: uuid.UUID, body: s.PinOwner, who: CurrentUser, db: DB) -> None:
     builds.set_pin_owner(db, who, pin_id, body)
 
@@ -264,7 +264,7 @@ def client_comment(build_id: uuid.UUID, body: s.PinNew, who: CurrentUser, db: DB
     return Made(id=builds.add_pin(db, who, build_id, body))
 
 
-@router.post("/client/comments/{pin_id}/replies", status_code=201, dependencies=CLIENT)
+@router.post("/client/pins/{pin_id}/replies", status_code=201, dependencies=CLIENT)
 def client_reply(pin_id: uuid.UUID, body: s.ReplyNew, who: CurrentUser, db: DB) -> Made:
     return Made(id=builds.reply(db, who, pin_id, body))
 

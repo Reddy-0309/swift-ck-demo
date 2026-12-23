@@ -121,6 +121,7 @@ from app.models.studio import (
     SignOff,
 )
 from app.models.training import SessionBooking, TrainingSession
+from app.models.workbench import Conversion, ConversionItem
 
 __all__ = [
     "RLS_EXEMPT_TABLES",
@@ -134,6 +135,8 @@ __all__ = [
     "Certificate",
     "CertificateRule",
     "ChangeRequest",
+    "Conversion",
+    "ConversionItem",
     "Counter",
     "Course",
     "CourseGroup",

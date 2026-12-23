@@ -40,11 +40,11 @@ def test_a_client_never_sees_anything_internal(studio: Studio) -> None:
     shared = comment(studio, build, body="We chose this photo for a reason")
     ok(
         studio.author(
-            "POST", f"/api/comments/{shared}/replies", json={"body": secret, "internal": True}
+            "POST", f"/api/pins/{shared}/replies", json={"body": secret, "internal": True}
         ),
         201,
     )
-    ok(studio.author("POST", f"/api/comments/{shared}/replies", json={"body": "See page 2"}), 201)
+    ok(studio.author("POST", f"/api/pins/{shared}/replies", json={"body": "See page 2"}), 201)
     seen = ok(studio.reviewer("GET", path))
     everything = json.dumps(seen) + json.dumps(ok(studio.reviewer("GET", "/api/client/builds")))
     everything += json.dumps(ok(studio.reviewer("GET", "/api/client/projects")))
@@ -57,11 +57,11 @@ def test_a_client_never_sees_anything_internal(studio: Studio) -> None:
     # Neither can it be reached by its id.
     answer = {"body": "What is this?"}
     assert (
-        studio.reviewer("POST", f"/api/client/comments/{hidden}/replies", json=answer).status_code
+        studio.reviewer("POST", f"/api/client/pins/{hidden}/replies", json=answer).status_code
         == 404
     )
     state = {"state": "resolved", "row_version": 1}
-    assert studio.reviewer("PUT", f"/api/comments/{hidden}/state", json=state).status_code == 404
+    assert studio.reviewer("PUT", f"/api/pins/{hidden}/state", json=state).status_code == 404
     # A client cannot mark a comment as internal, and has none of the staff's screens.
     sent = {"category": "content", "anchor": {}, "body": "x", "internal": True}
     assert studio.reviewer("POST", f"{path}/comments", json=sent).status_code == 422
@@ -197,7 +197,7 @@ def test_comments_go_from_open_to_resolved_to_verified(studio: Studio) -> None:
     made = pin(studio, build)
     studio.decide(build)
     assert studio.item(p)["blockers"] == ["comments_open"]
-    path = f"/api/comments/{made}/state"
+    path = f"/api/pins/{made}/state"
 
     def to(who: object, state: str, version: int) -> tuple[int, str | None]:
         r = who("PUT", path, json={"state": state, "row_version": version})  # type: ignore[operator]
