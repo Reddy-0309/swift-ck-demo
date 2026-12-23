@@ -212,8 +212,8 @@ services:
       STORAGE_ORIGIN: http://localhost:9000
       CONTENT_ORIGINS: http://*.content.localhost:8081
     ports: ["127.0.0.1:8080:8080"]
-    depends_on:
-      api: { condition: service_healthy }
+    depends_on: # nginx looks up the address of the API once, so it starts again with it
+      api: { condition: service_healthy, restart: true }
 
   bank: # Open http://localhost:8091
     <<: [*hardened, *demo-host]

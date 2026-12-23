@@ -276,6 +276,8 @@ def test_a_teacher_chooses_a_course(school, lms, client) -> None:
     state = lms.visit(r.headers["location"])["state"]
     assert land(c, school.org, state, lms.token(**ASK)) == f"/api/lti/{school.org}/select"
     page = c("GET", f"/api/lti/{school.org}/select")
+    # With no-referrer, browsers would send the form of this page with "Origin: null".
+    assert page.headers["referrer-policy"] == "same-origin"
     assert lms.course in page.text
     assert f"frame-ancestors {SITE}" in page.headers["content-security-policy"]
     r = c("POST", f"/api/lti/{school.org}/select", data={"course": lms.course})

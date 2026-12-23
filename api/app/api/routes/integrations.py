@@ -102,6 +102,9 @@ def _page(title: str, body: str, *, frame: str, policy: str = "") -> HTMLRespons
             "Content-Security-Policy": f"{rules}frame-ancestors {frame}",
             # frame-ancestors says it precisely; the older header can only say no.
             "X-Frame-Options": "",
+            # With no-referrer a browser sends "Origin: null" with the form of this page, and
+            # require_origin would refuse it.
+            "Referrer-Policy": "same-origin",
         },
     )
 
