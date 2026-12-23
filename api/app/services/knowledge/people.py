@@ -41,3 +41,10 @@ def work_role(db: TenantSession, who: Principal) -> str | None:
     with tenant_scope(db, who.home_tenant):
         user = identity.user(db, who.user_id)
         return user.work_role if user else None
+
+
+def crew(db: TenantSession) -> list[tuple[str, str, list[str]]]:
+    """The Swift people assigned to this client: reference, name and roles."""
+    client = db.tenant_id
+    with tenant_scope(db, SWIFT_TENANT):
+        return [(str(u.actor_ref), u.display_name, u.roles) for u in identity.crew(db, client)]

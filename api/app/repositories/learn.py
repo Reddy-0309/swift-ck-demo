@@ -257,6 +257,24 @@ def questions(db: TenantSession, bank_id: uuid.UUID) -> Sequence[Question]:
     ).all()
 
 
+def note_bank_editor(db: TenantSession, bank_id: uuid.UUID, ref: str) -> None:
+    """Whoever changes a bank also changes the drafts that use it."""
+    using = select(CourseStep.version_id).where(
+        CourseStep.tenant_id == db.tenant_id, CourseStep.bank_id == bank_id
+    )
+    db.execute(
+        update(CourseVersion)
+        .where(
+            CourseVersion.tenant_id == db.tenant_id,
+            CourseVersion.state == "draft",
+            CourseVersion.id.in_(using),
+            ~CourseVersion.editor_refs.contains([ref]),
+        )
+        .values(editor_refs=func.array_append(CourseVersion.editor_refs, ref))
+        .execution_options(synchronize_session=False)
+    )
+
+
 def question_counts(db: TenantSession) -> dict[uuid.UUID, int]:
     rows = db.execute(
         select(Question.bank_id, func.count())

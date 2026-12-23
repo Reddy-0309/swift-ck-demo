@@ -70,6 +70,17 @@ KINDS = {
         5120 * MB,
         {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm"},
     ),
+    #: What a client looks at, and what shows that a release check was done.
+    "review": Kind(
+        (Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.MEDIA_PRODUCE, Cap.QA_SIGNOFF),
+        100 * MB,
+        {
+            ".pdf": "application/pdf",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+        },
+    ),
     #: What a learner hands in for an assignment.
     "work": Kind(
         (Cap.COURSE_LEARN,),

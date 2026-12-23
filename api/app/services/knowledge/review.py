@@ -18,6 +18,7 @@ from app.models import Approval, Guide, GuideVersion, Translation
 from app.repositories import knowledge as repo
 from app.services.knowledge import guides, media, people, search, wording
 from app.services.knowledge.guides import get_version
+from app.services.studio import gate
 
 ROLE_CAP = {
     "sme": Cap.VERSION_REVIEW,
@@ -277,6 +278,7 @@ def publish(
         raise Forbidden("You worked on this text, so someone else must publish it", code="own_work")
     if outstanding(version, repo.approvals(db, version.id)):
         raise Conflict("Some approvals are still missing", code="approvals_missing")
+    gate.check_publish(db, content_hash, guide_id=guide.id)
     now = utcnow()
     start = effective_from if effective_from and effective_from > now else now
     if start > now + timedelta(days=366):

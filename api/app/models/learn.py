@@ -81,6 +81,8 @@ class CourseVersion(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
     ordered: Mapped[bool] = mapped_column(default=True)
     published_at: Mapped[datetime | None]
     published_by_ref: Mapped[str | None] = mapped_column(REF)
+    #: Everybody who saved this version. None of them may sign it off for release.
+    editor_refs: Mapped[list[str]] = mapped_column(ARRAY(REF), default=list, server_default="{}")
 
 
 class CourseStep(IdMixin, TenantMixin, Base):

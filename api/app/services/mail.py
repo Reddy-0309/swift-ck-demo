@@ -49,6 +49,16 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\n{session}, planned for {when}, does not take place. "
         "Please choose another date.\n\nOpen {link}\n\n{org}\n",
     ),
+    "build_shared": (
+        "For your review: {deliverable}",
+        "Hello {name},\n\nBuild {number} of {deliverable} is ready for your review. It belongs to "
+        "the project {project}.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "change_estimated": (
+        "Your decision is needed: {change}",
+        "Hello {name},\n\nWe estimated the change {change} for the project {project}. "
+        "Work starts after you accept it.\n\nOpen {link}\n\n{org}\n",
+    ),
     "session_soon": (
         "Soon: {session}",
         "Hello {name},\n\n{session} starts {when}. {place}\n\nOpen {link}\n\n{org}\n",

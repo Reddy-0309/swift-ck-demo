@@ -60,6 +60,10 @@ def get_guide(db: TenantSession, guide_id: uuid.UUID, *, lock: bool = False) -> 
     return row
 
 
+def blocks_of(db: TenantSession, version_id: uuid.UUID) -> Sequence[GuideBlock]:
+    return repo.blocks(db, version_id)
+
+
 def history(db: TenantSession, guide_id: uuid.UUID) -> tuple[Guide, Sequence[GuideVersion]]:
     guide = get_guide(db, guide_id)
     return guide, repo.versions(db, [guide.id])

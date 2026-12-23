@@ -253,6 +253,34 @@ These fill gaps the PRD leaves open. Each one takes the stricter reading.
   environment. OCR is limited to 200 scanned pages for each document.
 - **Media records the version it was made from and the version it plays with.** They differ only after a minor revision.
 
+### Studio rules added in phase 5
+
+These fill gaps the PRD leaves open.
+
+- **A project has stages, and its deliverables move through them.** A deliverable moves forward one stage at a time and
+  back at any time with a reason. Moving on needs the stage's required tasks done and no open comment on its builds.
+- **Two kinds of gate.** A client gate needs a client's sign-off on the newest build of that stage. A release gate needs
+  the QA sign-off below. A project always has a release gate before its last stage, the gate of a stage that holds a
+  deliverable cannot be changed, and every gate behind a deliverable is checked again on each move, so reordering stages
+  does not skip one.
+- **A build is a frozen copy with a hash.** Files use the hash of the file; storyboards, courses and guides use the hash
+  of their content. A sign-off row holds that hash through a composite foreign key. Any newer build needs a new sign-off.
+- **Nobody signs off what they made.** Uploaders and everybody who edited the content count as makers. The service and a
+  constraint both check it.
+- **Clients see only what was shared.** Client screens have their own endpoints and schemas, which have no field for
+  internal notes, tasks or makers. Internal comments exist only in the staff schema.
+- **Comments are pinned to a fraction of the page or picture**, a second of a video, or the key of a scene, never to pixels.
+- **Working time.** Each project has its own timezone, working days, hours and holidays. Stage limits count working days,
+  so the PRD's "48 h" discovery is two working days.
+- **Change requests** are in scope, billable or taken from the monthly retainer. The last two need a decision by a client
+  who did not estimate them before work can start; a constraint repeats this. Approval moves the due dates.
+- **Publishing.** A course or guide that belongs to an open project can be published only with a release sign-off on a
+  build with exactly its present content. Content outside a project keeps the rules of phases 2 and 4.
+- **Workbench drafts** quote their source. The quoted words must be on the cited page. Items without a quote cannot be
+  accepted, and an export only ever makes a draft.
+- **Localisation** has five states: not started, in progress, in review, approved, outdated. Whoever translated a
+  string cannot approve it.
+
 ### Numbered records
 
 Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in

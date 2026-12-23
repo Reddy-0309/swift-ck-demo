@@ -83,6 +83,7 @@ def save_bank(
         for i, q in enumerate(body.questions)
     ]
     repo.replace_questions(db, bank.id, rows)
+    repo.note_bank_editor(db, bank.id, actor.actor_ref)
     audit.record(
         db, "bank.changed", entity_type="question_bank", entity_id=str(bank.id),
         actor_ref=actor.actor_ref, questions=len(rows),

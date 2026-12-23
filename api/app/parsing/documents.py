@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 MAX_PAGES, MAX_SCANNED, MAX_PIXELS = 1000, 200, 50_000_000
 MAX_TEXT = 5_000_000
 PREVIEW_WIDTH, OCR_DPI = 1100, 300
+SHOWN_WIDTH, MAX_SHOWN = 1600, 500
 TINY_POINTS = 4
 #: Invisible characters with no use in a manual. Joiners stay: Indic scripts need them.
 _ODD = re.compile("[\u200b\u2060\ufeff\u202a-\u202e\u2066-\u2069\U000e0000-\U000e007f\u00ad]")
@@ -56,6 +57,35 @@ def read(data: bytes, *, media_type: str, language: str) -> dict[str, Any]:
     if not any(p["text"].strip() for p in reader.pages):
         raise ParseError("no_text")
     return {"pages": reader.pages, "findings": reader.findings[:200]}
+
+
+def pictures(data: bytes) -> dict[str, Any]:
+    """One picture for each page of a PDF, for people to look at. No text is read."""
+    import pypdfium2 as pdfium
+
+    try:
+        document = pdfium.PdfDocument(data)
+    except pdfium.PdfiumError as exc:
+        locked = "password" in str(exc).lower()
+        raise ParseError("password_protected" if locked else "damaged_file") from None
+    if len(document) > MAX_SHOWN:
+        raise ParseError("too_many_pages")
+    pages = []
+    for index in range(len(document)):
+        page = document[index]
+        width, height = page.get_size()
+        if width <= 0 or height <= 0:
+            raise ParseError("damaged_file")
+        most = (MAX_PIXELS / (width * height)) ** 0.5
+        picture = page.render(scale=min(SHOWN_WIDTH / width, most)).to_pil().convert("RGB")
+        name = f"page-{index + 1}.jpg"
+        picture.save(Path(name), "JPEG", quality=80, optimize=True)
+        pages.append({"file": name, "width": picture.width, "height": picture.height})
+        page.close()
+    document.close()
+    if not pages:
+        raise ParseError("damaged_file")
+    return {"pages": pages}
 
 
 class Reader:

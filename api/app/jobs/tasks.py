@@ -18,6 +18,7 @@ from app.parsing import ParseError
 from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
+from app.services.studio import builds
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -110,6 +111,21 @@ def convert_video(tenant_id: str, video_id: str) -> None:
         error = exc.code
     with session_scope(tenant_id, worker_engine()) as db:
         videos.finish(db, uuid.UUID(video_id), found, error)
+
+
+@app.task(name="build.render", queue=TASKS["build.render"], retry=Backoff())
+def render_build(tenant_id: str, build_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = builds.job(db, uuid.UUID(build_id))
+    if job is None:
+        return
+    pages, error = None, ""
+    try:
+        pages = builds.render(job)
+    except ParseError as exc:
+        error = exc.code
+    with session_scope(tenant_id, worker_engine()) as db:
+        builds.finish(db, uuid.UUID(build_id), pages, error)
 
 
 @app.task(name="learn.rules", queue=TASKS["learn.rules"], retry=Backoff())

@@ -28,6 +28,7 @@ TASKS = {
     "lti.grade": "default",
     "lti.people": "default",
     "webhook.send": "default",
+    "build.render": "documents",
 }
 
 

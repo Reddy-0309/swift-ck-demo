@@ -33,6 +33,7 @@ def main() -> int:
     options = json.loads(Path("options.json").read_text(encoding="utf-8"))
     tasks: dict[str, Callable[..., dict[str, Any]]] = {
         "read": documents.read,
+        "pictures": documents.pictures,
         "slides": slides.build,
         "template": slides.check_template,
     }

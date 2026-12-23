@@ -214,6 +214,37 @@ ROWS: dict[str, str] = {
     " row_version) VALUES (gen_random_uuid(), :t, 'x', 'u', 'signed', '{}', true, :sealed, 'r', 1)",
     "webhook_deliveries": "(id, tenant_id, webhook_id, event, data, created_at, attempts) VALUES"
     " (gen_random_uuid(), :t, :webhook, 'ping', '{}', now(), 0)",
+    "projects": "(id, tenant_id, number, title, goal, audience, devices, languages, tool, format,"
+    " state, manager_ref, timezone, workdays, day_starts, day_ends, holidays, retainer_hours)"
+    " VALUES (gen_random_uuid(), :t, (random() * 1e9)::int, 'x', '', '', '{}', '{}', 'x', 'x',"
+    " 'active', 'r', 'UTC', '{1}', '09:00', '18:00', '{}', 0)",
+    "project_briefs": "(id, tenant_id, answers, created_by_ref) VALUES (gen_random_uuid(), :t,"
+    " '{}', 'r')",
+    "project_stages": "(id, tenant_id, project_id, position, title, days, gate, rounds) VALUES"
+    " (gen_random_uuid(), :t, :project, (random() * 1e9)::int, 'x', 1, 'none', 0)",
+    "deliverables": "(id, tenant_id, project_id, position, title, kind, stage_id, entered_at,"
+    " due_at) VALUES (gen_random_uuid(), :t, :project, 0, 'x', 'course', :stage, now(), now())",
+    "project_tasks": "(id, tenant_id, deliverable_id, stage_id, title, required) VALUES"
+    " (gen_random_uuid(), :t, :deliverable, :stage, 'x', true)",
+    "project_events": "(id, tenant_id, project_id, at, by_ref, kind, details, note) VALUES"
+    " (gen_random_uuid(), :t, :project, now(), 'r', 'x', '{}', '')",
+    "builds": "(id, tenant_id, deliverable_id, stage_id, number, kind, status, sha256, note,"
+    " internal_note, pages, scenes, maker_refs, created_by_ref, created_at) VALUES"
+    " (gen_random_uuid(), :t, :deliverable, :stage, (random() * 1e9)::int, 'storyboard', 'ready',"
+    " 'h', '', '', '[]', '[]', '{r}', 'r', now())",
+    "review_pins": "(id, tenant_id, build_id, internal, by_client, category, anchor, body, state,"
+    " author_ref) VALUES (gen_random_uuid(), :t, :build, false, true, 'content', '{}', 'x', 'open',"
+    " 'r')",
+    "review_replies": "(id, tenant_id, pin_id, internal, body, author_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :pin, false, 'x', 'r', now())",
+    "sign_offs": "(id, tenant_id, build_id, stage_id, build_hash, maker_refs, kind, decision, note,"
+    " by_ref, at) VALUES (gen_random_uuid(), :t, :build, :stage, 'h', '{r}', 'client', 'approved',"
+    " '', 'other', now())",
+    "release_checks": "(tenant_id, build_id, code, state, evidence, by_ref, at) VALUES"
+    " (:t, :build, 'x', 'pass', 'x', 'r', now())",
+    "change_requests": "(id, tenant_id, number, project_id, title, body, state, hours, days,"
+    " asked_by_ref) VALUES (gen_random_uuid(), :t, (random() * 1e9)::int, :project, 'x', 'x',"
+    " 'asked', 0, 0, 'r')",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
@@ -257,6 +288,11 @@ PARENTS: dict[str, tuple[str, str]] = {
     "card": ("feed_cards", ROWS["feed_cards"]),
     "platform": ("lti_platforms", ROWS["lti_platforms"]),
     "webhook": ("webhooks", ROWS["webhooks"]),
+    "project": ("projects", ROWS["projects"]),
+    "stage": ("project_stages", ROWS["project_stages"]),
+    "deliverable": ("deliverables", ROWS["deliverables"]),
+    "build": ("builds", ROWS["builds"]),
+    "pin": ("review_pins", ROWS["review_pins"]),
 }
 
 

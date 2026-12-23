@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -11,7 +12,7 @@ from app.core import audit
 from app.core.db import TenantSession
 from app.core.errors import Conflict, Invalid, NotFound
 from app.core.principal import Principal
-from app.core.security import utcnow
+from app.core.security import sha256_hex, utcnow
 from app.models import (
     Course,
     CourseStep,
@@ -28,6 +29,7 @@ from app.schemas.knowledge import fields
 from app.services.knowledge import delivery
 from app.services.knowledge.people import check_language
 from app.services.learn import graph, questions
+from app.services.studio import gate
 
 #: How each solution track starts. Staff can change both.
 TRACKS: dict[str, dict[str, Any]] = {
@@ -178,6 +180,100 @@ def problems(
     return out
 
 
+# ---------------------------------------------------------------------------- frozen copies
+
+
+@dataclass(frozen=True)
+class Scene:
+    key: str
+    title: str
+    lines: list[tuple[str, str]]
+    courseware_id: uuid.UUID | None = None
+    video_id: uuid.UUID | None = None
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    """A version as reviewers see it, and a hash of everything a learner would get."""
+
+    sha256: str
+    scenes: list[Scene]
+    makers: set[str]
+
+
+def snapshot(db: TenantSession, version: CourseVersion) -> Snapshot:
+    steps = repo.steps(db, [version.id])
+    links = repo.step_guides(db, [x.id for x in steps])
+    makers, scenes, content = set(version.editor_refs), [], []
+    for x in steps:
+        lines = list(_lines(x))
+        extra: Any = None
+        if x.kind == "quiz" and x.bank_id:
+            bank = questions.get_bank(db, x.bank_id)
+            makers.add(bank.created_by_ref)
+            asked = [
+                questions.thaw(questions.freeze(q)).model_dump(mode="json")
+                for q in repo.questions(db, bank.id)
+            ]
+            extra = asked
+            lines += [line for q in asked for line in _question_lines(q)]
+        elif target := (
+            repo.one(db, Courseware, x.courseware_id)
+            if x.courseware_id
+            else repo.one(db, Video, x.video_id)
+            if x.video_id
+            else None
+        ):
+            upload = ops.upload(db, target.upload_id)
+            assert upload is not None
+            makers |= {target.created_by_ref, upload.created_by_ref}
+            extra = [upload.sha256]
+            if x.video_id:
+                extra += [[c.language, c.cues] for c in repo.captions(db, [x.video_id])]
+        scenes.append(Scene(str(x.key), x.title, lines, x.courseware_id, x.video_id))
+        content.append(
+            [
+                str(x.key),
+                x.kind,
+                x.title,
+                x.required,
+                x.minutes,
+                x.body,
+                extra,
+                sorted(map(str, links.get(x.id, []))),
+            ]
+        )
+    head = [version.title, version.description, version.language, version.ordered]
+    body = json.dumps([head, content], ensure_ascii=False, sort_keys=True)
+    return Snapshot(sha256_hex(body), scenes, makers)
+
+
+def _lines(x: CourseStep) -> Iterator[tuple[str, str]]:
+    body = x.body
+    for b in body.get("blocks", []):
+        if b["text"]:
+            yield b["type"], b["text"]
+        for item in b["items"]:
+            yield "list", item
+    for name in ("instructions", "note", "url"):
+        if body.get(name):
+            yield "text", body[name]
+    for c in body.get("rubric", []):
+        yield "list", f"{c['title']} ({c['points']})"
+    for q in body.get("questions", []):
+        yield from _question_lines(q)
+
+
+def _question_lines(q: dict[str, Any]) -> Iterator[tuple[str, str]]:
+    yield "question", q["prompt"]
+    for c in q["choices"]:
+        yield "right" if c["right"] else "choice", c["text"]
+    if q["answer"] is not None:
+        yield "right", f"{q['answer']:g}"
+    if q["explanation"]:
+        yield "text", q["explanation"]
+
+
 # ---------------------------------------------------------------------------- changes
 
 
@@ -198,6 +294,7 @@ def create(
         CourseVersion(
             id=uuid.uuid4(), tenant_id=db.tenant_id, course_id=course.id, number=1, state="draft",
             title=title, language=language, ordered=preset["ordered"],
+            editor_refs=[actor.actor_ref],
         )
     )  # fmt: skip
     _event(db, "course.created", actor, course.id, code=code, track=track)
@@ -265,7 +362,7 @@ def start_draft(db: TenantSession, actor: Principal, course_id: uuid.UUID) -> Co
     draft = CourseVersion(
         id=uuid.uuid4(), tenant_id=db.tenant_id, course_id=course.id, number=all_[0].number + 1,
         state="draft", title=live.title, description=live.description, language=live.language,
-        ordered=live.ordered,
+        ordered=live.ordered, editor_refs=list(live.editor_refs),
     )  # fmt: skip
     db.add(draft)
     db.flush()
@@ -317,6 +414,8 @@ def save(
     repo.replace_steps(db, version.id, rows, links)
     version.title, version.description = doc.title, doc.description
     version.language, version.ordered = doc.language, doc.ordered
+    if actor.actor_ref not in version.editor_refs:
+        version.editor_refs = [*version.editor_refs, actor.actor_ref]
     version.row_version = doc.row_version + 1
     db.flush()
     return version
@@ -349,6 +448,7 @@ def publish(
     links = repo.step_guides(db, [x.id for x in steps])
     if found := problems(db, version, steps, links):
         raise Invalid(f"The course is not ready: {found[0].code}", code="course_not_ready")
+    gate.check_publish(db, snapshot(db, version).sha256, course_id=course.id)
     for x in steps:
         if x.kind == "quiz" and x.bank_id:
             x.frozen = [questions.freeze(q) for q in repo.questions(db, x.bank_id)]

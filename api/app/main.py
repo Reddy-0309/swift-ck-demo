@@ -25,6 +25,7 @@ from app.api.routes import (
     scim,
     sources,
     sso,
+    studio,
     system,
     training,
     trust,
@@ -56,6 +57,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     scim.router,
     integrations.router,
     branding.router,
+    studio.router,
     system.router,
 )
 HEADERS = {

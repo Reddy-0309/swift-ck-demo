@@ -248,6 +248,33 @@ def assigned_clients(db: TenantSession, user_id: uuid.UUID) -> list[str]:
     )
 
 
+def crew(db: TenantSession, client_id: str) -> Sequence[User]:
+    """The Swift people who may enter a client. Runs in the Swift organisation."""
+    return db.scalars(
+        select(User)
+        .join(
+            StaffAssignment,
+            (StaffAssignment.tenant_id == User.tenant_id) & (StaffAssignment.user_id == User.id),
+        )
+        .where(
+            User.tenant_id == db.tenant_id,
+            User.status == UserStatus.ACTIVE.value,
+            StaffAssignment.client_id == client_id,
+        )
+        .order_by(func.lower(User.display_name), User.id)
+    ).all()
+
+
+def with_role(db: TenantSession, role: str) -> Sequence[User]:
+    return db.scalars(
+        select(User).where(
+            User.tenant_id == db.tenant_id,
+            User.status == UserStatus.ACTIVE.value,
+            User.roles.contains([role]),
+        )
+    ).all()
+
+
 def leave_org(db: TenantSession, user_id: uuid.UUID, client_id: str) -> None:
     db.execute(
         update(UserSession)

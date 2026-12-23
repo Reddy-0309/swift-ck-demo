@@ -151,6 +151,20 @@ ACTIONS: dict[str, frozenset[str]] = {
     "course.outcomes_changed": frozenset({"certificate", "months", "skills"}),
     "attendance.recorded": frozenset({"session_id", "attended", "how"}),
     "attendance.corrected": frozenset({"session_id", "before", "after"}),
+    "project.created": frozenset({"number", "format", "tool", "deliverables"}),
+    "project.changed": frozenset({"fields"}),
+    "project.stages_changed": frozenset({"stages", "gates"}),
+    "deliverable.linked": frozenset({"course_id", "guide_id"}),
+    "deliverable.moved": frozenset({"project", "position", "back"}),
+    "build.added": frozenset({"kind", "number", "sha256"}),
+    "build.failed": frozenset({"reason"}),
+    "build.shared": frozenset({"number", "sha256"}),
+    "build.signed": frozenset({"kind", "decision", "sha256"}),
+    "release.checked": frozenset({"code", "state"}),
+    "change.asked": frozenset({"number"}),
+    "change.estimated": frozenset({"billing", "minutes", "days"}),
+    "change.decided": frozenset({"accepted", "billing", "minutes", "days"}),
+    "change.moved": frozenset({"state"}),
 }
 
 

@@ -268,6 +268,13 @@ def team(client):  # type: ignore[no-untyped-def]
 
 
 @pytest.fixture
+def studio(client):  # type: ignore[no-untyped-def]
+    from tests.studio import Studio
+
+    return Studio(client)
+
+
+@pytest.fixture
 def school(client):  # type: ignore[no-untyped-def]
     from tests.school import School
 
