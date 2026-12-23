@@ -86,7 +86,8 @@ def reserve_attempt(*parts: str, now: datetime | None = None) -> None:
         db.execute(
             insert(LoginThrottle)
             .values(key=key, failures=0, last_failure_at=now)
-            .on_conflict_do_nothing()
+            # Locks the row. "Do nothing" would not, and a success elsewhere could delete it here.
+            .on_conflict_do_update(index_elements=["key"], set_={"key": key})
         )
         row = db.scalars(
             select(LoginThrottle).where(LoginThrottle.key == key).with_for_update()

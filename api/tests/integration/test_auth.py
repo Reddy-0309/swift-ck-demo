@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from datetime import timedelta
 
 import pytest
@@ -9,8 +10,10 @@ from sqlalchemy import select, text
 
 from app.api.routes.auth import COOKIE
 from app.core.db import session_scope
+from app.core.errors import TooManyRequests
 from app.core.security import code_hash, totp_at, utcnow
 from app.models import OneTimeCode, UserSession
+from app.services import limits
 from tests.conftest import ORIGIN, PASSWORD, make_org, make_user
 
 
@@ -127,15 +130,68 @@ def test_refresh_rotates_and_reuse_ends_the_session(client, org) -> None:
     assert r.status_code == 200
     second = c.http.cookies[COOKIE]
     assert first != second
+    c.token = r.json()["access_token"]
+    assert c("GET", "/api/me").status_code == 200
 
-    with session_scope(org) as db:  # the grace period has passed
-        db.execute(text("UPDATE core.user_sessions SET rotated_at = now() - interval '1 minute'"))
+    past_the_grace_period(org)
     thief = client()
     thief.http.cookies.set(COOKIE, first, domain="app.test")
     assert thief("POST", "/api/auth/refresh").status_code == 401
     assert c("POST", "/api/auth/refresh").status_code == 401, "the real holder is signed out too"
     assert c("GET", "/api/me").status_code == 401
     assert "auth.refresh_reused" in last_actions(org)
+
+
+def past_the_grace_period(org: str) -> None:
+    with session_scope(org) as db:
+        db.execute(text("UPDATE core.user_sessions SET rotated_at = now() - interval '1 minute'"))
+
+
+def test_a_lost_answer_does_not_sign_anybody_out(client, org) -> None:
+    """The connection breaks after the server has replaced the token, more than once."""
+    c = client()
+    c.sign_in(make_user(org))
+    held = c.http.cookies[COOKIE]
+
+    def ask_with_the_old_one():  # type: ignore[no-untyped-def]
+        c.http.cookies.clear()
+        c.http.cookies.set(COOKIE, held, domain="app.test")
+        return c("POST", "/api/auth/refresh")
+
+    for _ in range(3):
+        r = ask_with_the_old_one()
+        assert (r.status_code, "set-cookie" in r.headers) == (200, True)
+        past_the_grace_period(org)
+    # Within the grace period there is no new cookie, and that answer proves nothing either.
+    assert ask_with_the_old_one().status_code == 200
+    again = ask_with_the_old_one()
+    assert (again.status_code, "set-cookie" in again.headers) == (200, False)
+    c.token = again.json()["access_token"]
+    assert c("GET", "/api/me").status_code == 200
+    past_the_grace_period(org)
+    last = ask_with_the_old_one()
+    assert last.status_code == 200
+    # Now an answer arrives and is used. From here on, the old token is a stolen one.
+    c.token = last.json()["access_token"]
+    assert c("GET", "/api/me").status_code == 200
+    past_the_grace_period(org)
+    assert ask_with_the_old_one().status_code == 401
+    assert "auth.refresh_reused" in last_actions(org)
+
+
+def test_a_lost_answer_that_turns_up_elsewhere_ends_the_session(client, org) -> None:
+    c, thief = client(), client()
+    c.sign_in(make_user(org))
+    held = c.http.cookies[COOKIE]
+    assert c("POST", "/api/auth/refresh").status_code == 200
+    lost = c.http.cookies[COOKIE]
+    past_the_grace_period(org)
+    c.http.cookies.clear()
+    c.http.cookies.set(COOKIE, held, domain="app.test")
+    assert c("POST", "/api/auth/refresh").status_code == 200
+    thief.http.cookies.set(COOKIE, lost, domain="app.test")
+    assert thief("POST", "/api/auth/refresh").status_code == 401
+    assert c("GET", "/api/me").status_code == 401
 
 
 def test_two_tabs_refreshing_together_both_continue(client, org) -> None:
@@ -351,3 +407,16 @@ def test_no_token_ever_appears_in_a_url(app) -> None:
     for route in app.routes:
         assert not any(w in getattr(route, "path", "") for w in ("token", "secret", "challenge"))
     assert ORIGIN
+
+
+def test_signing_in_twice_at_the_same_moment(org) -> None:
+    """One success clears the counter of failures while another attempt is reading it."""
+
+    def attempts(_: int) -> None:
+        for _ in range(60):
+            with suppress(TooManyRequests):
+                limits.reserve_attempt("password", org, "same.person")
+            limits.clear_attempts("password", org, "same.person")
+
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(attempts, range(6)))

@@ -115,6 +115,8 @@ class AccessClaims:
     user_id: str
     tenant_id: str
     session_id: str
+    #: The start of the hash of the refresh token that came in the same answer, if one did.
+    rotation: str | None = None
 
 
 def _encode(audience: str, claims: dict[str, Any], ttl: timedelta) -> str:
@@ -152,7 +154,12 @@ def issue_access(claims: AccessClaims) -> tuple[str, int]:
     ttl = timedelta(minutes=get_settings().access_token_minutes)
     token = _encode(
         "access",
-        {"sub": claims.user_id, "tid": claims.tenant_id, "sid": claims.session_id},
+        {
+            "sub": claims.user_id,
+            "tid": claims.tenant_id,
+            "sid": claims.session_id,
+            **({"rot": claims.rotation} if claims.rotation else {}),
+        },
         ttl,
     )
     return token, int(ttl.total_seconds())
@@ -162,7 +169,7 @@ def read_access(token: str) -> AccessClaims | None:
     c = _decode("access", token)
     if c is None or "sid" not in c:
         return None
-    return AccessClaims(str(c["sub"]), str(c["tid"]), str(c["sid"]))
+    return AccessClaims(str(c["sub"]), str(c["tid"]), str(c["sid"]), c.get("rot"))
 
 
 def issue_challenge(kind: str, user_id: str, tenant_id: str, session_id: str | None = None) -> str:

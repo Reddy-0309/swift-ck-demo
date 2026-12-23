@@ -143,6 +143,20 @@ def session(db: TenantSession, session_id: uuid.UUID, *, lock: bool = False) -> 
     return db.scalars(q).one_or_none()
 
 
+def note_delivered(db: TenantSession, row: UserSession) -> None:
+    """Only for the refresh token that was read. A newer one may have replaced it by now."""
+    db.execute(
+        update(UserSession)
+        .where(
+            UserSession.tenant_id == db.tenant_id,
+            UserSession.id == row.id,
+            UserSession.refresh_hash == row.refresh_hash,
+        )
+        .values(delivered=True)
+        .execution_options(synchronize_session=False)
+    )
+
+
 def live_sessions(db: TenantSession, user_id: uuid.UUID, now: datetime) -> Sequence[UserSession]:
     return db.scalars(
         select(UserSession)

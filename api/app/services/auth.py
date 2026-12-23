@@ -50,6 +50,7 @@ from app.services import limits, mail
 
 #: Two tabs may refresh at the same moment; the slower one still holds the old cookie.
 REFRESH_GRACE = timedelta(seconds=10)
+ROTATION = 16
 RECENT = timedelta(minutes=10)
 
 
@@ -175,7 +176,9 @@ def _start_session(
 
 
 def _issue(row: UserSession, secret: str | None) -> Issued:
-    token, seconds = issue_access(AccessClaims(str(row.user_id), row.tenant_id, str(row.id)))
+    rotation = row.refresh_hash[:ROTATION] if secret else None
+    claims = AccessClaims(str(row.user_id), row.tenant_id, str(row.id), rotation)
+    token, seconds = issue_access(claims)
     refresh = f"{row.tenant_id}.{row.id}.{secret}" if secret else None
     return Issued(token, seconds, refresh, row.expires_at if secret else None)
 
@@ -201,17 +204,21 @@ def refresh(db: TenantSession, session_id: uuid.UUID, secret: str) -> Issued:
         previous = row.previous_hash is not None and constant_equal(given, row.previous_hash)
         if previous and now - row.rotated_at <= REFRESH_GRACE:
             return _issue(row, None)
-        # An old token came back: someone copied it. End the session for everyone holding it.
-        row.revoked_at = now
-        close_content(db, repo.user(db, row.user_id))
-        _audit(db, "auth.refresh_reused", repo.user(db, row.user_id))
-        raise ended
+        if not previous or row.delivered:
+            # An old token came back: someone copied it. End the session for everyone holding it.
+            row.revoked_at = now
+            close_content(db, repo.user(db, row.user_id))
+            _audit(db, "auth.refresh_reused", repo.user(db, row.user_id))
+            raise ended
+        # The last answer never arrived, for example because the connection broke. Give another
+        # one. If the lost one is ever presented, it is an unknown token and ends the session.
     user, org = repo.user(db, row.user_id), repo.organisation(db)
     if user is None or org is None or user.status != UserStatus.ACTIVE or not org.active:
         row.revoked_at = now
         raise ended
     fresh = secrets.token_urlsafe(32)
-    row.previous_hash, row.refresh_hash, row.rotated_at = row.refresh_hash, sha256_hex(fresh), now
+    row.previous_hash, row.refresh_hash, row.rotated_at = given, sha256_hex(fresh), now
+    row.delivered = False
     return _issue(row, fresh)
 
 
@@ -255,6 +262,8 @@ def authenticate(claims: AccessClaims, requested_org: str | None) -> Principal:
             if repo.assignment(db, user.id, requested_org) is None:
                 raise NotFound("Organisation not found")
             acting = requested_org
+        if claims.rotation and not row.delivered and row.refresh_hash.startswith(claims.rotation):
+            repo.note_delivered(db, row)
         if now - row.last_seen_at > timedelta(minutes=1):
             row.last_seen_at = now
         return Principal(

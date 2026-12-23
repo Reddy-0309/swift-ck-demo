@@ -118,6 +118,8 @@ class UserSession(IdMixin, TenantMixin, Base):
     user_id: Mapped[uuid.UUID]
     refresh_hash: Mapped[str] = mapped_column(String(64))
     previous_hash: Mapped[str | None] = mapped_column(String(64))
+    #: Somebody has used what the last refresh handed out, so its answer was not lost on the way.
+    delivered: Mapped[bool] = mapped_column(server_default="true", default=False)
     rotated_at: Mapped[datetime]
     created_at: Mapped[datetime]
     last_seen_at: Mapped[datetime]

@@ -81,7 +81,9 @@ to another secret. It never derives one secret from another.
   valid, so logout and revocation work at once rather than after 15 minutes.
 - **Refresh token:** random 256-bit value, stored hashed, rotated on use, in a `__Host-` cookie with `HttpOnly; Secure;
   SameSite=Lax`. Refresh and logout also check `Origin`. If an old token is reused, all sessions in that family end. A
-  short grace period handles two browser tabs refreshing together.
+  short grace period handles two browser tabs refreshing together. A phone can lose the answer to a refresh, so the old token is
+  also accepted, and exchanged again, while nobody has used what the answer held. If the lost answer turns up elsewhere later, the
+  sessions end.
 - **MFA:** TOTP with single-use recovery codes. Required for Swift `admin`; tenants can require it for `sme`,
   `hazard_reviewer` and `client_admin`. A code cannot be used twice.
 - **Step-up:** key rotation, SSO changes, bulk export, erasure and lowering risk ask for a recent sign-in.
