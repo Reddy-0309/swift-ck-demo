@@ -150,6 +150,22 @@ def save_captions(
     cues, problems = caption_files.read(text, row.seconds)
     if problems:
         return s.CaptionsSaved(saved=False, problems=problems)
+    store_captions(db, actor, row.id, language=language, cues=cues)
+    return s.CaptionsSaved(saved=True, problems=[])
+
+
+def cues(db: TenantSession, video_id: uuid.UUID, language: str) -> list[dict[str, Any]]:
+    found = next((c for c in repo.captions(db, [video_id]) if c.language == language), None)
+    if found is None:
+        raise NotFound("The video has no captions in this language")
+    return found.cues
+
+
+def store_captions(
+    db: TenantSession, actor: Principal, video_id: uuid.UUID, *, language: str,
+    cues: list[dict[str, Any]],
+) -> None:  # fmt: skip
+    row = get(db, video_id)
     repo.save_captions(
         db,
         {
@@ -161,7 +177,6 @@ def save_captions(
         },
     )
     _event(db, "video.captioned", row, actor.actor_ref, language=language, cues=len(cues))
-    return s.CaptionsSaved(saved=True, problems=[])
 
 
 # ---------------------------------------------------------------------------- watching

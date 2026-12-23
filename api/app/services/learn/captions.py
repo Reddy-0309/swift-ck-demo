@@ -17,6 +17,28 @@ def _seconds(h: str | None, m: str, s: str, ms: str) -> float:
     return int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000
 
 
+def clock(seconds: float, point: str = ".") -> str:
+    ms = round(seconds * 1000)
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02}:{m:02}:{s:02}{point}{ms:03}"
+
+
+def write(cues: list[dict[str, Any]], kind: str) -> str:
+    """WebVTT or SubRip. An empty line would end a cue too early, and markup would be hidden."""
+    point = "," if kind == "srt" else "."
+    out = [] if kind == "srt" else ["WEBVTT\n"]
+    for n, c in enumerate(cues, start=1):
+        words = "\n".join(line for line in c["text"].splitlines() if line.strip())
+        if kind == "vtt":
+            words = words.replace("&", "&amp;").replace("<", "&lt;")
+        words = words.replace("-->", "\u2192")
+        times = f"{clock(c['start'], point)} --> {clock(c['end'], point)}"
+        out.append((f"{n}\n" if kind == "srt" else "") + f"{times}\n{words}\n")
+    return "\n".join(out)
+
+
 def read(text: str, length: float) -> tuple[list[dict[str, Any]], list[CaptionProblem]]:
     lines = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n").split("\n")
     cues: list[dict[str, Any]] = []

@@ -248,6 +248,22 @@ ROWS: dict[str, str] = {
     "conversions": "(id, tenant_id, source_id, title, status, requested_engine, warnings, exported,"
     " created_by_ref) VALUES (gen_random_uuid(), :t, :source, 'x', 'queued', 'rules', '[]', '[]',"
     " 'r')",
+    "glossary_terms": "(id, tenant_id, source_language, language, term, translation, note, locked,"
+    " created_by_ref) VALUES (gen_random_uuid(), :t, 'en', 'hi', gen_random_uuid()::text, 'x', '',"
+    " false, 'r')",
+    "string_tables": "(id, tenant_id, title, kind, source_language, languages, created_by_ref)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'manual', 'en', '{hi}', 'r')",
+    "string_entries": "(id, tenant_id, table_id, key, position, context, text, hazard) VALUES"
+    " (gen_random_uuid(), :t, :strings, gen_random_uuid()::text, 0, '', 'x', false)",
+    "string_translations": "(id, tenant_id, entry_id, language, text, source_text, state, note,"
+    " translator_refs) VALUES (gen_random_uuid(), :t, :entry, left(gen_random_uuid()::text, 8),"
+    " 'x', 'x', 'in_progress', '', '{r}')",
+    "table_outputs": "(tenant_id, table_id, language, course_id, step_keys, bank_ids, applied_at)"
+    " VALUES (:t, :strings, 'hi', :course, '{}', '{}', now())",
+    "culture_checks": "(tenant_id, table_id, language, code, state, note, by_ref, at) VALUES"
+    " (:t, :strings, 'hi', 'names', 'ok', '', 'r', now())",
+    "voice_items": "(id, tenant_id, translation_id, text, state, voice, synthetic, heard, note)"
+    " VALUES (gen_random_uuid(), :t, :string, 'x', 'queued', '', false, '{}', '')",
     "conversion_items": "(id, tenant_id, conversion_id, position, kind, content, origin, state)"
     " VALUES (gen_random_uuid(), :t, :conversion, 1, 'gap', '{}', 'written', 'proposed')",
 }
@@ -299,6 +315,9 @@ PARENTS: dict[str, tuple[str, str]] = {
     "build": ("builds", ROWS["builds"]),
     "pin": ("review_pins", ROWS["review_pins"]),
     "conversion": ("conversions", ROWS["conversions"]),
+    "strings": ("string_tables", ROWS["string_tables"]),
+    "entry": ("string_entries", ROWS["string_entries"]),
+    "string": ("string_translations", ROWS["string_translations"]),
 }
 
 

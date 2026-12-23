@@ -280,6 +280,14 @@ These fill gaps the PRD leaves open.
   accepted, and an export only ever makes a draft.
 - **Localisation** has five states: not started, in progress, in review, approved, outdated. Whoever translated a
   string cannot approve it.
+  - Strings are aligned with their source by place and words. A changed source makes its translation outdated and keeps the
+    old words for comparison.
+  - A missing locked glossary term, or a changed code, number or unit, blocks approval. Whoever wrote a term cannot lock it.
+  - XLIFF 1.2 and CSV files are read in the request, up to 900 KB, with the guarded XML parser. A file brings words and never
+    an approval. A file that changes nothing changes no state.
+  - Approved strings and a complete cultural checklist make subtitles, or a course draft in that language. A course made from
+    a project's course joins the project as its own deliverable, with the same gates.
+  - The listener of a recording confirms the words, each code and value, and the hazard, one by one.
 
 ### Numbered records
 
@@ -487,7 +495,7 @@ fit, the fallback is a small `SKIP LOCKED` table behind the same `jobs.enqueue()
 |---|---|---|
 | `critical` | withdrawal effects, session and key revocation | never shares workers with heavy jobs |
 | `default` | mail, reminders, webhooks, imports, audit checkpoints | |
-| `documents` | scanning, OCR, extraction, XLIFF | CPU and memory limits, no network except storage and the AI adapter |
+| `documents` | scanning, OCR, extraction, workbench drafts, review pages | CPU and memory limits, no network except storage and the AI adapter |
 | `media` | HLS, slides, thumbnails | low concurrency |
 | `reports` | QBR, exports, DSAR bundles | |
 | `retention` | purge and erasure | dry run first |

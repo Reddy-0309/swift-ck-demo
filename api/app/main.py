@@ -20,6 +20,7 @@ from app.api.routes import (
     integrations,
     knowledge,
     learn,
+    localisation,
     media,
     orgs,
     scim,
@@ -60,6 +61,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     branding.router,
     studio.router,
     workbench.router,
+    localisation.router,
     system.router,
 )
 HEADERS = {

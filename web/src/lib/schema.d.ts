@@ -209,6 +209,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Briefs */
+        get: operations["briefs_api_briefs_get"];
+        put?: never;
+        /** Start Brief */
+        post: operations["start_brief_api_briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/{brief_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brief */
+        get: operations["brief_api_briefs__brief_id__get"];
+        /** Save Brief */
+        put: operations["save_brief_api_briefs__brief_id__put"];
+        post?: never;
+        /** Drop Brief */
+        delete: operations["drop_brief_api_briefs__brief_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/{brief_id}/project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Project */
+        post: operations["create_project_api_briefs__brief_id__project_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Build */
+        get: operations["build_api_builds__build_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Comment */
+        post: operations["comment_api_builds__build_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch */
+        post: operations["launch_api_builds__build_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/play": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Play */
+        post: operations["play_api_builds__build_id__play_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checklist */
+        get: operations["checklist_api_builds__build_id__release_get"];
+        put?: never;
+        /** Sign Release */
+        post: operations["sign_release_api_builds__build_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/release/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Check */
+        put: operations["check_api_builds__build_id__release__code__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share */
+        post: operations["share_api_builds__build_id__share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/certificates": {
         parameters: {
             query?: never;
@@ -237,6 +411,176 @@ export interface paths {
         put?: never;
         /** Revoke */
         post: operations["revoke_api_certificates__certificate_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/changes/{change_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Decide Change */
+        put: operations["decide_change_api_changes__change_id__decision_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/changes/{change_id}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Estimate */
+        put: operations["estimate_api_changes__change_id__estimate_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/changes/{change_id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Step */
+        put: operations["step_api_changes__change_id__state_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/builds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Waiting */
+        get: operations["waiting_api_client_builds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/builds/{build_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client Build */
+        get: operations["client_build_api_client_builds__build_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/builds/{build_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Client Comment */
+        post: operations["client_comment_api_client_builds__build_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/builds/{build_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_client_builds__build_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/pins/{pin_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Client Reply */
+        post: operations["client_reply_api_client_pins__pin_id__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client Projects */
+        get: operations["client_projects_api_client_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/projects/{project_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client Changes */
+        get: operations["client_changes_api_client_projects__project_id__changes_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -306,6 +650,126 @@ export interface paths {
         /** Save */
         put: operations["save_api_connections_sso_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversion-items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit */
+        put: operations["edit_api_conversion_items__item_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversion-items/{item_id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Decide */
+        put: operations["decide_api_conversion_items__item_id__state_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing */
+        get: operations["listing_api_conversions_get"];
+        put?: never;
+        /** Start */
+        post: operations["start_api_conversions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversions/{conversion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shown */
+        get: operations["shown_api_conversions__conversion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversions/{conversion_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept */
+        post: operations["accept_api_conversions__conversion_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversions/{conversion_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export */
+        post: operations["export_api_conversions__conversion_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversions/{conversion_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add */
+        post: operations["add_api_conversions__conversion_id__items_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -565,6 +1029,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/deliverables/{deliverable_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Deliverable */
+        put: operations["change_deliverable_api_deliverables__deliverable_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliverables/{deliverable_id}/builds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Build List */
+        get: operations["build_list_api_deliverables__deliverable_id__builds_get"];
+        put?: never;
+        /** Add Build */
+        post: operations["add_build_api_deliverables__deliverable_id__builds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliverables/{deliverable_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move */
+        post: operations["move_api_deliverables__deliverable_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliverables/{deliverable_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Task */
+        post: operations["add_task_api_deliverables__deliverable_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/directory": {
         parameters: {
             query?: never;
@@ -760,6 +1293,59 @@ export interface paths {
         put?: never;
         /** Move Card */
         post: operations["move_card_api_feed_cards__card_id__state_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/glossary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Glossary */
+        get: operations["glossary_api_glossary_get"];
+        put?: never;
+        /** Add Term */
+        post: operations["add_term_api_glossary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/glossary/{term_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Term */
+        put: operations["change_term_api_glossary__term_id__put"];
+        post?: never;
+        /** Drop Term */
+        delete: operations["drop_term_api_glossary__term_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/glossary/{term_id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lock Term */
+        put: operations["lock_term_api_glossary__term_id__lock_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2090,6 +2676,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pins/{pin_id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Comment Owner */
+        put: operations["comment_owner_api_pins__pin_id__owner_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pins/{pin_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply */
+        post: operations["reply_api_pins__pin_id__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pins/{pin_id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Comment State */
+        put: operations["comment_state_api_pins__pin_id__state_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/play/{play_id}/answer": {
         parameters: {
             query?: never;
@@ -2205,6 +2842,162 @@ export interface paths {
         /** Portal */
         get: operations["portal_api_portal__org__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Formats */
+        get: operations["formats_api_project_formats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Task */
+        put: operations["change_task_api_project_tasks__task_id__put"];
+        post?: never;
+        /** Drop Task */
+        delete: operations["drop_task_api_project_tasks__task_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-tasks/{task_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Finish Task */
+        put: operations["finish_task_api_project_tasks__task_id__done_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing */
+        get: operations["listing_api_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project */
+        get: operations["project_api_projects__project_id__get"];
+        /** Change Project */
+        put: operations["change_project_api_projects__project_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Change List */
+        get: operations["change_list_api_projects__project_id__changes_get"];
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_projects__project_id__changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/deliverables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Deliverable */
+        post: operations["add_deliverable_api_projects__project_id__deliverables_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_projects__project_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Stages */
+        put: operations["set_stages_api_projects__project_id__stages_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2782,6 +3575,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/string-tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tables */
+        get: operations["tables_api_string_tables_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_api_string_tables_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Languages */
+        put: operations["languages_api_string_tables__table_id__languages_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh */
+        post: operations["refresh_api_string_tables__table_id__refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace */
+        put: operations["replace_api_string_tables__table_id__source_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shown */
+        get: operations["shown_api_string_tables__table_id___language__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply */
+        post: operations["apply_api_string_tables__table_id___language__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}/culture/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Culture */
+        put: operations["culture_api_string_tables__table_id___language__culture__code__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_string_tables__table_id___language__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export */
+        get: operations["export_api_string_tables__table_id___language__file_get"];
+        put?: never;
+        /** Load */
+        post: operations["load_api_string_tables__table_id___language__file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_string_tables__table_id___language__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/string-tables/{table_id}/{language}/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue Voice */
+        post: operations["queue_voice_api_string_tables__table_id___language__voice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/strings/{entry_id}/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save */
+        put: operations["save_api_strings__entry_id___language__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/submissions": {
         parameters: {
             query?: never;
@@ -3341,6 +4340,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Voice */
+        get: operations["voice_api_voice_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice-items/{item_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Listen */
+        put: operations["listen_api_voice_items__item_id__check_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice-items/{item_id}/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record */
+        put: operations["record_api_voice_items__item_id__recording_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/webhook-deliveries/{delivery_id}/again": {
         parameters: {
             query?: never;
@@ -3432,6 +4482,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptAll */
+        AcceptAll: {
+            /**
+             * Module Id
+             * Format: uuid
+             */
+            module_id: string;
+        };
         /** Activate */
         Activate: {
             /** Code */
@@ -3462,6 +4520,22 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * Anchor
+         * @description Fractions of the page or picture, so a pin stays in place at every size.
+         */
+        Anchor: {
+            /** Page */
+            page?: number | null;
+            /** Scene */
+            scene?: string | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** X */
+            x?: number | null;
+            /** Y */
+            y?: number | null;
+        };
         /** AnswerIn */
         AnswerIn: {
             /**
@@ -3480,6 +4554,85 @@ export interface components {
             explanation: string;
             /** Right */
             right: boolean;
+        };
+        /**
+         * Answers
+         * @description The form as far as it is filled in. Anything may still be missing.
+         */
+        Answers: {
+            /**
+             * Audience
+             * @default
+             */
+            audience?: string;
+            /**
+             * Day Ends
+             * Format: time
+             * @default 18:00:00
+             */
+            day_ends?: string;
+            /**
+             * Day Starts
+             * Format: time
+             * @default 09:00:00
+             */
+            day_starts?: string;
+            /**
+             * Deliverables
+             * @default []
+             */
+            deliverables?: components["schemas"]["Scope"][];
+            /**
+             * Devices
+             * @default []
+             */
+            devices?: ("phone" | "tablet" | "laptop" | "kiosk" | "classroom")[];
+            /** Format */
+            format?: ("course" | "microlearning" | "game" | "video" | "guide" | "ilt_kit" | "localisation") | null;
+            /**
+             * Goal
+             * @default
+             */
+            goal?: string;
+            /**
+             * Holidays
+             * @default []
+             */
+            holidays?: string[];
+            /**
+             * Languages
+             * @default []
+             */
+            languages?: string[];
+            /** Launch On */
+            launch_on?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /**
+             * Title
+             * @default
+             */
+            title?: string;
+            /** Tool */
+            tool?: ("storyline" | "rise" | "captivate" | "ispring" | "platform" | "custom" | "camera" | "animation" | "screen_recording" | "powerpoint") | null;
+            /**
+             * Workdays
+             * @default [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            workdays?: number[];
+        };
+        /** Applied */
+        Applied: {
+            /** Course Id */
+            course_id: string | null;
+            /** Done */
+            done: boolean;
         };
         /** Ask */
         Ask: {
@@ -3769,6 +4922,97 @@ export interface components {
             words: {
                 [key: string]: components["schemas"]["PortalWords"];
             };
+        };
+        /** BriefOut */
+        BriefOut: {
+            answers: components["schemas"]["Answers"];
+            /** By */
+            by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Missing */
+            missing: string[];
+            /** Row Version */
+            row_version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Working Days */
+            working_days: number | null;
+        };
+        /** BriefSave */
+        BriefSave: {
+            answers: components["schemas"]["Answers"];
+            /** Row Version */
+            row_version: number;
+        };
+        /** BuildListed */
+        BuildListed: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Reason */
+            reason: string | null;
+            /** Shared At */
+            shared_at: string | null;
+            /** Sign Offs */
+            sign_offs: components["schemas"]["SignOffOut"][];
+            /** Status */
+            status: string;
+        };
+        /** BuildNew */
+        BuildNew: {
+            /**
+             * Internal Note
+             * @default
+             */
+            internal_note?: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "storyboard" | "pdf" | "video" | "live" | "course" | "guide";
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Scenes
+             * @default []
+             */
+            scenes?: components["schemas"]["SceneIn"][];
+            /** Target Id */
+            target_id?: string | null;
+        };
+        /** BuildPage */
+        BuildPage: {
+            /** Height */
+            height: number;
+            /** Number */
+            number: number;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
         };
         /**
          * C1ContextRequest
@@ -4127,6 +5371,84 @@ export interface components {
             /** Challenge */
             challenge: string;
         };
+        /** ChangeDecision */
+        ChangeDecision: {
+            /** Accept */
+            accept: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+        };
+        /** ChangeNew */
+        ChangeNew: {
+            /** Body */
+            body: string;
+            /** Deliverable Id */
+            deliverable_id?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ChangeOut */
+        ChangeOut: {
+            /** Asked By */
+            asked_by: string | null;
+            /** Billing */
+            billing: string | null;
+            /** Body */
+            body: string;
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Days */
+            days: number;
+            /** Decided By */
+            decided_by: string | null;
+            /** Deliverable */
+            deliverable: string | null;
+            /** Deliverable Id */
+            deliverable_id: string | null;
+            /** History */
+            history: components["schemas"]["EventOut"][];
+            /** Hours */
+            hours: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
+        };
+        /** ChangeStep */
+        ChangeStep: {
+            /** Row Version */
+            row_version: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "started" | "done";
+        };
+        /** ChangesOut */
+        ChangesOut: {
+            /** Changes */
+            changes: components["schemas"]["ChangeOut"][];
+            /** Project */
+            project: string;
+            retainer: components["schemas"]["RetainerOut"];
+        };
         /** CheckIn */
         CheckIn: {
             /** Code */
@@ -4146,6 +5468,23 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** CheckOut */
+        CheckOut: {
+            /** At */
+            at: string | null;
+            /** Automatic */
+            automatic: boolean;
+            /** By */
+            by: string | null;
+            /** Code */
+            code: string;
+            /** Evidence */
+            evidence: string;
+            /** Evidence Url */
+            evidence_url: string | null;
+            /** State */
+            state: string | null;
+        };
         /** Choice */
         Choice: {
             /**
@@ -4164,6 +5503,89 @@ export interface components {
             page: number;
             /** Start */
             start: number;
+        };
+        /**
+         * ClientBuild
+         * @description Everything a client gets about one build. It has no field for anything internal.
+         */
+        ClientBuild: {
+            /** Deliverable */
+            deliverable: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Language */
+            language: string;
+            /** May Sign */
+            may_sign: boolean;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Pages */
+            pages: components["schemas"]["BuildPage"][];
+            /** Pins */
+            pins: components["schemas"]["PinOut"][];
+            /** Project */
+            project: string;
+            /** Scenes */
+            scenes: components["schemas"]["SceneOut"][];
+            /** Shared At */
+            shared_at: string | null;
+            /** Sign Offs */
+            sign_offs: components["schemas"]["SignOffOut"][];
+            /** Stage */
+            stage: string;
+            /** Superseded */
+            superseded: boolean;
+        };
+        /** ClientDeliverable */
+        ClientDeliverable: {
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Finished */
+            finished: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Stage */
+            stage: number;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ClientProject
+         * @description A client's view of a project: progress and dates, no tasks and no notes.
+         */
+        ClientProject: {
+            /** Code */
+            code: string;
+            /** Deliverables */
+            deliverables: components["schemas"]["ClientDeliverable"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Launch On */
+            launch_on: string | null;
+            /** Stages */
+            stages: string[];
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
         };
         /** CodeOut */
         CodeOut: {
@@ -4202,6 +5624,30 @@ export interface components {
             /** Resolved At */
             resolved_at: string | null;
         };
+        /**
+         * Content
+         * @description One shape for every kind, so that the screen can edit them all in the same way.
+         */
+        Content: {
+            /**
+             * Lines
+             * @default []
+             */
+            lines?: components["schemas"]["SceneLine"][];
+            /**
+             * Narration
+             * @default
+             */
+            narration?: string;
+            question?: components["schemas"]["QuestionIn"] | null;
+            /** Text */
+            text?: string | null;
+            /**
+             * Visual
+             * @default
+             */
+            visual?: string;
+        };
         /** ContentBlock */
         ContentBlock: {
             /** Id */
@@ -4215,6 +5661,115 @@ export interface components {
              * @enum {string}
              */
             type: "step" | "warning" | "prohibition" | "condition" | "exception" | "escalation" | "note";
+        };
+        /** ConversionListed */
+        ConversionListed: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deliverable Id */
+            deliverable_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Undecided */
+            undecided: number;
+        };
+        /** ConversionNew */
+        ConversionNew: {
+            /** Deliverable Id */
+            deliverable_id?: string | null;
+            /**
+             * Engine
+             * @default rules
+             * @enum {string}
+             */
+            engine?: "rules" | "model";
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+        };
+        /** ConversionOut */
+        ConversionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deliverable Id */
+            deliverable_id: string | null;
+            /** Engine */
+            engine: string | null;
+            /** Entries */
+            entries: components["schemas"]["ItemOut"][];
+            /** Exported */
+            exported: components["schemas"]["Exported"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: number;
+            /** Language */
+            language: string;
+            /** Model */
+            model: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Undecided */
+            undecided: number;
+            /** Warnings */
+            warnings: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** Counts */
+        Counts: {
+            /** Approved */
+            approved: number;
+            /** Course Id */
+            course_id: string | null;
+            /** In Progress */
+            in_progress: number;
+            /** In Review */
+            in_review: number;
+            /** Language */
+            language: string;
+            /** Not Started */
+            not_started: number;
+            /** Outdated */
+            outdated: number;
         };
         /** CourseChange */
         CourseChange: {
@@ -4396,6 +5951,15 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** Crew */
+        Crew: {
+            /** Name */
+            name: string;
+            /** Ref */
+            ref: string;
+            /** Roles */
+            roles: string[];
+        };
         /** Criterion */
         Criterion: {
             /** Points */
@@ -4420,6 +5984,46 @@ export interface components {
             start: number;
             /** Text */
             text: string;
+        };
+        /** CultureIn */
+        CultureIn: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "issue";
+        };
+        /** CultureOut */
+        CultureOut: {
+            /** By */
+            by: string | null;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "images" | "colours" | "gestures" | "names" | "formality" | "units_dates" | "religion" | "law";
+            /** Note */
+            note: string;
+            /** State */
+            state: ("ok" | "issue") | null;
+        };
+        /** Decision */
+        Decision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "changes";
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -4457,6 +6061,81 @@ export interface components {
             note: string | null;
             /** Round */
             round: number;
+        };
+        /** DeliverableChange */
+        DeliverableChange: {
+            /** Course Id */
+            course_id?: string | null;
+            /** Guide Id */
+            guide_id?: string | null;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** DeliverableIn */
+        DeliverableIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "guide" | "video" | "document";
+            /** Title */
+            title: string;
+        };
+        /** DeliverableOut */
+        DeliverableOut: {
+            /** Blockers */
+            blockers: string[];
+            /** Build Id */
+            build_id: string | null;
+            /** Course Id */
+            course_id: string | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /**
+             * Entered At
+             * Format: date-time
+             */
+            entered_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Guide Id */
+            guide_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Open Comments */
+            open_comments: number;
+            /** Overdue */
+            overdue: boolean;
+            /**
+             * Planned End
+             * Format: date-time
+             */
+            planned_end: string;
+            /** Round */
+            round: number;
+            /** Rounds */
+            rounds: number;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Tasks */
+            tasks: components["schemas"]["StudioTaskOut"][];
+            /** Title */
+            title: string;
         };
         /** DeliveryOut */
         DeliveryOut: {
@@ -4553,6 +6232,11 @@ export interface components {
             scim_url: string;
             sso: components["schemas"]["SsoOut"] | null;
         };
+        /** Done */
+        Done: {
+            /** Done */
+            done: boolean;
+        };
         /** DraftIn */
         DraftIn: {
             /** Asset Ids */
@@ -4628,6 +6312,82 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Estimate */
+        Estimate: {
+            /**
+             * Billing
+             * @enum {string}
+             */
+            billing: "in_scope" | "billable" | "retainer";
+            /** Days */
+            days: number;
+            /** Hours */
+            hours: number;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+        };
+        /** EventOut */
+        EventOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /** Deliverable */
+            deliverable: string | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note: string;
+        };
+        /** Export */
+        Export: {
+            /** Code */
+            code?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "guide";
+            /**
+             * Risk
+             * @default MEDIUM
+             * @enum {string}
+             */
+            risk?: "LOW" | "MEDIUM" | "HIGH";
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title?: string | null;
+        };
+        /** Exported */
+        Exported: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+        };
         /** Extras */
         Extras: {
             /**
@@ -4669,6 +6429,16 @@ export interface components {
             /** Row Version */
             row_version: number;
         };
+        /** FileIn */
+        FileIn: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "xliff" | "csv";
+            /** Text */
+            text: string;
+        };
         /** FileNew */
         FileNew: {
             /** Title */
@@ -4678,6 +6448,13 @@ export interface components {
              * Format: uuid
              */
             upload_id: string;
+        };
+        /** FileOut */
+        FileOut: {
+            /** Filename */
+            filename: string;
+            /** Text */
+            text: string;
         };
         /** FindingOut */
         FindingOut: {
@@ -4714,6 +6491,19 @@ export interface components {
             login: string;
             /** Org */
             org: string;
+        };
+        /** FormatOut */
+        FormatOut: {
+            /** Code */
+            code: string;
+            /** Kind */
+            kind: string;
+            /** Stages */
+            stages: string[];
+            /** Tools */
+            tools: string[];
+            /** Working Days */
+            working_days: number;
         };
         /** GoTo */
         GoTo: {
@@ -4981,6 +6771,19 @@ export interface components {
             /** Unchanged */
             unchanged: number;
         };
+        /** Imported */
+        Imported: {
+            /** Changed */
+            changed: number;
+            /** Empty */
+            empty: number;
+            /** Outdated */
+            outdated: number;
+            /** Same */
+            same: number;
+            /** Unknown */
+            unknown: number;
+        };
         /** Instructor */
         Instructor: {
             /**
@@ -4990,6 +6793,63 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** ItemChange */
+        ItemChange: {
+            cite?: components["schemas"]["CitationIn"] | null;
+            content: components["schemas"]["Content"];
+            /** Row Version */
+            row_version: number;
+        };
+        /** ItemNew */
+        ItemNew: {
+            cite?: components["schemas"]["CitationIn"] | null;
+            content: components["schemas"]["Content"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "objective" | "gap" | "module" | "scene" | "question";
+            /** Module Id */
+            module_id?: string | null;
+        };
+        /** ItemOut */
+        ItemOut: {
+            content: components["schemas"]["Content"];
+            /** Decided By */
+            decided_by: string | null;
+            /** Excerpt */
+            excerpt: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "objective" | "gap" | "module" | "scene" | "question";
+            /** Module Id */
+            module_id: string | null;
+            /** Origin */
+            origin: string;
+            /** Page */
+            page: number | null;
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
+        };
+        /** ItemState */
+        ItemState: {
+            /** Row Version */
+            row_version: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "proposed" | "accepted" | "rejected";
         };
         /** Join */
         Join: {
@@ -5030,6 +6890,32 @@ export interface components {
             state: string;
             /** Title */
             title: components["schemas"]["PieceOut"][];
+        };
+        /** LanguageOut */
+        LanguageOut: {
+            /** Complete */
+            complete: boolean;
+            /** Course Id */
+            course_id: string | null;
+            /** Culture */
+            culture: components["schemas"]["CultureOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Language */
+            language: string;
+            /** Source Language */
+            source_language: string;
+            /** Strings */
+            strings: components["schemas"]["StringOut"][];
+            /** Terms */
+            terms: components["schemas"]["TermOut"][];
+            /** Title */
+            title: string;
         };
         /** LaunchBeat */
         LaunchBeat: {
@@ -5260,6 +7146,13 @@ export interface components {
             /** Title Language */
             title_language: string;
         };
+        /** Line */
+        Line: {
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string;
+        };
         /** LineOut */
         LineOut: {
             /** Box */
@@ -5290,6 +7183,33 @@ export interface components {
         LinkOut: {
             /** Url */
             url: string;
+        };
+        /** Listen */
+        Listen: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "words" | "code" | "value" | "hazard";
+            /** Text */
+            text: string;
+        };
+        /** ListenIn */
+        ListenIn: {
+            /**
+             * Heard
+             * @default []
+             */
+            heard?: string[];
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Ok */
+            ok: boolean;
+            /** Row Version */
+            row_version: number;
         };
         /** LtiFinish */
         LtiFinish: {
@@ -5457,6 +7377,21 @@ export interface components {
              */
             state: "shown" | "hidden";
         };
+        /** Move */
+        Move: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+        };
         /** Moved */
         Moved: {
             /** Moved */
@@ -5527,6 +7462,11 @@ export interface components {
             reason: string;
             /** Reason Detail */
             reason_detail: string | null;
+        };
+        /** NewSource */
+        NewSource: {
+            /** Csv */
+            csv: string;
         };
         /** OrgChange */
         OrgChange: {
@@ -5847,6 +7787,74 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** PinNew */
+        PinNew: {
+            anchor: components["schemas"]["Anchor"];
+            /** Body */
+            body: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "content" | "design" | "language" | "technical" | "accessibility";
+        };
+        /**
+         * PinOut
+         * @description What a client sees.
+         */
+        PinOut: {
+            anchor: components["schemas"]["Anchor"];
+            /** Body */
+            body: string;
+            /** Build */
+            build: number;
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** By */
+            by: string | null;
+            /** By Client */
+            by_client: boolean;
+            /** Category */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Verify */
+            may_verify: boolean;
+            /** Replies */
+            replies: components["schemas"]["ReplyOut"][];
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
+        };
+        /** PinOwner */
+        PinOwner: {
+            /** Owner Ref */
+            owner_ref: string | null;
+            /** Row Version */
+            row_version: number;
+        };
+        /** PinState */
+        PinState: {
+            /** Row Version */
+            row_version: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "resolved" | "verified";
+        };
         /** PlatformIn */
         PlatformIn: {
             /** Auth Url */
@@ -6012,6 +8020,130 @@ export interface components {
             code: string;
             /** Missing */
             missing: string[];
+        };
+        /** ProjectChange */
+        ProjectChange: {
+            /** Audience */
+            audience: string;
+            /**
+             * Day Ends
+             * Format: time
+             */
+            day_ends: string;
+            /**
+             * Day Starts
+             * Format: time
+             */
+            day_starts: string;
+            /** Goal */
+            goal: string;
+            /** Holidays */
+            holidays: string[];
+            /** Launch On */
+            launch_on?: string | null;
+            /** Manager Ref */
+            manager_ref: string;
+            /** Retainer Hours */
+            retainer_hours: number;
+            /** Row Version */
+            row_version: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "on_hold" | "closed";
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Workdays */
+            workdays: number[];
+        };
+        /** ProjectListed */
+        ProjectListed: {
+            /** Code */
+            code: string;
+            /** Deliverables */
+            deliverables: number;
+            /** Finished */
+            finished: number;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Launch On */
+            launch_on: string | null;
+            /** Manager */
+            manager: string | null;
+            /** Overdue */
+            overdue: number;
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
+        };
+        /** ProjectOut */
+        ProjectOut: {
+            /** Audience */
+            audience: string;
+            /** Code */
+            code: string;
+            /** Crew */
+            crew: components["schemas"]["Crew"][];
+            /**
+             * Day Ends
+             * Format: time
+             */
+            day_ends: string;
+            /**
+             * Day Starts
+             * Format: time
+             */
+            day_starts: string;
+            /** Deliverables */
+            deliverables: components["schemas"]["DeliverableOut"][];
+            /** Devices */
+            devices: string[];
+            /** Format */
+            format: string;
+            /** Goal */
+            goal: string;
+            /** Holidays */
+            holidays: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Languages */
+            languages: string[];
+            /** Late */
+            late: boolean;
+            /** Launch On */
+            launch_on: string | null;
+            /** Manager */
+            manager: string | null;
+            /** Manager Ref */
+            manager_ref: string;
+            /** Retainer Hours */
+            retainer_hours: number;
+            /** Row Version */
+            row_version: number;
+            /** Stages */
+            stages: components["schemas"]["StageOut"][];
+            /** State */
+            state: string;
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Tool */
+            tool: string;
+            /** Workdays */
+            workdays: number[];
         };
         /** PublicKeyOut */
         PublicKeyOut: {
@@ -6215,6 +8347,88 @@ export interface components {
              */
             password: string;
         };
+        /** Recording */
+        Recording: {
+            /** Row Version */
+            row_version: number;
+            /**
+             * Synthetic
+             * @default false
+             */
+            synthetic?: boolean;
+            /**
+             * Upload Id
+             * Format: uuid
+             */
+            upload_id: string;
+            /** Voice */
+            voice: string;
+        };
+        /** Refreshed */
+        Refreshed: {
+            /** Added */
+            added: number;
+            /** Changed */
+            changed: number;
+            /** Removed */
+            removed: number;
+        };
+        /** ReleaseCheckIn */
+        ReleaseCheckIn: {
+            /** Evidence */
+            evidence: string;
+            /** Evidence Id */
+            evidence_id?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pass" | "fail" | "not_applicable";
+        };
+        /** ReleaseOut */
+        ReleaseOut: {
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Fingerprint */
+            fingerprint: string;
+            /** May Sign */
+            may_sign: boolean;
+            /** Newest */
+            newest: boolean;
+            /** Number */
+            number: number;
+            /** Ready */
+            ready: boolean;
+            /** Sign Offs */
+            sign_offs: components["schemas"]["SignOffOut"][];
+        };
+        /** ReplyNew */
+        ReplyNew: {
+            /** Body */
+            body: string;
+        };
+        /** ReplyOut */
+        ReplyOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Body */
+            body: string;
+            /** By */
+            by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
         /** Reset */
         Reset: {
             /**
@@ -6222,6 +8436,44 @@ export interface components {
              * @default false
              */
             clear_mfa?: boolean;
+        };
+        /** RetainerOut */
+        RetainerOut: {
+            /** Hours */
+            hours: number;
+            /** Month */
+            month: string;
+            /** Used */
+            used: number;
+        };
+        /** ReviewListed */
+        ReviewListed: {
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** Decision */
+            decision: string | null;
+            /** Deliverable */
+            deliverable: string;
+            /** Kind */
+            kind: string;
+            /** Number */
+            number: number;
+            /** Open Comments */
+            open_comments: number;
+            /** Project */
+            project: string;
+            /**
+             * Shared At
+             * Format: date-time
+             */
+            shared_at: string;
+            /** Stage */
+            stage: string;
+            /** Waiting */
+            waiting: boolean;
         };
         /** Revoke */
         Revoke: {
@@ -6455,6 +8707,48 @@ export interface components {
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
         };
+        /** SceneIn */
+        SceneIn: {
+            /**
+             * Narration
+             * @default
+             */
+            narration?: string;
+            /**
+             * Screen
+             * @default
+             */
+            screen?: string;
+            /** Title */
+            title: string;
+            /**
+             * Visual
+             * @default
+             */
+            visual?: string;
+        };
+        /** SceneLine */
+        SceneLine: {
+            cite?: components["schemas"]["CitationIn"] | null;
+            /** Text */
+            text: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "step" | "warning" | "prohibition" | "condition" | "exception" | "escalation" | "note";
+        };
+        /** SceneOut */
+        SceneOut: {
+            /** Key */
+            key: string;
+            /** Lines */
+            lines: components["schemas"]["Line"][];
+            /** Opens */
+            opens?: ("package" | "video") | null;
+            /** Title */
+            title: string;
+        };
         /** ScimGroupIn */
         ScimGroupIn: {
             /** Displayname */
@@ -6493,6 +8787,13 @@ export interface components {
         ScimTokenOut: {
             /** Token */
             token: string;
+        };
+        /** Scope */
+        Scope: {
+            /** Kind */
+            kind?: ("course" | "guide" | "video" | "document") | null;
+            /** Title */
+            title: string;
         };
         /** ScriptLineOut */
         ScriptLineOut: {
@@ -6832,6 +9133,22 @@ export interface components {
             step: "done" | "mfa" | "mfa_enrol";
             token?: components["schemas"]["TokenOut"] | null;
         };
+        /** SignOffOut */
+        SignOffOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /** Decision */
+            decision: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note: string;
+        };
         /** SkillCell */
         SkillCell: {
             /** Held */
@@ -7066,6 +9383,197 @@ export interface components {
             /** Org */
             org: string;
         };
+        /** StaffBuild */
+        StaffBuild: {
+            /** Crew */
+            crew: components["schemas"]["Crew"][];
+            /** Deliverable */
+            deliverable: string;
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Internal Note */
+            internal_note: string;
+            /** Kind */
+            kind: string;
+            /** Language */
+            language: string;
+            /** Made By */
+            made_by: string[];
+            /** May Sign */
+            may_sign: boolean;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Pages */
+            pages: components["schemas"]["BuildPage"][];
+            /** Pins */
+            pins: components["schemas"]["StaffPinOut"][];
+            /** Project */
+            project: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Scenes */
+            scenes: components["schemas"]["SceneOut"][];
+            /** Shared At */
+            shared_at: string | null;
+            /** Sign Offs */
+            sign_offs: components["schemas"]["SignOffOut"][];
+            /** Stage */
+            stage: string;
+            /** Status */
+            status: string;
+            /** Superseded */
+            superseded: boolean;
+        };
+        /** StaffPinNew */
+        StaffPinNew: {
+            anchor: components["schemas"]["Anchor"];
+            /** Body */
+            body: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "content" | "design" | "language" | "technical" | "accessibility";
+            /**
+             * Internal
+             * @default false
+             */
+            internal?: boolean;
+            /** Owner Ref */
+            owner_ref?: string | null;
+        };
+        /** StaffPinOut */
+        StaffPinOut: {
+            anchor: components["schemas"]["Anchor"];
+            /** Body */
+            body: string;
+            /** Build */
+            build: number;
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** By */
+            by: string | null;
+            /** By Client */
+            by_client: boolean;
+            /** Category */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Internal */
+            internal: boolean;
+            /** May Verify */
+            may_verify: boolean;
+            /** Owner */
+            owner: string | null;
+            /** Owner Ref */
+            owner_ref: string | null;
+            /** Replies */
+            replies: components["schemas"]["StaffReplyOut"][];
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
+        };
+        /** StaffReplyNew */
+        StaffReplyNew: {
+            /** Body */
+            body: string;
+            /**
+             * Internal
+             * @default false
+             */
+            internal?: boolean;
+        };
+        /** StaffReplyOut */
+        StaffReplyOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Body */
+            body: string;
+            /** By */
+            by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Internal */
+            internal: boolean;
+        };
+        /** StageIn */
+        StageIn: {
+            /** Days */
+            days: number;
+            /**
+             * Gate
+             * @default none
+             * @enum {string}
+             */
+            gate?: "none" | "client" | "release";
+            /** Id */
+            id?: string | null;
+            /**
+             * Rounds
+             * @default 0
+             */
+            rounds?: number;
+            /** Title */
+            title: string;
+        };
+        /** StageOut */
+        StageOut: {
+            /** Days */
+            days: number;
+            /** Gate */
+            gate: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rounds */
+            rounds: number;
+            /** Title */
+            title: string;
+        };
+        /** StagesIn */
+        StagesIn: {
+            /** Row Version */
+            row_version: number;
+            /** Stages */
+            stages: components["schemas"]["StageIn"][];
+        };
         /** StepContent */
         StepContent: {
             /** Done */
@@ -7162,6 +9670,108 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** StringDecision */
+        StringDecision: {
+            /** Approve */
+            approve: boolean;
+            /** Ids */
+            ids?: string[] | null;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+        };
+        /** StringOut */
+        StringOut: {
+            /** Context */
+            context: string;
+            /** Hazard */
+            hazard: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** May Approve */
+            may_approve: boolean;
+            /** Note */
+            note: string;
+            /** Old Source */
+            old_source: string | null;
+            /** Problems */
+            problems: components["schemas"]["Violation"][];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Row Version */
+            row_version: number;
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_started" | "in_progress" | "in_review" | "approved" | "outdated";
+            /** Text */
+            text: string;
+            /** Translated By */
+            translated_by: string[];
+        };
+        /** StringPick */
+        StringPick: {
+            /** Ids */
+            ids?: string[] | null;
+        };
+        /** StringSave */
+        StringSave: {
+            /**
+             * Row Version
+             * @default 0
+             */
+            row_version?: number;
+            /** Text */
+            text: string;
+        };
+        /** StringsMoved */
+        StringsMoved: {
+            /** Blocked */
+            blocked: number;
+            /** Moved */
+            moved: number;
+        };
+        /** StudioTaskOut */
+        StudioTaskOut: {
+            /** Done */
+            done: boolean;
+            /** Done By */
+            done_by: string | null;
+            /** Due On */
+            due_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Owner */
+            owner: string | null;
+            /** Owner Ref */
+            owner_ref: string | null;
+            /** Required */
+            required: boolean;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Title */
+            title: string;
+        };
         /** SubmissionOut */
         SubmissionOut: {
             /** Course */
@@ -7206,6 +9816,98 @@ export interface components {
             minor?: boolean;
             /** Row Version */
             row_version: number;
+        };
+        /** TableLanguages */
+        TableLanguages: {
+            /** Languages */
+            languages: string[];
+            /** Row Version */
+            row_version: number;
+        };
+        /** TableNew */
+        TableNew: {
+            /** Course Id */
+            course_id?: string | null;
+            /** Csv */
+            csv?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "captions" | "manual";
+            /** Languages */
+            languages: string[];
+            /** Source Language */
+            source_language?: string | null;
+            /** Title */
+            title: string;
+            /** Video Id */
+            video_id?: string | null;
+        };
+        /** TableOut */
+        TableOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Languages */
+            languages: components["schemas"]["Counts"][];
+            /** Row Version */
+            row_version: number;
+            /** Source Language */
+            source_language: string;
+            /** Strings */
+            strings: number;
+            /** Title */
+            title: string;
+        };
+        /** TaskChange */
+        TaskChange: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner Ref */
+            owner_ref?: string | null;
+            /**
+             * Required
+             * @default true
+             */
+            required?: boolean;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Title */
+            title: string;
+        };
+        /** TaskIn */
+        TaskIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner Ref */
+            owner_ref?: string | null;
+            /**
+             * Required
+             * @default true
+             */
+            required?: boolean;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Title */
+            title: string;
         };
         /** TaskOut */
         TaskOut: {
@@ -7267,6 +9969,60 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** TermIn */
+        TermIn: {
+            /** Language */
+            language: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Row Version
+             * @default 0
+             */
+            row_version?: number;
+            /** Source Language */
+            source_language: string;
+            /** Term */
+            term: string;
+            /** Translation */
+            translation: string;
+        };
+        /** TermLock */
+        TermLock: {
+            /** Locked */
+            locked: boolean;
+            /** Row Version */
+            row_version: number;
+        };
+        /** TermOut */
+        TermOut: {
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Locked */
+            locked: boolean;
+            /** Locked By */
+            locked_by: string | null;
+            /** Note */
+            note: string;
+            /** Row Version */
+            row_version: number;
+            /** Source Language */
+            source_language: string;
+            /** Term */
+            term: string;
+            /** Translation */
+            translation: string;
         };
         /** ToAnswer */
         ToAnswer: {
@@ -7877,6 +10633,66 @@ export interface components {
              */
             tolerance?: number;
         };
+        /** Violation */
+        Violation: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "empty" | "term_missing" | "values_changed";
+            /** Expected */
+            expected: string[];
+            /** Found */
+            found: string[];
+        };
+        /** VoiceOut */
+        VoiceOut: {
+            /** Checked By */
+            checked_by: string | null;
+            /** Heard */
+            heard: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Listen For */
+            listen_for: components["schemas"]["Listen"][];
+            /** May Check */
+            may_check: boolean;
+            /** Note */
+            note: string;
+            /** Outdated */
+            outdated: boolean;
+            /** Recorded By */
+            recorded_by: string | null;
+            /** Row Version */
+            row_version: number;
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "recorded" | "checked" | "rejected";
+            /** Synthetic */
+            synthetic: boolean;
+            /** Table */
+            table: string;
+            /**
+             * Table Id
+             * Format: uuid
+             */
+            table_id: string;
+            /** Text */
+            text: string;
+            /** Url */
+            url: string | null;
+            /** Voice */
+            voice: string;
+        };
         /** WarningOut */
         WarningOut: {
             /** Kind */
@@ -8382,6 +11198,451 @@ export interface operations {
             };
         };
     };
+    briefs_api_briefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_brief_api_briefs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    brief_api_briefs__brief_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_brief_api_briefs__brief_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_brief_api_briefs__brief_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_project_api_briefs__brief_id__project_post: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    build_api_builds__build_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffBuild"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    comment_api_builds__build_id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPinNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    launch_api_builds__build_id__launch_post: {
+        parameters: {
+            query?: {
+                scene?: string | null;
+            };
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaunchOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    play_api_builds__build_id__play_post: {
+        parameters: {
+            query?: {
+                scene?: string | null;
+            };
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    checklist_api_builds__build_id__release_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sign_release_api_builds__build_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    check_api_builds__build_id__release__code__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    share_api_builds__build_id__share_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listing_api_certificates_get: {
         parameters: {
             query?: {
@@ -8436,6 +11697,328 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_change_api_changes__change_id__decision_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    estimate_api_changes__change_id__estimate_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Estimate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    step_api_changes__change_id__state_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    waiting_api_client_builds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_build_api_client_builds__build_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBuild"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_comment_api_client_builds__build_id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_api_client_builds__build_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_reply_api_client_pins__pin_id__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_projects_api_client_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientProject"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_changes_api_client_projects__project_id__changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangesOut"];
+                };
             };
             /** @description Default Response */
             default: {
@@ -8581,6 +12164,268 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    edit_api_conversion_items__item_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_api_conversion_items__item_id__state_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemState"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listing_api_conversions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_api_conversions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    shown_api_conversions__conversion_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept_api_conversions__conversion_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptAll"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_api_conversions__conversion_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Export"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exported"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_api_conversions__conversion_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
             };
             /** @description Default Response */
             default: {
@@ -9229,6 +13074,173 @@ export interface operations {
             };
         };
     };
+    change_deliverable_api_deliverables__deliverable_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverableChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    build_list_api_deliverables__deliverable_id__builds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_build_api_deliverables__deliverable_id__builds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    move_api_deliverables__deliverable_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Move"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_task_api_deliverables__deliverable_id__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     directory_api_directory_get: {
         parameters: {
             query?: never;
@@ -9710,6 +13722,165 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CardMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    glossary_api_glossary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_term_api_glossary_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_term_api_glossary__term_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_term_api_glossary__term_id__delete: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lock_term_api_glossary__term_id__lock_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermLock"];
             };
         };
         responses: {
@@ -12645,6 +16816,107 @@ export interface operations {
             };
         };
     };
+    comment_owner_api_pins__pin_id__owner_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinOwner"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reply_api_pins__pin_id__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffReplyNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    comment_state_api_pins__pin_id__state_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinState"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     video_answer_api_play__play_id__answer_post: {
         parameters: {
             query?: never;
@@ -12857,6 +17129,388 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PortalOut"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    formats_api_project_formats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormatOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_task_api_project_tasks__task_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_task_api_project_tasks__task_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    finish_task_api_project_tasks__task_id__done_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Done"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listing_api_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    project_api_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_project_api_projects__project_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_list_api_projects__project_id__changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangesOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ask_api_projects__project_id__changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_deliverable_api_projects__project_id__deliverables_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverableIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    history_api_projects__project_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_stages_api_projects__project_id__stages_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StagesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {
@@ -14454,6 +19108,478 @@ export interface operations {
             };
         };
     };
+    tables_api_string_tables_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_api_string_tables_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    languages_api_string_tables__table_id__languages_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableLanguages"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    refresh_api_string_tables__table_id__refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refreshed"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    replace_api_string_tables__table_id__source_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSource"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refreshed"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    shown_api_string_tables__table_id___language__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanguageOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    apply_api_string_tables__table_id___language__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Applied"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    culture_api_string_tables__table_id___language__culture__code__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+                code: "images" | "colours" | "gestures" | "names" | "formality" | "units_dates" | "religion" | "law";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CultureIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_api_string_tables__table_id___language__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StringDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StringsMoved"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_api_string_tables__table_id___language__file_get: {
+        parameters: {
+            query?: {
+                format?: "xliff" | "csv" | "vtt" | "srt";
+            };
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    load_api_string_tables__table_id___language__file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Imported"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submit_api_string_tables__table_id___language__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StringPick"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StringsMoved"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    queue_voice_api_string_tables__table_id___language__voice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                table_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StringPick"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StringsMoved"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_api_strings__entry_id___language__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                language: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StringSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     submissions_api_submissions_get: {
         parameters: {
             query?: {
@@ -15695,6 +20821,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlayOut"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    voice_api_voice_items_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listen_api_voice_items__item_id__check_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_api_voice_items__item_id__recording_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Recording"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {

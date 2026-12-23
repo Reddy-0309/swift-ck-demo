@@ -353,6 +353,46 @@ def _draft(db: TenantSession, version_id: uuid.UUID) -> CourseVersion:
     return version
 
 
+def newest(db: TenantSession, course_id: uuid.UUID) -> CourseVersion:
+    return repo.versions(db, [get(db, course_id).id])[0]
+
+
+def step_keys(db: TenantSession, version_id: uuid.UUID) -> list[uuid.UUID]:
+    """In the order of the steps."""
+    return [x.key for x in repo.steps(db, [version_id])]
+
+
+def document(db: TenantSession, version: CourseVersion) -> dict[str, Any]:
+    """The version as ``VersionIn`` takes it. Quiz steps carry the questions of their bank."""
+    steps = repo.steps(db, [version.id])
+    links = repo.step_guides(db, [x.id for x in steps])
+    out = []
+    for x in steps:
+        step: dict[str, Any] = {
+            "key": str(x.key), "title": x.title, "required": x.required, "minutes": x.minutes,
+            "body": {**x.body, "kind": x.kind}, "guide_ids": [str(g) for g in links.get(x.id, [])],
+            **{
+                k: str(v) if (v := getattr(x, k)) else None
+                for k in ("courseware_id", "video_id", "bank_id")
+            },
+        }  # fmt: skip
+        if x.bank_id:
+            step["questions"] = [
+                questions.thaw(questions.freeze(q)).model_dump(mode="json")
+                for q in repo.questions(db, x.bank_id)
+            ]
+        out.append(step)
+    return {
+        "title": version.title, "description": version.description, "language": version.language,
+        "ordered": version.ordered, "steps": out,
+    }  # fmt: skip
+
+
+def draft_to_edit(db: TenantSession, actor: Principal, course_id: uuid.UUID) -> CourseVersion:
+    found = newest(db, course_id)
+    return found if found.state == "draft" else start_draft(db, actor, course_id)
+
+
 def open_draft(db: TenantSession, course_id: uuid.UUID) -> CourseVersion:
     found = next((v for v in repo.versions(db, [course_id]) if v.state == "draft"), None)
     if found is None:

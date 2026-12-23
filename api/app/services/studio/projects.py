@@ -439,6 +439,18 @@ def add_deliverable(
     return row.id
 
 
+def add_language(
+    db: TenantSession, who: Principal, course_id: uuid.UUID, translated: uuid.UUID, title: str
+) -> None:
+    """A translation of a project's course belongs to the project, with the same gates."""
+    for item in store.linked(db, course_id=course_id):
+        if get(db, item.project_id, lock=True).state != "active":
+            raise Conflict("This project is on hold or closed", code="project_not_active")
+        body = s.DeliverableIn(title=title[:200], kind="course")
+        made = deliverable(db, add_deliverable(db, who, item.project_id, body))
+        made.course_id = translated
+
+
 def change_deliverable(
     db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.DeliverableChange
 ) -> None:
