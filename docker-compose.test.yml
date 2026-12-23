@@ -1,0 +1,23 @@
+# What the API tests need: docker compose -f docker-compose.test.yml up -d --wait
+name: swift-test
+services:
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    # Nothing here needs to survive a crash, so skip the disk writes that protect against one.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off", "-c", "max_connections=300"]
+    environment: { POSTGRES_PASSWORD: devroot, POSTGRES_INITDB_ARGS: "--locale=C.UTF-8 --encoding=UTF8" }
+    tmpfs: ["/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  storage:
+    image: chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+    command: ["mini", "-dir=/data", "-webdav=false", "-admin.ui=false"]
+    environment: { AWS_ACCESS_KEY_ID: devkey, AWS_SECRET_ACCESS_KEY: devsecret-devsecret }
+    ports: ["127.0.0.1:58333:8333"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      retries: 30
