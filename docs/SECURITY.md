@@ -45,7 +45,7 @@ Everything that crosses a numbered line is untrusted, including package JavaScri
 | T7 | A malicious zip, Office file or image | Quarantine, magic bytes, limits, `defusedxml`, isolated worker | Zip-bomb, traversal, symlink and XXE fixtures |
 | T8 | A document instructs the AI | Text is data, no tools, strict schema, citation check, human approval | Injection corpus |
 | T9 | Someone forges or replays a host claim | HMAC key check, short claim, `jti`, sealed secret | Replay, expiry, wrong issuer, `alg=none` |
-| T10 | A stale Model A package shows withdrawn steps | Signature, `expires_at`, deployment report | Reference host refuses expired or altered packages |
+| T10 | A stale Model A package shows withdrawn steps | Signature, `expires_at`, deployment report, key revocation | Reference host refuses expired or altered packages |
 | T11 | Faked course completion | Server-side state, plausibility flags | Instant completion, backward jump, impossible score |
 | T12 | Spreadsheet formula in an export | One export helper prefixes risky text cells | All six trigger characters |
 | T13 | Audit history is altered | Hash chain, insert-only grants, write-once checkpoints | Edit, delete, reorder, truncate |
@@ -65,7 +65,7 @@ to another secret. It never derives one secret from another.
 | `SCK_JWT_SECRET` | Access tokens | ≥ 32 random bytes | Current and previous accepted for 15 min |
 | `SCK_FERNET_KEY` | Seals OIDC client secrets, host signing secrets, TOTP seeds, webhook secrets | Fernet key, ordered list | Add new first, re-seal by CLI, remove old |
 | `SCK_PACKAGE_SIGNING_PRIVATE_KEY` | Signs Model A packages | Ed25519 | `key_id` in manifest; old public keys stay published until packages expire |
-| `SCK_HOST_KEY_PEPPER` | HMAC-SHA256 of host API keys | ≥ 32 random bytes | Versioned; hosts need new keys, because the key itself is not stored |
+| `SCK_HOST_KEY_PEPPER` | HMAC-SHA256 of host API keys | ≥ 32 random bytes | All hosts need new keys, because the key itself is not stored |
 
 - Production also requires database, storage and SMTP credentials, HTTPS origins, and different app and content hosts.
 - Secrets come from the platform's secret manager. `.env.example` holds names and generation commands only.

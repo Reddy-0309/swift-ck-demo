@@ -69,10 +69,12 @@ function grouped(items: Item[], view: View): [string, Item[]][] {
 function GuideLink({ item, language }: { item: Item; language: string }) {
   const { t } = useI18n();
   return (
-    <Link to={`/field/${encodeURIComponent(item.key)}`} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-2 font-semibold">
-      <In language={item.title_language}>{item.title}</In>
+    <div className="flex flex-wrap items-center gap-x-3 py-1">
+      <Link to={`/field/${encodeURIComponent(item.key)}`} className="flex min-h-11 items-center font-semibold">
+        <In language={item.title_language}>{item.title}</In>
+      </Link>
       {!item.languages.includes(language) && <Tag>{t("field.otherLanguage")}</Tag>}
-    </Link>
+    </div>
   );
 }
 

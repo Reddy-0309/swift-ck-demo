@@ -205,7 +205,7 @@ services:
 
   portal: # Open http://localhost:8092
     <<: [*hardened, *demo-host]
-    build: { context: hosts }
+    pull_policy: never
     command: ["python", "portal/app.py"]
     ports: ["127.0.0.1:8092:8090"]
 

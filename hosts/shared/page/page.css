@@ -7,10 +7,10 @@ h1 { margin: 0; font-size: 1.375rem; }
 header p { margin: 0; }
 main { max-width: 60rem; margin-inline: auto; padding: 1rem; }
 form, #answer:not(:empty) { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; margin-block-end: 1rem; }
-.row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
-label { display: grid; gap: .25rem; font-weight: 600; flex: 1 1 12rem; min-width: 0; }
-.wide { flex-grow: 3; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; align-items: end; }
+label { display: grid; gap: .25rem; font-weight: 600; min-width: 0; }
 select, input, button { font: inherit; min-height: 2.75rem; border: 1px solid var(--quiet); border-radius: 4px; background: #fff; color: inherit; padding: .5rem .75rem; max-width: 100%; }
+select, input { width: 100%; }
 button { cursor: pointer; border-color: var(--brand); color: var(--brand); font-weight: 600; text-align: start; }
 button[type="submit"], button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }

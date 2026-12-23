@@ -70,7 +70,7 @@ function Status({ row }: { row: Package }) {
   const { t } = useI18n();
   return (
     <span className="flex flex-wrap gap-1">
-      <StateTag group="packages" state={row.status} />
+      {(row.usable || row.status === "withdrawn_content") && <StateTag group="packages" state={row.status} />}
       {row.expired && <Tag kind="bad">{t("packages.expired")}</Tag>}
       {row.key_revoked && <Tag kind="bad">{t("packages.keyRevoked")}</Tag>}
     </span>

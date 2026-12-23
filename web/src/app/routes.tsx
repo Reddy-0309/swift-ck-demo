@@ -66,9 +66,26 @@ function NotFound() {
   );
 }
 
+/** A fault in a screen. The person gets a way on, never the technical text. */
+function Broken() {
+  const { t } = useI18n();
+  return (
+    <Waiting>
+      <Page title={t("error.internal")}>
+        <p>
+          <a href="/" className="btn">
+            {t("app.goHome")}
+          </a>
+        </p>
+      </Page>
+    </Waiting>
+  );
+}
+
 export const routes: RouteObject[] = [
   {
     element: <SignedOut />,
+    errorElement: <Broken />,
     children: [
       { path: "/activate", element: <Activate /> },
       { path: "/forgot", element: <Forgot /> },
@@ -76,6 +93,7 @@ export const routes: RouteObject[] = [
   },
   {
     element: <SignedIn />,
+    errorElement: <Broken />,
     hydrateFallbackElement: <Loading />,
     children: [
       { path: "/", element: <Home /> },

@@ -2,9 +2,10 @@
 
 A multi-tenant e-learning operating system for Swift Solution Pvt Ltd.
 
-Two phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
+Three phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
 action is recorded. Swift Knowledge: a client manual becomes a reviewed guide with translations, slides, audio and diagrams.
-Search, packages, courses and analytics follow in later phases.
+Delivery: workers find approved guidance on a phone, and client applications get it over an API or in signed packages.
+Courses and analytics follow in later phases.
 
 | Read | For |
 |---|---|
@@ -35,6 +36,8 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | Address | What |
 |---|---|
 | http://localhost:8080 | The platform |
+| http://localhost:8091 | Demo client application of the bank, see [hosts/](hosts/README.md) |
+| http://localhost:8092 | Demo client application of the delivery company |
 | http://localhost:8025 | Outgoing mail |
 | http://localhost:8180 | Keycloak, used for single sign-on in a later phase |
 
@@ -46,7 +49,8 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `swift` | `bilingual` | Open Navdhara Logistics and review a sample translation |
 | `swift` | `media` | Add a rights record, then slides or a diagram for a published guide |
 | `retail` | `client.admin` | The same people screen, limited to one client |
-| `retail` | `worker.kn` | The interface in Kannada on a phone |
+| `swift` | `admin` | In a client: Applications (keys) and Packages (signed copies) |
+| `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.
 
@@ -68,6 +72,9 @@ SCK_LLM_URL=http://ollama:11434 SCK_LLM_MODEL=qwen3:8b docker compose up -d --wa
 
 A model only suggests which passages belong in a draft. Its text must be in the document word for word, and people still approve
 every guide.
+
+Word matching finds guides by default. A local embedding model (`SCK_EMBED_URL`, `SCK_EMBED_MODEL`) can help to choose between
+guides that match equally well. It never adds a guide that the words do not match.
 
 To remove everything, including the data and the generated secrets:
 
@@ -94,7 +101,11 @@ native reader of each language.
    lists every setting. The process refuses to start if one is missing, weak or reused.
 2. Create the database roles with [infra/postgres/01-roles.sh](infra/postgres/01-roles.sh).
 3. Run `alembic upgrade head` as `swift_owner`, then deploy the worker, the API, the content gateway and the web.
-4. Create the first people with `python -m app.cli create-tenant` and `create-admin`. There is no web page for this.
+4. After an upgrade that changes the search index, run `python -m app.cli reindex`. The worker also does this each hour.
+5. Create the first people with `python -m app.cli create-tenant` and `create-admin`. There is no web page for this.
+
+If the package signing key leaks, run `python -m app.cli revoke-package-key <key id>` and set a new key. Packages signed with a
+replaced key stay valid until they expire; packages signed with a revoked key do not.
 
 Serve the content gateway from a different domain than the app, and end TLS in front of both. The production images do not contain
 the demo data.

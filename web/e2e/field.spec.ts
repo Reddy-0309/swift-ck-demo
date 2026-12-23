@@ -31,9 +31,11 @@ test("a worker finds a guide in three taps on a small phone", async ({ page }) =
 });
 
 test("a question without an answer says what to do, and staff see it without a name", async ({ page, browser }) => {
-  const question = `polish the brass bell ${Date.now()}`;
+  // Letters only: long numbers are masked before a question is stored.
+  const word = String(Date.now()).replace(/\d/g, (d) => "abcdefghij".charAt(Number(d)));
+  const question = `polish the brass bell ${word}`;
   await signIn(page, "logistics", "worker.kn");
-  await page.goto("/field");
+  await page.getByRole("link", { name: "ಮಾರ್ಗದರ್ಶನ ಹುಡುಕಿ" }).first().tap();
   await page.locator("[name=query]").fill(question);
   await page.locator("form[role=search] button").tap();
   const alert = page.getByRole("alert");

@@ -3,7 +3,6 @@ import { HazardCard } from "@/design/HazardCard";
 import { SelectField, Tag } from "@/design/ui";
 import { CONTENT_LANGUAGES, HAZARD_OF, languageName, named } from "@/lib/content";
 import { direction, isLanguage, translate, useI18n } from "@/lib/i18n";
-import type { Key } from "@/locales/en";
 
 /** Everything between the first and last Latin letter or digit of a run, such as "V-12" or "60 °C". */
 const LATIN = /([-−+]?[A-Za-z0-9](?:[\w°%.,:/+ -]*[A-Za-z0-9°%])?)/;
@@ -98,7 +97,7 @@ export function GuideText({ lines, language }: { lines: Line[]; language: string
           <div key={line.id} className="flex gap-3">
             {step === undefined ? (
               <span className="sr-only" lang={heading}>
-                {translate(heading, `block.${line.type}` as Key)}
+                {named((key) => translate(heading, key), "block", line.type)}
               </span>
             ) : (
               <span className="min-w-7 text-end text-lg font-bold tabular-nums">

@@ -380,13 +380,23 @@ links are masked.
 
 **Model A.** A zip with content, manifest and an Ed25519 signature over the manifest, which lists the SHA-256 of
 every file, `key_id`, `issued_at` and `expires_at` (default 30 days, at most 90). Only guides without an audience can be exported,
-as text without media. Public keys stay in `core.signing_keys` and are served by the API, so rotation keeps old packages valid. A small reference verifier ships with
-`hosts/`. Expiry depends on the host running it and on a correct clock.
+as text without media. Public keys stay in `core.signing_keys` and are served at `GET /api/package-keys`, so rotation keeps old
+packages valid. The CLI can revoke a key. The package itself is stored at `swift-private/{tenant_id}/packages/{package_id}.zip`.
+A small reference verifier ships with `hosts/`, and gives the same guide for the same context keys as the API does. Expiry depends
+on the host running it and on a correct clock.
+
+A package is `current`, `stale` (a newer text exists) or `withdrawn_content`. The status is worked out from the guides at the
+moment of asking. A paused guide counts as withdrawn content until it is resumed.
 
 **Model B.** The host sends its API key and a signed user claim (≤ 300 s, `jti`). The `jti` is inserted under a
 unique constraint; a duplicate is refused. The claim is an HS256 token with the host's id as issuer. The key carries its
 tenant, so the lookup runs under row-level security like any other. A role in the claim counts only if an administrator listed
 it for that host. A host can report which package it runs, and Swift answers with that package's status.
+
+| Request | Headers | Body |
+|---|---|---|
+| `POST /api/host/knowledge` | `X-Swift-Key`, `X-Swift-User` (the claim) | C1; `host_app_id` is the application's id |
+| `POST /api/host/deployments` | `X-Swift-Key` | `package_id`, `host_version` |
 
 ## 9. Background work
 
