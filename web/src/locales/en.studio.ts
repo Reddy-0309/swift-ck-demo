@@ -294,6 +294,7 @@ export const studio = {
   "media.approve": "Approve",
   "media.keep": "I checked: it still fits",
   "media.withdraw": "Withdraw",
+  "media.withdrawSure": "Withdraw this? People stop seeing it at once, and it cannot be undone.",
   "media.download": "Download",
   "media.mine": "You made this, so someone else approves it.",
   "media.needsListening": "Waits for a listening check by someone qualified in this language.",

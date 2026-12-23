@@ -306,7 +306,7 @@ function Item({ media, version }: { media: Media; version: Version }) {
           </Button>
         )}
         {live && (can("media.produce") || can("media.approve")) && (
-          <Button kind="danger" busy={change.isPending} onClick={() => change.mutate(() => unwrap(client.POST("/api/media/{media_id}/withdraw", { params })))}>
+          <Button kind="danger" busy={change.isPending} onClick={() => confirm(t("media.withdrawSure")) && change.mutate(() => unwrap(client.POST("/api/media/{media_id}/withdraw", { params })))}>
             {t("media.withdraw")}
           </Button>
         )}
