@@ -7,6 +7,8 @@ COPY . .
 RUN npm run build
 
 FROM nginx:1.30-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
+# Security fixes that are newer than the image above.
+RUN apk upgrade --no-cache
 COPY nginx.main.conf /etc/nginx/nginx.conf
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /srv/dist /usr/share/nginx/html

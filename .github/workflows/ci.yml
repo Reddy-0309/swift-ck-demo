@@ -92,11 +92,20 @@ jobs:
       - name: npm packages
         run: npm audit --omit=dev --audit-level=high
         working-directory: web
-      - name: Images
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: api, build: "--target api api" }
+          - { name: web, build: "web" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -q -t scan:${{ matrix.name }} ${{ matrix.build }}
+      - name: Critical flaws that have a fix
         run: |
-          docker build -q --target api -t swift-api:prod api
-          docker build -q -t swift-web:prod web
-          for image in swift-api:prod swift-web:prod; do
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:v0.104.0 \
-              "$image" --only-fixed --fail-on critical
-          done
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:v0.104.0 \
+            scan:${{ matrix.name }} --only-fixed --fail-on critical
