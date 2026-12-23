@@ -76,6 +76,7 @@ def end_token(who: CurrentUser, db: DB) -> None:
 @router.post("/sso/start", dependencies=[*public("Signing in"), Depends(require_origin)])
 def start(body: e.SsoStart, request: Request, response: Response) -> e.GoTo:
     limits.hit(limits.SSO_IP, client_ip(request))
+    sso.at_home(request.headers["origin"], body.org)
     url, cookie = sso.start(body.org, request.headers["origin"])
     _hold(response, cookie)
     return e.GoTo(url=url)
@@ -101,6 +102,7 @@ def callback(
         origin, purpose = sso.returned(state=state, code=code, issuer=iss, cookie=cookie or "")
         page = f"/sso?{urlencode({'result': purpose})}"
     except DomainError as exc:
+        origin = sso.origin_of(state)
         page = f"/sso?{urlencode({'problem': exc.code})}"
     return RedirectResponse(origin + page, 303)
 

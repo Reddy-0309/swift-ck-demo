@@ -9,7 +9,7 @@ from app.core.db import session_scope
 from app.core.errors import Unauthenticated
 from app.core.security import utcnow
 from app.schemas import identity as s
-from app.services import auth, limits
+from app.services import auth, limits, sso
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 COOKIE = "__Host-swift_refresh"
@@ -55,6 +55,7 @@ def sign_in_out(response: Response, result: auth.Issued | auth.NextStep) -> s.Si
 @router.post("/login", dependencies=[*public("Signing in"), Depends(require_origin)])
 def login(body: s.SignIn, request: Request, response: Response) -> s.SignInOut:
     limits.hit(limits.SIGN_IN_IP, client_ip(request))
+    sso.at_home(request.headers["origin"], body.org)
     with session_scope(body.org) as db:
         result = auth.sign_in(
             db, body.login, body.password.get_secret_value(), user_agent=agent(request)

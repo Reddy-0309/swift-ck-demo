@@ -42,12 +42,17 @@ def darker_until_readable(colour: str) -> str:
     return colour
 
 
-def _check(changes: dict[str, Any], kind: str) -> None:
-    if (colour := changes.get("brand_colour")) and contrast_with_white(colour) < 4.5:
+def check_colour(colour: str) -> None:
+    if contrast_with_white(colour) < 4.5:
         raise Invalid(
             f"White text would be hard to read. Try {darker_until_readable(colour)}.",
             code="low_contrast",
         )
+
+
+def _check(changes: dict[str, Any], kind: str) -> None:
+    if colour := changes.get("brand_colour"):
+        check_colour(colour)
     if (zone := changes.get("timezone")) and zone not in available_timezones():
         raise Invalid("Unknown timezone", code="invalid_timezone")
     if (lang := changes.get("default_language")) and lang not in SUPPORTED_LANGUAGES:

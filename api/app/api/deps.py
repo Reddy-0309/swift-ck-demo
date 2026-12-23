@@ -29,7 +29,7 @@ def client_ip(request: Request) -> str:
 
 def require_origin(request: Request) -> None:
     """Cookie routes only: the content origin is the same site, so SameSite is not enough."""
-    if request.headers.get("origin") not in get_settings().origins:
+    if not get_settings().allows(request.headers.get("origin") or ""):
         raise Forbidden("This request came from an unexpected address", code="bad_origin")
 
 

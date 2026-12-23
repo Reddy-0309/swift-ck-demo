@@ -16,10 +16,10 @@ from typing import Any
 from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import get_settings
+from app.core.config import ORG_ID, get_settings
 from app.core.errors import DomainError
 
-TENANT_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+TENANT_ID = re.compile(rf"^{ORG_ID}$")
 _SET = text("SELECT set_config('app.current_tenant', :tid, true)")
 
 

@@ -419,7 +419,7 @@ def current_code(db: TenantSession, who: Principal, session_id: uuid.UUID) -> t.
     code = _code(row, int(slot))
     return t.CheckInCode(
         code=code,
-        url=f"{get_settings().app_origin}/check-in/{row.id}#{code}",
+        url=f"{get_settings().portal_origin(db.tenant_id)}/check-in/{row.id}#{code}",
         seconds_left=round(CODE_SECONDS - into, 1),
     )
 

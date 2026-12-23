@@ -103,7 +103,7 @@ def _shown(org: Organisation, row: Certificate) -> a.CertificateOut:
         language=row.language, holder=row.holder, organisation=org.name,
         brand_colour=org.brand_colour, state=state(row, local_day(org)), issued_at=row.issued_at,
         expires_on=row.expires_on,
-        verify_url=f"{get_settings().app_origin}/verify/{org.id}.{row.code}",
+        verify_url=f"{get_settings().portal_origin(org.id)}/verify/{org.id}.{row.code}",
     )  # fmt: skip
 
 

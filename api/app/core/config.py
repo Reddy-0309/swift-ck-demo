@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import re
 from functools import lru_cache
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -16,8 +17,16 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 SUPPORTED_LANGUAGES = ("en", "kn", "ta", "te", "hi", "ml", "mr", "bn", "ar", "fr", "es", "de")
 SWIFT_TENANT = "swift"
+ORG_ID = r"[a-z0-9][a-z0-9-]{1,62}"
 #: Marker carried by every development value, so production can recognise one that was copied.
 DEV_MARKER = "dev-only"
+
+
+def portal_address(app_origin: str, domain: str, org_id: str) -> str:
+    """Where the people of this organisation sign in: at their own address, if there is one."""
+    if not domain or org_id == SWIFT_TENANT:
+        return app_origin
+    return f"{app_origin.partition('://')[0]}://{org_id}.{domain}"
 
 
 class ConfigError(RuntimeError):
@@ -53,6 +62,8 @@ class Settings(StorageSettings):
     host_key_pepper: SecretStr = SecretStr("")
 
     app_origin: str = "http://localhost:8080"
+    #: With "learn.example.com", the client "acme" also has https://acme.learn.example.com.
+    portal_domain: str = ""
     content_domain: str = "content.localhost:8081"
     allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     # Reverse proxies in front of the API whose X-Forwarded-For entry is trusted. 0 = none.
@@ -95,6 +106,18 @@ class Settings(StorageSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    def portal_origin(self, org_id: str) -> str:
+        return portal_address(self.app_origin, self.portal_domain, org_id)
+
+    def portal_org(self, origin: str) -> str | None:
+        """The organisation of a portal address, or None if it is not one."""
+        name, dot, rest = origin.partition("://")[2].partition(".")
+        ours = bool(dot) and rest == self.portal_domain and re.fullmatch(ORG_ID, name)
+        return name if ours and self.portal_origin(name) == origin else None
+
+    def allows(self, origin: str) -> bool:
+        return origin in self.origins or self.portal_org(origin) is not None
 
     @property
     def origins(self) -> set[str]:
@@ -139,6 +162,10 @@ def _weak(value: str) -> str | None:
     return None
 
 
+def _under(host: str, domain: str) -> bool:
+    return host == domain or host.endswith(f".{domain}")
+
+
 def _host(url: str) -> str:
     return (urlsplit(url if "//" in url else f"//{url}").hostname or "").lower()
 
@@ -180,6 +207,8 @@ def _problems(s: Settings) -> list[str]:
         out.append("SCK_DATABASE_URL is not set")
     if _host(s.app_origin) == _host(s.content_domain):
         out.append("SCK_CONTENT_DOMAIN must be a different host from SCK_APP_ORIGIN")
+    if s.portal_domain and _under(_host(s.content_domain), _host(s.portal_domain)):
+        out.append("SCK_CONTENT_DOMAIN must not be under SCK_PORTAL_DOMAIN")
     if s.private_origin_map and s.environment not in ("development", "test"):
         out.append("SCK_PRIVATE_ORIGIN_MAP is for development only")
     if not s.is_production:

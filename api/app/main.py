@@ -11,6 +11,7 @@ from app.api.routes import (
     account,
     auth,
     awards,
+    branding,
     courses,
     engagement,
     enrolment,
@@ -54,6 +55,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     sso.router,
     scim.router,
     integrations.router,
+    branding.router,
     system.router,
 )
 HEADERS = {

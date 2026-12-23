@@ -42,6 +42,8 @@ SSO_IP = Limit("sso-ip", 20, 60)
 #: A whole class opens a course at once, often from one address.
 LAUNCH_IP = Limit("lti-ip", 240, 60)
 SCIM = Limit("scim", 1200, 60)
+#: Everybody in one office opens the sign-in page from one address.
+PORTAL_IP = Limit("portal-ip", 240, 60)
 VERIFY_IP = Limit("verify-ip", 20, 60)
 QUESTIONS = Limit("questions", 10, 3600)
 CHECK_IN = Limit("check-in", 10, 60)

@@ -35,6 +35,7 @@ ACTIONS: dict[str, frozenset[str]] = {
     "auth.identity_linked": frozenset({"kind"}),
     "auth.identity_unlinked": frozenset({"kind"}),
     "sso.changed": frozenset({"enabled", "issuer", "create_accounts"}),
+    "branding.changed": frozenset({"fields"}),
     "lti.platform_changed": frozenset({"enabled", "staff_role", "issuer"}),
     "lti.people_read": frozenset({"course_id", "found", "added"}),
     "webhook.changed": frozenset({"events", "enabled"}),

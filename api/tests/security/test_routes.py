@@ -23,6 +23,7 @@ PUBLIC = {
     "/api/lti/{org}/select",
     "/api/lti/{org}/keys",
     "/api/lti/finish",
+    "/api/portal/{org}",
     "/api/sso/start",
     "/api/sso/callback",
     "/api/sso/finish",

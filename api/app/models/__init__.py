@@ -1,5 +1,6 @@
 from app.models.awards import Certificate, CertificateRule, CourseSkill, RoleSkill, Skill
 from app.models.base import Base
+from app.models.branding import Branding
 from app.models.delivery import (
     HostApp,
     HostClaim,
@@ -114,6 +115,7 @@ __all__ = [
     "AuditEntry",
     "AuditHead",
     "Base",
+    "Branding",
     "Certificate",
     "CertificateRule",
     "Counter",

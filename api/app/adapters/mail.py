@@ -3,6 +3,7 @@ from __future__ import annotations
 import smtplib
 import ssl
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 
 from app.core.config import get_settings
 
@@ -17,9 +18,11 @@ def _connect() -> smtplib.SMTP:
     return client
 
 
-def send_mail(to: str, subject: str, body: str, *, message_id: str) -> None:
+def send_mail(to: str, subject: str, body: str, *, message_id: str, sender: str = "") -> None:
     message = EmailMessage()
-    message["From"], message["To"], message["Subject"] = get_settings().smtp_from, to, subject
+    name, address = parseaddr(get_settings().smtp_from)
+    message["From"] = formataddr((sender or name, address))  # the address always stays ours
+    message["To"], message["Subject"] = to, subject
     message["Message-ID"] = f"<{message_id}@swift-platform>"  # a retry is recognisably the same
     message.set_content(body)
     with _connect() as client:

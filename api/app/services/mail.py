@@ -72,7 +72,7 @@ def queue(
     from app.jobs.queue import enqueue
 
     subject, body = TEMPLATES[template]
-    link = f"{get_settings().app_origin}{path}"
+    link = f"{get_settings().portal_origin(org.id)}{path}"
     fields = {
         k: _one_line(str(v))
         for k, v in {"org": org.name, "code_org": org.id, "link": link, **values}.items()
@@ -94,10 +94,11 @@ def queue(
 
 def send(db: TenantSession, message_id: uuid.UUID) -> None:
     from app.adapters.mail import send_mail
+    from app.services import branding
 
     message = ops.mail(db, message_id)
     if message is None or message.status == "sent" or message.sealed_message is None:
         return
     to, subject, body = unseal(message.sealed_message).split("\n", 2)
-    send_mail(to, subject, body, message_id=str(message.id))
+    send_mail(to, subject, body, sender=branding.sender(db), message_id=str(message.id))
     message.status, message.sent_at, message.sealed_message = "sent", utcnow(), None

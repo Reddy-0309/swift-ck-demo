@@ -51,7 +51,7 @@ class DirectoryOut(Out):
     """Everything an administrator needs to set up the other side."""
 
     sso: SsoOut | None
-    redirect_uri: str
+    redirect_uris: list[str]
     scim_url: str
     scim_since: datetime | None
     scim_last_used: datetime | None

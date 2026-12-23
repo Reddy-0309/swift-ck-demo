@@ -208,6 +208,8 @@ ROWS: dict[str, str] = {
     "lti_rosters": "(id, tenant_id, platform_id, course_id, context_id, title, members_url, found,"
     " added) VALUES (gen_random_uuid(), :t, :platform, :course, gen_random_uuid()::text, 't', 'u',"
     " 0, 0)",
+    "brandings": "(tenant_id, logo_upload_id, sender_name, words, row_version) VALUES (:t, :upload,"
+    " '', '{}', 1)",
     "webhooks": "(id, tenant_id, name, url, style, events, enabled, sealed_secret, created_by_ref,"
     " row_version) VALUES (gen_random_uuid(), :t, 'x', 'u', 'signed', '{}', true, :sealed, 'r', 1)",
     "webhook_deliveries": "(id, tenant_id, webhook_id, event, data, created_at, attempts) VALUES"

@@ -21,7 +21,7 @@ from app.adapters import outbound
 from app.adapters.outbound import OutboundError
 from app.core import audit
 from app.core.config import get_settings
-from app.core.db import TenantSession, session_scope
+from app.core.db import TENANT_ID, TenantSession, session_scope
 from app.core.errors import Conflict, Forbidden, Invalid, NotFound, Unauthenticated
 from app.core.principal import Principal
 from app.core.security import constant_equal, seal, sha256_hex, unseal, utcnow
@@ -57,7 +57,11 @@ def shown(db: TenantSession) -> s.DirectoryOut:
             row_version=row.row_version,
         )
         if row else None,
-        redirect_uri=origin + PATH, scim_url=f"{origin}/api/scim/v2",
+        redirect_uris=[
+            f"{o}{PATH}"
+            for o in dict.fromkeys([origin, get_settings().portal_origin(db.tenant_id)])
+        ],
+        scim_url=f"{origin}/api/scim/v2",
         scim_since=token.created_at if token else None,
         scim_last_used=token.last_used_at if token else None,
     )  # fmt: skip
@@ -178,6 +182,16 @@ def take_back(kind: str, state: str, cookie: str) -> SignInAttempt:
     return row
 
 
+def origin_of(state: str) -> str:
+    """Where a trip began, to say there that it failed."""
+    sent = Trip.read(state)
+    if sent and TENANT_ID.match(sent.tenant_id):
+        with session_scope(sent.tenant_id) as db:
+            if row := rows.one(db, SignInAttempt, sent.attempt_id):
+                return row.origin
+    return get_settings().app_origin
+
+
 def _open(db: TenantSession) -> SsoConnection:
     row, org = repo.connection(db), identity.organisation(db)
     if row is None or not row.enabled or org is None or not org.active:
@@ -197,6 +211,12 @@ def _describe(issuer: str) -> dict[str, Any]:
 def _challenge(verifier: str) -> str:
     digest = hashlib.sha256(verifier.encode()).digest()
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+
+def at_home(origin: str, org_id: str) -> None:
+    """A client's own address signs in that client's people only."""
+    if get_settings().portal_org(origin) not in (None, org_id):
+        raise Forbidden("Use your own organisation's address", code="other_portal")
 
 
 def start(

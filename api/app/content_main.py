@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from sqlalchemy import Engine
 
 from app.adapters.storage import S3Storage
-from app.core.config import DEV_MARKER, ConfigError, StorageSettings
+from app.core.config import DEV_MARKER, ConfigError, StorageSettings, portal_address
 from app.core.db import TenantSession, build_engine, session_scope
 from app.core.errors import Forbidden, Invalid, NotFound, Unauthenticated
 from app.core.http import COMMON, install
@@ -39,6 +39,7 @@ class ContentSettings(StorageSettings):
 
     environment: str = "production"
     app_origin: str
+    portal_domain: str = ""
     content_database_url: SecretStr
     #: Reads the content bucket and nothing else.
     s3_access_key: SecretStr = SecretStr("")
@@ -64,7 +65,13 @@ class ContentSettings(StorageSettings):
         return self
 
 
-def headers(app_origin: str) -> dict[str, str]:
+def frames(settings: ContentSettings) -> str:
+    """The sites that may show a package: the app, and the portals of the clients."""
+    any_portal = portal_address(settings.app_origin, settings.portal_domain, "*")
+    return " ".join(dict.fromkeys([settings.app_origin, any_portal]))
+
+
+def headers(around: str) -> dict[str, str]:
     return {
         **COMMON,
         # Authoring tools need inline script and eval. What protects us is the separate origin.
@@ -72,7 +79,7 @@ def headers(app_origin: str) -> dict[str, str]:
             "sandbox allow-scripts allow-same-origin allow-forms allow-popups allow-modals "
             "allow-downloads; "
             "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self'; "
-            f"object-src 'none'; base-uri 'self'; frame-ancestors 'self' {app_origin}"
+            f"object-src 'none'; base-uri 'self'; frame-ancestors 'self' {around}"
         ),
         "Cross-Origin-Resource-Policy": "same-origin",
         "Cache-Control": "no-store",
@@ -165,7 +172,7 @@ def launch(request: Request, g: Gate, code: str = "") -> Response:
 def player(at: Reading, g: Gate) -> Response:
     policy = (
         "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-        f"frame-src 'self'; base-uri 'none'; frame-ancestors {g.settings.app_origin}"
+        f"frame-src 'self'; base-uri 'none'; frame-ancestors {frames(g.settings)}"
     )
     return Response(
         (SHELL / "index.html").read_bytes(),
@@ -218,7 +225,10 @@ def player_data(request: Request, at: Reading, g: Gate) -> dict[str, Any]:
         "standard": ware.standard,
         "title": ware.title,
         "language": session.language,
-        "app_origin": g.settings.app_origin,
+        "app_origins": [
+            g.settings.app_origin,
+            portal_address(g.settings.app_origin, g.settings.portal_domain, session.tenant_id),
+        ],
         "learner": {"id": session.viewer_ref, "name": session.viewer_name},
         "items": items,
     }
@@ -431,5 +441,5 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Swift content gateway", openapi_url=None, docs_url=None, redoc_url=None)
     app.state.gateway = Gateway(settings)
     app.include_router(router)
-    install(app, headers(settings.app_origin))
+    install(app, headers(frames(settings)))
     return app

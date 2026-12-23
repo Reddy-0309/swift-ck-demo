@@ -38,7 +38,12 @@ let info;
 let current = -1;
 let save = () => {};
 
-const tell = (event) => window.parent.postMessage({ swift: event }, info.app_origin);
+function tell(event) {
+  // The app, or the client's own portal. A message for another origin is never delivered.
+  const around = window.location.ancestorOrigins?.[0];
+  const known = info.app_origins.includes(around) ? [around] : new Set(info.app_origins);
+  for (const origin of known) window.parent.postMessage({ swift: event }, origin);
+}
 
 async function post(body, leaving) {
   const text = JSON.stringify(body);

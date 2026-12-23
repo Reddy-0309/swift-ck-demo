@@ -106,7 +106,7 @@ WRONG: list[tuple[dict[str, Any], str]] = [
 ]
 
 
-@pytest.mark.parametrize(("claims", "why"), WRONG, ids=str)
+@pytest.mark.parametrize(("claims", "why"), WRONG, ids=range(len(WRONG)))
 def test_a_wrong_answer_opens_nothing(claims, why, idp, ready, client, org) -> None:
     idp.claims = claims
     c = client()
