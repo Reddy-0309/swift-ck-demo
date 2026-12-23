@@ -6,7 +6,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+FROM nginxinc/nginx-unprivileged:1.30-alpine-slim@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /srv/dist /usr/share/nginx/html
 # API_UPSTREAM: host:port of the API. STORAGE_ORIGIN: where browsers send uploads.
