@@ -1,0 +1,23 @@
+{
+"note": "Block types read from each document by its author, in order. Not yet confirmed by a subject expert. C condition, S step, W warning, P prohibition, X exception, E escalation, N note.",
+"documents": {
+"app/seed/content/sop-br-003.md": {
+  "Opening the cash counter": "CSSSPE",
+  "Customer identity check before account opening": "SSSPE",
+  "Suspicious cash deposit": "XSSSP"},
+"app/seed/content/sop-mt-012.md": {
+  "Lockout and tagout before maintenance": "CSSSSWPE",
+  "Forklift pre-use check": "SSSSPE"},
+"app/seed/content/sop-rt-005.md": {
+  "Cleaning up a spill on the shop floor": "SSSSPW",
+  "Daily fire exit and extinguisher check": "SSSSPE",
+  "Customer injury in the store": "SSSPE"},
+"app/seed/content/sop-dl-014-r2.md": {
+  "Standard parcel pickup": "SSSSS",
+  "Damaged packaging at pickup": "XSSSWPE",
+  "Address mismatch at pickup": "XSSE",
+  "Cash-on-delivery discrepancy review": "SSSP"},
+"benchmarks/data/plain-manual.md": {
+  "Changing the grinder wheel": "SSSSWPE",
+  "Storing solvent": "SSPWE"}
+}}

@@ -50,7 +50,7 @@ Everything that crosses a numbered line is untrusted, including package JavaScri
 | T12 | Spreadsheet formula in an export | One export helper prefixes risky text cells | All six trigger characters |
 | T13 | Audit history is altered | Hash chain, insert-only grants, write-once checkpoints | Edit, delete, reorder, truncate |
 | T14 | Server-side request forgery through SSO, webhooks or links | HTTPS only, block private and metadata addresses after DNS resolution, no redirects | DNS rebinding and redirect tests |
-| T15 | Restricted guidance is revealed by errors, counts or search | Permission before ranking, same reply as "does not exist", small-count suppression | Leak suite |
+| T15 | Restricted guidance is revealed by errors, counts or search | Permission before ranking, statistics only over what the person may read, same reply as "does not exist" for searches, small-count suppression. Exact context keys get `RESTRICTED_ROLE` without details | Leak suite |
 | T16 | One tenant exhausts shared resources | Quotas, per-tenant job limits, request limits | Load test |
 | T17 | Demo accounts reach production | Seed code absent from the production image; start-up check | Production image test |
 | T18 | A vulnerable dependency | Lock files, image pinning by digest, scans in CI | CI gate |

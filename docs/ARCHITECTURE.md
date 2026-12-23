@@ -340,25 +340,53 @@ Permission comes before ranking, so a score can never reveal a restricted guide.
 the stored version. No model writes text. The matcher can search the source language as well, but the
 answer is only ever in the requested, approved language.
 
-**Retrieval.** `ts_rank` is not BM25, and PostgreSQL 16 has no built-in BM25. A guide library has
-hundreds to a few thousand entries per tenant, so v2 uses:
+### Rules for context keys (added in phase 3)
 
-1. a GIN-indexed `tsvector` (`simple` configuration) to fetch candidates;
-2. BM25 computed in Python from per-tenant term statistics updated at publish time;
-3. a romanised field, so Hinglish, Tanglish and Tenglish queries match native script;
-4. exact boosts for codes such as `CV-1000`;
-5. optional `pgvector` similarity, fused by rank. Search is an exact scan inside the tenant, because
-   an approximate index combined with an RLS filter can silently drop results.
+- A key the guide lists is a match. A key the guide leaves empty neither matches nor excludes it. A key the guide lists
+  with other values excludes it. An asset and an equipment model are one subject: naming either one excludes a guide that
+  is tied to different equipment.
+- `situation_code` is strict. If the request names a situation, only guides for that situation can answer. If no guide has
+  it, the reply is `NO_APPROVED_MATCH` with the detail `situation_not_covered`.
+- A guide tied to a situation or to equipment that the request did not name never answers from keys alone. The reply
+  is `AMBIGUOUS_CONTEXT` and lists the missing key.
+- With several matches, the guide that matches the most keys answers. A tie is `AMBIGUOUS_CONTEXT`.
+- `RESTRICTED_ROLE` is returned only for exact keys, or for a guide opened by its key, because then the caller already
+  knows what it asked for. A free-text search that would have found a restricted guide gets the reply it would get if
+  the guide did not exist.
+- `WITHDRAWN` follows the same order: it is considered only when no live guide answers, and only for a guide the person
+  could have read.
 
-If the embedding service is down, resolve continues with lexical search. Thresholds are calibrated on the gold
-set and stored with the index version.
+**Retrieval.** `ts_rank` is not BM25, and PostgreSQL 16 has no built-in BM25. PostgreSQL's text parser also splits Indian
+scripts at vowel signs in some locales. v2 uses its own index:
+
+1. each approved text is split into terms when it is approved or published, in the same transaction, and stored as one
+   row per term, with an index on tenant and language;
+2. a question fetches only rows of versions this person may read. **Term statistics are counted over those rows**, not
+   over the tenant, so a restricted guide cannot influence a score, an abstention or a spelling correction;
+3. BM25 is computed in Python over the requested language and the guide's own language;
+4. each term also has a sound key, which is the same for "parcel", "parsal" and `ಪಾರ್ಸೆಲ್`, so Hinglish, Tanglish and Tenglish
+   queries match native script;
+5. codes such as `CV-1000` must match exactly. A question that names a code no readable guide has gets no answer;
+6. embeddings are optional and off by default. They only choose between guides that the words find equally good. They
+   never let a guide in, because no threshold for them has been calibrated.
+
+If the embedding service is slow or down, resolve continues with words only. Thresholds are calibrated on half of the gold
+set and stored in the repository with the index version. The other half is reported separately. After a change of index
+version the worker rebuilds the index, and `python -m app.cli reindex` does it at once.
+
+**Events.** Each request writes one C5 event in the same transaction. It holds the keys, never the question. A question that
+got no answer is also kept in `knowledge_needs`, without any reference to the person, after long numbers, addresses and
+links are masked.
 
 **Model A.** A zip with content, manifest and an Ed25519 signature over the manifest, which lists the SHA-256 of
-every file, `key_id`, `issued_at` and `expires_at` (default 30 days). A small reference verifier ships with
+every file, `key_id`, `issued_at` and `expires_at` (default 30 days, at most 90). Only guides without an audience can be exported,
+as text without media. Public keys stay in `core.signing_keys` and are served by the API, so rotation keeps old packages valid. A small reference verifier ships with
 `hosts/`. Expiry depends on the host running it and on a correct clock.
 
 **Model B.** The host sends its API key and a signed user claim (≤ 300 s, `jti`). The `jti` is inserted under a
-unique constraint; a duplicate is refused.
+unique constraint; a duplicate is refused. The claim is an HS256 token with the host's id as issuer. The key carries its
+tenant, so the lookup runs under row-level security like any other. A role in the claim counts only if an administrator listed
+it for that host. A host can report which package it runs, and Swift answers with that package's status.
 
 ## 9. Background work
 

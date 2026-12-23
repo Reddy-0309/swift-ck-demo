@@ -5,6 +5,7 @@ Reads the database on every call and keeps no cache, so a withdrawal counts from
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -27,13 +28,24 @@ from app.schemas.contracts import (
 from app.services.knowledge import media, people, texts
 
 
-def _may_read(db: TenantSession, who: Principal) -> tuple[bool, str]:
-    return Cap.KNOWLEDGE_READ in who.caps, (people.work_role(db, who) or "").casefold()
+@dataclass(frozen=True)
+class Reader:
+    """Who asks: a signed-in person, or a host's user whose claim was verified."""
+
+    actor: str
+    #: Staff who work on guides may read every one of them.
+    reads_all: bool = False
+    work_roles: frozenset[str] = frozenset()
+
+    def may_read(self, version: GuideVersion) -> bool:
+        if self.reads_all or not version.audience:
+            return True
+        return bool(self.work_roles & {a.casefold() for a in version.audience})
 
 
-def _allowed(version: GuideVersion, reader: tuple[bool, str]) -> bool:
-    sees_all, role = reader
-    return sees_all or not version.audience or role in {a.casefold() for a in version.audience}
+def reader(db: TenantSession, who: Principal) -> Reader:
+    role = (people.work_role(db, who) or "").casefold()
+    return Reader(who.actor_ref, Cap.KNOWLEDGE_READ in who.caps, frozenset({role} - {""}))
 
 
 @dataclass
@@ -44,11 +56,15 @@ class Item:
     title_language: str
     risk: str
     languages: list[str]
+    task_ids: list[str]
+    situation_codes: list[str]
+    equipment_models: list[str]
+    asset_ids: list[str]
 
 
 def library(db: TenantSession, who: Principal, language: str) -> list[Item]:
-    reader = _may_read(db, who)
-    versions = [v for v in repo.effective(db, utcnow()) if _allowed(v, reader)]
+    me = reader(db, who)
+    versions = [v for v in repo.effective(db, utcnow()) if me.may_read(v)]
     guides = {g.id: g for g in repo.guides(db, [v.guide_id for v in versions])}
     titles: dict[tuple[object, str], str] = {}
     for t in repo.translations(db, [v.id for v in versions], "approved"):
@@ -63,13 +79,21 @@ def library(db: TenantSession, who: Principal, language: str) -> list[Item]:
                 language if other else v.language,
                 v.risk,
                 [v.language, *sorted(x for i, x in titles if i == v.id)],
+                v.task_ids,
+                v.situation_codes,
+                v.equipment_models,
+                v.asset_ids,
             )
         )
     return sorted(out, key=lambda i: i.title.casefold())
 
 
-def _no(
-    request_id: str, reason: Reason, detail: str, languages: list[str] | None = None
+def no(
+    request_id: str,
+    reason: Reason,
+    detail: str,
+    languages: list[str] | None = None,
+    required: list[str] | None = None,
 ) -> C2KnowledgeResponse:
     return C2KnowledgeResponse(
         request_id=request_id,
@@ -77,24 +101,30 @@ def _no(
         reason=reason,
         reason_detail=detail,
         available_languages=languages,
+        required_context=required,
     )
 
 
 def read(
-    db: TenantSession, who: Principal, *, key: str, language: str, request_id: str
+    db: TenantSession, me: Reader, *, key: str, language: str, request_id: str
 ) -> C2KnowledgeResponse:
-    reader, now = _may_read(db, who), utcnow()
     guide = repo.guide_by_key(db, key)
-    live = repo.effective(db, now, guide.id) if guide else []
+    live = repo.effective(db, utcnow(), guide.id) if guide else []
     if guide is None or not live:
-        return _not_live(db, guide, reader, request_id)
-    version = live[0]
-    if not _allowed(version, reader):
-        return _no(request_id, Reason.RESTRICTED_ROLE, "role_not_permitted")
+        return _not_live(db, guide, me, request_id)
+    if not me.may_read(live[0]):
+        return no(request_id, Reason.RESTRICTED_ROLE, "role_not_permitted")
+    return answer(db, live[0], language, request_id)
+
+
+def answer(
+    db: TenantSession, version: GuideVersion, language: str, request_id: str
+) -> C2KnowledgeResponse:
+    """The stored words in the wanted language, or which languages there are. Never another one."""
     text = texts.approved(db, version, language)
     if text is None:
         others = [t.language for t in repo.translations(db, [version.id], "approved")]
-        return _no(
+        return no(
             request_id,
             Reason.LANGUAGE_NOT_APPROVED,
             "language_not_approved",
@@ -104,7 +134,7 @@ def read(
     return C2KnowledgeResponse(
         request_id=request_id,
         outcome=Outcome.ANSWER,
-        object_id=str(guide.id),
+        object_id=str(version.guide_id),
         object_version=version.number,
         language_version_id=str(text.translation.id if text.translation else version.id),
         risk_class=version.risk,
@@ -121,17 +151,29 @@ def read(
     )
 
 
+def stopped(db: TenantSession, live: Sequence[GuideVersion]) -> list[GuideVersion]:
+    """Guides without a live version whose last started version was withdrawn or paused."""
+    has_live, now = {v.guide_id for v in live}, utcnow()
+    gone = {
+        v.guide_id
+        for v in repo.in_state(db, "withdrawn", "suspended")
+        if v.guide_id not in has_live
+    }
+    last: dict[object, GuideVersion] = {}
+    for v in repo.versions(db, gone):  # newest first
+        if v.published_at and v.effective_from and v.effective_from <= now:
+            last.setdefault(v.guide_id, v)
+    return [v for v in last.values() if v.state in ("withdrawn", "suspended")]
+
+
 def _not_live(
-    db: TenantSession, guide: Guide | None, reader: tuple[bool, str], request_id: str
+    db: TenantSession, guide: Guide | None, me: Reader, request_id: str
 ) -> C2KnowledgeResponse:
     """Only someone who could read a withdrawn guide learns that there was one."""
-    if guide:
-        past = [v for v in repo.versions(db, [guide.id]) if v.published_at]
-        started = [v for v in past if v.effective_from and v.effective_from <= utcnow()]
-        if started and started[0].state in ("withdrawn", "suspended"):
-            if _allowed(started[0], reader):
-                return _no(request_id, Reason.WITHDRAWN, started[0].state)
-    return _no(request_id, Reason.NO_APPROVED_MATCH, "no_applicable_object")
+    for v in stopped(db, []) if guide else []:
+        if guide and v.guide_id == guide.id and me.may_read(v):
+            return no(request_id, Reason.WITHDRAWN, v.state)
+    return no(request_id, Reason.NO_APPROVED_MATCH, "no_applicable_object")
 
 
 def _citation(

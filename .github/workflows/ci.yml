@@ -29,6 +29,19 @@ jobs:
           SCK_TEST_S3_ACCESS_KEY: devkey
           SCK_TEST_S3_SECRET_KEY: devsecret-devsecret
 
+  benchmarks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv==0.11.32
+      - run: uv sync --frozen
+      - run: docker compose -f ../docker-compose.test.yml up -d --wait
+      - run: uv run python -m benchmarks.run --gate > /dev/null
+      - if: always()
+        run: test ! -f benchmarks/results/report.md || cat benchmarks/results/report.md >> "$GITHUB_STEP_SUMMARY"
+
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

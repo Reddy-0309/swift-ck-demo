@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 from typing import Any
 
 from fastapi import APIRouter, FastAPI
@@ -67,4 +68,9 @@ def describe() -> dict[str, Any]:
 def create_app() -> FastAPI:
     settings = get_settings()  # refuses to start when something is missing or weak
     configure_logging()
-    return _build(show=settings.environment in ("development", "test"))
+    app = _build(show=settings.environment in ("development", "test"))
+    # What exists now lives as long as the process. Without this, the collector walks all of it
+    # again and again, which makes some answers take three times as long.
+    gc.collect()
+    gc.freeze()
+    return app

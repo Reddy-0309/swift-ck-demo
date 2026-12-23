@@ -79,6 +79,26 @@ ROWS: dict[str, str] = {
     " :rights, '[]', 'r', 1)",
     "guide_dependents": "(id, tenant_id, guide_id, version_id, kind, ref, name, state, created_at)"
     " VALUES (gen_random_uuid(), :t, :guide, :version, 'course', 'x', 'x', 'active', now())",
+    "search_texts": "(tenant_id, text_id, version_id, language, index_version, length)"
+    " VALUES (:t, :version, :version, 'en', 1, 1)",
+    "search_terms": "(tenant_id, text_id, term, sound, weight) VALUES (:t, :indexed, 'x', 'x', 1)",
+    "knowledge_events": "(id, tenant_id, schema_version, event_name, actor, at, channel, context)"
+    " VALUES (gen_random_uuid(), :t, '1.0', 'knowledge.viewed', 'a', now(), 'app', '{}')",
+    "knowledge_needs": "(id, tenant_id, at, language, channel, reason, context)"
+    " VALUES (gen_random_uuid(), :t, now(), 'en', 'app', 'NO_APPROVED_MATCH', '{}')",
+    "host_apps": "(id, tenant_id, name, status, work_roles, created_by_ref, created_at,"
+    " row_version) VALUES (gen_random_uuid(), :t, gen_random_uuid()::text, 'active', '{}', 'a',"
+    " now(), 1)",
+    "host_keys": "(id, tenant_id, host_app_id, key_hash, sealed_secret, created_at)"
+    " VALUES (gen_random_uuid(), :t, :host, 'h', 's', now())",
+    "host_claims": "(tenant_id, host_app_id, jti, expires_at) VALUES (:t, :host, 'j', now())",
+    "packages": "(id, tenant_id, name, languages, key_id, object_key, sha256, size, issued_at,"
+    " expires_at, created_by_ref) VALUES (gen_random_uuid(), :t, 'p', '{en}', 'k', 'o', 'h', 1,"
+    " now(), now() + interval '1 day', 'a')",
+    "package_items": "(tenant_id, package_id, version_id, text_id, language)"
+    " VALUES (:t, :package, :version, :version, 'en')",
+    "host_deployments": "(tenant_id, host_app_id, package_id, host_version, reported_at)"
+    " VALUES (:t, :host, :package, '1', now())",
 }
 #: Rows that other rows point at: parameter name to table and how to make one.
 PARENTS: dict[str, tuple[str, str]] = {
@@ -90,6 +110,8 @@ PARENTS: dict[str, tuple[str, str]] = {
     "reviewed": ("guide_versions", ROWS["guide_versions"].replace(":guide3", ":guide2")),
     "translation": ("translations", ROWS["translations"].replace("'hi'", "'kn'")),
     "rights": ("rights_records", ROWS["rights_records"]),
+    "host": ("host_apps", ROWS["host_apps"]),
+    "package": ("packages", ROWS["packages"]),
 }
 
 
@@ -100,6 +122,16 @@ def parents(tenant: str) -> dict[str, object]:
             ids[name] = uuid.uuid4()
             own = f"INSERT INTO core.{table} {sql}".replace("gen_random_uuid()", ":own", 1)
             db.execute(text(own), {**ids, "own": ids[name]})
+        # Shares its id with the translation it belongs to, as every indexed text does.
+        ids["indexed"] = ids["translation"]
+        db.execute(
+            text(
+                "INSERT INTO core.search_texts (tenant_id, text_id, version_id, translation_id,"
+                " language, index_version, length)"
+                " VALUES (:t, :translation, :version, :translation, 'kn', 1, 1)"
+            ),
+            ids,
+        )
         db.execute(
             text(
                 "UPDATE core.guide_versions SET state = 'in_review', round = 1,"
@@ -233,7 +265,7 @@ def test_rows_are_invisible_and_untouchable(
 POINTERS = [
     (table, name)
     for table, sql in ROWS.items()
-    for name in ("u", *PARENTS)
+    for name in ("u", "indexed", *PARENTS)
     if re.search(rf":{name}\b", sql)
 ]
 

@@ -38,9 +38,8 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run
 uv run pytest -n 4                         # needs docker-compose.test.yml; there is no SQLite mode
 uv run pytest tests/rls                    # cross-tenant leak suite
 uv run alembic check                       # models and migrations agree
+uv run python -m benchmarks.run --gate     # drafting, search and speed; see api/benchmarks/README.md
 ```
-
-The benchmark gate (`python -m benchmarks.run --gate`) arrives with the resolver in phase 3 (P3.3).
 
 In `web/` (first `npm ci`):
 

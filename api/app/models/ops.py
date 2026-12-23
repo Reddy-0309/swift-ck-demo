@@ -126,6 +126,7 @@ class WorkerHeartbeat(Base):
 RLS_EXEMPT_TABLES: dict[str, str] = {
     "core.rate_limit_buckets": "Hashed counters read before the tenant is known",
     "core.login_throttles": "Hashed counters read before the tenant is known",
+    "core.signing_keys": "Public keys that every host may read; holds no tenant data",
     "core.worker_heartbeats": "Process health; holds no tenant data",
     "public.alembic_version": "Migration bookkeeping",
     "public.procrastinate_jobs": "Queue; arguments hold ids only",

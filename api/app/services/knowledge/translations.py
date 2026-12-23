@@ -16,7 +16,7 @@ from app.core.security import utcnow
 from app.models import GuideBlock, GuideVersion, Translation, TranslationBlock
 from app.repositories import knowledge as repo
 from app.repositories import ops
-from app.services.knowledge import guides, media, people, review, wording
+from app.services.knowledge import guides, media, people, review, search, wording
 from app.services.knowledge.wording import Line
 
 OPEN = ("draft", "bilingual_review", "hazard_check")
@@ -319,9 +319,11 @@ def _approved(db: TenantSession, row: Translation, version: GuideVersion, ref: s
         if old.language == row.language:
             old.state, old.stop_reason = "withdrawn", "Replaced by a corrected translation"
             _event(db, "translation.withdrawn", old, version, ref, cause="replaced")
+            search.forget(db, old.id)
     db.flush()
     row.state, row.approved_at = "approved", utcnow()
     db.flush()
+    search.index_translation(db, version, row)
     media.translation_approved(db, row, version)
 
 
@@ -337,6 +339,7 @@ def withdraw(
         raise Conflict("Only an approved translation can be withdrawn", code="not_published")
     row.state, row.stop_reason = "withdrawn", reason.strip()[:500]
     db.flush()
+    search.forget(db, row.id)
     media.translation_withdrawn(db, row, version, actor.actor_ref)
     _event(db, "translation.withdrawn", row, version, actor.actor_ref, cause="person")
     return row

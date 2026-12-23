@@ -99,6 +99,9 @@ class Section:
     blocks: list[Found] = field(default_factory=list)
 
 
+NOT_CLEAR = "Not clearly a step or a warning"
+
+
 def strip_markers(text: str) -> tuple[str, str | None, bool]:
     """The words of a line without its number or label, the label's type, and "had a number"."""
     text = " ".join(text.split())
@@ -137,7 +140,7 @@ def doubts(text: str, page: PageText, start: int, end: int, *, clear: bool) -> s
     elif page.ocr:
         notes.append("Read from a scan")
     if not clear:
-        notes.append("Not clearly a step or a warning")
+        notes.append(NOT_CLEAR)
     if hedge := _HEDGE.search(text):
         notes.append(f'Vague wording: "{hedge.group(0)}"')
     if len(text) > 400:
@@ -158,6 +161,18 @@ def _lines(pages: list[PageText]) -> Iterator[tuple[PageText, int, int, str]]:
 
 def _starts_new(line: str) -> bool:
     return bool(_NUMBER.match(line) or _BULLET.match(line) or _LABELLED.match(line))
+
+
+def _bullets_as_steps(section: Section) -> None:
+    """Many procedures use bullets instead of numbers. A person still confirms each one."""
+    if any(b.type == "step" for b in section.blocks):
+        return
+    for b in section.blocks:
+        if b.type == "note" and _BULLET.match(b.excerpt):
+            b.type = "step"
+            b.doubt = b.doubt.replace(
+                NOT_CLEAR, "A bullet without a number: check that it is a step"
+            )
 
 
 def split(pages: list[PageText], title: str) -> tuple[list[Section], list[dict[str, str]]]:
@@ -211,6 +226,7 @@ def split(pages: list[PageText], title: str) -> tuple[list[Section], list[dict[s
                 section.blocks.append(Found(kind, text, page.number, start, end, excerpt, doubt))
         if not section.blocks:
             continue
+        _bullets_as_steps(section)
         hazards = any(b.type in HAZARD_TYPES for b in section.blocks)
         steps = any(b.type == "step" for b in section.blocks)
         background = _BACKGROUND.match(section.title) or (section is sections[0] and headed)

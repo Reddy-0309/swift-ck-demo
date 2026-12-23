@@ -15,7 +15,7 @@ from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
 from app.services import checkpoints, limits, mail, uploads
-from app.services.knowledge import extraction, media, review, sources
+from app.services.knowledge import events, extraction, media, review, search, sources
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -119,6 +119,8 @@ def sweep(timestamp: int) -> None:
         with session_scope(tenant_id, worker_engine()) as db:
             uploads.expire_abandoned(db)
             review.start_due(db)
+            search.index_missing(db)
+            events.forget_old(db)
 
 
 @app.periodic(cron="*/10 * * * *")

@@ -37,6 +37,8 @@ x-app-env: &app-env
   SCK_SMTP_STARTTLS: "false"
   SCK_LLM_URL: ${SCK_LLM_URL:-} # http://ollama:11434 with "--profile ai"
   SCK_LLM_MODEL: ${SCK_LLM_MODEL:-}
+  SCK_EMBED_URL: ${SCK_EMBED_URL:-}
+  SCK_EMBED_MODEL: ${SCK_EMBED_MODEL:-}
 
 services:
   postgres:

@@ -502,6 +502,21 @@ class LibraryItem(Out):
     title_language: str
     risk: str
     languages: list[str]
+    task_ids: list[str]
+    situation_codes: list[str]
+    equipment_models: list[str]
+    asset_ids: list[str]
+
+
+class NeedOut(Out):
+    id: uuid.UUID
+    at: datetime
+    language: str
+    channel: str
+    reason: str
+    reason_detail: str | None
+    context: dict[str, str]
+    question: str | None
 
 
 def fields(model: type[Out], row: Any) -> dict[str, Any]:

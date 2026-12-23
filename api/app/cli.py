@@ -126,6 +126,17 @@ def audit_verify(args: Args) -> int:
     return 1 if bad else 0
 
 
+def reindex(args: Args) -> int:
+    from app.services.knowledge import search
+
+    count = 0
+    for tenant_id in _tenants(args.org):
+        with session_scope(tenant_id, worker_engine()) as db:
+            count += search.index_missing(db)
+    print(f"Indexed {count} texts.")
+    return 0
+
+
 def reseal(_: Args) -> int:
     """After adding a new first key to SCK_FERNET_KEY, move stored values onto it."""
     from app.core import security
@@ -198,6 +209,8 @@ def parser() -> argparse.ArgumentParser:
     c = add("seed-demo", seed_demo, "load synthetic data (never in production)")
     c.add_argument("--password", help="for local use; random when left out")
     c = add("audit-verify", audit_verify, "recompute audit chains against their checkpoints")
+    c.add_argument("--org", type=_org)
+    c = add("reindex", reindex, "add approved texts that the search index is missing")
     c.add_argument("--org", type=_org)
     add("reseal", reseal, "re-encrypt stored secrets with the newest key")
     c = add("jobs", jobs, "list or retry failed background jobs")

@@ -16,7 +16,7 @@ from app.core.principal import Principal
 from app.core.security import utcnow
 from app.models import Approval, Guide, GuideVersion, Translation
 from app.repositories import knowledge as repo
-from app.services.knowledge import guides, media, people, wording
+from app.services.knowledge import guides, media, people, search, wording
 from app.services.knowledge.guides import get_version
 
 ROLE_CAP = {
@@ -292,6 +292,7 @@ def publish(
     version.effective_from = start
     guide.source_changed = guide.source_changed and not _uses_newest(db, version)
     db.flush()
+    search.index_version(db, version)
     _event(
         db,
         "guide.published",

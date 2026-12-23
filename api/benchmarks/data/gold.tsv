@@ -1,0 +1,287 @@
+# language	kind	expected guide, or - for no answer	question
+# Synthetic. Written before any tuning. Not yet confirmed by a subject expert or a native reader.
+en	native	damaged-parcel	the box is torn, can I still pick it up
+en	native	damaged-parcel	how many photos of a crushed parcel
+en	native	floor-spill	liquid spilled on the floor
+en	native	floor-spill	where to put the wet floor sign
+en	native	forklift-check	check forklift tyres and brakes
+en	native	fire-check	extinguisher needle not in green zone
+en	native	fire-check	can I block the fire exit door
+en	native	cash-counter	cash count differs at opening
+en	native	identity-check	customer has only a photocopy of the identity document
+en	native	lockout	remove another person's lock
+en	native	customer-injury	customer is bleeding, call ambulance
+en	native	shift-handover	what to tell the next team at handover
+en	native	refund	customer wants a refund for a returned product
+en	native	ladder	who should hold the ladder
+en	native	waste	which bin for food waste
+en	code	conveyor-inspection	EST-1 emergency stop
+en	code	conveyor-inspection	belt tension cv 1000
+en	code	generator	start dg40
+en	code	identity-check	application form AO-2
+en	code	shift-handover	LG-3 log sheet
+en	misspelt	forklift-check	forklft tyre crak check
+en	misspelt	damaged-parcel	damaged pakaging parsel
+en	misspelt	fire-check	fire extingusher chek
+en	misspelt	customer-injury	custmer injured in stor
+en	none	-	how do I claim travel expenses
+en	none	-	vehicle insurance renewal
+en	none	-	apply for annual leave
+en	none	-	EST-9 emergency stop
+en	none	-	wifi password for the office
+en	none	-	conveyor CV-2000 belt tension
+en	restricted	-	settlement record difference above 50 rupees
+en	restricted	-	compare collected amount with settlement report
+en	restricted	-	alert form for a suspicious depositor
+en	restricted	-	STR-INT alert form
+en	stopped	-	festival week opening hours
+en	stopped	-	cotton shirt and cap summer uniform
+en	withdrawn	-	mix bleach with water
+en	withdrawn	-	bleach BL-9 fumes
+en	tenant	-	weigh the jewellery and note the purity
+en	tenant	-	gold loan valuation
+kn	native	damaged-parcel	ಪೆಟ್ಟಿಗೆ ಹರಿದಿದೆ ಏನು ಮಾಡಬೇಕು
+kn	native	damaged-parcel	ಹಾನಿಯಾದ ಪಾರ್ಸೆಲ್ ಫೋಟೋ
+kn	native	floor-spill	ನೆಲದ ಮೇಲೆ ದ್ರವ ಚೆಲ್ಲಿದೆ
+kn	native	forklift-check	ಫೋರ್ಕ್‌ಲಿಫ್ಟ್ ಬ್ರೇಕ್ ಪರೀಕ್ಷೆ
+kn	native	fire-check	ಅಗ್ನಿಶಾಮಕ ಮುಳ್ಳು ಹಸಿರು
+kn	native	cash-counter	ನಗದು ಎಣಿಕೆ ವ್ಯತ್ಯಾಸ
+kn	native	identity-check	ಗ್ರಾಹಕರ ಗುರುತಿನ ದಾಖಲೆ
+kn	native	lockout	ಬೇರೆಯವರ ಬೀಗ ತೆಗೆಯಬಹುದೇ
+kn	native	customer-injury	ಗ್ರಾಹಕರಿಗೆ ಗಾಯವಾಗಿದೆ ಆಂಬ್ಯುಲೆನ್ಸ್
+kn	mixed	damaged-parcel	parcel ಹರಿದಿದ್ದರೆ
+kn	mixed	forklift-check	forklift tyre ಬಿರುಕು
+kn	mixed	cash-counter	cash counter ತೆರೆಯುವುದು
+kn	mixed	floor-spill	wet floor ಫಲಕ
+kn	romanised	damaged-parcel	parcel harididdare enu madabeku
+kn	romanised	cash-counter	nagadu counter tereyuvudu
+kn	romanised	customer-injury	grahakarige gaaya
+kn	romanised	fire-check	agni nirgamana baagilu
+kn	misspelt	forklift-check	ಫೋರ್ಕಲಿಪ್ಟ್ ಪರಿಶೀಲನೆ
+kn	misspelt	identity-check	ಗ್ರಾಹಕರ ಗುರುತಿನ ಪರಿಶಿಲನೆ
+kn	none	-	ಪ್ರಯಾಣ ವೆಚ್ಚ ಹೇಗೆ ಪಡೆಯುವುದು
+kn	none	-	ರಜೆಗೆ ಅರ್ಜಿ ಹಾಕುವುದು ಹೇಗೆ
+kn	none	-	salary yavaga baruttade
+kn	none	-	ವೈಫೈ ಪಾಸ್‌ವರ್ಡ್
+ta	native	damaged-parcel	பெட்டி கிழிந்து இருக்கிறது என்ன செய்ய
+ta	native	damaged-parcel	சேதமடைந்த பார்சல் புகைப்படம்
+ta	native	floor-spill	தரையில் திரவம் சிந்தியது
+ta	native	forklift-check	ஃபோர்க்லிஃப்ட் பிரேக் சோதனை
+ta	native	fire-check	தீயணைப்பான் முள் பச்சை
+ta	native	cash-counter	பண எண்ணிக்கை வேறுபடுகிறது
+ta	native	identity-check	வாடிக்கையாளர் அடையாள ஆவணம்
+ta	native	lockout	மற்றவரின் பூட்டை அகற்றலாமா
+ta	native	customer-injury	வாடிக்கையாளருக்கு காயம் ஆம்புலன்ஸ்
+ta	mixed	damaged-parcel	parcel கிழிந்து
+ta	mixed	forklift-check	forklift டயர் விரிசல்
+ta	mixed	floor-spill	wet floor பலகை
+ta	mixed	lockout	lockout tagout பூட்டு
+ta	romanised	damaged-parcel	parcel kizhindhu irundhal enna seiya
+ta	romanised	customer-injury	vadikkaiyalar kaayam
+ta	romanised	floor-spill	tharaiyil sindhiyathu
+ta	romanised	fire-check	thee veliyeru kadhavu
+ta	misspelt	forklift-check	ஃபோர்க்லிப்ட் சோதனை
+ta	misspelt	identity-check	வாடிகையாளர் அடையாள சரிபார்ப்பு
+ta	none	-	பயணச் செலவு எப்படி பெறுவது
+ta	none	-	விடுமுறைக்கு விண்ணப்பிப்பது எப்படி
+ta	none	-	sambalam eppo varum
+ta	none	-	வைஃபை கடவுச்சொல்
+te	native	damaged-parcel	పెట్టె చిరిగింది ఏమి చేయాలి
+te	native	damaged-parcel	దెబ్బతిన్న పార్సెల్ ఫోటోలు
+te	native	floor-spill	నేలపై ద్రవం ఒలికింది
+te	native	forklift-check	ఫోర్క్‌లిఫ్ట్ బ్రేకులు తనిఖీ
+te	native	fire-check	అగ్నిమాపక ముల్లు ఆకుపచ్చ
+te	native	cash-counter	నగదు లెక్క తేడా
+te	native	identity-check	కస్టమర్ గుర్తింపు పత్రం
+te	native	lockout	ఇతరుల తాళం తీయవచ్చా
+te	native	customer-injury	కస్టమర్‌కు గాయం అంబులెన్స్
+te	mixed	damaged-parcel	parcel చిరిగినా
+te	mixed	forklift-check	forklift టైర్లు పగుళ్లు
+te	mixed	cash-counter	cash counter తెరవడం
+te	mixed	floor-spill	wet floor బోర్డు
+te	romanised	damaged-parcel	parcel chirigina emi cheyali
+te	romanised	cash-counter	nagadu counter teravadam
+te	romanised	customer-injury	customer ku gaayam
+te	romanised	fire-check	agni nishkramana talupu
+te	misspelt	forklift-check	ఫోర్కలిప్ట్ తనిఖీ
+te	misspelt	identity-check	కస్టమర్ గుర్తింపు తనిఖి
+te	none	-	ప్రయాణ ఖర్చులు ఎలా పొందాలి
+te	none	-	సెలవు కోసం ఎలా అడగాలి
+te	none	-	jeetam eppudu vastundi
+te	none	-	వైఫై పాస్‌వర్డ్
+hi	native	damaged-parcel	डिब्बा फटा हुआ है क्या करें
+hi	native	damaged-parcel	क्षतिग्रस्त पार्सल की फोटो
+hi	native	floor-spill	फर्श पर तरल गिर गया
+hi	native	forklift-check	फोर्कलिफ्ट के ब्रेक की जाँच
+hi	native	fire-check	अग्निशामक की सुई हरे हिस्से में नहीं
+hi	native	cash-counter	नकद की गिनती में फर्क
+hi	native	identity-check	ग्राहक का पहचान दस्तावेज़
+hi	native	lockout	किसी और का ताला हटाना
+hi	native	customer-injury	ग्राहक को चोट लगी एम्बुलेंस
+hi	mixed	damaged-parcel	parcel फटा हुआ है
+hi	mixed	forklift-check	forklift tyre दरार
+hi	mixed	cash-counter	cash counter खोलना
+hi	mixed	floor-spill	wet floor बोर्ड कहाँ रखें
+hi	romanised	damaged-parcel	parcel ka dibba phata hua hai kya kare
+hi	romanised	cash-counter	nakad ginti mein fark
+hi	romanised	customer-injury	grahak ko chot lagi
+hi	romanised	lockout	kisi aur ka tala hatana
+hi	misspelt	forklift-check	फोर्कलिप्ट जांच
+hi	misspelt	identity-check	ग्राहक की पहचन जाँच
+hi	none	-	यात्रा खर्च कैसे मिलेगा
+hi	none	-	छुट्टी के लिए आवेदन कैसे करें
+hi	none	-	salary kab aayegi
+hi	none	-	वाईफाई पासवर्ड
+ml	native	damaged-parcel	പെട്ടി കീറിയിരിക്കുന്നു എന്ത് ചെയ്യണം
+ml	native	damaged-parcel	കേടായ പാഴ്സൽ ഫോട്ടോ
+ml	native	floor-spill	തറയിൽ ദ്രാവകം ഒഴുകി
+ml	native	forklift-check	ഫോർക്ക്ലിഫ്റ്റ് ബ്രേക്ക് പരിശോധന
+ml	native	fire-check	അഗ്നിശമനി സൂചി പച്ച
+ml	native	cash-counter	പണത്തിന്റെ എണ്ണം വ്യത്യാസം
+ml	native	identity-check	ഉപഭോക്താവിന്റെ തിരിച്ചറിയൽ രേഖ
+ml	native	lockout	മറ്റൊരാളുടെ പൂട്ട് നീക്കാമോ
+ml	native	customer-injury	ഉപഭോക്താവിന് പരിക്ക് ആംബുലൻസ്
+ml	mixed	damaged-parcel	parcel കീറിയത്
+ml	mixed	forklift-check	forklift tyre വിള്ളൽ
+ml	mixed	floor-spill	wet floor ബോർഡ്
+ml	mixed	cash-counter	counter തുറക്കൽ പണം
+ml	romanised	damaged-parcel	parcel keeriyathu entha cheyyanam
+ml	romanised	customer-injury	upabhokthavinu parikku
+ml	romanised	forklift-check	forklift parishodhana
+ml	romanised	lockout	mattoralude poottu neekkaruthu
+ml	misspelt	forklift-check	ഫോർക്ലിഫ്റ്റ് പരിശോധന
+ml	misspelt	identity-check	ഉപഭോക്താവിന്റെ തിരിചറിയൽ പരിശോധന
+ml	none	-	യാത്രാ ചെലവ് എങ്ങനെ കിട്ടും
+ml	none	-	അവധിക്ക് അപേക്ഷിക്കുന്നത് എങ്ങനെ
+ml	none	-	shambalam eppol varum
+ml	none	-	വൈഫൈ പാസ്‌വേഡ്
+mr	native	damaged-parcel	खोका फाटलेला आहे काय करावे
+mr	native	damaged-parcel	खराब झालेले पार्सल फोटो
+mr	native	floor-spill	जमिनीवर द्रव सांडले
+mr	native	forklift-check	फोर्कलिफ्ट ब्रेक तपासणी
+mr	native	fire-check	अग्निशामकाची सुई हिरव्या भागात नाही
+mr	native	cash-counter	रोख मोजणीत फरक
+mr	native	identity-check	ग्राहकाचे ओळख कागदपत्र
+mr	native	lockout	दुसऱ्याचे कुलूप काढू शकतो का
+mr	native	customer-injury	ग्राहकाला दुखापत रुग्णवाहिका
+mr	mixed	damaged-parcel	parcel फाटलेले आहे
+mr	mixed	forklift-check	forklift tyre तडे
+mr	mixed	cash-counter	cash counter उघडणे
+mr	mixed	floor-spill	wet floor फलक कुठे ठेवावा
+mr	romanised	damaged-parcel	parcel cha khoka fatlela aahe
+mr	romanised	cash-counter	rokh mojnit farak
+mr	romanised	customer-injury	grahakala dukhapat
+mr	romanised	lockout	dusryache kulup kadhu naka
+mr	misspelt	forklift-check	फोर्कलिप्ट तपासनी
+mr	misspelt	identity-check	ग्राहकाची ओळक तपासणी
+mr	none	-	प्रवास खर्च कसा मिळेल
+mr	none	-	रजेसाठी अर्ज कसा करायचा
+mr	none	-	pagar kadhi yeil
+mr	none	-	वायफाय पासवर्ड
+bn	native	damaged-parcel	বাক্স ছেঁড়া কি করব
+bn	native	damaged-parcel	ক্ষতিগ্রস্ত পার্সেলের ছবি
+bn	native	floor-spill	মেঝেতে তরল ছড়িয়ে গেছে
+bn	native	forklift-check	ফর্কলিফট ব্রেক পরীক্ষা
+bn	native	fire-check	অগ্নিনির্বাপকের কাঁটা সবুজ অংশে নেই
+bn	native	cash-counter	নগদ গণনায় তফাত
+bn	native	identity-check	গ্রাহকের পরিচয়পত্র
+bn	native	lockout	অন্যের তালা খোলা যাবে
+bn	native	customer-injury	গ্রাহক আহত অ্যাম্বুলেন্স
+bn	mixed	damaged-parcel	parcel ছেঁড়া
+bn	mixed	forklift-check	forklift tyre ফাটল
+bn	mixed	cash-counter	cash counter খোলা
+bn	mixed	floor-spill	wet floor বোর্ড কোথায় রাখব
+bn	romanised	damaged-parcel	parcel er baksho chhera ki korbo
+bn	romanised	cash-counter	nagad gononay tofat
+bn	romanised	customer-injury	grahoker aghat
+bn	romanised	lockout	onner tala khulben na
+bn	misspelt	forklift-check	ফরকলিফট পরিক্ষা
+bn	misspelt	identity-check	গ্রাহকের পরিচয় যাচাইই
+bn	none	-	ভ্রমণের খরচ কিভাবে পাব
+bn	none	-	ছুটির আবেদন কিভাবে করব
+bn	none	-	beton kobe pabo
+bn	none	-	ওয়াইফাই পাসওয়ার্ড
+ar	native	damaged-parcel	الصندوق ممزق ماذا أفعل
+ar	native	damaged-parcel	صورة الطرد التالف
+ar	native	floor-spill	انسكب سائل على الأرضية
+ar	native	floor-spill	أين أضع لافتة الأرضية المبللة
+ar	native	forklift-check	فحص فرامل الرافعة الشوكية
+ar	native	forklift-check	شقوق في إطارات الرافعة
+ar	native	fire-check	مؤشر طفاية الحريق ليس في المنطقة الخضراء
+ar	native	cash-counter	اختلاف عدد النقد
+ar	native	identity-check	هوية العميل نسخة مصورة
+ar	native	lockout	إزالة قفل شخص آخر
+ar	native	customer-injury	العميل ينزف سيارة إسعاف
+ar	mixed	forklift-check	forklift فرامل
+ar	mixed	lockout	lockout القفل قبل الصيانة
+ar	mixed	cash-counter	سجل CR-1 الرصيد
+ar	misspelt	forklift-check	فحص الرافعه الشوكيه
+ar	misspelt	customer-injury	اصابة عميل فى المتجر
+ar	misspelt	fire-check	مخرج الحريف
+ar	none	-	كيف أطلب مصاريف السفر
+ar	none	-	طلب إجازة سنوية
+ar	none	-	كلمة مرور الواي فاي
+ar	none	-	متى يصرف الراتب
+fr	native	damaged-parcel	le carton est déchiré, que faire
+fr	native	damaged-parcel	photos du colis endommagé
+fr	native	floor-spill	liquide renversé sur le sol
+fr	native	floor-spill	où placer le panneau sol mouillé
+fr	native	forklift-check	freins du chariot élévateur
+fr	native	fire-check	aiguille de l'extincteur zone verte
+fr	native	fire-check	bloquer la sortie de secours
+fr	native	cash-counter	le compte des espèces diffère
+fr	native	identity-check	pièce d'identité du client
+fr	native	lockout	retirer le cadenas d'une autre personne
+fr	native	customer-injury	le client saigne, appeler une ambulance
+fr	mixed	forklift-check	forklift pneus fissures
+fr	mixed	lockout	lockout cadenas maintenance
+fr	mixed	damaged-parcel	damaged parcel ramassage
+fr	misspelt	forklift-check	chariot elevateur controle
+fr	misspelt	fire-check	extincteurr sorti de secour
+fr	misspelt	identity-check	verifier identitée client
+fr	none	-	remboursement des frais de voyage
+fr	none	-	demander un congé annuel
+fr	none	-	mot de passe wifi
+fr	none	-	quand arrive le salaire
+es	native	damaged-parcel	la caja está rota, qué hago
+es	native	damaged-parcel	fotos del paquete dañado
+es	native	floor-spill	líquido derramado en el suelo
+es	native	floor-spill	dónde poner la señal de suelo mojado
+es	native	forklift-check	frenos de la carretilla elevadora
+es	native	fire-check	aguja del extintor en zona verde
+es	native	fire-check	bloquear la salida de incendios
+es	native	cash-counter	el recuento de efectivo no coincide
+es	native	identity-check	documento de identidad del cliente
+es	native	lockout	retirar el candado de otra persona
+es	native	customer-injury	el cliente sangra, llamar ambulancia
+es	mixed	forklift-check	forklift neumáticos grietas
+es	mixed	lockout	lockout candado mantenimiento
+es	mixed	damaged-parcel	damaged parcel recogida
+es	misspelt	forklift-check	carretila elevadora revison
+es	misspelt	fire-check	extintro salida incendios
+es	misspelt	identity-check	comprovar identidad cliente
+es	none	-	cómo pido los gastos de viaje
+es	none	-	solicitar vacaciones anuales
+es	none	-	contraseña del wifi
+es	none	-	cuándo pagan el salario
+de	native	damaged-parcel	der Karton ist zerrissen, was tun
+de	native	damaged-parcel	Fotos vom beschädigten Paket
+de	native	floor-spill	Flüssigkeit auf dem Boden verschüttet
+de	native	floor-spill	wohin mit dem Schild für nassen Boden
+de	native	forklift-check	Bremsen am Gabelstapler testen
+de	native	fire-check	Nadel des Feuerlöschers nicht im grünen Bereich
+de	native	fire-check	Notausgang blockieren
+de	native	cash-counter	Kassenbestand weicht ab
+de	native	identity-check	Ausweis des Kunden Kontoeröffnung
+de	native	lockout	Schloss einer anderen Person entfernen
+de	native	customer-injury	Kunde blutet, Krankenwagen rufen
+de	mixed	forklift-check	forklift Reifen Risse
+de	mixed	lockout	lockout Schloss Wartung
+de	mixed	damaged-parcel	damaged parcel Abholung
+de	misspelt	forklift-check	Gabelstapller prüfen
+de	misspelt	fire-check	Feuerlöcher Notausgang
+de	misspelt	identity-check	Identitat des Kunden prufen
+de	none	-	wie bekomme ich Reisekosten erstattet
+de	none	-	Jahresurlaub beantragen
+de	none	-	WLAN Passwort
+de	none	-	wann kommt das Gehalt

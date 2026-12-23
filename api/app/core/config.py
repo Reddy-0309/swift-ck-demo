@@ -68,6 +68,10 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_timeout_seconds: int = Field(default=300, ge=5, le=1200)
 
+    #: Optional embeddings from Ollama, used only to choose between guides that match equally.
+    embed_url: str = ""
+    embed_model: str = ""
+
     access_token_minutes: int = Field(default=15, ge=1, le=15)
     session_days: int = Field(default=14, ge=1, le=30)
     min_cell_size: int = Field(default=5, ge=2)
