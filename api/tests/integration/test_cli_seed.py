@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import json
+import sys
+from pathlib import Path
+
 import pytest
 from sqlalchemy import text
 
@@ -76,8 +80,33 @@ def test_demo_guides_never_claim_a_native_review(client) -> None:
         states = dict(
             db.execute(text("SELECT state, count(*) FROM core.guide_versions GROUP BY state")).all()
         )
-        assert states["published"] == 4 and states["draft"] >= 1
+        assert states["published"] == 6 and states["draft"] >= 1
         rows = db.execute(text("SELECT DISTINCT origin, state FROM core.translations")).all()
         assert set(rows) == {("sample", "draft"), ("sample", "bilingual_review")}
         # The new revision of the document is waiting to be compared with the guide in use.
         assert db.scalar(text("SELECT count(*) FROM core.guides WHERE source_changed")) >= 1
+
+
+def test_demo_hosts_get_their_own_keys_and_packages(client, tmp_path, monkeypatch) -> None:
+    sys.path.insert(0, str(Path(__file__).parents[3] / "hosts" / "shared"))
+    from swift_package import PackageError, open_package
+
+    monkeypatch.setenv("SCK_DEMO_HOSTS_DIR", str(tmp_path))
+    demo.run("Demo-password-1")
+    files = {p.relative_to(tmp_path).as_posix(): p for p in tmp_path.rglob("*") if p.is_file()}
+    names = ("credentials.json", "current.zip", "expired.zip", "trusted-keys.json")
+    assert set(files) == {f"{h}/{n}" for h in ("bank", "portal") for n in names}
+    assert {p.stat().st_mode & 0o777 for p in files.values()} == {0o600}
+    before = {k: p.read_bytes() for k, p in files.items()}
+    demo.run("Demo-password-1")
+    assert {k: p.read_bytes() for k, p in files.items()} == before
+
+    keys = json.loads(before["bank/trusted-keys.json"])
+    assert len(open_package(before["bank/current.zip"], keys, "bank").guides) == 2
+    with pytest.raises(PackageError) as caught:
+        open_package(before["bank/expired.zip"], keys, "bank")
+    assert caught.value.code == "expired"
+
+    files["bank/credentials.json"].unlink()  # lost, so the host gets a new key
+    demo.run("Demo-password-1")
+    assert files["bank/credentials.json"].read_bytes() != before["bank/credentials.json"]

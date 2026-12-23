@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo host</title>
+    <link rel="stylesheet" href="/page.css">
+    <script src="/page.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1 id="name">Demo host</h1>
+      <p>A fictional client application. The guidance comes from Swift.</p>
+    </header>
+    <main>
+      <form id="ask" aria-label="Find guidance">
+        <div class="row">
+          <label>Signed in as <select id="user"></select></label>
+          <label>Language <select id="language"></select></label>
+          <label>Source
+            <select id="source">
+              <option value="">Ask Swift now</option>
+              <option value="current">Package on this server</option>
+              <option value="expired">Expired package (demonstration)</option>
+            </select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>What are you doing?</legend>
+          <div id="tasks"></div>
+        </fieldset>
+        <div class="row" id="words">
+          <label class="wide">Or ask in your own words <input id="question" maxlength="500" autocomplete="off"></label>
+          <button type="submit">Ask</button>
+        </div>
+      </form>
+      <section id="answer" aria-live="polite" aria-label="Guidance"></section>
+    </main>
+  </body>
+</html>

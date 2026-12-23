@@ -51,6 +51,16 @@ DOCUMENTS: dict[str, tuple[Document, ...]] = {
         ),
         # The weight limit changes from 15 to 12 kg: one guide has a new draft to compare.
         Document("sop-dl-014-r2.md", "SOP-DL-014", "Parcel pickup and pickup exceptions", ()),
+        # For everyone, so these can go into a signed package.
+        Document(
+            "sop-dl-020.md",
+            "SOP-DL-020",
+            "Safety on the road",
+            (
+                ("Vehicle breakdown on the road", "published"),
+                ("Address that feels unsafe", "published"),
+            ),
+        ),
     ),
     "manufacturing": (
         Document(
@@ -72,6 +82,15 @@ DOCUMENTS: dict[str, tuple[Document, ...]] = {
                 ("Opening the cash counter", "published"),
                 ("Customer identity check before account opening", "published"),
                 ("Suspicious cash deposit", "in_review"),
+            ),
+        ),
+        Document(
+            "sop-br-011.md",
+            "SOP-BR-011",
+            "Everyone in the branch",
+            (
+                ("Fire alarm in the branch", "published"),
+                ("Unattended bag in the banking hall", "published"),
             ),
         ),
     ),

@@ -14,6 +14,15 @@ x-with-secrets: &with-secrets
   entrypoint: ["sh", "-c", 'set -a; . /run/dev-secrets/env; set +a; exec "$$@"', "--"]
   volumes: ["dev-secrets:/run/dev-secrets:ro"]
 
+# Two fictional client applications. They get no secret of Swift's, only their own keys.
+x-demo-host: &demo-host
+  image: swift-hosts:dev
+  environment:
+    SWIFT_API_URL: http://api:8000
+  volumes: ["demo-hosts:/run/demo-hosts:ro"]
+  depends_on:
+    api: { condition: service_healthy }
+
 x-hardened: &hardened
   read_only: true
   tmpfs: ["/tmp"]
@@ -118,7 +127,8 @@ services:
       - |
         umask 022
         [ -s /run/dev-secrets/env ] || python -m app.cli gen-secrets > /run/dev-secrets/env
-    volumes: ["dev-secrets:/run/dev-secrets"]
+        chown 10001 /run/demo-hosts && chmod 700 /run/demo-hosts
+    volumes: ["dev-secrets:/run/dev-secrets", "demo-hosts:/run/demo-hosts"]
 
   migrate:
     image: swift-api:dev
@@ -144,8 +154,10 @@ services:
       - --no-proxy-headers
       - --no-server-header
       - --no-access-log
+    volumes: ["dev-secrets:/run/dev-secrets:ro", "demo-hosts:/run/demo-hosts"]
     environment:
       <<: *app-env
+      SCK_DEMO_HOSTS_DIR: /run/demo-hosts # seed-demo leaves the demo hosts' keys and packages here
       SCK_WORKER_DATABASE_URL: postgresql://swift_worker:${SWIFT_WORKER_PASSWORD:-dev-only-worker}@postgres:5432/swift
       SCK_MIGRATION_DATABASE_URL: postgresql://swift_owner:${SWIFT_OWNER_PASSWORD:-dev-only-owner}@postgres:5432/swift
     depends_on:
@@ -185,6 +197,18 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
+  bank: # Open http://localhost:8091
+    <<: [*hardened, *demo-host]
+    build: { context: hosts }
+    command: ["python", "bank/app.py"]
+    ports: ["127.0.0.1:8091:8090"]
+
+  portal: # Open http://localhost:8092
+    <<: [*hardened, *demo-host]
+    build: { context: hosts }
+    command: ["python", "portal/app.py"]
+    ports: ["127.0.0.1:8092:8090"]
+
   # Optional local model for drafting. See "Draft with a local model" in the README.
   ollama:
     image: ollama/ollama:0.12.6
@@ -196,4 +220,5 @@ volumes:
   db:
   storage:
   dev-secrets:
+  demo-hosts:
   models:

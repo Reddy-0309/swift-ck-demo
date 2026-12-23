@@ -13,7 +13,7 @@ from app.core.db import TenantSession, session_scope, tenant_scope
 from app.core.security import hash_password, new_totp_secret, seal, utcnow
 from app.models import StaffAssignment, TotpDevice, User, UserStatus
 from app.repositories import identity as repo
-from app.seed import knowledge
+from app.seed import hosts, knowledge
 from app.services import orgs, users
 
 
@@ -172,4 +172,5 @@ def run(password: str | None = None) -> Result:
             db.flush()
             with tenant_scope(db, org_id):
                 added += knowledge.load(db)
+                hosts.load(db, knowledge.person(db, "admin"))
     return Result(created, added, password if created else None, secrets_shown)
