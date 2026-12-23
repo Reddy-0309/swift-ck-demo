@@ -177,7 +177,6 @@ services:
     environment:
       API_UPSTREAM: api:8000
       STORAGE_ORIGIN: http://localhost:9000
-    tmpfs: ["/tmp", "/etc/nginx/conf.d:uid=101,gid=101"]
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       api: { condition: service_healthy }
