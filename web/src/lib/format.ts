@@ -12,6 +12,11 @@ export function day(value: string, language: Language): string {
   return new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
 }
 
+/** The day on which a moment fell where the organisation is. */
+export function dayIn(moment: string, zone: string, language: Language): string {
+  return day(wallTime(moment, zone), language);
+}
+
 /** "12 Jan 2027, 10:00 – 12:00 am", in the time of the organisation, wherever the reader is. */
 export function period(start: string, end: string, zone: string, language: Language): string {
   const format = new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeStyle: "short", timeZone: zone });

@@ -101,8 +101,8 @@ def _shown(org: Organisation, row: Certificate) -> a.CertificateOut:
     return a.CertificateOut(
         id=row.id, label=label(org.id, row.number), course_id=row.course_id, title=row.title,
         language=row.language, holder=row.holder, organisation=org.name,
-        brand_colour=org.brand_colour, state=state(row, local_day(org)), issued_at=row.issued_at,
-        expires_on=row.expires_on,
+        brand_colour=org.brand_colour, state=state(row, local_day(org)),
+        issued_on=local_day(org, row.issued_at), expires_on=row.expires_on,
         verify_url=f"{get_settings().portal_origin(org.id)}/verify/{org.id}.{row.code}",
     )  # fmt: skip
 
@@ -120,8 +120,9 @@ def listing(db: TenantSession, words: str, limit: int, offset: int) -> a.Certifi
         items=[
             a.CertificateRow(
                 id=r.id, label=label(org.id, r.number), holder=r.holder, login_id=login,
-                title=r.title, state=state(r, today), issued_at=r.issued_at,
-                expires_on=r.expires_on, revoked_for=r.revoked_for,
+                title=r.title, state=state(r, today),
+                issued_on=local_day(org, r.issued_at), expires_on=r.expires_on,
+                revoked_for=r.revoked_for,
             )
             for r, login in found
         ],
@@ -150,7 +151,7 @@ def revoke(db: TenantSession, who: Principal, certificate_id: uuid.UUID, reason:
 
 def short_name(name: str) -> str:
     first, *rest = name.split() or [""]
-    return " ".join([first, *(f"{r[0]}." for r in rest)])
+    return " ".join([first, *(f"{r[0]}." for r in rest if r[0].isalpha())])
 
 
 def verify(code: str, ip: str) -> a.Verified:

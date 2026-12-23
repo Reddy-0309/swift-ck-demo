@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { en } from "@/locales/en";
-import { contrastWithWhite, deviceName, readableShade } from "./format";
+import { contrastWithWhite, dayIn, deviceName, readableShade } from "./format";
 import { direction, LANGUAGES, translate, type Language } from "./i18n";
 
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
@@ -62,4 +62,10 @@ it("names devices", () => {
 it("never touches localStorage or session storage", () => {
   const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.includes("test"));
   for (const file of files) expect(readFileSync(`src/${file}`, "utf8"), file).not.toMatch(/(local|session)Storage\b|document\.cookie/);
+});
+
+it("names the day on the organisation's calendar, not on the server's", () => {
+  // Half past seven in the evening in London is already tomorrow in Bengaluru.
+  expect(dayIn("2027-01-12T19:30:00Z", "Asia/Kolkata", "en")).toBe("13 Jan 2027");
+  expect(dayIn("2027-01-12T19:30:00Z", "Europe/London", "en")).toBe("12 Jan 2027");
 });

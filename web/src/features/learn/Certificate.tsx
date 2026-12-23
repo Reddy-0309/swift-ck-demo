@@ -58,7 +58,7 @@ export function Component() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
               <dt className="text-muted">{words("cert.issued")}</dt>
-              <dd>{day(c.issued_at, language)}</dd>
+              <dd>{day(c.issued_on, language)}</dd>
               {c.expires_on && (
                 <>
                   <dt className="text-muted">{words("cert.until")}</dt>

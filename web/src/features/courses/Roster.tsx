@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type SyntheticEvent } from "react";
 import { Link, useParams } from "react-router";
+import { useMe } from "@/app/session";
 import { Button, Dialog, ErrorNotice, Loading, Notice, Page, Panel, Table, TextField } from "@/design/ui";
 import { useChange, useKeys } from "@/features/knowledge/data";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { named } from "@/lib/content";
-import { dateTime, day } from "@/lib/format";
+import { dateTime, day, dayIn } from "@/lib/format";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
 import { useDirectory, useGroups, useStaffCourse } from "./data";
@@ -108,6 +109,7 @@ export function Component() {
   const params = { path: { course_id: courseId } };
   const course = useStaffCourse(courseId);
   const live = course.data?.published;
+  const { org } = useMe();
   const list = useQuery({
     queryKey: key("roster", courseId),
     queryFn: ({ signal }) => unwrap(client.GET("/api/courses/{course_id}/people", { params, signal })),
@@ -178,7 +180,7 @@ export function Component() {
               },
               {
                 label: t("enrol.progress"),
-                cell: (r) => (r.completed_at ? t("learn.finished", { date: day(r.completed_at, language) }) : r.version === null ? t("step.open") : t("learn.steps", { done: r.steps_done, total: r.steps })),
+                cell: (r) => (r.completed_at ? t("learn.finished", { date: dayIn(r.completed_at, org.timezone, language) }) : r.version === null ? t("step.open") : t("learn.steps", { done: r.steps_done, total: r.steps })),
               },
               { label: t("enrol.due"), cell: (r) => (r.due_on ? day(r.due_on, language) : t("studio.none")) },
               { label: t("enrol.source"), cell: (r) => named(t, "source", r.source) },

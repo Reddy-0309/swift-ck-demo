@@ -4034,10 +4034,10 @@ export interface components {
              */
             id: string;
             /**
-             * Issued At
-             * Format: date-time
+             * Issued On
+             * Format: date
              */
-            issued_at: string;
+            issued_on: string;
             /** Label */
             label: string;
             /** Language */
@@ -4073,10 +4073,10 @@ export interface components {
              */
             id: string;
             /**
-             * Issued At
-             * Format: date-time
+             * Issued On
+             * Format: date
              */
-            issued_at: string;
+            issued_on: string;
             /** Label */
             label: string;
             /** Login Id */

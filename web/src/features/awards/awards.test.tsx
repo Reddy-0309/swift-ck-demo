@@ -6,7 +6,7 @@ const CLIENT = { ...ORG, id: "acme", kind: "client", name: "Acme" };
 const STAFF = { ...ME, org: CLIENT, is_swift: false, roles: ["client_admin"], capabilities: ["enrolment.manage", "course.manage"] };
 const LEARNER = { ...ME, org: CLIENT, is_swift: false, roles: ["worker"], capabilities: ["course.learn"] };
 const ROW = {
-  id: "x1", label: "ACME-2027-000001", holder: "Asha Rao", login_id: "w.asha", title: "Forklifts", state: "valid", issued_at: "2027-01-12T04:30:00Z",
+  id: "x1", label: "ACME-2027-000001", holder: "Asha Rao", login_id: "w.asha", title: "Forklifts", state: "valid", issued_on: "2027-01-12",
   expires_on: "2028-01-12", revoked_for: null,
 };
 

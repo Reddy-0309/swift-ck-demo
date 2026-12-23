@@ -102,8 +102,8 @@ def test_a_certificate_says_what_was_earned(school, client) -> None:
     [paper] = papers(who)
     assert paper["label"] == f"{school.org.upper()}-000001"
     assert (paper["holder"], paper["state"]) == ("Asha Rani Kumar", "valid")
-    issued = date.fromisoformat(paper["issued_at"][:10])
-    assert abs((date.fromisoformat(paper["expires_on"]) - add_months(issued, 12)).days) <= 1
+    issued = date.fromisoformat(paper["issued_on"])
+    assert date.fromisoformat(paper["expires_on"]) == add_months(issued, 12)
     # Doing the last step once more does not issue another.
     ok(who("POST", f"{school.step(who, course)}/done"), 204)
     assert len(papers(who)) == 1
@@ -113,7 +113,7 @@ def test_a_certificate_says_what_was_earned(school, client) -> None:
     assert ok(seen) == {
         "label": paper["label"], "state": "valid", "holder": "Asha R. K.",
         "title": paper["title"], "language": "en", "organisation": paper["organisation"],
-        "issued_on": ok(seen)["issued_on"], "expires_on": paper["expires_on"],
+        "issued_on": paper["issued_on"], "expires_on": paper["expires_on"],
     }  # fmt: skip
     login = ok(who("GET", "/api/me"))["login_id"]
     assert login not in seen.text and str(who.user.id) not in seen.text
@@ -268,4 +268,5 @@ def test_dates_and_names() -> None:
     assert add_months(date(2028, 2, 29), 12) == date(2029, 2, 28)
     assert short_name("Lakshmi") == "Lakshmi"
     assert short_name("") == ""
+    assert short_name("Selvi Worker (demo)") == "Selvi W."
     assert certificates.label("acme", 7) == "ACME-000007"

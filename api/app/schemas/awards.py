@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
@@ -40,7 +40,8 @@ class CertificateOut(Out):
     organisation: str
     brand_colour: str
     state: CertificateState
-    issued_at: datetime
+    #: On the client's calendar, so that paper and public page say the same everywhere.
+    issued_on: date
     expires_on: date | None
     verify_url: str
 
@@ -52,7 +53,7 @@ class CertificateRow(Out):
     login_id: str
     title: str
     state: CertificateState
-    issued_at: datetime
+    issued_on: date
     expires_on: date | None
     revoked_for: str | None
 

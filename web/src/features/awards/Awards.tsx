@@ -104,7 +104,7 @@ function Certificates() {
                 ),
               },
               { label: t("verify.course"), cell: (c) => c.title },
-              { label: t("cert.issued"), cell: (c) => day(c.issued_at, language) },
+              { label: t("cert.issued"), cell: (c) => day(c.issued_on, language) },
               { label: t("cert.until"), cell: (c) => (c.expires_on ? day(c.expires_on, language) : t("studio.none")) },
               {
                 label: t("awards.state"),

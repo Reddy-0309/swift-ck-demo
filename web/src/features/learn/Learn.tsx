@@ -6,7 +6,7 @@ import { useMe } from "@/app/session";
 import { Button, ErrorNotice, Loading, Notice, Page, Panel, Tag } from "@/design/ui";
 import { In } from "@/features/knowledge/parts";
 import { client, unwrap } from "@/lib/api";
-import { day } from "@/lib/format";
+import { day, dayIn } from "@/lib/format";
 import { direction, useI18n } from "@/lib/i18n";
 import { Awards } from "./Awards";
 import { CourseQuestions, Extras } from "./Extras";
@@ -22,8 +22,9 @@ function useToday() {
 
 function Dates({ course }: { course: Course }) {
   const { t, language } = useI18n();
+  const { org } = useMe();
   const today = useToday();
-  if (course.completed_at) return <p className="text-sm text-muted">{t("learn.finished", { date: day(course.completed_at, language) })}</p>;
+  if (course.completed_at) return <p className="text-sm text-muted">{t("learn.finished", { date: dayIn(course.completed_at, org.timezone, language) })}</p>;
   if (!course.due_on) return null;
   const late = course.due_on < today;
   return (
