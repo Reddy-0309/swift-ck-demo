@@ -1,0 +1,102 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv==0.11.32
+      - run: uv sync --frozen
+      - run: docker compose -f ../docker-compose.test.yml up -d --wait
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run lint-imports
+      - run: uv run pytest -n auto
+        env:
+          SCK_TEST_ADMIN_URL: postgresql://postgres:devroot@127.0.0.1:55432
+          SCK_TEST_S3_ENDPOINT: http://127.0.0.1:58333
+          SCK_TEST_S3_ACCESS_KEY: devkey
+          SCK_TEST_S3_SECRET_KEY: devsecret-devsecret
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: The API types match the API
+        run: |
+          pipx install uv==0.11.32
+          uv sync --frozen --project ../api
+          npm run api-types
+          git diff --exit-code src/lib/schema.d.ts
+
+  # The real stack from empty volumes, then the browser tests against it.
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait --wait-timeout 240
+      - name: The production image has no demo data
+        run: |
+          docker build -q --target api -t swift-api:prod api
+          docker run --rm swift-api:prod sh -c 'test ! -e app/seed && test "$(id -u)" != 0'
+      - name: Demo data, twice, without duplicates
+        run: |
+          docker compose run --rm api python -m app.cli seed-demo | tee seed.txt
+          docker compose run --rm api python -m app.cli seed-demo | grep -q "Added 0 demo people"
+          echo "E2E_PASSWORD=$(sed -n 's/^Password for.*: //p' seed.txt)" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_SECRET=$(sed -n 's/^Authenticator.*: //p' seed.txt)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e -- --trace off
+        working-directory: web
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 200
+
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Secrets in the history
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
+      - name: Python packages
+        run: |
+          pipx install uv==0.11.32
+          uv export --frozen --no-dev --no-emit-project --project api -o requirements.txt -q
+          uvx pip-audit --disable-pip -r requirements.txt
+      - name: npm packages
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: web
+      - name: Images
+        run: |
+          docker build -q --target api -t swift-api:prod api
+          docker build -q -t swift-web:prod web
+          for image in swift-api:prod swift-web:prod; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:v0.104.0 \
+              "$image" --only-fixed --fail-on critical
+          done

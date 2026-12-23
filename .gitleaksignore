@@ -1,0 +1,7 @@
+# False alarms, checked by hand. Each line is one exact finding: commit, file, rule and line.
+# The published RFC 6238 test vector.
+e848e362977b1c607d0459ca469b4b19474d8372:api/tests/unit/test_security.py:generic-api-key:56
+# A placeholder value in the old prototype, not a credential.
+d821616d7f614c466692b8146cd20307511557a2:api/app/api/routes/lms_play.py:generic-api-key:173
+# Names of sample guides in the old demo.
+d2880cc1c823215993e589a16bb6f1bde0fbbbe8:src/seed/clientContent.ts:generic-api-key:16
