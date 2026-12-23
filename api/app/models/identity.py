@@ -15,6 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.capabilities import ALLOWED_ROLES
 from app.models.base import Base, IdMixin, TenantMixin, TimeMixin, VersionMixin
 
 
@@ -61,6 +62,10 @@ class Organisation(TimeMixin, VersionMixin, Base):
     mfa_roles: Mapped[list[str]] = mapped_column(ARRAY(String(32)), default=list)
     single_session: Mapped[bool] = mapped_column(default=False)
     synthetic: Mapped[bool] = mapped_column(default=False)
+
+    @property
+    def available_roles(self) -> list[str]:
+        return sorted(ALLOWED_ROLES[self.kind])
 
 
 class User(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):

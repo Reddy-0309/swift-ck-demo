@@ -109,6 +109,7 @@ class OrgOut(Out):
     mfa_roles: list[str]
     single_session: bool
     synthetic: bool
+    available_roles: list[str]
     row_version: int
 
 

@@ -1,0 +1,145 @@
+import { useMutation } from "@tanstack/react-query";
+import { LogOut, Menu } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Button, ErrorNotice, Notice } from "@/design/ui";
+import { EnglishOnly, useI18n } from "@/lib/i18n";
+import type { Key } from "@/locales/en";
+import { useMe, useSession } from "./session";
+
+interface Item {
+  to: string;
+  label: Key;
+  show: boolean;
+}
+
+function useItems(): Item[] {
+  const { me, can } = useMe();
+  return [
+    { to: "/", label: "nav.home", show: true },
+    { to: "/clients", label: "nav.orgs", show: me.is_swift },
+    { to: "/people", label: "nav.people", show: can("user.manage") },
+    { to: "/audit", label: "nav.audit", show: can("audit.view") },
+    { to: "/settings", label: "nav.settings", show: can("org.manage") || can("branding.manage") },
+    { to: "/account", label: "nav.account", show: true },
+  ];
+}
+
+const subscribe = (changed: () => void) => {
+  addEventListener("online", changed);
+  addEventListener("offline", changed);
+  return () => {
+    removeEventListener("online", changed);
+    removeEventListener("offline", changed);
+  };
+};
+export const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine);
+
+/** Always says whose data this is. Swift people work in several clients a day. */
+function ClientPlate() {
+  const { t } = useI18n();
+  const { org, away } = useMe();
+  const { leave } = useSession();
+  const navigate = useNavigate();
+  const go = useMutation({ mutationFn: leave, onSuccess: () => navigate("/clients") });
+  return (
+    <div className={away ? "bg-brand text-white" : ""}>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
+        <p className="min-w-0">
+          {away && <span className="block text-sm">{t("org.inClient")}</span>}
+          <bdi className="text-lg font-bold">{org.name}</bdi>
+        </p>
+        {away && (
+          <Button busy={go.isPending} onClick={() => go.mutate()}>
+            {t("org.leave")}
+          </Button>
+        )}
+      </div>
+      <ErrorNotice error={go.error} />
+    </div>
+  );
+}
+
+/** Shown when another tab moved this session to a different client. */
+function MovedNotice() {
+  const { t } = useI18n();
+  const { org, moved } = useMe();
+  const { enter } = useSession();
+  const again = useMutation({ mutationFn: () => enter(org.id) });
+  if (!moved) return null;
+  return (
+    <Notice kind="error">
+      <p>{t("org.changed")}</p>
+      <Button className="mt-2" busy={again.isPending} onClick={() => again.mutate()}>
+        {t("org.reopen", { name: org.name })}
+      </Button>
+    </Notice>
+  );
+}
+
+export function Shell() {
+  const { t } = useI18n();
+  const { signOut } = useSession();
+  const items = useItems();
+  const online = useOnline();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const out = useMutation({ mutationFn: signOut });
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu after moving on
+  useEffect(() => setOpen(false), [pathname]);
+
+  return (
+    <div className="min-h-dvh">
+      <a href="#main" className="btn sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10">
+        {t("app.skip")}
+      </a>
+      <header className="border-b border-line bg-surface">
+        <ClientPlate />
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <Button className="lg:hidden" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
+            <Menu aria-hidden className="size-5" />
+            {t("app.menu")}
+          </Button>
+          <nav id="nav" aria-label={t("app.menu")} className={`${open ? "" : "hidden"} order-last w-full lg:order-none lg:block lg:w-auto`}>
+            <ul className="flex flex-col gap-1 lg:flex-row lg:flex-wrap">
+              {items
+                .filter((i) => i.show)
+                .map((i) => (
+                  <li key={i.to}>
+                    <NavLink
+                      to={i.to}
+                      end={i.to === "/"}
+                      className={({ isActive }) =>
+                        `flex min-h-11 items-center border-b-4 px-3 no-underline ${isActive ? "border-brand font-bold text-ink" : "border-transparent text-muted hover:text-ink"}`
+                      }
+                    >
+                      {t(i.label)}
+                    </NavLink>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+          <Button busy={out.isPending} onClick={() => out.mutate()}>
+            <LogOut aria-hidden className="size-5 rtl:-scale-x-100" />
+            {t("signin.out")}
+          </Button>
+        </div>
+      </header>
+      <main id="main" className="mx-auto grid max-w-6xl gap-4 px-4 py-6">
+        {!online && <Notice>{t("app.offline")}</Notice>}
+        <MovedNotice />
+        <ErrorNotice error={out.error} />
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+/** Wraps screens that are not translated yet. */
+export function AdminArea() {
+  return (
+    <EnglishOnly>
+      <Outlet />
+    </EnglishOnly>
+  );
+}

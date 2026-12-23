@@ -1,0 +1,43 @@
+import type { Language } from "./i18n";
+
+/** Western digits in every language: people compare these with printed codes and forms. */
+const locale = (language: Language) => `${language === "en" ? "en-IN" : language}-u-nu-latn`;
+
+export function dateTime(value: string, language: Language): string {
+  return new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+export function roleName(role: string): string {
+  const words = role.replaceAll("_", " ");
+  return (words.charAt(0).toUpperCase() + words.slice(1)).replace("Sme", "Subject expert (SME)").replace("Qa", "QA");
+}
+
+/** "Chrome on Android". Good enough to recognise a device; never used for a decision. */
+export function deviceName(agent: string): string {
+  const find = (pairs: [RegExp, string][]) => pairs.find(([pattern]) => pattern.test(agent))?.[1];
+  const browser = find([
+    [/Edg\//, "Edge"],
+    [/OPR\//, "Opera"],
+    [/SamsungBrowser/, "Samsung Internet"],
+    [/Firefox/, "Firefox"],
+    [/Chrome/, "Chrome"],
+    [/Safari/, "Safari"],
+  ]);
+  const system = find([
+    [/Android/, "Android"],
+    [/iPhone|iPad/, "iOS"],
+    [/Windows/, "Windows"],
+    [/Mac OS/, "macOS"],
+    [/Linux/, "Linux"],
+  ]);
+  return [browser ?? "Browser", system].filter(Boolean).join(" on ");
+}
+
+export function contrastWithWhite(colour: string): number {
+  if (!/^#[0-9a-f]{6}$/i.test(colour)) return 0;
+  const channel = (at: number) => {
+    const c = parseInt(colour.slice(at, at + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 1.05 / (0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5) + 0.05);
+}

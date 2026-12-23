@@ -1,0 +1,217 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-sans-kannada";
+@import "@fontsource-variable/noto-sans-tamil";
+@import "@fontsource-variable/noto-sans-telugu";
+@import "@fontsource-variable/noto-sans-devanagari";
+@import "@fontsource-variable/noto-sans-malayalam";
+@import "@fontsource-variable/noto-sans-bengali";
+@import "@fontsource-variable/noto-sans-arabic";
+
+:root {
+  /* The one colour a client can change. It always carries white text at 4.5:1 or more. */
+  --brand: #1f4e79;
+
+  --paper: #f2f5f6;
+  --surface: #ffffff;
+  --ink: #17242e;
+  --muted: #4b5b67;
+  --line: #c6d0d6;
+  --control: #6b7c88; /* 3:1 against white, for the edges of things people can operate */
+
+  /* ISO 3864 safety colours. Client branding never changes these. */
+  --danger: #9b2423;
+  --warning: #f9a800;
+  --mandatory: #005387;
+  --safe: #1d6b45;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-mandatory: var(--mandatory);
+  --color-safe: var(--safe);
+  --font-sans:
+    "Noto Sans Variable", "Noto Sans Kannada Variable", "Noto Sans Tamil Variable",
+    "Noto Sans Telugu Variable", "Noto Sans Devanagari Variable", "Noto Sans Malayalam Variable",
+    "Noto Sans Bengali Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Indic and Arabic marks sit above and below the line and need more room. */
+  :lang(kn),
+  :lang(ta),
+  :lang(te),
+  :lang(hi),
+  :lang(ml),
+  :lang(mr),
+  :lang(bn),
+  :lang(ar) {
+    line-height: 1.75;
+  }
+  h1 {
+    font-size: 1.625rem;
+    font-weight: 650;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 1.1875rem;
+    font-weight: 650;
+    line-height: 1.45;
+  }
+  h1:lang(kn), h1:lang(ta), h1:lang(te), h1:lang(hi), h1:lang(ml), h1:lang(mr), h1:lang(bn), h1:lang(ar),
+  h2:lang(kn), h2:lang(ta), h2:lang(te), h2:lang(hi), h2:lang(ml), h2:lang(mr), h2:lang(bn), h2:lang(ar) {
+    line-height: 1.6;
+  }
+  a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--control);
+    border-radius: 0.375rem;
+    background: var(--surface);
+    padding: 0.375rem 1rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--paper);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+  }
+  .btn-primary {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--brand) 88%, #000);
+  }
+  .btn-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .control {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--control);
+    border-radius: 0.375rem;
+    background: var(--surface);
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem; /* below 16 px, phones zoom the page when a field is tapped */
+    color: var(--ink);
+  }
+  .control[aria-invalid="true"] {
+    border: 2px solid var(--danger);
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+  .table th {
+    border-block-end: 2px solid var(--control);
+    padding: 0.5rem 0.75rem;
+    text-align: start;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .table td {
+    border-block-end: 1px solid var(--line);
+    padding: 0.625rem 0.75rem;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  /* On a phone each row becomes a short list, so nobody has to scroll sideways. */
+  @media (width < 48rem) {
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+      display: block;
+    }
+    .table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .table tr {
+      border-block-end: 2px solid var(--line);
+      padding-block: 0.625rem;
+    }
+    .table td {
+      border: 0;
+      padding: 0.125rem 0;
+    }
+    .table td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--muted);
+    }
+  }
+
+  dialog {
+    margin: auto;
+    width: min(36rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    overflow: auto;
+    border: 1px solid var(--control);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    padding: 1.25rem;
+    color: var(--ink);
+  }
+  dialog::backdrop {
+    background: rgb(23 36 46 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

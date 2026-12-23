@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, FastAPI
 
 from app.api.routes import account, auth, orgs, system, trust, users
@@ -27,10 +29,7 @@ HEADERS = {
 }
 
 
-def create_app() -> FastAPI:
-    settings = get_settings()  # refuses to start when something is missing or weak
-    configure_logging()
-    show = settings.environment in ("development", "test")
+def _build(*, show: bool) -> FastAPI:
     app = FastAPI(
         title="Swift Platform",
         version="2.0.0",
@@ -43,3 +42,14 @@ def create_app() -> FastAPI:
         app.include_router(router)
     install(app, HEADERS)
     return app
+
+
+def describe() -> dict[str, Any]:
+    """Needs no environment, so the web build and CI can call it."""
+    return _build(show=True).openapi()
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()  # refuses to start when something is missing or weak
+    configure_logging()
+    return _build(show=settings.environment in ("development", "test"))

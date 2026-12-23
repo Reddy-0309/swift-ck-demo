@@ -46,6 +46,16 @@ def check_config(_: Args) -> int:
     return 0
 
 
+def openapi(_: Args) -> int:
+    """The API description that the web client's types are generated from."""
+    import json
+
+    from app.main import describe
+
+    print(json.dumps(describe(), indent=1, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
 def create_tenant(args: Args) -> int:
     from app.services import orgs
 
@@ -174,6 +184,7 @@ def parser() -> argparse.ArgumentParser:
 
     add("gen-secrets", gen_secrets, "print new random secrets")
     add("check-config", check_config, "check the environment and exit")
+    add("openapi", openapi, "print the API description")
     c = add("create-tenant", create_tenant, "create an organisation ('swift' for Swift itself)")
     c.add_argument("id", type=_org)
     c.add_argument("name")
