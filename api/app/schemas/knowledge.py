@@ -30,7 +30,7 @@ class SourceNew(In):
 class FindingOut(Out):
     kind: str
     page: int | None = None
-    text: str = ""
+    excerpt: str = ""
 
 
 class SourceOut(Out):
@@ -45,9 +45,9 @@ class SourceOut(Out):
     superseded_by: uuid.UUID | None
     findings: list[FindingOut]
     created_at: datetime
-    pages: int = 0
-    scanned_pages: int = 0
-    lowest_confidence: int | None = None
+    pages: int
+    scanned_pages: int
+    lowest_confidence: int | None
 
 
 class WarningOut(Out):
@@ -181,14 +181,14 @@ class BlockOut(Out):
     span_end: int | None
     excerpt: str | None
     uncited_reason: str | None
-    differs: list[str] = Field(default_factory=list)
+    differs: list[str]
 
 
 class ProblemOut(Out):
     code: str
     block_key: uuid.UUID | None
-    missing: list[str] = Field(default_factory=list)
-    added: list[str] = Field(default_factory=list)
+    missing: list[str]
+    added: list[str]
 
 
 class DecisionOut(Out):

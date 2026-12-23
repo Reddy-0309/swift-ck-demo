@@ -39,11 +39,11 @@ ORGS: dict[str, tuple[str, str]] = {
 SWIFT_STAFF = (
     Person("admin", "Priya Admin (demo)", ("admin",)),
     Person("pm", "Arjun Project Manager (demo)", ("project_manager",)),
-    Person("designer", "Asha Designer (demo)", ("instructional_designer",), "kn"),
+    Person("designer", "Asha Designer (demo)", ("instructional_designer",)),
     Person("qa", "Farhan QA (demo)", ("qa_reviewer",)),
     Person("sme", "Vikram Expert (demo)", ("sme",)),
     Person(
-        "bilingual", "Kavya Bilingual (demo)", ("bilingual_reviewer",), "kn", ("en", "kn", "hi")
+        "bilingual", "Kavya Bilingual (demo)", ("bilingual_reviewer",), "en", ("en", "kn", "hi")
     ),
     Person("hazard", "Ravi Hazard (demo)", ("hazard_reviewer",), "en", ("en", "kn", "hi")),
     Person("media", "Leela Media (demo)", ("media_producer",)),

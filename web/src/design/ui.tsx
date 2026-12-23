@@ -8,6 +8,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 import { ApiError } from "@/lib/api";
 import { useI18n, type Translate } from "@/lib/i18n";
@@ -88,6 +89,16 @@ export function TextField(props: FieldParts & InputHTMLAttributes<HTMLInputEleme
   return (
     <FieldFrame id={field.id} label={label} hint={hint} error={error}>
       <input type="text" {...input} {...field.control} />
+    </FieldFrame>
+  );
+}
+
+export function TextArea(props: FieldParts & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const { label, hint, error, className = "", ...area } = props;
+  const field = useField(props);
+  return (
+    <FieldFrame id={field.id} label={label} hint={hint} error={error}>
+      <textarea rows={2} {...area} {...field.control} className={`control field-sizing-content ${className}`} />
     </FieldFrame>
   );
 }
@@ -177,6 +188,18 @@ export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () =
   );
 }
 
+const TAG = {
+  plain: "border-line text-muted",
+  good: "border-safe text-safe",
+  bad: "border-danger text-danger",
+  strong: "border-control text-ink",
+} as const;
+
+/** A short fact about a thing. The words carry the meaning; the colour only helps to scan. */
+export function Tag({ kind = "plain", children }: { kind?: keyof typeof TAG; children: ReactNode }) {
+  return <span className={`inline-block rounded-sm border bg-surface px-2 text-sm font-semibold ${TAG[kind]}`}>{children}</span>;
+}
+
 export function Loading() {
   const { t } = useI18n();
   return (
@@ -217,7 +240,7 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
 }
 
 /** The browser's own modal: it traps focus, closes on Escape and returns focus by itself. */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, wide = false, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -232,6 +255,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
     <dialog
       ref={ref}
       aria-labelledby={id}
+      className={wide ? "wide" : undefined}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

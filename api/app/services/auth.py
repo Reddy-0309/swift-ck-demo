@@ -231,6 +231,7 @@ def authenticate(claims: AccessClaims, requested_org: str | None) -> Principal:
             caps=capabilities(user.roles),
             authenticated_at=row.authenticated_at,
             synthetic=org.synthetic,
+            working_in=row.active_org,
         )
 
 

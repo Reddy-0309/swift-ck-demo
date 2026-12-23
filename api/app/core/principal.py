@@ -21,6 +21,7 @@ class Principal:
     caps: frozenset[Cap]
     authenticated_at: datetime
     synthetic: bool = False
+    working_in: str | None = None  # the client this session has open, if any
 
     @property
     def is_swift(self) -> bool:

@@ -1,3 +1,5 @@
+import { studio } from "./en.studio";
+
 /** Shown to workers. Every language must have all of these. */
 const worker = {
   "app.name": "Swift Platform",
@@ -173,6 +175,6 @@ const admin = {
   "design.title": "Design reference",
 } as const;
 
-export const en = { ...worker, ...admin };
+export const en = { ...worker, ...admin, ...studio };
 export type WorkerKey = keyof typeof worker;
 export type Key = keyof typeof en;

@@ -13,7 +13,7 @@ test("a Swift administrator adds a worker to a client, who then signs in", async
   await test.step("shared parts are accessible, also for content in Arabic", async () => {
     await page.goto("/design");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator('[lang="ar"]')).toHaveCSS("direction", "rtl");
+    await expect(page.locator('[role="note"][lang="ar"]')).toHaveCSS("direction", "rtl");
     await expectGoodScreen(page);
   });
 

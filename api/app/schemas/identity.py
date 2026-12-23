@@ -124,6 +124,8 @@ class MeOut(Out):
     mfa_enrolled: bool
     mfa_required: bool
     org: OrgOut
+    #: The client that this session has open. A reloaded page returns to it.
+    working_in: str | None
 
 
 class MeChange(In):

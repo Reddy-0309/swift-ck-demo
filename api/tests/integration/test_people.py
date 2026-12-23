@@ -148,6 +148,7 @@ def test_staff_need_an_assignment_and_entering_is_audited(client, org) -> None:
     assign(staff, org)
     assert [o["id"] for o in c("GET", "/api/orgs").json()] == [org]
     assert c("POST", f"/api/orgs/{org}/enter").status_code == 200
+    assert c("GET", "/api/me").json()["working_in"] == org, "a reloaded page returns to the client"
     c.org = org
     assert c("GET", "/api/org").json()["id"] == org
     entry = c("GET", "/api/audit").json()["items"][0]

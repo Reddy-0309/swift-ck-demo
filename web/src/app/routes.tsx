@@ -38,6 +38,22 @@ function Can({ any }: { any: string[] }) {
   return any.some(can) ? <Outlet /> : <NotFound />;
 }
 
+/** Guides and documents. Swift people first open the client these belong to. */
+function InClient() {
+  const { t } = useI18n();
+  const { me, can, away } = useMe();
+  if (!can("knowledge.read")) return <NotFound />;
+  if (away || !me.is_swift) return <Outlet />;
+  return (
+    <Page title={t("nav.guides")}>
+      <p>{t("studio.openClient")}</p>
+      <p>
+        <Link to="/clients">{t("orgs.title")}</Link>
+      </p>
+    </Page>
+  );
+}
+
 function NotFound() {
   const { t } = useI18n();
   return (
@@ -59,6 +75,7 @@ export const routes: RouteObject[] = [
   },
   {
     element: <SignedIn />,
+    hydrateFallbackElement: <Loading />,
     children: [
       { path: "/", element: <Home /> },
       { path: "/account", element: <Account /> },
@@ -67,6 +84,23 @@ export const routes: RouteObject[] = [
         children: [
           { path: "/clients", lazy: () => import("@/features/admin/Clients") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },
+          {
+            element: <InClient />,
+            children: [
+              { path: "/reviews", lazy: () => import("@/features/knowledge/Reviews") },
+              { path: "/guides", lazy: () => import("@/features/knowledge/Guides") },
+              { path: "/guides/:guideId/media", lazy: () => import("@/features/knowledge/MediaPage") },
+              { path: "/versions/:versionId", lazy: () => import("@/features/knowledge/VersionPage") },
+              { path: "/translations/:translationId", lazy: () => import("@/features/knowledge/TranslationPage") },
+              { path: "/documents", lazy: () => import("@/features/knowledge/Documents") },
+              { path: "/documents/:sourceId", lazy: () => import("@/features/knowledge/DocumentPage") },
+              { path: "/preview/:key", lazy: () => import("@/features/knowledge/Preview") },
+              {
+                element: <Can any={["rights.manage"]} />,
+                children: [{ path: "/rights", lazy: () => import("@/features/knowledge/Rights") }],
+              },
+            ],
+          },
           {
             element: <Can any={["user.manage"]} />,
             children: [{ path: "/people", lazy: () => import("@/features/admin/People") }],

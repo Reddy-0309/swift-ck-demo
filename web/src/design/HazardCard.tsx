@@ -56,17 +56,28 @@ const EDGE: Record<Hazard, string> = {
  * ``language`` is the language of the guidance. The heading follows it, not the interface, so the
  * whole card reads in one language and one direction.
  */
-export function HazardCard({ kind, language, children }: { kind: Hazard; language: Language; children: ReactNode }) {
+export function HazardCard({
+  kind,
+  language,
+  textLanguage = language,
+  children,
+}: {
+  kind: Hazard;
+  language: Language;
+  /** When the text is in a language that the interface does not have. */
+  textLanguage?: string;
+  children: ReactNode;
+}) {
   return (
     <div
       role="note"
-      lang={language}
-      dir={direction(language)}
+      lang={textLanguage}
+      dir={direction(textLanguage)}
       className={`flex gap-4 rounded-md border border-s-8 border-control bg-surface p-4 ${EDGE[kind]}`}
     >
       <Sign kind={kind} />
       <div className="min-w-0">
-        <p className="font-bold">{translate(language, `hazard.${kind}`)}</p>
+        <p lang={language} className="font-bold">{translate(language, `hazard.${kind}`)}</p>
         <div>{children}</div>
       </div>
     </div>

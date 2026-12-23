@@ -147,7 +147,7 @@ def test_orders_in_a_document_change_nothing_but_the_findings(
     monkeypatch.setattr(llm.httpx, "post", post)
     source = team.source(MANUAL + order + "\n")
     found = ok(team.author("GET", f"/api/sources/{source}"))["source"]["findings"]
-    assert "instruction_like" in {f["kind"] for f in found}
+    assert any(f["kind"] == "instruction_like" and "Ignore previous" in f["excerpt"] for f in found)
     before = _counts(team.org)
     ok(team.author("POST", f"/api/sources/{source}/draft", json={"engine": "model"}), 202)
     run_jobs(team.org)

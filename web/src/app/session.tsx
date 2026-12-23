@@ -31,7 +31,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     const me = await unwrap(client.GET("/api/me", HOME));
     if (isLanguage(me.language)) setLanguage(me.language);
-    setState({ status: "in", me, org: me.org });
+    let org = me.org;
+    if (me.working_in) {
+      connection.actIn(me.working_in);
+      try {
+        org = await loadOrg();
+      } catch {
+        connection.actIn(""); // no longer assigned to this client: start at home
+      }
+    }
+    setState({ status: "in", me, org });
   }, [setLanguage]);
 
   const start = useCallback(async () => {

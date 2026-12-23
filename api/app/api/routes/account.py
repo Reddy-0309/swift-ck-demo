@@ -25,6 +25,7 @@ def me(who: CurrentUser, db: HomeDB) -> s.MeOut:
         mfa_enrolled=p.mfa_enrolled,
         mfa_required=p.mfa_required,
         org=s.OrgOut.model_validate(p.home),
+        working_in=who.working_in,
     )
 
 

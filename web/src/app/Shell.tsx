@@ -14,9 +14,15 @@ interface Item {
 }
 
 function useItems(): Item[] {
-  const { me, can } = useMe();
+  const { me, can, away } = useMe();
+  // Guides and documents belong to a client, so Swift people see them after they open one.
+  const knowledge = away || !me.is_swift;
   return [
     { to: "/", label: "nav.home", show: true },
+    { to: "/reviews", label: "nav.reviews", show: knowledge && can("knowledge.read") },
+    { to: "/guides", label: "nav.guides", show: knowledge && can("knowledge.read") },
+    { to: "/documents", label: "nav.documents", show: knowledge && can("knowledge.read") },
+    { to: "/rights", label: "nav.rights", show: knowledge && can("rights.manage") },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/audit", label: "nav.audit", show: can("audit.view") },

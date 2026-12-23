@@ -142,6 +142,13 @@
     border: 2px solid var(--danger);
   }
 
+  /* The source stays in view above the blocks on a phone. A focused control must not hide under it. */
+  @media (width < 64rem) {
+    .reviewer :is(button, a, input, select, textarea) {
+      scroll-margin-block-start: 40dvh;
+    }
+  }
+
   .table {
     width: 100%;
     border-collapse: collapse;
@@ -200,6 +207,9 @@
     background: var(--surface);
     padding: 1.25rem;
     color: var(--ink);
+  }
+  dialog.wide {
+    width: min(60rem, calc(100vw - 1.5rem));
   }
   dialog::backdrop {
     background: rgb(23 36 46 / 0.55);
