@@ -36,6 +36,13 @@ CMD ["uvicorn", "--factory", "app.content_main:create_app", "--host", "0.0.0.0",
      "--no-proxy-headers", "--no-server-header", "--no-access-log"]
 
 FROM base AS worker
+USER 0
+# Reads text in scanned pages. One package per language that a client may scan.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-kan tesseract-ocr-hin \
+     tesseract-ocr-tam tesseract-ocr-tel \
+  && rm -rf /var/lib/apt/lists/*
+USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s CMD ["python", "-m", "app.worker", "--check"]
 CMD ["python", "-m", "app.worker"]
 
