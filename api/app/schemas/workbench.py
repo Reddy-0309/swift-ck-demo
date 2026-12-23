@@ -103,6 +103,8 @@ class ItemOut(Out):
     origin: str
     state: str
     page: int | None
+    span_start: int | None
+    span_end: int | None
     excerpt: str | None
     decided_by: str | None
     row_version: int

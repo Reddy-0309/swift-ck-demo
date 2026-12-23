@@ -64,9 +64,13 @@ KINDS = {
             ".ogg": "audio/ogg",
         },
     ),
-    "package": Kind((Cap.COURSE_MANAGE,), 500 * MB, {".zip": "application/zip"}),
+    "package": Kind(
+        (Cap.COURSE_MANAGE, Cap.MEDIA_PRODUCE, Cap.PROJECT_MANAGE),
+        500 * MB,
+        {".zip": "application/zip"},
+    ),
     "video": Kind(
-        (Cap.MEDIA_PRODUCE, Cap.COURSE_MANAGE),
+        (Cap.MEDIA_PRODUCE, Cap.COURSE_MANAGE, Cap.PROJECT_MANAGE),
         5120 * MB,
         {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm"},
     ),

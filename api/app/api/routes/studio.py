@@ -25,6 +25,8 @@ QA = needs(Cap.QA_SIGNOFF)
 CHANGES = needs(Cap.CHANGE_REQUEST_MANAGE)
 CLIENT = needs(Cap.REVIEW_COMMENT)
 DECIDE = needs(Cap.MILESTONE_SIGNOFF)
+#: Who makes the course or guide also says which deliverable it is.
+LINK = needs(Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT)
 #: The service shows a client only shared builds.
 EITHER = needs(
     Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.QA_SIGNOFF, Cap.MEDIA_PRODUCE, Cap.REVIEW_COMMENT
@@ -105,7 +107,7 @@ def add_deliverable(project_id: uuid.UUID, body: s.DeliverableIn, who: CurrentUs
     return Made(id=projects.add_deliverable(db, who, project_id, body))
 
 
-@router.put("/deliverables/{deliverable_id}", status_code=204, dependencies=MANAGE)
+@router.put("/deliverables/{deliverable_id}", status_code=204, dependencies=LINK)
 def change_deliverable(
     deliverable_id: uuid.UUID, body: s.DeliverableChange, who: CurrentUser, db: DB
 ) -> None:

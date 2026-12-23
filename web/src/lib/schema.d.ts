@@ -7069,6 +7069,10 @@ export interface components {
             page: number | null;
             /** Row Version */
             row_version: number;
+            /** Span End */
+            span_end: number | null;
+            /** Span Start */
+            span_start: number | null;
             /** State */
             state: string;
         };

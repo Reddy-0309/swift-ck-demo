@@ -199,3 +199,19 @@ def test_projects_of_another_client_are_out_of_reach(studio: Studio, client) -> 
     assert (
         other.pm("PUT", f"/api/project-tasks/{task}/done", json={"done": True}).status_code == 404
     )
+
+
+def test_everyone_who_makes_a_build_can_find_its_files(studio: Studio) -> None:
+    project = studio.project()
+    item = studio.item(project)
+    for who in (studio.pm, studio.media, studio.author):
+        ok(who("GET", "/api/videos"))
+        ok(who("GET", "/api/courseware"))
+    for who in (studio.qa, studio.reviewer):
+        assert who("GET", "/api/videos").status_code == 403
+        assert who("GET", "/api/courseware").status_code == 403
+    # The designer, who knows the course, links it. QA only looks.
+    body = {"title": item["title"], "row_version": item["row_version"]}
+    path = f"/api/deliverables/{item['id']}"
+    assert studio.qa("PUT", path, json=body).status_code == 403
+    ok(studio.author("PUT", path, json=body), 204)

@@ -15,6 +15,8 @@ from app.services.learn import courses, courseware, enrolment, questions, videos
 router = APIRouter(prefix="/api", tags=["courses"])
 MANAGE = needs(Cap.COURSE_MANAGE)
 SEE = needs(Cap.COURSE_MANAGE, Cap.ENROLMENT_MANAGE)
+#: Films and packages are also made in projects, before any course uses them.
+FILES = needs(Cap.COURSE_MANAGE, Cap.MEDIA_PRODUCE, Cap.PROJECT_MANAGE)
 
 
 @router.get("/courses", dependencies=SEE)
@@ -111,19 +113,19 @@ def save_bank(bank_id: uuid.UUID, body: s.BankIn, who: CurrentUser, db: DB) -> s
 # ---------------------------------------------------------------------------- packages
 
 
-@router.get("/courseware", dependencies=MANAGE)
+@router.get("/courseware", dependencies=FILES)
 def list_courseware(db: DB) -> list[s.CoursewareOut]:
     return courseware.listing(db)
 
 
-@router.post("/courseware", status_code=201, dependencies=MANAGE)
+@router.post("/courseware", status_code=201, dependencies=FILES)
 def add_courseware(body: s.FileNew, who: CurrentUser, db: DB) -> s.CoursewareOut:
     return courseware.out(
         courseware.add(db, who, upload_id=body.upload_id, title=body.title)
     )  # fmt: skip
 
 
-@router.post("/courseware/{courseware_id}/preview", status_code=201, dependencies=MANAGE)
+@router.post("/courseware/{courseware_id}/preview", status_code=201, dependencies=FILES)
 def preview_courseware(courseware_id: uuid.UUID, who: CurrentUser, db: DB) -> s.LaunchOut:
     """Opens the package. Nothing it reports is kept."""
     return courseware.preview(db, who, courseware_id)
@@ -132,12 +134,12 @@ def preview_courseware(courseware_id: uuid.UUID, who: CurrentUser, db: DB) -> s.
 # ---------------------------------------------------------------------------- video
 
 
-@router.get("/videos", dependencies=MANAGE)
+@router.get("/videos", dependencies=FILES)
 def list_videos(db: DB) -> list[s.VideoOut]:
     return videos.listing(db)
 
 
-@router.post("/videos", status_code=201, dependencies=MANAGE)
+@router.post("/videos", status_code=201, dependencies=FILES)
 def add_video(body: s.VideoNew, who: CurrentUser, db: DB) -> s.VideoOut:
     row = videos.add(
         db, who, upload_id=body.upload_id, title=body.title, watermark=body.watermark
@@ -145,7 +147,7 @@ def add_video(body: s.VideoNew, who: CurrentUser, db: DB) -> s.VideoOut:
     return videos.out(db, [row])[0]
 
 
-@router.put("/videos/{video_id}/captions", dependencies=MANAGE)
+@router.put("/videos/{video_id}/captions", dependencies=FILES)
 def save_captions(
     video_id: uuid.UUID, body: s.CaptionsIn, who: CurrentUser, db: DB
 ) -> s.CaptionsSaved:
@@ -153,7 +155,7 @@ def save_captions(
     return videos.save_captions(db, who, video_id, language=body.language, text=body.text)
 
 
-@router.post("/videos/{video_id}/play", status_code=201, dependencies=MANAGE)
+@router.post("/videos/{video_id}/play", status_code=201, dependencies=FILES)
 def preview_video(video_id: uuid.UUID, who: CurrentUser, db: DB) -> s.PlayOut:
     return videos.play(db, who, videos.get(db, video_id))
 
