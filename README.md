@@ -2,10 +2,11 @@
 
 A multi-tenant e-learning operating system for Swift Solution Pvt Ltd.
 
-Three phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
+Four phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
 action is recorded. Swift Knowledge: a client manual becomes a reviewed guide with translations, slides, audio and diagrams.
 Delivery: workers find approved guidance on a phone, and client applications get it over an API or in signed packages.
-Courses and analytics follow in later phases.
+Swift Learn: courses with packages, quizzes, videos and live sessions, certificates, sign-in with the client's own accounts, and
+the client's own look and address. The production studio and analytics follow in later phases.
 
 | Read | For |
 |---|---|
@@ -40,7 +41,8 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | http://localhost:8091 | Demo client application of the bank, see [hosts/](hosts/README.md) |
 | http://localhost:8092 | Demo client application of the delivery company |
 | http://localhost:8025 | Outgoing mail |
-| http://localhost:8180 | Keycloak, used for single sign-on in a later phase |
+| http://logistics.clients.localhost:8080 | The same platform at the client's own address and in its colours. Works for every client code |
+| http://localhost:8180 | Keycloak, which plays the client's identity provider |
 
 | Organisation code | Sign-in name | Try |
 |---|---|---|
@@ -54,9 +56,14 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `logistics` | `lead` | Courses, question sets, packages, videos, groups, enrolment rules and CSV import |
 | `logistics` | `worker.kn` | Learning: a course with a package and a quiz, and a video that asks a question |
 | `logistics` | `trainer` | Mark handed-in work, once `lead` has made a group with this instructor |
+| `logistics` | `lead` | Live sessions with a check-in code, certificates, skills, motivation and questions |
+| `logistics` | `client.admin` | Settings: look, sign-in, learning systems and webhooks |
 | `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.
+
+To sign in with an organisation account, open the address of `logistics`, choose "Use my organisation account" and use `sso.worker`
+with the password `dev-only-sso`. That account exists only in the local Keycloak.
 
 ### Draft with a local model
 
@@ -118,7 +125,10 @@ replaced key stay valid until they expire; packages signed with a revoked key do
   `swift-content` bucket. It needs no other secret.
 - Set `CONTENT_ORIGINS=https://*.<SCK_CONTENT_DOMAIN>` on the web container, so that the app may show these frames.
 
-**Storage.** Both buckets stay private. Allow cross-origin `PUT` and `GET` from the app's origin and expose the `ETag` header:
+**Client addresses.** To give each client its own address, set `SCK_PORTAL_DOMAIN` and point `*.<SCK_PORTAL_DOMAIN>` at the web container
+with a wildcard certificate. Keep `SCK_CONTENT_DOMAIN` outside it. Without this setting everyone uses `SCK_APP_ORIGIN`.
+
+**Storage.** Both buckets stay private. Allow cross-origin `PUT` and `GET` from the app's origin and the client addresses, and expose the `ETag` header:
 browsers upload files and read video segments directly with short-lived signed addresses.
 
 **Worker.** Converting a video needs `ffmpeg` (in the image) and free disk space of about three times the video at `/work`.

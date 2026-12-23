@@ -173,9 +173,9 @@ Checked on PostgreSQL 16 while preparing this document:
 
 ### Before the tenant is known
 
-Login, SSO callback, host-key lookup, LTI launch, launch-code exchange and public certificate verification
-start without a tenant. Each uses one `SECURITY DEFINER` function with a fixed `search_path` that returns
-only the fields needed (for example a tenant id and a password hash). The transaction then sets the tenant.
+Sign-in, SSO, SCIM, LTI, host keys, launch codes and the public certificate page start without a signed-in person. Each of
+them **names its tenant**: in the form, in the address, or as the first part of the key, code or `state`. The transaction sets that
+tenant and then looks the secret up under RLS, so no function needs to read across tenants. A wrong tenant name finds nothing.
 
 People log in to an organisation, found from its subdomain or a short code. `(tenant_id, login_id)` is
 unique, and email is optional because many frontline workers have none.
@@ -341,6 +341,31 @@ sequenceDiagram
 - **Reminders** are decided by the date and hour in the tenant's timezone and sent at most once each: a week before, a day before
   and once after the due date.
 - **Instructors see only people in groups they teach.**
+- **A live session is a course step.** Seats are given out under a lock on the session row. When a seat is freed, the first person on
+  the waiting list gets it in the same transaction.
+- **The check-in code changes every 20 seconds** and the one before it still works. It counts only for a signed-in person
+  who has a seat. Staff can correct attendance with a reason, which is audited. A correction never undoes a completed step.
+- **Certificates** are numbered per tenant from a locked counter row, inside the transaction that completes the course. A rule applies to
+  completions after it was set. The public page shows the first name and initials, course, organisation, dates, number and state.
+- **Rewards are off** until a client turns them on, and count from that day. The team list needs a person's own consent and at least
+  `min_cell_size` people. Minors never get points, badges or streaks.
+
+### Talking to other systems (added in phase 4)
+
+- **One outbound client** makes every request to an address that a client gave us (SSO, LTI, webhooks): HTTPS only, public addresses only,
+  connected to the address that was checked, no redirects, small answers, short time limits. `SCK_PRIVATE_ORIGIN_MAP` allows a
+  container such as Keycloak in development; staging and production refuse to start with it.
+- **SSO** starts at the client's settings or at its own address. The answer comes back to our address with a single-use `state`, tied to
+  the browser by a cookie.
+- **SCIM 2.0** has users and groups, `eq` filters and `PATCH`. A group can fill a learner group. Deleting a person ends their sessions,
+  frees the sign-in name and keeps the learning record.
+- **LTI 1.3** opens courses in a new window, because browsers block our cookie inside another site's frame. Choosing a course works
+  inside the frame, with a partitioned cookie. Grades and class lists go through the worker.
+- **Webhooks** are signed with HMAC-SHA256 over the event id, the time and the body, and hold ids, never names. A failed call is tried six times in
+  about an hour. `410 Gone` stops it. Chat tools plug in through the same adapter interface; none is certified yet.
+- **Client addresses:** with `SCK_PORTAL_DOMAIN=learn.example.com` the client `acme` also has `https://acme.learn.example.com`. Links in
+  mail, QR codes and certificates use it. A sign-in belongs to one address, so a person who signed in at the common address signs
+  in again at the client's own.
 
 ## 8. Knowledge resolve
 
@@ -520,6 +545,8 @@ Settings are read once at start and validated. The secrets that must exist are i
 | `SCK_REGION` | Cell name |
 | `SCK_DATABASE_URL`, `SCK_PORTFOLIO_DATABASE_URL` | Runtime connections; migrations use a separate URL |
 | `SCK_APP_ORIGIN`, `SCK_CONTENT_DOMAIN` | Must be different hosts |
+| `SCK_PORTAL_DOMAIN` | Own address for each client. The content domain must not be below it |
+| `SCK_PRIVATE_ORIGIN_MAP` | Development only: private addresses that SSO, LTI and webhooks may use |
 | `SCK_S3_ENDPOINT`, `SCK_S3_BUCKET_*` | Any S3-compatible service |
 | `SCK_SMTP_*`, `SCK_SENTRY_DSN`, `SCK_OTEL_ENDPOINT` | Integrations |
 | `SCK_EXTRACTOR`, `SCK_OLLAMA_URL` | `heuristic` by default |

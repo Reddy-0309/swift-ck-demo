@@ -88,8 +88,12 @@ to another secret. It never derives one secret from another.
 - **SSO:** authorization code with PKCE, `state` and `nonce`; validate issuer, audience, signature and time with 60 s of
   tolerance. Accounts are matched by issuer and subject, never by email alone. New accounts need an allowed domain
   and a verified email, and always start as `worker`.
-- **SCIM:** a separate token per tenant, stored hashed. Deprovisioning ends sessions at once.
-- **LTI 1.3:** registered issuer, client and deployment; single-use nonce; no role above `learning_lead` from an LTI claim.
+- **SCIM:** a separate token per tenant, stored hashed. Deprovisioning ends sessions at once. SCIM never gives a role, and cannot
+  change the sign-in name or address of anyone who holds more than `worker`.
+- **LTI 1.3:** registered issuer, client and deployment; single-use nonce; no role above `learning_lead` from an LTI claim. People are
+  known by issuer and subject. A launch does not count as a recent sign-in for step-up. The launch cookie is `SameSite=None`,
+  because the learning system posts from its own site; it lasts 10 minutes, works once and is not a session.
+- **Webhooks:** each one has its own signing key, shown once. The signature covers the event id and the time, so receivers can refuse old messages.
 - **Production has no** persona picker, unauthenticated bootstrap, API docs page or HTTP route that changes the schema.
 
 ### Rate limits (starting values)
@@ -101,6 +105,10 @@ to another secret. It never derives one secret from another.
 | Resolve | 60 per user per min; 600 per host per min |
 | Imports and uploads | 10 per user per hour |
 | Public certificate check, grievance form | 20 per IP per min |
+| LTI launch | 240 per IP per min, because a whole school shares one address |
+| SCIM | 1,200 per tenant per min |
+| Check-in | 10 per person per min |
+| Questions to instructors | 10 per person per hour |
 
 Many workers in one shop or depot share an IP address, so IP limits are deliberately loose and account limits do the main work.
 Counters live in PostgreSQL. Lockout is temporary, so an attacker cannot lock someone out for good.
@@ -244,6 +252,9 @@ which hosts installed it and which offline devices have not reconnected, so the 
 | RLS does not stop full SQL injection as the app role | Bound parameters, linting, narrow roles |
 | Swift's infrastructure admins can reach data | Least privilege, provider audit logs, MFA |
 | Injection scanning misses new wording | Human approval is the barrier |
+| Someone who holds a seat can check in with a code that a friend sends within 40 seconds | Staff see the list and correct it |
+| SSO, SCIM and LTI do not say who is under 18 | Clients must not connect such groups before P6.4 |
+| Some identity providers leave out `email_verified`, so new people cannot enter | Create them through SCIM or import |
 | Pillow 13.0.0 has CVE-2026-137940, a crash in `ImageMath`, with no fixed version | Accepted on 2026-12-23. The function is never called and lint bans it. CI fails once a fix is released |
 
 ## 11. Before go-live
