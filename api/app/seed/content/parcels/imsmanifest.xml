@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="swift-demo-parcels" version="1" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
+  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
+  <organizations default="course">
+    <organization identifier="course">
+      <title>Handling parcels (demo)</title>
+      <item identifier="lift" identifierref="r-lift"><title>Lift without injury</title></item>
+      <item identifier="choose" identifierref="r-choose"><title>Which parcel do you refuse?</title><adlcp:masteryscore>100</adlcp:masteryscore></item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="r-lift" type="webcontent" adlcp:scormtype="sco" href="lift.html"><file href="lift.html"/><file href="course.js"/><file href="course.css"/></resource>
+    <resource identifier="r-choose" type="webcontent" adlcp:scormtype="sco" href="choose.html"><file href="choose.html"/><file href="course.js"/><file href="course.css"/></resource>
+  </resources>
+</manifest>

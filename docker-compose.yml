@@ -82,6 +82,8 @@ services:
       - -admin.ui=false
       - -bucket=swift-private,swift-content,swift-audit
       - -s3.allowedOrigins=http://localhost:8080
+      - -s3.config=/etc/seaweedfs/keys.json
+    configs: [{ source: storage-keys, target: /etc/seaweedfs/keys.json }]
     environment:
       AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-dev-only-key}
       AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-dev-only-storage-secret}
@@ -171,6 +173,8 @@ services:
     environment:
       <<: *app-env
       SCK_WORKER_DATABASE_URL: postgresql://swift_worker:${SWIFT_WORKER_PASSWORD:-dev-only-worker}@postgres:5432/swift
+    # Videos and packages are unpacked on disk: /tmp is memory.
+    volumes: ["dev-secrets:/run/dev-secrets:ro", "work:/work"]
     healthcheck:
       test: ["CMD", "sh", "-c", ". /run/dev-secrets/env; export SCK_JWT_SECRET SCK_FERNET_KEY SCK_HOST_KEY_PEPPER SCK_PACKAGE_SIGNING_PRIVATE_KEY; python -m app.worker --check"]
       interval: 15s
@@ -180,12 +184,20 @@ services:
       migrate: { condition: service_completed_successfully }
       storage: { condition: service_healthy }
 
-  content: # Its own origin. It is given no secret and no database access.
+  content: # Its own origin. It gets no platform secret: only a database role and a read-only storage key.
     <<: *hardened
     build: { context: api, target: content }
     environment:
+      SCK_ENVIRONMENT: development
       SCK_APP_ORIGIN: http://localhost:8080
+      SCK_CONTENT_DATABASE_URL: postgresql://swift_content:${SWIFT_CONTENT_PASSWORD:-dev-only-content}@postgres:5432/swift
+      SCK_S3_ENDPOINT: http://storage:8333
+      SCK_S3_ACCESS_KEY: ${CONTENT_ACCESS_KEY:-dev-only-content-key}
+      SCK_S3_SECRET_KEY: ${CONTENT_SECRET_KEY:-dev-only-content-secret}
     ports: ["127.0.0.1:8081:8001"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_healthy }
 
   web: # Open http://localhost:8080
     <<: *hardened
@@ -193,6 +205,7 @@ services:
     environment:
       API_UPSTREAM: api:8000
       STORAGE_ORIGIN: http://localhost:9000
+      CONTENT_ORIGINS: http://*.content.localhost:8081
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       api: { condition: service_healthy }
@@ -222,3 +235,16 @@ volumes:
   dev-secrets:
   demo-hosts:
   models:
+  work:
+
+configs:
+  storage-keys:
+    content: |
+      {"identities": [
+        {"name": "platform",
+         "credentials": [{"accessKey": "${STORAGE_ACCESS_KEY:-dev-only-key}", "secretKey": "${STORAGE_SECRET_KEY:-dev-only-storage-secret}"}],
+         "actions": ["Admin", "Read", "Write", "List", "Tagging"]},
+        {"name": "content",
+         "credentials": [{"accessKey": "${CONTENT_ACCESS_KEY:-dev-only-content-key}", "secretKey": "${CONTENT_SECRET_KEY:-dev-only-content-secret}"}],
+         "actions": ["Read:swift-content"]}
+      ]}

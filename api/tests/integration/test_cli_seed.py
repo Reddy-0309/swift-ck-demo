@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.core.db import session_scope
 from app.seed import demo
 from tests.conftest import Made, make_org
+from tests.team import run_jobs
 
 
 def test_create_tenant_and_admin_then_sign_in(client, capsys) -> None:
@@ -57,6 +58,10 @@ def test_seed_twice_changes_nothing_the_second_time(client) -> None:
     second = demo.run("a-different-password")
     assert (second.created, second.guides, second.password, second.totp_secrets) == (0, 0, None, {})
     assert totals() == before
+    assert (first.courses, second.courses) == (3, 0)
+    assert demo.finish(wait_seconds=0) is False  # nothing is ready before the worker ran
+    run_jobs("logistics")
+    assert demo.finish(wait_seconds=0) is demo.finish(wait_seconds=0) is True
 
     c = client()
     admin = Made(None, "swift", "admin", first.totp_secrets["admin"])  # type: ignore[arg-type]

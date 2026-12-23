@@ -5,3 +5,5 @@ e848e362977b1c607d0459ca469b4b19474d8372:api/tests/unit/test_security.py:generic
 d821616d7f614c466692b8146cd20307511557a2:api/app/api/routes/lms_play.py:generic-api-key:173
 # Names of sample guides in the old demo.
 d2880cc1c823215993e589a16bb6f1bde0fbbbe8:src/seed/clientContent.ts:generic-api-key:16
+# The word "placeholder" in base64. cmi5 lessons expect a token, and this one opens nothing.
+26124e9032a60a4a41f2a8c2f0feba9c35eee2cf:api/app/content_main.py:generic-api-key:334

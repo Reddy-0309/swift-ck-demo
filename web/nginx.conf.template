@@ -10,7 +10,7 @@ server {
 
     # No inline script or style is allowed, so no nonce is needed. The one style attribute React
     # sets goes through the DOM, which this policy permits.
-    set $policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: ${STORAGE_ORIGIN}; media-src ${STORAGE_ORIGIN}; connect-src 'self' ${STORAGE_ORIGIN}; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+    set $policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: ${STORAGE_ORIGIN}; media-src blob: ${STORAGE_ORIGIN}; frame-src ${CONTENT_ORIGINS}; connect-src 'self' ${STORAGE_ORIGIN}; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
     location = /healthz {
         access_log off;

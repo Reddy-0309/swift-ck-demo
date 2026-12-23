@@ -13,7 +13,8 @@ COPY nginx.main.conf /etc/nginx/nginx.conf
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /srv/dist /usr/share/nginx/html
 # API_UPSTREAM: host:port of the API. STORAGE_ORIGIN: where browsers send uploads.
-ENV API_UPSTREAM=api:8000 STORAGE_ORIGIN=""
+# CONTENT_ORIGINS: the origins of uploaded packages, for example https://*.content-example.com.
+ENV API_UPSTREAM=api:8000 STORAGE_ORIGIN="" CONTENT_ORIGINS=""
 # The start script writes the site configuration here, so the image also works read-only.
 ENV NGINX_ENVSUBST_OUTPUT_DIR=/tmp/conf.d
 ENTRYPOINT ["sh", "-c", "mkdir -p /tmp/conf.d && exec /docker-entrypoint.sh \"$@\"", "--"]

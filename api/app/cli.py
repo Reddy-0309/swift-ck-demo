@@ -99,6 +99,9 @@ def seed_demo(args: Args) -> int:
     result = demo.run(args.password)
     print(f"Added {result.created} demo people.")
     print(f"Added {result.guides} demo guides and drafts.")
+    print(f"Added {result.courses} demo courses.")
+    if not demo.finish(wait_seconds=90):
+        print("Two demo courses are not ready. Start the worker, then run seed-demo again.")
     if result.password:
         print(f"Password for the new demo people: {result.password}")
     for login, secret in result.totp_secrets.items():

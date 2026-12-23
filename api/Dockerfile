@@ -37,11 +37,14 @@ CMD ["uvicorn", "--factory", "app.content_main:create_app", "--host", "0.0.0.0",
 
 FROM base AS worker
 USER 0
-# Reads text in scanned pages. One package per language that a client may scan.
+# Reads text in scanned pages, one package per language that a client may scan. ffmpeg converts videos.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-kan tesseract-ocr-hin \
-     tesseract-ocr-tam tesseract-ocr-tel \
-  && rm -rf /var/lib/apt/lists/*
+     tesseract-ocr-tam tesseract-ocr-tel ffmpeg \
+  && rm -rf /var/lib/apt/lists/* \
+  && install -d -o 10001 /work
+# Room for the largest video and its copies. Mount a disk here.
+ENV TMPDIR=/work
 USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s CMD ["python", "-m", "app.worker", "--check"]
 CMD ["python", "-m", "app.worker"]
