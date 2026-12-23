@@ -51,6 +51,19 @@ KINDS = {
         20 * MB,
         {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
     ),
+    "template": Kind(
+        (Cap.MEDIA_PRODUCE,), 50 * MB, {".pptx": f"{OFFICE}.presentationml.presentation"}
+    ),
+    "audio": Kind(
+        (Cap.MEDIA_PRODUCE,),
+        200 * MB,
+        {
+            ".mp3": "audio/mpeg",
+            ".wav": "audio/wav",
+            ".m4a": "audio/mp4",
+            ".ogg": "audio/ogg",
+        },
+    ),
     "package": Kind((Cap.COURSE_MANAGE,), 500 * MB, {".zip": "application/zip"}),
     "video": Kind(
         (Cap.MEDIA_PRODUCE, Cap.COURSE_MANAGE),
@@ -70,6 +83,14 @@ def content_matches(media_type: str, head: bytes) -> bool:
         return head.startswith(b"\xff\xd8\xff")
     if media_type == "image/webp":
         return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+    if media_type == "audio/mpeg":
+        return head.startswith(b"ID3") or (len(head) > 1 and head[0] == 0xFF and head[1] >= 0xE0)
+    if media_type == "audio/wav":
+        return head[:4] == b"RIFF" and head[8:12] == b"WAVE"
+    if media_type == "audio/ogg":
+        return head.startswith(b"OggS")
+    if media_type == "audio/mp4":
+        return head[4:8] == b"ftyp"
     if media_type in ("video/mp4", "video/quicktime"):
         return head[4:8] in (b"ftyp", b"moov", b"wide", b"mdat")
     if media_type == "video/webm":

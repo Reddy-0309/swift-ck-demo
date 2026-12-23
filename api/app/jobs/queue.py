@@ -19,6 +19,9 @@ QUEUES = ("critical", "default", "documents", "media", "reports", "retention")
 TASKS = {
     "mail.send": "default",
     "upload.check": "documents",
+    "source.read": "documents",
+    "source.extract": "documents",
+    "media.slides": "media",
 }
 
 

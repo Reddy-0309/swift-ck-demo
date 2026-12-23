@@ -13,7 +13,9 @@ from app.core.db import TenantSession, session_scope, worker_engine
 from app.core.security import utcnow
 from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
+from app.parsing import ParseError
 from app.services import checkpoints, limits, mail, uploads
+from app.services.knowledge import extraction, media, review, sources
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -35,6 +37,47 @@ def send_mail(tenant_id: str, message_id: str) -> None:
 def check_upload(tenant_id: str, upload_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         uploads.check(db, uuid.UUID(upload_id))
+
+
+@app.task(name="source.read", queue=TASKS["source.read"], retry=Backoff())
+def read_source(tenant_id: str, source_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        source = sources.get(db, uuid.UUID(source_id))
+        if source.status != "processing":
+            return
+        db.expunge(source)
+    result = sources.read_file(source)
+    with session_scope(tenant_id, worker_engine()) as db:
+        sources.finish(db, uuid.UUID(source_id), result)
+
+
+@app.task(name="source.extract", queue=TASKS["source.extract"], retry=Backoff())
+def extract_guides(tenant_id: str, run_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        found = extraction.begin(db, uuid.UUID(run_id))
+        if found is None:
+            return
+        run, source, pages = found
+        engine = run.requested_engine
+        db.expunge(source)
+    result = extraction.compute(source, pages, engine)
+    with session_scope(tenant_id, worker_engine()) as db:
+        extraction.finish(db, uuid.UUID(run_id), result)
+
+
+@app.task(name="media.slides", queue=TASKS["media.slides"], retry=Backoff())
+def make_slides(tenant_id: str, media_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = media.slide_job(db, uuid.UUID(media_id))
+    if job is None:
+        return
+    built, error = None, ""
+    try:
+        built = media.build_slides(job)
+    except ParseError as exc:
+        error = exc.code
+    with session_scope(tenant_id, worker_engine()) as db:
+        media.finish_slides(db, uuid.UUID(media_id), built, error)
 
 
 def beat(db: TenantSession) -> None:
@@ -75,6 +118,7 @@ def sweep(timestamp: int) -> None:
     for tenant_id in _tenants():
         with session_scope(tenant_id, worker_engine()) as db:
             uploads.expire_abandoned(db)
+            review.start_due(db)
 
 
 @app.periodic(cron="*/10 * * * *")

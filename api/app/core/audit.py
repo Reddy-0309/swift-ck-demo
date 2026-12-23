@@ -45,6 +45,51 @@ ACTIONS: dict[str, frozenset[str]] = {
     "staff.entered": frozenset(),
     "upload.accepted": frozenset({"kind", "sha256", "size"}),
     "upload.rejected": frozenset({"kind", "reason"}),
+    "source.added": frozenset({"document_key", "revision", "sha256", "language"}),
+    "source.read": frozenset({"pages", "scanned_pages", "findings", "flagged_guides"}),
+    "source.failed": frozenset({"reason"}),
+    "extraction.done": frozenset({"engine", "guides", "blocks", "warnings", "fell_back"}),
+    "extraction.failed": frozenset({"reason"}),
+    "guide.created": frozenset({"key", "source_id"}),
+    "guide.version_created": frozenset({"number", "based_on", "source_id", "extracted"}),
+    "guide.edited": frozenset({"number", "blocks"}),
+    "guide.draft_discarded": frozenset({"number"}),
+    "guide.risk_changed": frozenset({"number", "before", "after", "by_rule", "comment_id"}),
+    "guide.submitted": frozenset(
+        {"number", "round", "risk", "hazard_check", "minor", "content_hash"}
+    ),
+    "guide.recalled": frozenset({"number", "round"}),
+    "guide.approved": frozenset({"number", "round", "role", "minor", "content_hash"}),
+    "guide.returned": frozenset({"number", "round", "role"}),
+    "guide.published": frozenset({"number", "minor", "content_hash", "effective_from"}),
+    "guide.superseded": frozenset({"number", "by"}),
+    "guide.suspended": frozenset({"number"}),
+    "guide.resumed": frozenset({"number"}),
+    "guide.withdrawn": frozenset({"number", "content_hash", "translations", "media", "packages"}),
+    "guide.source_confirmed": frozenset({"source_id"}),
+    "translation.started": frozenset({"number", "language", "revision", "origin"}),
+    "translation.edited": frozenset({"number", "language", "revision"}),
+    "translation.submitted": frozenset(
+        {"number", "language", "revision", "round", "hazard_check", "content_hash"}
+    ),
+    "translation.recalled": frozenset({"number", "language", "revision", "round"}),
+    "translation.approved": frozenset(
+        {"number", "language", "revision", "round", "role", "content_hash"}
+    ),
+    "translation.returned": frozenset({"number", "language", "revision", "round", "role"}),
+    "translation.withdrawn": frozenset({"number", "language", "revision", "cause"}),
+    "media.created": frozenset({"kind", "language", "number", "rights_id"}),
+    "media.built": frozenset({"sha256", "slides"}),
+    "media.build_failed": frozenset({"reason"}),
+    "media.listened": frozenset({"language"}),
+    "media.approved": frozenset({"kind", "language", "sha256"}),
+    "media.kept": frozenset({"kind", "language", "number"}),
+    "media.minor_revision": frozenset({"number"}),
+    "media.stale": frozenset({"cause"}),
+    "media.withdrawn": frozenset({"kind", "language"}),
+    "rights.recorded": frozenset({"expires"}),
+    "rights.changed": frozenset({"expires"}),
+    "template.added": frozenset({"sha256"}),
 }
 
 

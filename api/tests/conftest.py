@@ -256,3 +256,10 @@ def as_role(client, org):  # type: ignore[no-untyped-def]
         return c
 
     return make
+
+
+@pytest.fixture
+def team(client):  # type: ignore[no-untyped-def]
+    from tests.team import Team
+
+    return Team(client)

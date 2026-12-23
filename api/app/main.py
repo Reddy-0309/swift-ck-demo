@@ -6,7 +6,18 @@ from typing import Any
 
 from fastapi import APIRouter, FastAPI
 
-from app.api.routes import account, auth, orgs, system, trust, users
+from app.api.routes import (
+    account,
+    auth,
+    guides,
+    knowledge,
+    media,
+    orgs,
+    sources,
+    system,
+    trust,
+    users,
+)
 from app.core.config import get_settings
 from app.core.http import COMMON, install
 from app.core.logs import configure_logging
@@ -18,6 +29,10 @@ ROUTERS: tuple[APIRouter, ...] = (
     orgs.router,
     users.router,
     trust.router,
+    sources.router,
+    guides.router,
+    media.router,
+    knowledge.router,
     system.router,
 )
 HEADERS = {

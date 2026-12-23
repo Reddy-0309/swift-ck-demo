@@ -16,6 +16,14 @@ if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
 
 
+INLINE = frozenset(
+    {
+        "image/png", "image/jpeg", "image/webp",
+        "audio/mpeg", "audio/wav", "audio/mp4", "audio/ogg",
+    }
+)  # fmt: skip
+
+
 class StorageError(RuntimeError):
     """The storage service refused or could not be reached. Jobs retry it."""
 
@@ -31,6 +39,7 @@ class StorageBackend(Protocol):
     def move(self, source: str, target: str, content_type: str) -> None: ...
     def delete(self, key: str) -> None: ...
     def presign_download(self, key: str, filename: str) -> str: ...
+    def presign_view(self, key: str, content_type: str) -> str: ...
     def ready(self) -> bool: ...
 
 
@@ -149,6 +158,20 @@ class S3Storage:
                 "Bucket": self.bucket,
                 "Key": key,
                 "ResponseContentDisposition": f'attachment; filename="{safe}"',
+            },
+            ExpiresIn=self.ttl,
+        )
+
+    def presign_view(self, key: str, content_type: str) -> str:
+        """Shown in a page only if it is a picture or a recording. Anything else downloads."""
+        inline = content_type in INLINE
+        return self.public.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": self.bucket,
+                "Key": key,
+                "ResponseContentDisposition": "inline" if inline else "attachment",
+                "ResponseContentType": content_type if inline else "application/octet-stream",
             },
             ExpiresIn=self.ttl,
         )

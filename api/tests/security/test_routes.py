@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 
 import pytest
@@ -57,8 +58,7 @@ def test_each_route_declares_who_may_call_it(route: APIRoute) -> None:
 
 def call(c: Client, route: APIRoute):  # type: ignore[no-untyped-def]
     path = route.path.replace("{org_id}", "no-such-org")
-    for name in ("user_id", "session_id", "upload_id"):
-        path = path.replace(f"{{{name}}}", str(uuid.uuid4()))
+    path = re.sub(r"\{\w+_id\}", lambda _: str(uuid.uuid4()), path).replace("{key}", "none")
     return c(next(iter(route.methods)), path, json={})
 
 

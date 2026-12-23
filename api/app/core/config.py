@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     smtp_from: str = "Swift Platform <no-reply@example.invalid>"
     smtp_starttls: bool = True
 
+    #: A local Ollama server that may propose drafts. Empty: only the built-in rules are used.
+    llm_url: str = ""
+    llm_model: str = ""
+    llm_timeout_seconds: int = Field(default=300, ge=5, le=1200)
+
     access_token_minutes: int = Field(default=15, ge=1, le=15)
     session_days: int = Field(default=14, ge=1, le=30)
     min_cell_size: int = Field(default=5, ge=2)
