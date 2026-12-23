@@ -614,6 +614,8 @@ class GroupOut(Out):
     name: str
     member_ids: list[uuid.UUID]
     teacher_ids: list[uuid.UUID]
+    #: The client's directory keeps the name and the members.
+    kept: bool
     row_version: int
 
 

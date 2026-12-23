@@ -61,6 +61,10 @@ class Settings(StorageSettings):
     s3_bucket_private: str = "swift-private"
     s3_bucket_audit: str = "swift-audit"
 
+    #: Development only: pairs such as http://localhost:8180=http://keycloak:8180. Requests to the
+    #: first address go to the second, although it is private and has no certificate.
+    private_origin_map: str = ""
+
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
@@ -95,6 +99,11 @@ class Settings(StorageSettings):
     @property
     def origins(self) -> set[str]:
         return {self.app_origin, *self.allowed_origins}
+
+    @property
+    def private_origins(self) -> dict[str, str]:
+        pairs = [p.partition("=") for p in self.private_origin_map.split(",") if p.strip()]
+        return {a.strip(): (b or a).strip() for a, _, b in pairs}
 
     @property
     def fernet_keys(self) -> list[str]:
@@ -171,6 +180,8 @@ def _problems(s: Settings) -> list[str]:
         out.append("SCK_DATABASE_URL is not set")
     if _host(s.app_origin) == _host(s.content_domain):
         out.append("SCK_CONTENT_DOMAIN must be a different host from SCK_APP_ORIGIN")
+    if s.private_origin_map and s.environment not in ("development", "test"):
+        out.append("SCK_PRIVATE_ORIGIN_MAP is for development only")
     if not s.is_production:
         return out
 

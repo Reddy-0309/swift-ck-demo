@@ -188,6 +188,17 @@ ROWS: dict[str, str] = {
     "feed_seen": "(tenant_id, card_id, user_id, at) VALUES (:t, :card, :u, now())",
     "course_questions": "(id, tenant_id, course_id, user_id, user_ref, text, state, answer,"
     " asked_at) VALUES (gen_random_uuid(), :t, :course, :u, 'r', 'x', 'waiting', '', now())",
+    "sso_connections": "(tenant_id, issuer, client_id, domains, create_accounts, enabled,"
+    " row_version) VALUES (:t, 'https://i', 'c', '{}', false, false, 1)",
+    "external_identities": "(id, tenant_id, user_id, kind, issuer, subject, created_at) VALUES"
+    " (gen_random_uuid(), :t, :u, 'sso', 'i', gen_random_uuid()::text, now())",
+    "sign_in_attempts": "(id, tenant_id, kind, purpose, origin, state_hash, browser_hash, nonce,"
+    " created_at, expires_at) VALUES (gen_random_uuid(), :t, 'sso', 'sign_in', 'o', 'h', 'h', 'n',"
+    " now(), now())",
+    "scim_tokens": "(id, tenant_id, token_hash, created_by_ref, created_at) VALUES"
+    " (gen_random_uuid(), :t, 'h', 'r', now())",
+    "scim_users": "(tenant_id, user_id, given_name, family_name) VALUES (:t, :u, '', '')",
+    "scim_groups": "(tenant_id, group_id) VALUES (:t, :group)",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {

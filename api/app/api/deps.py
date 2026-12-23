@@ -13,7 +13,7 @@ from app.core.errors import Forbidden, Unauthenticated
 from app.core.principal import Principal
 from app.core.security import read_access
 from app.models import HostApp, HostKey
-from app.services import auth
+from app.services import auth, scim
 from app.services.knowledge import hosts
 from app.services.knowledge.delivery import Reader
 
@@ -143,4 +143,26 @@ def _host_person(request: Request, call: HostCall) -> HostPerson:
 
 HostUser = Annotated[HostPerson, Depends(_host_person, scope="function")]
 by_host: list[Any] = [Depends(ByHost())]
-Marker = Requires | Public | SignedIn | ByHost
+
+
+# ---------------------------------------------------------------------------- directories
+
+
+class ByScim:
+    """Declares that a client's directory calls this route, with its own token."""
+
+    def __call__(self, request: Request) -> None:
+        if not request.headers.get("authorization", "").lower().startswith("bearer sck_scim_"):
+            raise Unauthenticated("Send the directory token")
+
+
+def _scim(request: Request) -> Iterator[TenantSession]:
+    token = request.headers.get("authorization", "")[7:].strip()
+    with scim.session(token, client_ip(request)) as db:
+        request.state.tenant_id = db.tenant_id
+        yield db
+
+
+ScimCall = Annotated[TenantSession, Depends(_scim, scope="function")]
+by_scim: list[Any] = [Depends(ByScim())]
+Marker = Requires | Public | SignedIn | ByHost | ByScim

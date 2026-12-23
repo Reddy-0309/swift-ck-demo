@@ -24,6 +24,7 @@ def me(who: CurrentUser, db: HomeDB) -> s.MeOut:
         is_swift=who.is_swift,
         mfa_enrolled=p.mfa_enrolled,
         mfa_required=p.mfa_required,
+        has_password=p.user.password_hash is not None,
         org=s.OrgOut.model_validate(p.home),
         working_in=who.working_in,
     )

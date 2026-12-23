@@ -75,10 +75,12 @@ class User(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
         UniqueConstraint("tenant_id", "actor_ref"),
         Index("uq_users_login", "tenant_id", text("lower(login_id)"), unique=True),
         CheckConstraint(_one_of("status", UserStatus), name="status"),
+        CheckConstraint("origin IN ('console', 'sso', 'scim', 'lti')", name="origin"),
         # D-12: nobody under 18 can be active until the consent workflow ships in P6.4.
         CheckConstraint("NOT (is_minor AND status = 'active')", name="minor_not_active"),
         CheckConstraint(
-            "status <> 'active' OR password_hash IS NOT NULL", name="active_has_password"
+            "status <> 'active' OR password_hash IS NOT NULL OR origin <> 'console'",
+            name="active_has_password",
         ),
     )
 
@@ -87,6 +89,8 @@ class User(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
     email: Mapped[str | None] = mapped_column(String(254))
     display_name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str | None] = mapped_column(String(255))
+    #: Where the account came from. People from other systems may have no password here.
+    origin: Mapped[str] = mapped_column(String(8), default="console", server_default="console")
     roles: Mapped[list[str]] = mapped_column(ARRAY(String(32)), default=list)
     status: Mapped[str] = mapped_column(String(16), default=UserStatus.INVITED.value)
     is_minor: Mapped[bool] = mapped_column(default=False)

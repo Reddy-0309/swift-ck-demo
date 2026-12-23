@@ -238,13 +238,20 @@ def _change_status(
     db: TenantSession, actor: Principal, org: Organisation, user: User, after: UserStatus
 ) -> None:
     _not_self(actor, user)
-    before = user.status
     if after == UserStatus.INVITED:
         raise Invalid("Send a new code instead", code="invalid_status")
+    set_status(db, org, user, after, actor_ref=actor.actor_ref)
+
+
+def set_status(
+    db: TenantSession, org: Organisation, user: User, after: UserStatus, *, actor_ref: str | None
+) -> None:
+    """Call with the organisation and the person locked. ``actor_ref`` is None for a directory."""
+    before = user.status
     if after == UserStatus.ACTIVE:
         if user.is_minor:
             raise Forbidden("A parent or guardian must give consent first", code="consent_required")
-        if user.password_hash is None:
+        if user.password_hash is None and user.origin == "console":
             raise Conflict("This person has not chosen a password yet", code="not_activated")
     else:
         _keep_an_admin(db, org, user)
@@ -256,7 +263,7 @@ def _change_status(
         "user.status_changed",
         entity_type="user",
         entity_id=str(user.id),
-        actor_ref=actor.actor_ref,
+        actor_ref=actor_ref,
         before=before,
         after=after.value,
     )

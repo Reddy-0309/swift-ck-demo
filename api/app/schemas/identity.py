@@ -123,6 +123,8 @@ class MeOut(Out):
     is_swift: bool
     mfa_enrolled: bool
     mfa_required: bool
+    #: False for somebody who signs in only at their organisation.
+    has_password: bool
     org: OrgOut
     #: The client that this session has open. A reloaded page returns to it.
     working_in: str | None

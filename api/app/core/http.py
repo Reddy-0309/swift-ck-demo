@@ -6,11 +6,11 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
@@ -99,9 +99,16 @@ def _body(
     return JSONResponse(content, status, headers=headers)
 
 
+def _own_form(request: Request) -> Callable[[DomainError], Response] | None:
+    """Some routes follow a standard with its own form of error (see ``ScimRoute``)."""
+    return getattr(request.scope.get("route"), "tell", None)
+
+
 def install(app: FastAPI, headers: Mapping[str, str]) -> None:
     @app.exception_handler(DomainError)
-    async def domain(_: Request, exc: DomainError) -> JSONResponse:
+    async def domain(request: Request, exc: DomainError) -> Response:
+        if tell := _own_form(request):
+            return tell(exc)
         return _body(exc.status, exc.code, exc.message, exc.headers)
 
     @app.exception_handler(StaleDataError)
@@ -109,7 +116,9 @@ def install(app: FastAPI, headers: Mapping[str, str]) -> None:
         return _body(409, "stale", "Someone else changed this. Reload and try again.")
 
     @app.exception_handler(RequestValidationError)
-    async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
+    async def invalid(request: Request, exc: RequestValidationError) -> Response:
+        if tell := _own_form(request):
+            return tell(DomainError("The request is not valid"))
         # Field names only. The rejected values may be passwords.
         fields = sorted({".".join(str(p) for p in e["loc"][1:]) for e in exc.errors()})
         return _body(422, "invalid", "Check the highlighted fields", fields=fields)

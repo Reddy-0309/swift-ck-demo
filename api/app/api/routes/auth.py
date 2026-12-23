@@ -16,7 +16,7 @@ COOKIE = "__Host-swift_refresh"
 Refresh = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
-def _agent(request: Request) -> str:
+def agent(request: Request) -> str:
     return request.headers.get("user-agent", "")
 
 
@@ -46,16 +46,20 @@ def _token(response: Response, issued: auth.Issued) -> s.TokenOut:
     )
 
 
+def sign_in_out(response: Response, result: auth.Issued | auth.NextStep) -> s.SignInOut:
+    if isinstance(result, auth.NextStep):
+        return s.SignInOut.model_validate({"step": result.step, "challenge": result.challenge})
+    return s.SignInOut(step="done", token=_token(response, result))
+
+
 @router.post("/login", dependencies=[*public("Signing in"), Depends(require_origin)])
 def login(body: s.SignIn, request: Request, response: Response) -> s.SignInOut:
     limits.hit(limits.SIGN_IN_IP, client_ip(request))
     with session_scope(body.org) as db:
         result = auth.sign_in(
-            db, body.login, body.password.get_secret_value(), user_agent=_agent(request)
+            db, body.login, body.password.get_secret_value(), user_agent=agent(request)
         )
-    if isinstance(result, auth.NextStep):
-        return s.SignInOut.model_validate({"step": result.step, "challenge": result.challenge})
-    return s.SignInOut(step="done", token=_token(response, result))
+    return sign_in_out(response, result)
 
 
 @router.post(
@@ -65,7 +69,7 @@ def mfa_verify(body: s.ChallengeCode, request: Request, response: Response) -> s
     limits.hit(limits.SIGN_IN_IP, client_ip(request))
     tenant, user_id, _ = auth.challenge_tenant("verify", body.challenge)
     with session_scope(tenant) as db:
-        issued = auth.verify_mfa(db, user_id, body.code, user_agent=_agent(request))
+        issued = auth.verify_mfa(db, user_id, body.code, user_agent=agent(request))
     return _token(response, issued)
 
 
@@ -87,7 +91,7 @@ def mfa_confirm(body: s.ChallengeCode, request: Request, response: Response) -> 
     tenant, user_id, session_id = auth.challenge_tenant("enrol", body.challenge)
     with session_scope(tenant) as db:
         issued = auth.confirm_enrolment(
-            db, user_id, body.code, session_id, user_agent=_agent(request)
+            db, user_id, body.code, session_id, user_agent=agent(request)
         )
     return _token(response, issued)
 

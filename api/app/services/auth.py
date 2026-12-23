@@ -107,12 +107,31 @@ def sign_in(
     if user.password_hash and needs_rehash(user.password_hash):
         user.password_hash = hash_password(password)
 
+    return _next(db, user, org, user_agent=user_agent)
+
+
+def enter(
+    db: TenantSession, user_id: uuid.UUID, *, proved_at: datetime, user_agent: str
+) -> Issued | NextStep:
+    """For somebody whom another system has just vouched for. The caller has checked that."""
+    user, org = _challenged(db, user_id)
+    return _next(db, user, org, user_agent=user_agent, proved_at=proved_at)
+
+
+def _next(
+    db: TenantSession,
+    user: User,
+    org: Organisation,
+    *,
+    user_agent: str,
+    proved_at: datetime | None = None,
+) -> Issued | NextStep:
     device = repo.totp(db, user.id)
     if device and device.confirmed_at:
         return NextStep("mfa", issue_challenge("verify", str(user.id), db.tenant_id))
     if mfa_required(user, org):
         return NextStep("mfa_enrol", issue_challenge("enrol", str(user.id), db.tenant_id))
-    return _start_session(db, user, org, mfa=False, user_agent=user_agent)
+    return _start_session(db, user, org, mfa=False, user_agent=user_agent, proved_at=proved_at)
 
 
 def close_content(db: TenantSession, user: User | None) -> None:
@@ -124,7 +143,13 @@ def close_content(db: TenantSession, user: User | None) -> None:
 
 
 def _start_session(
-    db: TenantSession, user: User, org: Organisation, *, mfa: bool, user_agent: str
+    db: TenantSession,
+    user: User,
+    org: Organisation,
+    *,
+    mfa: bool,
+    user_agent: str,
+    proved_at: datetime | None = None,
 ) -> Issued:
     now = utcnow()
     if org.single_session:
@@ -139,7 +164,7 @@ def _start_session(
         rotated_at=now,
         created_at=now,
         last_seen_at=now,
-        authenticated_at=now,
+        authenticated_at=min(proved_at, now) if proved_at else now,
         expires_at=now + timedelta(days=get_settings().session_days),
         mfa=mfa,
         user_agent=user_agent[:300],
@@ -427,7 +452,9 @@ def forgot_password(db: TenantSession, login_id: str) -> None:
     """Says nothing about whether the account exists. People without mail ask their admin."""
     org = repo.organisation(db)
     user = repo.user_by_login(db, login_id) if org else None
-    if org and org.active and user and user.email and user.status == UserStatus.ACTIVE:
+    # Somebody who signs in elsewhere has no password here to forget.
+    known = user is not None and user.password_hash is not None
+    if org and org.active and user and known and user.email and user.status == UserStatus.ACTIVE:
         issue_code(db, user, org, "reset", actor_ref=str(user.actor_ref))
 
 

@@ -27,7 +27,7 @@ from app.models import (
     LearningPath,
     User,
 )
-from app.repositories import awards, identity
+from app.repositories import awards, external, identity
 from app.repositories import learn as repo
 from app.schemas import learn as s
 from app.services import limits, mail
@@ -259,6 +259,7 @@ def groups(db: TenantSession) -> list[s.GroupOut]:
     members: dict[uuid.UUID, list[GroupMember]] = {}
     for m in repo.members(db):
         members.setdefault(m.group_id, []).append(m)
+    kept = external.kept_groups(db)
     return sorted(
         (
             s.GroupOut(
@@ -266,6 +267,7 @@ def groups(db: TenantSession) -> list[s.GroupOut]:
                 name=g.name,
                 member_ids=[m.user_id for m in members.get(g.id, []) if not m.teaches],
                 teacher_ids=[m.user_id for m in members.get(g.id, []) if m.teaches],
+                kept=g.id in kept,
                 row_version=g.row_version,
             )
             for g in repo.every(db, Group)
@@ -300,6 +302,10 @@ def save_group(
         group = get_group(db, group_id, lock=True)
         if group.row_version != body.row_version:
             raise Conflict("Someone else changed this. Reload and try again.", code="stale")
+        if group.id in external.kept_groups(db):
+            now = {m.user_id for m in repo.members(db, [group.id]) if not m.teaches}
+            if body.name != group.name or set(body.member_ids) - set(body.teacher_ids) != now:
+                raise Conflict("Your directory keeps this group", code="kept_by_directory")
         group.name, group.row_version = body.name, body.row_version + 1
     teachers = set(body.teacher_ids)
     learners = set(body.member_ids) - teachers
@@ -319,6 +325,8 @@ def save_group(
 
 def delete_group(db: TenantSession, actor: Principal, group_id: uuid.UUID) -> None:
     group = get_group(db, group_id, lock=True)
+    if group.id in external.kept_groups(db):
+        raise Conflict("Your directory keeps this group", code="kept_by_directory")
     db.delete(group)
     _event(db, "group.deleted", actor.actor_ref, "group", group_id)
     db.flush()

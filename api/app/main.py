@@ -20,7 +20,9 @@ from app.api.routes import (
     learn,
     media,
     orgs,
+    scim,
     sources,
+    sso,
     system,
     training,
     trust,
@@ -48,6 +50,8 @@ ROUTERS: tuple[APIRouter, ...] = (
     training.router,
     awards.router,
     engagement.router,
+    sso.router,
+    scim.router,
     system.router,
 )
 HEADERS = {

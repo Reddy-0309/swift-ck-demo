@@ -8,7 +8,7 @@ import uuid
 import pytest
 from fastapi.routing import APIRoute
 
-from app.api.deps import ByHost, Public, Requires, SignedIn
+from app.api.deps import ByHost, ByScim, Public, Requires, SignedIn
 from app.core.capabilities import ALLOWED_ROLES, ROLE_CAPS, Cap, capabilities
 from app.main import ROUTERS
 from tests.conftest import Client, make_org, make_user
@@ -18,6 +18,9 @@ IDS = [f"{next(iter(r.methods))} {r.path}" for r in ROUTES]
 #: A route may be public only if it is listed here too.
 PUBLIC = {
     "/api/verify/{code}",
+    "/api/sso/start",
+    "/api/sso/callback",
+    "/api/sso/finish",
     "/api/auth/login",
     "/api/auth/mfa/verify",
     "/api/auth/mfa/enrol/begin",
@@ -32,13 +35,15 @@ PUBLIC = {
 }
 #: Called by client applications with their own key. No person's sign-in opens them.
 HOSTS = {"/api/host/knowledge", "/api/host/deployments"}
+#: Called by a client's directory with its own token.
+DIRECTORY = "/api/scim/v2/"
 
 
-def markers(route: APIRoute) -> list[Requires | Public | SignedIn | ByHost]:
+def markers(route: APIRoute) -> list[Requires | Public | SignedIn | ByHost | ByScim]:
     return [
         d.dependency
         for d in route.dependencies
-        if isinstance(d.dependency, Requires | Public | SignedIn | ByHost)
+        if isinstance(d.dependency, Requires | Public | SignedIn | ByHost | ByScim)
     ]
 
 
@@ -50,10 +55,13 @@ def test_the_scan_sees_every_route(app) -> None:
 @pytest.mark.parametrize("route", ROUTES, ids=IDS)
 def test_each_route_declares_who_may_call_it(route: APIRoute) -> None:
     found = markers(route)
-    assert len(found) == 1, "declare exactly one of needs(...), signed_in, by_host or public(...)"
+    assert len(found) == 1, (
+        "declare exactly one of needs(...), signed_in, by_host, by_scim or public"
+    )
     marker = found[0]
     assert isinstance(marker, Public) == (route.path in PUBLIC)
     assert isinstance(marker, ByHost) == (route.path in HOSTS)
+    assert isinstance(marker, ByScim) == route.path.startswith(DIRECTORY)
     if isinstance(marker, Public):
         assert len(marker.reason) > 5
     if isinstance(marker, Requires):
@@ -70,7 +78,9 @@ def call(c: Client, route: APIRoute):  # type: ignore[no-untyped-def]
 @pytest.mark.parametrize("route", ROUTES, ids=IDS)
 def test_only_public_routes_work_without_signing_in(route: APIRoute, client) -> None:
     r = call(client(), route)
-    if route.path not in PUBLIC:
+    if route.path.startswith(DIRECTORY):
+        assert (r.status_code, r.json()["status"]) == (401, "401")
+    elif route.path not in PUBLIC:
         assert (r.status_code, r.json()["code"]) == (401, "unauthenticated")
 
 
@@ -100,7 +110,9 @@ def test_role_by_route_matrix(role: str, people) -> None:
         assert refused == (not held & set(marker.caps)), f"{role} on {route.path}: {r.text}"
 
 
-@pytest.mark.parametrize("route", [r for r in ROUTES if r.path in HOSTS], ids=str)
+@pytest.mark.parametrize(
+    "route", [r for r in ROUTES if r.path in HOSTS or r.path.startswith(DIRECTORY)], ids=str
+)
 def test_no_persons_sign_in_opens_a_host_route(route: APIRoute, people) -> None:  # type: ignore[no-untyped-def]
     for person in people.values():
         assert call(person, route).status_code == 401

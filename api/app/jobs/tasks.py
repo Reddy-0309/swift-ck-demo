@@ -14,7 +14,7 @@ from app.core.security import utcnow
 from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
-from app.services import checkpoints, limits, mail, uploads
+from app.services import checkpoints, limits, mail, sso, uploads
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
 
@@ -158,6 +158,7 @@ def sweep(timestamp: int) -> None:
             review.start_due(db)
             search.index_missing(db)
             events.forget_old(db)
+            sso.forget_old(db)
             progress.count_waiting(db)
             courseware.forget_old(db)
 
