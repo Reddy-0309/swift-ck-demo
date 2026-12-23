@@ -1,0 +1,470 @@
+# Swift Platform v2: architecture
+
+Status: **draft for approval** (Phase 0). Requirements: [PRD.md](PRD.md). Controls: [SECURITY.md](SECURITY.md).
+Decision IDs (D-xx) refer to [PRD §13](PRD.md#13-decisions-to-approve).
+
+## 1. Shape
+
+A modular monolith: one API image and one worker image from the same Python codebase, one web build, one
+PostgreSQL, one object store. Modules are separated in code, not by network calls. This suits a small team
+and keeps publishing, auditing and enqueueing in one database transaction. The worker is the first thing
+to scale out, by queue.
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W["Console and learner web app"]
+    F["/field PWA"]
+    H["Client host apps, Model B"]
+    L["Client LMS, LTI 1.3"]
+    I["Client IdP and HRIS, OIDC and SCIM"]
+  end
+  subgraph Origins
+    APP["app.domain: web and /api"]
+    CON["*.content.domain: packages and player shell"]
+  end
+  subgraph Services
+    API["API, FastAPI"]
+    CG["Content gateway, FastAPI"]
+    WK["Worker, OCR, ffmpeg, AI, mail, reports"]
+  end
+  PG[("PostgreSQL 16, pgvector, job queue")]
+  S3[("S3-compatible storage")]
+  SM["SMTP"]
+  AI["Ollama, optional"]
+  W --> APP
+  F --> APP
+  H --> APP
+  L --> APP
+  I --> APP
+  APP --> API
+  W -. iframe .-> CON
+  CON --> CG
+  API --> PG
+  CG --> PG
+  CG --> S3
+  API -- presign --> S3
+  W -- upload and download --> S3
+  WK --> PG
+  WK --> S3
+  WK --> SM
+  WK --> AI
+```
+
+The **content gateway** is a separate, small app in the API codebase. It has its own process, hostname and
+database role, and mounts no management routes. Only the worker can reach an AI adapter.
+
+## 2. What v2 replaces
+
+Read from the prototype at `c4220a8`:
+
+| Prototype | Problem | v2 |
+|---|---|---|
+| Files in `storage_blobs` and upload chunks as `LargeBinary` | Database growth, slow backups | S3 with presigned multipart upload |
+| `lru_cache` of six `ZipFile` objects over full package bytes | Up to 200 MB each in API memory | Worker unpacks to an object prefix; the gateway streams files |
+| `schema_sync.py` and `POST /api/admin/bootstrap` | Schema drift; the route is open when demo login is on | Alembic and `app.cli` only |
+| JWT secret derived from `DATABASE_URL` | A leaked connection string signs tokens | Explicit secrets, refuse to start |
+| 8 h access token; SSO token in the URL fragment | Long exposure, no revocation | 15 min token, server-side session |
+| 8 h launch token in the package URL | Leaks through history, logs, referrers | Single-use code, then a host-only cookie |
+| Host key as plain SHA-256; host signing secret stored in clear text | Database leak exposes host credentials | Peppered HMAC; sealed signing secret |
+| `tenant_id` filters only | One missed filter leaks data | Filters and RLS |
+| Audit rows with names, no chain | Not tamper-evident; blocks erasure | Hash chain with `actor_ref` |
+| SQLite in the main test path | RLS and locking are untested | PostgreSQL 16 only |
+
+## 3. Repository layout
+
+```text
+.
+├── CLAUDE.md
+├── .claude/
+│   ├── settings.json
+│   ├── agents/tenant-isolation-reviewer.md
+│   └── commands/{new-migration,phase-gate,security-pass}.md
+├── .env.example                      # names and generation commands, no usable secrets
+├── .github/workflows/ci.yml
+├── docker-compose.yml                # api, content, worker, web, postgres, minio, mailpit, keycloak; profile ai
+├── docs/{PRD,ARCHITECTURE,SECURITY,BACKLOG}.md
+├── docs/adr/                         # later architecture decisions
+├── api/
+│   ├── Dockerfile                    # targets: api, content, worker
+│   ├── pyproject.toml
+│   ├── alembic.ini
+│   ├── migrations/versions/
+│   ├── app/
+│   │   ├── main.py                   # API app
+│   │   ├── content_main.py           # isolated content gateway
+│   │   ├── worker.py
+│   │   ├── cli.py                    # create-tenant, create-admin, seed-demo, audit-verify, rotate-keys
+│   │   ├── core/                     # config, db, security, errors, audit, logging, rate limits
+│   │   ├── api/
+│   │   │   ├── deps.py
+│   │   │   └── routes/{identity,studio,learn,knowledge,practice,impact,trust,interop,system}/
+│   │   ├── schemas/contracts/        # C1–C5 v1.0
+│   │   ├── services/{identity,studio,learn,knowledge,practice,impact,trust,interop}/
+│   │   ├── repositories/             # same domains
+│   │   ├── models/                   # same domains
+│   │   ├── adapters/{storage,mail,ocr,extraction,embedding,media,webhook}/
+│   │   ├── jobs/                     # thin handlers that call services
+│   │   └── seed/                     # synthetic fixtures, not in the production image
+│   ├── benchmarks/                   # B1, B2, B4, gold sets, thresholds
+│   └── tests/{unit,integration,rls,contracts,security}/
+├── web/
+│   ├── package.json
+│   ├── src/
+│   │   ├── app/                      # router, providers, auth
+│   │   ├── design/                   # tokens, primitives, hazard card
+│   │   ├── features/{studio,learn,knowledge,practice,impact,trust,admin}/
+│   │   ├── field/                    # PWA shell, service worker, encrypted store
+│   │   ├── lib/                      # generated API client, i18n, formatting
+│   │   └── locales/
+│   ├── player/                       # player shell served from the content origin
+│   └── e2e/
+├── hosts/{bank,portal}/              # demo hosts for Models A and B
+└── infra/
+    ├── postgres/                     # role creation
+    ├── keycloak/                     # development realm
+    └── deploy/                       # provider templates
+```
+
+Import rules are checked in CI: routes → services → repositories → models; `services.knowledge.resolve`,
+the host routes and the content gateway may not import `adapters.extraction`.
+
+## 4. Tenancy and row-level security
+
+### Database roles
+
+| Role | Used by | Rights |
+|---|---|---|
+| `swift_owner` | Alembic only | Owns tables; never used at runtime |
+| `swift_app` | API | DML under RLS |
+| `swift_worker` | Worker | DML under RLS, plus the queue tables |
+| `swift_content` | Content gateway | Launch sessions, package file index, tracking writes, under RLS |
+| `swift_portfolio` | Portfolio console, separate read-only connection | `SELECT` on `portfolio.*` views only |
+| `swift_definer` | `NOLOGIN`; owns lookup functions and portfolio views | Narrow policies on the few tables they read |
+
+No role has `BYPASSRLS`. Cross-tenant reads use explicit policies granted `TO swift_definer`, which also
+works on managed databases that restrict that attribute.
+
+### Policy template
+
+```sql
+ALTER TABLE learn.courses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learn.courses FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON learn.courses
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), ''))
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), ''));
+```
+
+The tenant is set at the start of each transaction by a SQLAlchemy `after_begin` hook:
+
+```sql
+SELECT set_config('app.current_tenant', :tid, true);
+```
+
+Checked on PostgreSQL 16 while preparing this document:
+
+| Observation | Consequence |
+|---|---|
+| `SET LOCAL app.current_tenant = $1` is a syntax error with a bound parameter | Use `set_config(..., true)`; the brief's form would need string formatting |
+| After commit the setting reads as `''`, not `NULL` | `NULLIF`; the hook runs for every transaction, not once per request |
+| A table owner sees every row unless RLS is forced | `FORCE`, and runtime roles own nothing |
+| A plain view returned another tenant's row | `security_invoker = true` |
+| A foreign key accepted a parent row from another tenant | Composite foreign keys that include `tenant_id` |
+
+### Before the tenant is known
+
+Login, SSO callback, host-key lookup, LTI launch, launch-code exchange and public certificate verification
+start without a tenant. Each uses one `SECURITY DEFINER` function with a fixed `search_path` that returns
+only the fields needed (for example a tenant id and a password hash). The transaction then sets the tenant.
+
+People log in to an organisation, found from its subdomain or a short code. `(tenant_id, login_id)` is
+unique, and email is optional because many frontline workers have none.
+
+### Swift staff
+
+Staff belong to tenant `swift`. To work for a client they choose it; the API checks `staff_assignments`, sets that
+tenant for the transaction and audits the entry. There is no "all tenants" mode for ordinary requests.
+The portfolio console reads aggregates through `swift_portfolio`, which cannot read base tables.
+
+A session setting can be changed by anyone who can run arbitrary SQL as `swift_app`. RLS therefore protects
+against missed filters and wrong ids, not against full SQL injection. Bound parameters stay mandatory.
+
+### Exempt tables
+
+`alembic_version`, the queue's own tables, and `rate_limit_buckets`. Job arguments contain ids only, never
+content or personal data. `organisations` uses its own `id` in the policy.
+
+## 5. Data model
+
+The main entities. Every tenant table has `id`, `tenant_id`, timestamps, and `row_version` where people edit concurrently.
+
+```mermaid
+erDiagram
+  ORGANISATION ||--o{ USER : has
+  ORGANISATION ||--o{ PROJECT : commissions
+  PROJECT ||--o{ MILESTONE : has
+  PROJECT ||--o{ DELIVERABLE : produces
+  DELIVERABLE ||--o{ REVIEW_COMMENT : receives
+  DELIVERABLE ||--o{ SIGN_OFF : receives
+  SOURCE_DOCUMENT ||--o{ GUIDE_VERSION : cited_by
+  GUIDE ||--o{ GUIDE_VERSION : has
+  GUIDE_VERSION ||--o{ LANGUAGE_VARIANT : has
+  LANGUAGE_VARIANT ||--o{ APPROVAL : receives
+  GUIDE_VERSION ||--o{ MEDIA_ASSET : illustrated_by
+  RIGHTS_RECORD ||--o{ MEDIA_ASSET : licenses
+  COURSE ||--o{ COURSE_VERSION : has
+  COURSE_VERSION ||--o{ COURSE_STEP : contains
+  COURSE_STEP }o--o{ GUIDE : links
+  COURSE_VERSION ||--o{ ENROLMENT : has
+  USER ||--o{ ENROLMENT : holds
+  ENROLMENT ||--o{ STEP_ATTEMPT : records
+  ENROLMENT ||--o| CERTIFICATE : earns
+  SCENARIO ||--o{ SCENARIO_ATTEMPT : has
+  HOST_APP ||--o{ HOST_DEPLOYMENT : reports
+```
+
+Points that are easy to get wrong:
+
+- **Approvals are rows**, one per decision, holding the content hash that was approved. A constraint
+  trigger rejects a reviewer who is the author or translator, or one person approving in two roles.
+- **Published rows are protected by a trigger** that rejects updates to content columns, as well as by the service.
+- **Courses are versioned.** Learners in progress stay on the version they started unless staff move them.
+- **Guides link by guide id**, and the current published version is resolved at read time. Attempts and
+  events record the exact version seen.
+- **Block order and hazard hashes** are stored, so tier rules can compare versions without parsing text.
+
+### Numbered records
+
+Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in
+the same transaction. Numbers have no gaps from rollbacks. The lock is held until commit, so it is taken last
+and bulk issue runs in the worker.
+
+## 6. Object storage and video
+
+Two private buckets per region: `swift-private` (sources, media, exports) and `swift-content` (unpacked packages, HLS).
+
+```text
+swift-private/{tenant_id}/{kind}/{sha256}.{ext}
+swift-content/{tenant_id}/packages/{package_id}/{path}
+swift-content/{tenant_id}/hls/{video_id}/{rendition}/{segment}
+```
+
+Upload flow:
+
+1. The API checks capability, declared size and quota, creates an `uploads` row and returns presigned multipart URLs.
+2. The browser uploads straight to a quarantine prefix.
+3. The worker checks size, SHA-256, magic bytes and archive limits, then moves the object or rejects it.
+4. Only then can the file be used. A sweep deletes abandoned uploads.
+
+Unpacking happens once, in the worker, to storage. Each file gets an index row (path, size, type), so the
+gateway serves only known paths and never touches a zip.
+
+Video: the worker builds 360p, 480p, 720p and 1080p HLS, never above the source resolution, plus a
+thumbnail and captions. The gateway checks the launch session on every playlist request and writes
+segment URLs that expire within minutes. The player refreshes the playlist before they expire. A session
+heartbeat enforces one active stream. The watermark is a client-side overlay and can be removed by a
+determined user.
+
+## 7. Playing untrusted packages
+
+SCORM packages are third-party JavaScript. They need an origin that holds nothing of ours, and most also
+expect a working origin of their own for `localStorage`.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser, app.domain
+  participant A as API
+  participant G as Gateway, pkg-label.content.domain
+  B->>A: POST launch for a course step
+  A->>A: check enrolment, prerequisites and version
+  A-->>B: launch URL with single-use code, 60 s
+  B->>G: iframe GET /launch?code=...
+  G->>G: consume code, create launch session
+  G-->>B: set __Host-launch cookie, 303 to /player
+  B->>G: player shell with SCORM API, inner frame loads package
+  B->>G: tracking and heartbeat
+  G->>G: plausibility checks, store attempt
+```
+
+- Each package in each tenant gets its own unguessable subdomain, so packages cannot read each other's
+  storage. Production needs a wildcard certificate for `*.content.domain`.
+- The player shell and package share that origin because a SCORM package looks for `API` or `API_1484_11` in
+  its parent frames, and the browser blocks that lookup across origins.
+- `content.domain` is the same *site* as `app.domain`, so `SameSite` alone does not separate them. The
+  refresh cookie is `__Host-` prefixed (host-only), and the refresh route also checks `Origin`.
+- Inside a client's LMS (LTI), browsers may block cookies in frames. LTI launches open in a new window by default.
+- Tracking accepts the CMI model, xAPI statements and cmi5 verbs for the launched attempt only.
+  Implausible results are flagged for a person to check, not rejected, because some authoring tools do
+  report odd but honest values.
+
+## 8. Knowledge resolve
+
+```mermaid
+flowchart TD
+  Q["C1 request and verified identity"] --> E["Published, effective versions in tenant"]
+  E --> P["Role and applicability filter, deterministic"]
+  P -->|"restricted only"| N["not_permitted: RESTRICTED_ROLE"]
+  P --> X{"Free-text query?"}
+  X -->|no| K["Context-key match"]
+  X -->|yes| R["Normalise, retrieve, score, fuse"]
+  R --> T{"Above threshold and clear winner?"}
+  T -->|"below"| Z["abstain: NO_APPROVED_MATCH or WITHDRAWN"]
+  T -->|"two close"| C["need_context: AMBIGUOUS_CONTEXT"]
+  T -->|yes| V{"Language approved?"}
+  K --> V
+  V -->|no| G["abstain: LANGUAGE_NOT_APPROVED"]
+  V -->|yes| O["answer: stored blocks, word for word, with citation"]
+```
+
+Permission comes before ranking, so a score can never reveal a restricted guide. The answer is copied from
+the stored version. No model writes text. The matcher can search the source language as well, but the
+answer is only ever in the requested, approved language.
+
+**Retrieval.** `ts_rank` is not BM25, and PostgreSQL 16 has no built-in BM25. A guide library has
+hundreds to a few thousand entries per tenant, so v2 uses:
+
+1. a GIN-indexed `tsvector` (`simple` configuration) to fetch candidates;
+2. BM25 computed in Python from per-tenant term statistics updated at publish time;
+3. a romanised field, so Hinglish, Tanglish and Tenglish queries match native script;
+4. exact boosts for codes such as `CV-1000`;
+5. optional `pgvector` similarity, fused by rank. Search is an exact scan inside the tenant, because
+   an approximate index combined with an RLS filter can silently drop results.
+
+If the embedding service is down, resolve continues with lexical search. Thresholds are calibrated on the gold
+set and stored with the index version.
+
+**Model A.** A zip with content, manifest and an Ed25519 signature over the manifest, which lists the SHA-256 of
+every file, `key_id`, `issued_at` and `expires_at` (default 30 days). A small reference verifier ships with
+`hosts/`. Expiry depends on the host running it and on a correct clock.
+
+**Model B.** The host sends its API key and a signed user claim (≤ 300 s, `jti`). The `jti` is inserted under a
+unique constraint; a duplicate is refused.
+
+## 9. Background work
+
+**Choice: `procrastinate`**, a PostgreSQL-backed queue. Its documentation describes deferring a job on an existing
+connection, so a state change and its job commit together, and it provides retries, locks and periodic tasks.
+Its schema is installed through Alembic. P1.7 proves this with the project's SQLAlchemy sessions first. If it does not
+fit, the fallback is a small `SKIP LOCKED` table behind the same `jobs.enqueue()` function.
+
+| Queue | Work | Notes |
+|---|---|---|
+| `critical` | withdrawal effects, session and key revocation | never shares workers with heavy jobs |
+| `default` | mail, reminders, webhooks, imports, audit checkpoints | |
+| `documents` | scanning, OCR, extraction, XLIFF | CPU and memory limits, no network except storage and the AI adapter |
+| `media` | HLS, slides, thumbnails | low concurrency |
+| `reports` | QBR, exports, DSAR bundles | |
+| `retention` | purge and erasure | dry run first |
+
+- Delivery is at least once, so handlers are idempotent.
+- Retries use exponential backoff with jitter. Exhausted jobs go to a failed list with an alert and manual retry.
+- Per-tenant concurrency limits stop one large import from delaying everyone.
+- Reminders store the tenant's IANA timezone and the intended local time, so daylight-saving changes are handled.
+- The worker writes a heartbeat that `/api/health/ready` checks.
+
+## 10. Offline field app
+
+```mermaid
+stateDiagram-v2
+  [*] --> Verified: synced online
+  Verified --> Offline: connection lost
+  Offline --> Verified: reconnect, purge, then sync
+  Offline --> Locked: offline limit passed
+  Locked --> Verified: reconnect and check
+```
+
+- Workbox caches the app shell. Guides and text lessons go to IndexedDB, encrypted with AES-GCM using a
+  non-extractable WebCrypto key per user and device.
+- **What that protects:** data left behind after logout (the key is deleted) and casual inspection. It does not protect
+  against someone using an unlocked phone with a live session.
+- The app shows "Verified offline copy · synced X ago". Offline limits follow D-06. The check also uses the
+  last server time, so turning the clock back does not extend a limit.
+- **Reconnect order:** fetch the withdrawal list and purge, refresh content, then upload the queue. The list has
+  a version, so a long absence triggers a full comparison.
+- Queued progress carries an idempotency key and the content version. The server decides: completion is
+  never undone, and quizzes and assessments cannot be taken offline.
+- Restricted guides are never cached. Browsers may delete offline storage, especially on iOS, so the app checks at
+  start and tells the worker if a copy is missing.
+
+## 11. Regions
+
+Each region is a separate **cell**: its own database, bucket, worker and secrets, from the same images.
+`SCK_REGION` names the cell, and production refuses to activate a tenant whose region differs (D-04).
+
+| Region | Use |
+|---|---|
+| `ap-south-1` | India; the first and only cell in Phases 1–6 |
+| `me-central-1`, EU, US | Metadata and demo data now; a cell when a client needs it |
+
+In development, tenants from other regions can run in one cell and show a "residency not enforced" banner.
+A portfolio view across cells would exchange aggregates only and is not part of this build.
+
+## 12. Audit chain
+
+Each tenant has its own chain. In the transaction that makes the change, the service locks the tenant's
+`audit_heads` row, computes the entry and advances the head:
+
+```text
+entry_hash = SHA-256(prev_hash || canonical_json(seq, tenant_id, at, actor_ref, action, entity, details))
+```
+
+- Runtime roles can insert and select, not update or delete.
+- A chain alone cannot show that the newest entries were cut off, or that someone rewrote the whole chain. The
+  worker writes each head to a write-once (Object Lock) bucket every hour, and `app.cli audit-verify` checks against it.
+- `actor_ref` is a random id on the user record. Erasing the person leaves the reference and the hash intact.
+- The lock makes governed writes in one tenant sequential. That is acceptable for approvals and sign-ins, so
+  learning events and resolve events stay out of this chain and go to the analytics tables.
+- Retention removes old entries only up to a stored checkpoint, so the rest still verifies.
+
+## 13. Frontend
+
+One React app with route-level code splitting: console, learner, `/field` and review portal. TanStack Query
+holds server state. The API client is generated from OpenAPI.
+
+- **Design tokens:** neutral surfaces, one brand colour per tenant, and fixed semantic colours for hazards that
+  tenant branding cannot change. A brand colour below 4.5:1 is refused with a suggested alternative.
+- **Type:** Noto Sans families, subset by script and loaded by language, so a Kannada worker does not download Arabic.
+- **RTL:** `dir` follows the content language; the interface and a guide can differ. Tests render key screens both ways.
+- **Hazard card:** colour, icon, type label and text. An outdoor mode raises contrast and size on `/field`.
+
+## 14. Configuration and environments
+
+Settings are read once at start and validated. The secrets that must exist are in [SECURITY.md §4](SECURITY.md#4-secrets-and-keys).
+
+| Setting | Purpose |
+|---|---|
+| `SCK_ENVIRONMENT` | `development`, `test`, `staging`, `production` |
+| `SCK_REGION` | Cell name |
+| `SCK_DATABASE_URL`, `SCK_PORTFOLIO_DATABASE_URL` | Runtime connections; migrations use a separate URL |
+| `SCK_APP_ORIGIN`, `SCK_CONTENT_DOMAIN` | Must be different hosts |
+| `SCK_S3_ENDPOINT`, `SCK_S3_BUCKET_*` | Any S3-compatible service |
+| `SCK_SMTP_*`, `SCK_SENTRY_DSN`, `SCK_OTEL_ENDPOINT` | Integrations |
+| `SCK_EXTRACTOR`, `SCK_OLLAMA_URL` | `heuristic` by default |
+| `SCK_MIN_CELL_SIZE` | Default 5 |
+
+**Local images.** MinIO no longer publishes community images. Compose uses a maintained build pinned by digest and
+hides it behind generic `SCK_S3_*` settings, so another server can replace it (D-05).
+
+**Deployment order:** back up, migrate as `swift_owner`, deploy the worker, deploy the API and gateway, deploy the web. Migrations
+stay compatible with the previous release, so a rollback needs no schema change.
+
+## 15. Health, monitoring and recovery
+
+| Endpoint | Checks |
+|---|---|
+| `/api/health/live` | Process responds |
+| `/api/health/ready` | Database, storage and migration head: failure returns 503. Worker heartbeat and SMTP: reported as degraded, still 200, so a mail outage does not take the site down |
+| `/metrics` | Internal network only |
+
+- JSON logs carry a correlation id from request to job. Tenant id is logged; personal data is not.
+- Alerts: resolve errors and abstention rate, queue age, failed jobs, replay attempts, RLS or permission errors, SLA
+  clocks close to breach, audit verification failure, storage growth.
+- Point-in-time recovery and versioned buckets, with a restore test before launch and every quarter. After a
+  restore, the erasure list is applied again before the system opens.
+
+## 16. Capacity
+
+Planning assumptions, to be tested in P6.9: 2,000 concurrent learners sending a heartbeat every 30 s is about 67
+requests per second, the largest steady load. Heartbeats update one launch-session row and write no
+audit entry. Resolve is expected below 20 requests per second. Video bytes come from storage or a CDN, not
+the API. Transcoding is the main variable cost and is metered per tenant.
