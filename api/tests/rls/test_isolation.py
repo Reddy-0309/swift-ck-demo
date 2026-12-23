@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 
 import psycopg
@@ -16,6 +17,12 @@ from tests.conftest import DB, SUPER, make_org, make_user, url
 
 pytestmark = pytest.mark.rls
 RUNTIME = ("swift_app", "swift_worker", "swift_content", "swift_portfolio", "swift_definer")
+_VERSION = (
+    "(id, tenant_id, guide_id, number, state, title, language, risk, audience, task_ids,"
+    " situation_codes, equipment_models, asset_ids, zone_ids, workflow_states, screen_ids,"
+    " editor_refs, minor, round, hazard_check_required, row_version)"
+)
+_VALUES = "'draft', 'x', 'en', 'LOW'" + ", '{}'" * 8 + ", '{r}', false, 0, false, 1"
 #: One valid row for every tenant table. A new table must be added here to pass.
 ROWS: dict[str, str] = {
     "users": "(id, tenant_id, actor_ref, login_id, display_name, roles, status, is_minor, language,"
@@ -38,7 +45,71 @@ ROWS: dict[str, str] = {
     " 'f', 1, 'h', 'pending', 'm', 'k', now())",
     "mail_messages": "(id, tenant_id, template, status, created_at) VALUES (gen_random_uuid(), :t,"
     " 'invite', 'queued', now())",
+    "sources": "(id, tenant_id, document_key, revision, title, language, filename, media_type,"
+    " object_key, sha256, size, status, findings, created_by_ref) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, 1, 'x', 'en', 'f', 'm', 'k', gen_random_uuid()::text, 1, 'ready',"
+    " '[]', 'r')",
+    "source_pages": "(tenant_id, source_id, number, text, position, lines, ocr) VALUES"
+    " (:t, :source, 1, 'x', 0, '[]', false)",
+    "extraction_runs": "(id, tenant_id, source_id, requested_engine, status, warnings,"
+    " created_by_ref, created_at) VALUES (gen_random_uuid(), :t, :source, 'rules', 'queued',"
+    " '[]', 'r', now())",
+    "guides": "(id, tenant_id, key, source_changed, created_by_ref) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, false, 'r')",
+    "guide_versions": f"{_VERSION} VALUES (gen_random_uuid(), :t, :guide3, 1, {_VALUES})",
+    "guide_blocks": "(tenant_id, version_id, key, position, type, text, origin) VALUES"
+    " (:t, :version, gen_random_uuid(), 0, 'step', 'x', 'written')",
+    "translations": "(id, tenant_id, version_id, language, revision, state, title, origin,"
+    " translator_refs, round, hazard_check_required, row_version) VALUES (gen_random_uuid(), :t,"
+    " :version, 'hi', 1, 'draft', '', 'person', '{r}', 0, true, 1)",
+    "translation_blocks": "(tenant_id, translation_id, block_key, text) VALUES (:t, :translation,"
+    " gen_random_uuid(), 'x')",
+    "approvals": "(id, tenant_id, version_id, round, kind, decision, language, content_hash,"
+    " hazard_hash, actor_ref, at) VALUES (gen_random_uuid(), :t, :reviewed, 1, 'sme', 'approved',"
+    " 'en', 'h', 'h', 'someone-else', now())",
+    "guide_comments": "(id, tenant_id, version_id, language, body, actor_ref, created_at) VALUES"
+    " (gen_random_uuid(), :t, :version, 'en', 'x', 'r', now())",
+    "rights_records": "(id, tenant_id, title, holder, licence, created_by_ref, row_version) VALUES"
+    " (gen_random_uuid(), :t, 'x', 'x', 'x', 'r', 1)",
+    "slide_templates": "(id, tenant_id, name, object_key, sha256, created_by_ref, created_at)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'k', gen_random_uuid()::text, 'r', now())",
+    "media_assets": "(id, tenant_id, guide_id, version_id, plays_with_id, text_hash, language,"
+    " kind, title, state, rights_id, labels, created_by_ref, row_version) VALUES"
+    " (gen_random_uuid(), :t, :guide, :version, :version, 'h', 'en', 'slides', 'x', 'building',"
+    " :rights, '[]', 'r', 1)",
+    "guide_dependents": "(id, tenant_id, guide_id, version_id, kind, ref, name, state, created_at)"
+    " VALUES (gen_random_uuid(), :t, :guide, :version, 'course', 'x', 'x', 'active', now())",
 }
+#: Rows that other rows point at: parameter name to table and how to make one.
+PARENTS: dict[str, tuple[str, str]] = {
+    "source": ("sources", ROWS["sources"]),
+    "guide": ("guides", ROWS["guides"]),
+    "guide2": ("guides", ROWS["guides"]),
+    "guide3": ("guides", ROWS["guides"]),
+    "version": ("guide_versions", ROWS["guide_versions"].replace(":guide3", ":guide")),
+    "reviewed": ("guide_versions", ROWS["guide_versions"].replace(":guide3", ":guide2")),
+    "translation": ("translations", ROWS["translations"].replace("'hi'", "'kn'")),
+    "rights": ("rights_records", ROWS["rights_records"]),
+}
+
+
+def parents(tenant: str) -> dict[str, object]:
+    ids: dict[str, object] = {"t": tenant, "u": make_user(tenant).id}
+    with session_scope(tenant) as db:
+        for name, (table, sql) in PARENTS.items():
+            ids[name] = uuid.uuid4()
+            own = f"INSERT INTO core.{table} {sql}".replace("gen_random_uuid()", ":own", 1)
+            db.execute(text(own), {**ids, "own": ids[name]})
+        db.execute(
+            text(
+                "UPDATE core.guide_versions SET state = 'in_review', round = 1,"
+                " content_hash = 'h', hazard_hash = 'h' WHERE id = :reviewed"
+            ),
+            ids,
+        )
+    return ids
+
+
 #: Tested on their own below, because their rows have special rules.
 SPECIAL = {"organisations", "staff_assignments"}
 
@@ -47,6 +118,11 @@ SPECIAL = {"organisations", "staff_assignments"}
 def two() -> tuple[str, str, uuid.UUID, uuid.UUID]:
     a, b = make_org(), make_org()
     return a, b, make_user(a).id, make_user(b).id
+
+
+@pytest.fixture
+def families() -> tuple[dict[str, object], dict[str, object]]:
+    return parents(make_org()), parents(make_org())
 
 
 def test_the_catalogue_has_no_unprotected_table() -> None:
@@ -124,12 +200,14 @@ def test_foreign_keys_between_tenant_tables_include_the_tenant() -> None:
 
 @pytest.mark.parametrize("table", ROWS)
 def test_rows_are_invisible_and_untouchable(
-    table: str, two: tuple[str, str, uuid.UUID, uuid.UUID]
+    table: str, families: tuple[dict[str, object], dict[str, object]]
 ) -> None:
-    a, b, _, user_b = two
+    ours, theirs = families
+    a, b = ours["t"], theirs["t"]
+    assert isinstance(a, str) and isinstance(b, str)
     insert = text(f"INSERT INTO core.{table} {ROWS[table]}")
     with session_scope(b) as db:
-        db.execute(insert, {"t": b, "u": user_b})
+        db.execute(insert, theirs)
     count = text(f"SELECT count(*) FROM core.{table} WHERE tenant_id = :t")
     with session_scope(b) as db:
         before = db.scalar(count, {"t": b})
@@ -140,7 +218,7 @@ def test_rows_are_invisible_and_untouchable(
     with session_scope("") as db:
         assert db.scalar(text(f"SELECT count(*) FROM core.{table}")) == 0
     with pytest.raises(DBAPIError, match="row-level security"), session_scope(a) as db:
-        db.execute(insert, {"t": b, "u": user_b})
+        db.execute(insert, theirs)
 
     # As the owner, which holds every privilege: forced policies still hide the rows.
     with psycopg.connect(url("swift_owner")) as c:
@@ -152,13 +230,21 @@ def test_rows_are_invisible_and_untouchable(
         assert db.scalar(count, {"t": b}) == before
 
 
-@pytest.mark.parametrize("table", [t for t, sql in ROWS.items() if ":u" in sql])
-def test_a_row_cannot_point_at_another_tenants_user(
-    table: str, two: tuple[str, str, uuid.UUID, uuid.UUID]
+POINTERS = [
+    (table, name)
+    for table, sql in ROWS.items()
+    for name in ("u", *PARENTS)
+    if re.search(rf":{name}\b", sql)
+]
+
+
+@pytest.mark.parametrize(("table", "name"), POINTERS)
+def test_a_row_cannot_point_at_another_tenants_row(
+    table: str, name: str, families: tuple[dict[str, object], dict[str, object]]
 ) -> None:
-    a, _, _, user_b = two
-    with pytest.raises(IntegrityError, match="foreign key"), session_scope(a) as db:
-        db.execute(text(f"INSERT INTO core.{table} {ROWS[table]}"), {"t": a, "u": user_b})
+    ours, theirs = families
+    with pytest.raises(IntegrityError, match="foreign key"), session_scope(str(ours["t"])) as db:
+        db.execute(text(f"INSERT INTO core.{table} {ROWS[table]}"), {**ours, name: theirs[name]})
 
 
 def test_a_row_cannot_move_to_another_tenant(two: tuple[str, str, uuid.UUID, uuid.UUID]) -> None:

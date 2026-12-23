@@ -1,0 +1,421 @@
+{
+  "$defs": {
+    "C4MediaReference": {
+      "additionalProperties": false,
+      "properties": {
+        "approval_state": {
+          "enum": [
+            "approved",
+            "minor_revision_pending"
+          ],
+          "title": "Approval State",
+          "type": "string"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "language_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language Version Id"
+        },
+        "media_id": {
+          "title": "Media Id",
+          "type": "string"
+        },
+        "object_version_hash": {
+          "title": "Object Version Hash",
+          "type": "string"
+        },
+        "rendition_uri": {
+          "title": "Rendition Uri",
+          "type": "string"
+        },
+        "rights_license_id": {
+          "title": "Rights License Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "slides",
+            "audio",
+            "diagram"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "media_id",
+        "type",
+        "title",
+        "object_version_hash",
+        "language_version_id",
+        "rights_license_id",
+        "approval_state",
+        "rendition_uri",
+        "expires_at"
+      ],
+      "title": "C4MediaReference",
+      "type": "object"
+    },
+    "ContentBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "order": {
+          "minimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "step",
+            "warning",
+            "prohibition",
+            "condition",
+            "exception",
+            "escalation",
+            "note"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "order",
+        "text"
+      ],
+      "title": "ContentBlock",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "answer",
+        "need_context",
+        "abstain",
+        "not_permitted"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Reason": {
+      "enum": [
+        "NO_APPROVED_MATCH",
+        "LANGUAGE_NOT_APPROVED",
+        "WITHDRAWN",
+        "AMBIGUOUS_CONTEXT",
+        "RESTRICTED_ROLE"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "SourceCitation": {
+      "additionalProperties": false,
+      "properties": {
+        "document_key": {
+          "title": "Document Key",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Section"
+        },
+        "source_document_id": {
+          "title": "Source Document Id",
+          "type": "string"
+        },
+        "span_end": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Span End"
+        },
+        "span_start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Span Start"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_document_id",
+        "document_key",
+        "title",
+        "revision",
+        "section",
+        "span_start",
+        "span_end"
+      ],
+      "title": "SourceCitation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "available_languages": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Available Languages"
+    },
+    "content": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ContentBlock"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content"
+    },
+    "contract_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "effective_from": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective From"
+    },
+    "effective_to": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective To"
+    },
+    "escalation_route": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Escalation Route"
+    },
+    "language_version_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language Version Id"
+    },
+    "media_refs": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/C4MediaReference"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Media Refs"
+    },
+    "object_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Id"
+    },
+    "object_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Version"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reason"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reason_detail": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Detail"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "required_context": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Required Context"
+    },
+    "risk_class": {
+      "anyOf": [
+        {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Risk Class"
+    },
+    "source_citation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceCitation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    }
+  },
+  "required": [
+    "request_id",
+    "outcome"
+  ],
+  "title": "C2KnowledgeResponse",
+  "type": "object"
+}
