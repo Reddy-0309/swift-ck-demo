@@ -81,6 +81,7 @@ from app.models.ops import (
     Upload,
     WorkerHeartbeat,
 )
+from app.models.training import SessionBooking, TrainingSession
 
 __all__ = [
     "RLS_EXEMPT_TABLES",
@@ -135,6 +136,7 @@ __all__ = [
     "RightsRecord",
     "SearchTerm",
     "SearchText",
+    "SessionBooking",
     "SigningKey",
     "SlideTemplate",
     "Source",
@@ -145,6 +147,7 @@ __all__ = [
     "StepProgress",
     "Submission",
     "TotpDevice",
+    "TrainingSession",
     "Translation",
     "TranslationBlock",
     "Upload",

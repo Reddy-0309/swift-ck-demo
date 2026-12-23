@@ -16,7 +16,7 @@ from app.models import WorkerHeartbeat
 from app.parsing import ParseError
 from app.services import checkpoints, limits, mail, uploads
 from app.services.knowledge import events, extraction, media, review, search, sources
-from app.services.learn import courseware, enrolment, progress, videos
+from app.services.learn import courseware, enrolment, progress, training, videos
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -173,6 +173,7 @@ def learning(timestamp: int) -> None:
                 enrolment.run_rules(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 enrolment.remind(db)
+                training.remind(db)
         except Exception:
             log.exception("learning run failed", extra={"tenant_id": tenant_id})
             failed += 1

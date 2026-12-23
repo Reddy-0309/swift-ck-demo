@@ -25,7 +25,7 @@ from app.models.knowledge import CODES, REF, _in, _to
 
 TRACKS = ("general", "onboarding", "compliance", "sales", "university")
 VISIBILITY = ("catalogue", "cohort", "private")
-STEP_KINDS = ("lesson", "quiz", "video", "package", "link", "assignment")
+STEP_KINDS = ("lesson", "quiz", "video", "package", "link", "assignment", "session")
 STANDARDS = ("scorm12", "scorm2004", "xapi", "cmi5")
 QUESTION_KINDS = ("single", "multiple", "number")
 FLAGS = ("too_fast", "time_exceeds_clock", "went_backwards", "impossible_score")

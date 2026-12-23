@@ -31,7 +31,7 @@ from app.repositories import identity
 from app.repositories import learn as repo
 from app.schemas import learn as s
 from app.services import limits, mail
-from app.services.learn import courses, graph, progress
+from app.services.learn import courses, graph, progress, training
 
 MAX_ROWS = 5000
 
@@ -129,6 +129,7 @@ def remove(db: TenantSession, actor: Principal, enrolment_id: uuid.UUID) -> None
     row.removed_at = utcnow()
     for a in repo.attempts(db, row.id):
         repo.end_launches(db, utcnow(), attempt_id=a.id)
+    training.release(db, actor, row.user_id, row.course_id)
     _event(
         db, "enrolment.removed", actor.actor_ref, "enrolment", row.id, course_id=str(row.course_id)
     )

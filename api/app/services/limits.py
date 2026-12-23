@@ -38,6 +38,7 @@ HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)
 IMPORTS = Limit("import", 10, 3600)
 LAUNCHES = Limit("launch", 60, 3600)
+CHECK_IN = Limit("check-in", 10, 60)
 
 _HIT = text(
     "INSERT INTO core.rate_limit_buckets AS b (key, slot, count, expires_at) "

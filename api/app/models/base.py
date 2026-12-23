@@ -34,6 +34,10 @@ class IdMixin:
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
 
 
+class Keyed(IdMixin, TenantMixin):
+    """A row with its own id inside one tenant. ``repositories.rows`` finds any of them."""
+
+
 class TimeMixin:
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

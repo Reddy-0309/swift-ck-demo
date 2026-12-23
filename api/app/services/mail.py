@@ -33,6 +33,26 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThe course {course} was due on {due}. Please finish it soon.\n\n"
         "Open {link}\n\n{org}\n",
     ),
+    "seat": (
+        "You have a seat: {session}",
+        "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"
+        "If you cannot come, give the seat back so that somebody else can use it.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "session_changed": (
+        "Changed: {session}",
+        "Hello {name},\n\n{session} was changed. It is now {when}. {place}\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "session_cancelled": (
+        "Cancelled: {session}",
+        "Hello {name},\n\n{session}, planned for {when}, does not take place. "
+        "Please choose another date.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "session_soon": (
+        "Soon: {session}",
+        "Hello {name},\n\n{session} starts {when}. {place}\n\nOpen {link}\n\n{org}\n",
+    ),
 }
 
 

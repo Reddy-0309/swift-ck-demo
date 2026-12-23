@@ -21,7 +21,7 @@ Code = Annotated[
 ]
 Track = Literal["general", "onboarding", "compliance", "sales", "university"]
 Visibility = Literal["catalogue", "cohort", "private"]
-Kind = Literal["lesson", "quiz", "video", "package", "link", "assignment"]
+Kind = Literal["lesson", "quiz", "video", "package", "link", "assignment", "session"]
 Ids = Annotated[list[uuid.UUID], Field(max_length=1000)]
 Percent = Annotated[int, Field(ge=0, le=100)]
 
@@ -161,8 +161,15 @@ class AssignmentBody(In):
     pass_percent: Percent = 60
 
 
+class SessionBody(In):
+    """Done by attending a session, in a room or online. Staff plan the dates separately."""
+
+    kind: Literal["session"]
+    note: Words = ""
+
+
 Body = Annotated[
-    LessonBody | QuizBody | VideoBody | PackageBody | LinkBody | AssignmentBody,
+    LessonBody | QuizBody | VideoBody | PackageBody | LinkBody | AssignmentBody | SessionBody,
     Field(discriminator="kind"),
 ]
 
@@ -517,6 +524,28 @@ class PackageItem(Out):
     completed: bool
 
 
+class SessionCard(Out):
+    """A session as the learner sees it. ``link`` only for people who have a seat."""
+
+    id: uuid.UUID
+    title: str
+    language: str
+    course_id: uuid.UUID
+    place: str
+    online: bool
+    link: str | None
+    instructor: str | None
+    starts_at: datetime
+    ends_at: datetime
+    timezone: str
+    seats_left: int
+    #: The learner's own place: booked, waiting, or null.
+    mine: Literal["booked", "waiting"] | None
+    attended: bool | None
+    cancelled: bool
+    may_rate: bool
+
+
 class StepContent(Out):
     id: uuid.UUID
     title: str
@@ -529,6 +558,8 @@ class StepContent(Out):
     rubric: list[CriterionOut] | None = None
     work: WorkOut | None = None
     package: list[PackageItem] | None = None
+    note: str | None = None
+    sessions: list[SessionCard] | None = None
 
 
 class LaunchNew(In):

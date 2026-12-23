@@ -165,6 +165,11 @@ ROWS: dict[str, str] = {
     " 'submitted', now(), '{}', '', 1)",
     "reminders": "(tenant_id, enrolment_id, kind, due_on, sent_at) VALUES"
     " (:t, :enrolment, 'day', '2026-01-01', now())",
+    "training_sessions": "(id, tenant_id, course_id, step_key, title, language, place, starts_at,"
+    " ends_at, capacity, sealed_secret, created_by_ref) VALUES (gen_random_uuid(), :t, :course,"
+    " gen_random_uuid(), 'x', 'en', '', now(), now() + interval '1 hour', 1, 's', 'r')",
+    "session_bookings": "(id, tenant_id, session_id, user_id, state, asked_at, comment) VALUES"
+    " (gen_random_uuid(), :t, :session, :u, 'booked', now(), '')",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
@@ -203,6 +208,7 @@ PARENTS: dict[str, tuple[str, str]] = {
     "path": ("learning_paths", ROWS["learning_paths"]),
     "enrolment": ("enrolments", ROWS["enrolments"].replace(":course2", ":course")),
     "attempt": ("step_attempts", ROWS["step_attempts"]),
+    "session": ("training_sessions", ROWS["training_sessions"]),
 }
 
 

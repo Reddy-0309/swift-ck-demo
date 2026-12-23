@@ -27,7 +27,15 @@ from app.repositories import learn as repo
 from app.repositories import ops
 from app.schemas import learn as s
 from app.services.knowledge import delivery
-from app.services.learn import courseware, enrolment, graph, progress, questions, videos
+from app.services.learn import (
+    courseware,
+    enrolment,
+    graph,
+    progress,
+    questions,
+    training,
+    videos,
+)
 
 
 @dataclass
@@ -187,6 +195,7 @@ def _catch_up(db: TenantSession, who: Principal, course_id: uuid.UUID) -> None:
     e = repo.enrolment(db, who.user_id, course_id, lock=True)
     if e and e.removed_at is None and e.started_at:
         progress.count(db, e)
+        training.settle(db, e)
 
 
 def join(db: TenantSession, who: Principal, course_id: uuid.UUID) -> None:
@@ -216,6 +225,7 @@ def start(db: TenantSession, who: Principal, course_id: uuid.UUID) -> None:
         actor_ref=who.actor_ref, course_id=str(course_id), number=version.number,
     )  # fmt: skip
     db.flush()
+    training.settle(db, e)
 
 
 # ---------------------------------------------------------------------------- one step
@@ -229,7 +239,7 @@ class Here:
     done: bool
 
 
-def _here(
+def open_step(
     db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID, *kinds: str
 ) -> Here:
     """The step, if this person may open it now. The enrolment stays locked until the end."""
@@ -264,7 +274,7 @@ def _open_attempt(db: TenantSession, here: Here, *, fresh: bool = False) -> Step
 def content(
     db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID
 ) -> s.StepContent:
-    here = _here(db, who, course_id, step_id)
+    here = open_step(db, who, course_id, step_id)
     step, body = here.step, here.step.body
     out = s.StepContent(id=step.id, title=step.title, kind=step.kind, done=here.done)
     if step.kind == "lesson":
@@ -273,6 +283,9 @@ def content(
         out.quiz = _quiz(here, repo.attempts(db, here.enrolment.id, step.key))
     elif step.kind == "link":
         out.link = s.LinkBody(kind="link", **body)
+    elif step.kind == "session":
+        out.note = body["note"]
+        out.sessions = training.cards(db, who, (course_id, step.key))
     elif step.kind == "assignment":
         out.instructions = body["instructions"]
         out.rubric = rubric(step, {})
@@ -306,7 +319,7 @@ def _part(db: TenantSession, block: dict[str, object]) -> s.LessonPart:
 
 def confirm(db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID) -> None:
     """The learner says that they have read a lesson or opened a link."""
-    here = _here(db, who, course_id, step_id, "lesson", "link")
+    here = open_step(db, who, course_id, step_id, "lesson", "link")
     if not here.done:
         progress.finish(db, here.enrolment, _open_attempt(db, here), passed=None)
 
@@ -334,7 +347,7 @@ def _quiz(here: Here, attempts: Sequence[StepAttempt]) -> s.QuizState:
 def start_quiz(
     db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID
 ) -> s.QuizState:
-    here = _here(db, who, course_id, step_id, "quiz")
+    here = open_step(db, who, course_id, step_id, "quiz")
     attempts = repo.attempts(db, here.enrolment.id, here.step.key)
     state = _quiz(here, attempts)
     if state.attempt_id is None:
@@ -357,7 +370,7 @@ def submit_quiz(
     step_id: uuid.UUID,
     given: Sequence[s.AnswerIn],
 ) -> s.QuizDone:
-    here = _here(db, who, course_id, step_id, "quiz")
+    here = open_step(db, who, course_id, step_id, "quiz")
     attempts = repo.attempts(db, here.enrolment.id, here.step.key)
     attempt = next((a for a in attempts if not a.completed and a.step_id == here.step.id), None)
     if attempt is None:
@@ -402,7 +415,7 @@ def launch(
     *,
     fresh: bool,
 ) -> s.LaunchOut:
-    here = _here(db, who, course_id, step_id, "package")
+    here = open_step(db, who, course_id, step_id, "package")
     attempt = _open_attempt(db, here, fresh=fresh)
     assert here.step.courseware_id
     return courseware.launch(
@@ -412,7 +425,7 @@ def launch(
 
 
 def play(db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID) -> s.PlayOut:
-    here = _here(db, who, course_id, step_id, "video")
+    here = open_step(db, who, course_id, step_id, "video")
     attempt = _open_attempt(db, here)
     assert here.step.video_id
     return videos.play(db, who, videos.get(db, here.step.video_id), attempt=attempt, step=here.step)
@@ -463,7 +476,7 @@ def _work(db: TenantSession, step: CourseStep, row: Submission) -> s.WorkOut:
 def submit_work(
     db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID, body: s.WorkIn
 ) -> None:
-    here = _here(db, who, course_id, step_id, "assignment")
+    here = open_step(db, who, course_id, step_id, "assignment")
     attempts = repo.attempts(db, here.enrolment.id, here.step.key)
     sent = repo.submissions_for(db, [a.id for a in attempts])
     if here.done or any(x.state == "submitted" for x in sent):
