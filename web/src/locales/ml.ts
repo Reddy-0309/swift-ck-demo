@@ -92,6 +92,7 @@ export const ml: Catalogue = {
   "answer.next": "ഊഹിക്കരുത്. സുരക്ഷിതമല്ലെങ്കിൽ നിർത്തുക. നിങ്ങളുടെ സൂപ്പർവൈസറോട് ചോദിക്കുക.",
   "answer.help": "സഹായം തേടുക",
   "answer.source": "ഉറവിടം",
+  "answer.revision": "പതിപ്പ്",
   "answer.listen": "കേൾക്കുക",
   "block.condition": "വ്യവസ്ഥ",
   "block.exception": "ഒഴിവാക്കൽ",

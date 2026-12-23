@@ -14,7 +14,7 @@ const none = {
 const answer = (title: string, text: string) => ({
   ...none, outcome: "answer", title, escalation_route: "Channel 4",
   content: [{ id: "1", type: "step", order: 0, text }, { id: "2", type: "warning", order: 1, text: "Hot surface." }, { id: "3", type: "note", order: 2, text: "Log it." }],
-  source_citation: { document_key: "SOP-1", revision: 2, section: null, source_document_id: "s", title: "S", span_start: null, span_end: null },
+  source_citation: { document_key: "SOP-1", revision: 2, section: "Pumps", source_document_id: "s", title: "S", span_start: null, span_end: null },
 });
 const base: Record<string, Handler> = {
   "GET /api/me": () => [200, WORKER],
@@ -48,6 +48,7 @@ it("reaches a guide by equipment, and offers other languages without choosing on
   expect(await screen.findByText("Open valve V-7.")).toBeInTheDocument();
   expect(screen.getByRole("note")).toHaveTextContent("Warning");
   expect(screen.getByText("Note")).toHaveAttribute("lang", "en");
+  expect(screen.getByText("SOP-1").parentElement).toHaveTextContent("SOP-1, संस्करण 2, Pumps");
   expect(screen.getByText("Channel 4")).toBeInTheDocument();
   expect(seen.filter((r) => r.url.includes("/a.pump")).map((r) => new URL(r.url).searchParams.get("language"))).toEqual(["hi", "en"]);
 });

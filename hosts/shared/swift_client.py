@@ -1,4 +1,4 @@
-"""How a client application asks Swift for guidance (Model B). Runs on the server, never in a browser.
+"""How a client application asks Swift for guidance (Model B). Runs on the server, not in a browser.
 
 Standard library only, so it can be copied into another project.
 """

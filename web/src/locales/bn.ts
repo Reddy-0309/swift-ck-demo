@@ -92,6 +92,7 @@ export const bn: Catalogue = {
   "answer.next": "অনুমান করবেন না। নিরাপদ না হলে থামুন। আপনার সুপারভাইজারকে জিজ্ঞাসা করুন।",
   "answer.help": "সাহায্য নিন",
   "answer.source": "উৎস",
+  "answer.revision": "সংস্করণ",
   "answer.listen": "শুনুন",
   "block.condition": "শর্ত",
   "block.exception": "ব্যতিক্রম",

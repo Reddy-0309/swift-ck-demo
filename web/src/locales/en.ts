@@ -92,6 +92,7 @@ const worker = {
   "answer.next": "Do not guess. If it is not safe, stop. Ask your supervisor.",
   "answer.help": "Get help",
   "answer.source": "Source",
+  "answer.revision": "revision",
   "answer.listen": "Listen",
   "block.condition": "Condition",
   "block.exception": "Exception",

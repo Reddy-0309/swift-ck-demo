@@ -92,6 +92,7 @@ export const ar: Catalogue = {
   "answer.next": "لا تخمّن. إذا لم يكن الوضع آمنًا فتوقف. اسأل مشرفك.",
   "answer.help": "اطلب المساعدة",
   "answer.source": "المصدر",
+  "answer.revision": "الإصدار",
   "answer.listen": "استمع",
   "block.condition": "شرط",
   "block.exception": "استثناء",

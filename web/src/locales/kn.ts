@@ -92,6 +92,7 @@ export const kn: Catalogue = {
   "answer.next": "ಊಹಿಸಬೇಡಿ. ಸುರಕ್ಷಿತವಲ್ಲದಿದ್ದರೆ ನಿಲ್ಲಿಸಿ. ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಕರನ್ನು ಕೇಳಿ.",
   "answer.help": "ಸಹಾಯ ಪಡೆಯಿರಿ",
   "answer.source": "ಮೂಲ",
+  "answer.revision": "ಆವೃತ್ತಿ",
   "answer.listen": "ಕೇಳಿ",
   "block.condition": "ಷರತ್ತು",
   "block.exception": "ವಿನಾಯಿತಿ",

@@ -92,6 +92,7 @@ export const ta: Catalogue = {
   "answer.next": "ஊகிக்காதீர்கள். பாதுகாப்பாக இல்லை என்றால் நிறுத்துங்கள். உங்கள் மேற்பார்வையாளரிடம் கேளுங்கள்.",
   "answer.help": "உதவி பெறுங்கள்",
   "answer.source": "மூலம்",
+  "answer.revision": "பதிப்பு",
   "answer.listen": "கேளுங்கள்",
   "block.condition": "நிபந்தனை",
   "block.exception": "விதிவிலக்கு",

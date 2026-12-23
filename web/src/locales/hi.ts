@@ -92,6 +92,7 @@ export const hi: Catalogue = {
   "answer.next": "अंदाज़ा न लगाएँ। सुरक्षित न हो तो रुकें। अपने सुपरवाइज़र से पूछें।",
   "answer.help": "मदद लें",
   "answer.source": "स्रोत",
+  "answer.revision": "संस्करण",
   "answer.listen": "सुनें",
   "block.condition": "शर्त",
   "block.exception": "अपवाद",

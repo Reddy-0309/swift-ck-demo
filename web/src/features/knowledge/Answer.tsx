@@ -84,7 +84,12 @@ function Found({ reply, language }: { reply: Reply; language: string }) {
       )}
       {source && (
         <p className="text-sm text-muted">
-          {t("answer.source")}: <bdi>{source.document_key}</bdi>, <bdi>{source.revision}</bdi>
+          {t("answer.source")}: <bdi>{source.document_key}</bdi>, {t("answer.revision")} <bdi>{source.revision}</bdi>
+          {source.section && (
+            <>
+              , <bdi>{source.section}</bdi>
+            </>
+          )}
         </p>
       )}
     </Panel>

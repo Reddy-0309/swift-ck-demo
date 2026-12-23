@@ -92,6 +92,7 @@ export const te: Catalogue = {
   "answer.next": "ఊహించకండి. సురక్షితం కాకపోతే ఆపండి. మీ సూపర్‌వైజర్‌ను అడగండి.",
   "answer.help": "సహాయం పొందండి",
   "answer.source": "మూలం",
+  "answer.revision": "సంచిక",
   "answer.listen": "వినండి",
   "block.condition": "షరతు",
   "block.exception": "మినహాయింపు",
