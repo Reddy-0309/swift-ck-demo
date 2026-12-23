@@ -129,7 +129,8 @@ test("a course with a live session: seat, code at the door, certificate, and any
 
   await test.step("a question, its answer, and the refreshers", async () => {
     await worker.goto("/learn");
-    await worker.getByRole("link", { name: title }).last().click();
+    // The certificate has the same name.
+    await worker.locator("a[href^='/learn/']:not([href*=certificates])").filter({ hasText: title }).click();
     await worker.getByLabel(say("ask.write")).fill(`Where is the hose? ${mark}`);
     await button(worker, say("ask.send")).click();
     await expect(worker.getByText(say("ask.waiting")).first()).toBeVisible();
