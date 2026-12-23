@@ -49,7 +49,7 @@ function LookForm({ now }: { now: Schemas["BrandingOut"] }) {
     >
       <Panel title={t("look.colours")}>
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <ColourField label={t("settings.colour")} hint={t("settings.colourHint")} sample={org.name} value={brand} onChange={setBrand} />
+          <ColourField label={t("settings.colour")} hint={t("look.brandHint")} sample={org.name} value={brand} onChange={setBrand} />
           <ColourField optional label={t("look.accent")} hint={t("look.accentHint")} sample={org.name} value={accent} onChange={setAccent} />
         </div>
         <p className="text-muted">{t("look.safety")}</p>
@@ -59,7 +59,7 @@ function LookForm({ now }: { now: Schemas["BrandingOut"] }) {
           <img src={now.logo_url} alt={t("look.logoNow")} className="h-16 max-w-60 rounded-md border border-line bg-white object-contain p-1 justify-self-start" />
         )}
         <TextField type="file"
-          label={t("look.logo")}
+          label={t("look.logoFile")}
           hint={t("look.logoHint")}
           accept=".png,.jpg,.jpeg,.webp"
           disabled={picture.isPending}

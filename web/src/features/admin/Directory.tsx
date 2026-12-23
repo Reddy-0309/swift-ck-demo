@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type SyntheticEvent } from "react";
 import { useConfirmed } from "@/app/confirm";
-import { useMe } from "@/app/session";
 import { Button, Check, Dialog, ErrorNotice, Loading, Notice, Panel, TextField } from "@/design/ui";
 import { Secret } from "@/design/Secret";
 import { useKeys, useRefresh } from "@/features/knowledge/data";
@@ -15,7 +14,6 @@ export const several = (text: string | undefined) => [...new Set((text ?? "").sp
 
 function Sso({ now }: { now: Schemas["DirectoryOut"] }) {
   const { t } = useI18n();
-  const { org } = useMe();
   const refresh = useRefresh();
   const save = useConfirmed((body: Schemas["SsoIn"]) => unwrap(client.PUT("/api/connections/sso", { body })), () => void refresh());
   const { sso } = now;
@@ -55,7 +53,7 @@ function Sso({ now }: { now: Schemas["DirectoryOut"] }) {
         {sso?.has_secret && <Check name="forget" label={t("sso.secretRemove")} />}
         <TextField name="domains" dir="ltr" label={t("sso.domains")} hint={t("sso.domainsHint")} defaultValue={sso?.domains.join(", ")} />
         <Check name="create" label={t("sso.create")} hint={t("sso.createHint")} defaultChecked={sso?.create_accounts ?? false} />
-        <Check name="enabled" label={t("sso.enabled")} hint={org.name} defaultChecked={sso?.enabled ?? false} />
+        <Check name="enabled" label={t("sso.enabled")} defaultChecked={sso?.enabled ?? false} />
         <ErrorNotice error={save.error} />
         <div>
           <Button type="submit" kind="primary" busy={save.isPending}>

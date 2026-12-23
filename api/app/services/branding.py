@@ -14,7 +14,7 @@ from app.models import Branding, Organisation
 from app.repositories import branding as store
 from app.repositories import identity, ops
 from app.schemas import branding as b
-from app.services import limits, orgs, uploads
+from app.services import limits, orgs, sso, uploads
 
 DEFAULT = "#1F4E79"
 MAX_LOGO = 1024 * 1024
@@ -31,7 +31,7 @@ def _portal(db: TenantSession, org: Organisation, row: Branding | None) -> b.Por
         known=True, name=org.name, default_language=org.default_language,
         brand_colour=org.brand_colour,
         accent_colour=(row.accent_colour if row else None) or org.brand_colour,
-        logo_url=url, words=row.words if row else {},
+        logo_url=url, words=row.words if row else {}, sso=sso.offered(db),
     )  # fmt: skip
 
 
@@ -45,8 +45,14 @@ def public(org_id: str, ip: str) -> b.PortalOut:
                 return _portal(db, org, store.get(db))
     return b.PortalOut(
         known=False, name="", default_language="en", brand_colour=DEFAULT, accent_colour=DEFAULT,
-        logo_url=None, words={},
+        logo_url=None, words={}, sso=False,
     )  # fmt: skip
+
+
+def at(origin: str, ip: str) -> b.PortalHere:
+    """The browser says which address it opened. Any answer is one that ``public`` also gives."""
+    org = get_settings().portal_org(origin)
+    return b.PortalHere(org=org, portal=public(org, ip) if org else None)
 
 
 def shown(db: TenantSession) -> b.PortalOut:

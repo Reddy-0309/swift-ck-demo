@@ -36,6 +36,10 @@ x-app-env: &app-env
   SCK_DATABASE_URL: postgresql://swift_app:${SWIFT_APP_PASSWORD:-dev-only-app}@postgres:5432/swift
   SCK_APP_ORIGIN: http://localhost:8080
   SCK_CONTENT_DOMAIN: content.localhost:8081
+  # Each client also has an address of its own, for example http://logistics.clients.localhost:8080
+  SCK_PORTAL_DOMAIN: clients.localhost:8080
+  # The browser and this container reach Keycloak by different names. Refused in production.
+  SCK_PRIVATE_ORIGIN_MAP: http://localhost:8180=http://keycloak:8180
   SCK_TRUSTED_PROXY_HOPS: "1"
   SCK_S3_ENDPOINT: http://storage:8333
   SCK_S3_PUBLIC_ENDPOINT: http://localhost:9000
@@ -81,7 +85,7 @@ services:
       - -webdav=false
       - -admin.ui=false
       - -bucket=swift-private,swift-content,swift-audit
-      - -s3.allowedOrigins=http://localhost:8080
+      - -s3.allowedOrigins=http://localhost:8080,http://logistics.clients.localhost:8080,http://retail.clients.localhost:8080,http://bank.clients.localhost:8080,http://manufacturing.clients.localhost:8080,http://healthcare.clients.localhost:8080,http://egov.clients.localhost:8080
       - -s3.config=/etc/seaweedfs/keys.json
     configs: [{ source: storage-keys, target: /etc/seaweedfs/keys.json }]
     environment:
@@ -102,7 +106,7 @@ services:
     ports: ["127.0.0.1:8025:8025"]
     logging: *logging
 
-  keycloak: # A stand-in identity provider for single sign-on, which arrives in a later phase
+  keycloak: # A stand-in for a client's identity provider. The demo client "logistics" uses it
     image: keycloak/keycloak:26.4@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
     command: ["start-dev", "--import-realm", "--http-port=8180"]
     environment:
@@ -190,6 +194,7 @@ services:
     environment:
       SCK_ENVIRONMENT: development
       SCK_APP_ORIGIN: http://localhost:8080
+      SCK_PORTAL_DOMAIN: clients.localhost:8080
       SCK_CONTENT_DATABASE_URL: postgresql://swift_content:${SWIFT_CONTENT_PASSWORD:-dev-only-content}@postgres:5432/swift
       SCK_S3_ENDPOINT: http://storage:8333
       SCK_S3_ACCESS_KEY: ${CONTENT_ACCESS_KEY:-dev-only-content-key}

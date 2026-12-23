@@ -22,7 +22,7 @@ export function AuthFrame({ title, portal, children }: { title: string; portal?:
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="bg-brand p-4 text-white sm:p-6 lg:flex lg:flex-col lg:justify-center lg:p-12">
-        <div className="mb-3 grid justify-items-start gap-2 lg:mb-8">
+        <header className="mb-3 grid justify-items-start gap-2 lg:mb-8">
           {look?.logo_url && <img src={look.logo_url} alt="" className="h-12 max-w-60 rounded-md bg-white object-contain p-1 lg:h-16" />}
           <p className="font-semibold">
             <bdi>{name}</bdi>
@@ -37,7 +37,7 @@ export function AuthFrame({ title, portal, children }: { title: string; portal?:
               <In language={welcome.language}>{welcome.text}</In>
             </p>
           )}
-        </div>
+        </header>
         <section aria-label={t("language.choose")}>
           <ul className="grid grid-cols-3 gap-1 sm:gap-2">
             {(Object.keys(LANGUAGES) as Language[]).map((code) => (

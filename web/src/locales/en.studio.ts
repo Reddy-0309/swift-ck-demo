@@ -831,6 +831,8 @@ export const studio = {
   "look.accentHint": "Used for links and for the mark on the page that is open. Leave it empty to use the brand colour.",
   "look.safety": "Danger, warning and other safety signs keep their own colours. Nobody can change those.",
   "look.logo": "Logo",
+  "look.brandHint": "Used for the main buttons and the sign-in page. White text must be readable on it.",
+  "look.logoFile": "Choose a picture",
   "look.logoHint": "PNG, JPEG or WebP, up to 1 MB. It stands on white.",
   "look.logoNow": "Your logo",
   "look.logoRemove": "Remove the logo",

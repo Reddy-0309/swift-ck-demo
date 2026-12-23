@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Request
 
 from app.api.deps import DB, CurrentUser, client_ip, needs, public, signed_in
 from app.core.capabilities import Cap
@@ -16,6 +18,11 @@ router = APIRouter(prefix="/api", tags=["branding"])
 @router.get("/portal/{org}", dependencies=public("The look of a client's sign-in page"))
 def portal(org: str, request: Request) -> b.PortalOut:
     return branding.public(org, client_ip(request))
+
+
+@router.get("/portal-at", dependencies=public("The same, for an address of a client's own"))
+def portal_at(origin: Annotated[str, Query(max_length=300)], request: Request) -> b.PortalHere:
+    return branding.at(origin, client_ip(request))
 
 
 @router.get("/portal", dependencies=signed_in)

@@ -8,18 +8,27 @@ from __future__ import annotations
 import io
 import uuid
 import zipfile
+from datetime import datetime, time, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.adapters.storage import private_storage
+from app.core.config import get_settings
 from app.core.db import TenantSession
 from app.core.principal import Principal
 from app.core.security import sha256_hex, utcnow
-from app.models import Course, Courseware, Upload, Video
+from app.models import Course, Courseware, Organisation, Upload, User, Video
+from app.repositories import identity
 from app.repositories import knowledge as guides_repo
 from app.repositories import learn as repo
+from app.schemas import awards, engagement, external, training
+from app.schemas import branding as look
 from app.schemas import learn as s
 from app.seed.knowledge import CONTENT, person
-from app.services.learn import courses, courseware, enrolment, questions, videos
+from app.services import branding, sso
+from app.services.learn import courses, courseware, enrolment, questions, skills, videos
+from app.services.learn import engagement as extras
+from app.services.learn import training as sessions
 
 CAPTIONS = """WEBVTT
 
@@ -96,8 +105,119 @@ def finish(db: TenantSession) -> bool:
         "name": "New delivery associates", "course_id": first.id, "due_days": 14,
         "work_roles": ["delivery_associate", "hub_supervisor"],
     }  # fmt: skip
-    enrolment.save_rule(db, person(db, "admin"), None, s.RuleIn.model_validate(rule))
+    admin = person(db, "admin")
+    enrolment.save_rule(db, admin, None, s.RuleIn.model_validate(rule))
+    _awards(db, admin, first.id, ride.id)
+    _hub_day(db, who, admin)
+    _extras(db, admin)
+    _look(db, admin)
     return True
+
+
+def _awards(db: TenantSession, who: Principal, first: uuid.UUID, ride: uuid.UUID) -> None:
+    def skill(name: str, text: str, **needs: int) -> uuid.UUID:
+        body = {
+            "name": name, "description": text,
+            "needs": [{"work_role": role, "level": level} for role, level in needs.items()],
+        }  # fmt: skip
+        return skills.save(db, who, None, awards.SkillIn.model_validate(body))
+
+    pickup = skill(
+        "Safe pickup", "Checks parcels, reports damage.", delivery_associate=2, hub_supervisor=3
+    )
+    vehicle = skill(
+        "Vehicle check", "Finds a fault before riding.", delivery_associate=1, hub_supervisor=1
+    )
+    for course_id, months, skill_id, level in ((first, None, pickup, 2), (ride, 12, vehicle, 1)):
+        skills.set_outcomes(
+            db, who, course_id,
+            awards.Outcomes(
+                certificate=awards.CertificateRuleIn(months=months),
+                skills=[awards.SkillLevel(skill_id=skill_id, level=level)],
+            ),
+        )  # fmt: skip
+
+
+def _hub_day(db: TenantSession, designer: Principal, admin: Principal) -> None:
+    course_id = _course(
+        db, designer, "DL-HUB", "A day at the hub", "onboarding",
+        "Read the page, then practise with an instructor.",
+        [
+            {"title": "What you will practise", "minutes": 3,
+             "body": {"kind": "lesson", "blocks": [
+                 {"type": "list",
+                  "items": ["Lifting with your legs", "Loading a two-wheeler",
+                            "Using the fire point"]},
+                 {"type": "note", "text": "Wear closed shoes."},
+             ]}},
+            {"title": "Practice", "minutes": 120,
+             "body": {"kind": "session", "note": "Bring your ID card."}},
+        ],
+    )  # fmt: skip
+    _publish(db, designer, course_id)
+    _show_to_all(db, designer, course_id)
+    org, trainer = identity.organisation(db), identity.user_by_login(db, "trainer")
+    assert isinstance(org, Organisation) and isinstance(trainer, User)
+    [step] = [x for x in sessions.choices(db).steps if x.course_id == course_id]
+    zone = ZoneInfo(org.timezone)
+    today = utcnow().astimezone(zone).date()
+    for days, title, where, seats in (
+        (3, "Morning group", {"place": "Peenya hub, training room"}, 12),
+        (5, "Online question time", {"meeting_url": "https://meet.example.com/hub-day"}, 30),
+    ):
+        starts = datetime.combine(today + timedelta(days=days), time(10, 0), zone)
+        plan = {
+            "course_id": course_id, "step_key": step.step_key, "title": title, "capacity": seats,
+            "instructor_id": trainer.id, "starts_at": starts,
+            "ends_at": starts + timedelta(hours=2), **where,
+        }  # fmt: skip
+        sessions.plan(db, admin, training.SessionNew.model_validate(plan))
+
+
+def _extras(db: TenantSession, who: Principal) -> None:
+    extras.set_extras(
+        db, who,
+        engagement.Extras(rewards=True, leaderboard=True, feed=True, questions=True, row_version=0),
+    )  # fmt: skip
+    card = {
+        "title": "Two seconds for your tyres", "language": "en",
+        "text": "Press both tyres with your thumb before the first ride. "
+                "A soft tyre makes braking longer.",
+        "question": {
+            "kind": "single", "prompt": "How often do you check your tyres?",
+            "choices": [{"text": "Before the first ride of the day", "right": True},
+                        {"text": "Once a month"}],
+            "explanation": "Tyres lose air overnight.",
+        },
+    }  # fmt: skip
+    card_id = extras.save_card(db, who, None, engagement.CardIn.model_validate(card))
+    db.flush()
+    [row] = [c for c in extras.cards(db) if c.id == card_id]
+    extras.move_card(
+        db, who, card_id, engagement.CardMove(state="published", row_version=row.row_version)
+    )
+
+
+def _look(db: TenantSession, who: Principal) -> None:
+    words = {
+        "heading": "Navdhara Road School",
+        "welcome": "Short lessons for your first weeks and for every day after.",
+        "help": "Lost your password? Ask your hub supervisor.",
+    }
+    body = {
+        "brand_colour": "#1F4E79", "accent_colour": "#0F5C5C", "words": {"en": words},
+        "sender_name": "Navdhara Road School", "row_version": 0,
+    }  # fmt: skip
+    branding.save(db, who, look.BrandingIn.model_validate(body))
+    # The Keycloak of docker-compose.yml. It knows one fictional person.
+    if get_settings().private_origin_map:
+        sso.save(
+            db, who,
+            external.SsoIn(
+                issuer="http://localhost:8180/realms/swift-dev", client_id="swift-platform",
+                domains=["example.com"], create_accounts=True, enabled=True,
+            ),
+        )  # fmt: skip
 
 
 def _upload(db: TenantSession, who: Principal, kind: str, name: str, data: bytes) -> uuid.UUID:

@@ -164,6 +164,21 @@ def test_a_client_has_its_own_address(team, client, portals) -> None:
     assert shown == ["https://app.test/api/sso/callback", f"{home}/api/sso/callback"]
 
 
+def test_an_address_says_whose_it_is(team, client, portals) -> None:  # type: ignore[no-untyped-def]
+    def here(origin: str) -> dict[str, Any]:
+        out: dict[str, Any] = ok(client()("GET", "/api/portal-at", params={"origin": origin}))
+        return out
+
+    save(team)
+    mine = here(get_settings().portal_origin(team.org))
+    assert mine["org"] == team.org and mine["portal"]["brand_colour"] == "#14532D"
+    assert mine["portal"]["sso"] is False
+    nobody = {"org": None, "portal": None}
+    assert here(get_settings().app_origin) == nobody
+    assert here(f"https://{team.org}.evil.test") == nobody
+    assert here(f"https://{team.org}.learn.test.evil.test") == nobody
+
+
 def test_packages_and_portals_need_different_hosts() -> None:
     from app.core import config
 

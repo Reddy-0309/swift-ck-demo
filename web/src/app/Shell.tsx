@@ -135,7 +135,7 @@ export function Shell() {
             <Menu aria-hidden className="size-5" />
             {t("app.menu")}
           </Button>
-          <nav id="nav" aria-label={t("app.menu")} className={`${open ? "" : "hidden"} order-last w-full lg:order-none lg:block lg:w-auto`}>
+          <nav id="nav" aria-label={t("app.menu")} className={`${open ? "" : "hidden"} order-last w-full lg:order-none lg:block lg:w-auto lg:min-w-0 lg:flex-1`}>
             <ul className="flex flex-col gap-1 lg:flex-row lg:flex-wrap">
               {items
                 .filter((i) => i.show)

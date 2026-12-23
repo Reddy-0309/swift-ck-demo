@@ -24,6 +24,7 @@ PUBLIC = {
     "/api/lti/{org}/keys",
     "/api/lti/finish",
     "/api/portal/{org}",
+    "/api/portal-at",
     "/api/sso/start",
     "/api/sso/callback",
     "/api/sso/finish",
@@ -126,6 +127,6 @@ def test_no_persons_sign_in_opens_a_host_route(route: APIRoute, people) -> None:
 
 def test_schema_names_are_unique() -> None:
     """Two schemas with one name change the names in the generated client of both."""
-    from app.main import schema
+    from app.main import describe
 
-    assert [n for n in schema()["components"]["schemas"] if "__" in n] == []
+    assert [n for n in describe()["components"]["schemas"] if "__" in n] == []

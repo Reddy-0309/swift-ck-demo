@@ -47,6 +47,11 @@ BASIC, POST = "client_secret_basic", "client_secret_post"
 # ---------------------------------------------------------------------------- settings
 
 
+def offered(db: TenantSession) -> bool:
+    row = repo.connection(db)
+    return row is not None and row.enabled
+
+
 def shown(db: TenantSession) -> s.DirectoryOut:
     row, token = repo.connection(db), repo.token(db)
     origin = get_settings().app_origin

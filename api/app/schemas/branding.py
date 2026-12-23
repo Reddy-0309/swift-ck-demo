@@ -45,6 +45,15 @@ class PortalOut(Out):
     accent_colour: str
     logo_url: str | None
     words: dict[str, PortalWords]
+    #: People can sign in with the account they have at the organisation.
+    sso: bool
+
+
+class PortalHere(Out):
+    """Whose address this is. Both are null at the common address."""
+
+    org: str | None
+    portal: PortalOut | None
 
 
 class BrandingOut(PortalOut):

@@ -20,9 +20,13 @@ export function adminCode(): string {
   return String((mac.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
 }
 
-export async function signIn(page: Page, org: string, login: string) {
-  await page.goto("/");
-  await page.locator("[name=org]").fill(org);
+/** A client's own address. Browsers send every name under .localhost to this computer. */
+export const portal = (org: string) => `http://${org}.clients.localhost:8080`;
+
+export async function signIn(page: Page, org: string, login: string, { atPortal = false } = {}) {
+  await page.goto(atPortal ? portal(org) : "/");
+  // The address says whose it is, so nobody types a code there.
+  if (!atPortal) await page.locator("[name=org]").fill(org);
   await page.locator("[name=login]").fill(login);
   await page.locator("[name=password]").fill(setting("E2E_PASSWORD"));
   await page.locator("form button[type=submit]").click();
