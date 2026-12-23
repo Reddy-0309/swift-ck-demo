@@ -342,7 +342,12 @@ def settle(db: TenantSession, enrolment: Enrolment) -> None:
     """
     if enrolment.version_id is None or enrolment.removed_at:
         return
-    came = {k for k, b in store.bookings_of(db, enrolment.user_id).items() if b.attended}
+    # A session from an earlier round does not count when somebody takes the course again.
+    came = {
+        k
+        for k, b in store.bookings_of(db, enrolment.user_id).items()
+        if b.attended and b.marked_at and b.marked_at >= enrolment.created_at
+    }
     if not came:
         return
     keys = {r.step_key for r in rows.some(db, TrainingSession, came).values()}

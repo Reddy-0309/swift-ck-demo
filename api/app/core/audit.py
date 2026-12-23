@@ -130,6 +130,11 @@ ACTIONS: dict[str, frozenset[str]] = {
     "session.cancelled": frozenset({"people"}),
     "session.booked": frozenset({"state", "by_self"}),
     "session.left": frozenset({"by_self"}),
+    "certificate.issued": frozenset({"course_id", "number", "expires"}),
+    "certificate.revoked": frozenset({"number", "reason"}),
+    "skill.changed": frozenset({"roles"}),
+    "skill.deleted": frozenset(),
+    "course.outcomes_changed": frozenset({"certificate", "months", "skills"}),
     "attendance.recorded": frozenset({"session_id", "attended", "how"}),
     "attendance.corrected": frozenset({"session_id", "before", "after"}),
 }

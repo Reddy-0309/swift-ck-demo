@@ -14,6 +14,7 @@ from app.core.db import TenantSession
 from app.core.security import utcnow
 from app.models import CourseStep, CourseVersion, Enrolment, StepAttempt, StepProgress
 from app.repositories import learn as repo
+from app.services.learn import outcomes
 
 type Progress = Mapping[uuid.UUID, StepProgress]
 
@@ -98,6 +99,8 @@ def complete(db: TenantSession, enrolment: Enrolment) -> None:
         actor_ref=None, course_id=str(enrolment.course_id), number=version.number if version else 0,
     )  # fmt: skip
     db.flush()
+    if version:
+        outcomes.course_completed(db, enrolment, version)
 
 
 def count_waiting(db: TenantSession) -> None:

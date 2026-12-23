@@ -27,7 +27,7 @@ from app.models import (
     LearningPath,
     User,
 )
-from app.repositories import identity
+from app.repositories import awards, identity
 from app.repositories import learn as repo
 from app.schemas import learn as s
 from app.services import limits, mail
@@ -133,6 +133,30 @@ def remove(db: TenantSession, actor: Principal, enrolment_id: uuid.UUID) -> None
     _event(
         db, "enrolment.removed", actor.actor_ref, "enrolment", row.id, course_id=str(row.course_id)
     )
+
+
+def renew(
+    db: TenantSession, row: Enrolment, *, due_on: date | None = None, actor_ref: str | None
+) -> None:
+    """Take a finished course again, from its newest version. Call with the enrolment locked."""
+    if not row.completed_at:
+        raise Conflict("This person has not finished the course", code="not_finished")
+    if courses.published(db, row.course_id) is None:
+        raise Conflict("Publish the course first", code="course_not_published")
+    row.replaced_at = utcnow()
+    db.flush()
+    enrol(db, row.user_id, row.course_id, source="renewal", due_on=due_on, actor_ref=actor_ref)
+
+
+def renew_due(db: TenantSession) -> int:
+    """Worker, hourly: open the course again before a certificate ends."""
+    live = {v.course_id for v in repo.versions(db, None, "published")}
+    found = [(c, e) for c, e in awards.ending(db, today(db)) if c.course_id in live]
+    for certificate, old in found:
+        row = repo.one(db, Enrolment, old.id, lock=True)
+        if row and row.replaced_at is None:
+            renew(db, row, due_on=certificate.expires_on, actor_ref=None)
+    return len(found)
 
 
 def set_due(

@@ -17,6 +17,7 @@ ROUTES = [r for router in ROUTERS for r in router.routes if isinstance(r, APIRou
 IDS = [f"{next(iter(r.methods))} {r.path}" for r in ROUTES]
 #: A route may be public only if it is listed here too.
 PUBLIC = {
+    "/api/verify/{code}",
     "/api/auth/login",
     "/api/auth/mfa/verify",
     "/api/auth/mfa/enrol/begin",

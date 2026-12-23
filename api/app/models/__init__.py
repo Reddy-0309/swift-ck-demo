@@ -1,3 +1,4 @@
+from app.models.awards import Certificate, CertificateRule, CourseSkill, RoleSkill, Skill
 from app.models.base import Base
 from app.models.delivery import (
     HostApp,
@@ -90,10 +91,13 @@ __all__ = [
     "AuditEntry",
     "AuditHead",
     "Base",
+    "Certificate",
+    "CertificateRule",
     "Counter",
     "Course",
     "CourseGroup",
     "CoursePrerequisite",
+    "CourseSkill",
     "CourseStep",
     "CourseVersion",
     "Courseware",
@@ -134,10 +138,12 @@ __all__ = [
     "RecoveryCode",
     "Reminder",
     "RightsRecord",
+    "RoleSkill",
     "SearchTerm",
     "SearchText",
     "SessionBooking",
     "SigningKey",
+    "Skill",
     "SlideTemplate",
     "Source",
     "SourcePage",

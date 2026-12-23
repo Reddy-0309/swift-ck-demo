@@ -38,6 +38,7 @@ HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)
 IMPORTS = Limit("import", 10, 3600)
 LAUNCHES = Limit("launch", 60, 3600)
+VERIFY_IP = Limit("verify-ip", 20, 60)
 CHECK_IN = Limit("check-in", 10, 60)
 
 _HIT = text(

@@ -170,6 +170,14 @@ ROWS: dict[str, str] = {
     " gen_random_uuid(), 'x', 'en', '', now(), now() + interval '1 hour', 1, 's', 'r')",
     "session_bookings": "(id, tenant_id, session_id, user_id, state, asked_at, comment) VALUES"
     " (gen_random_uuid(), :t, :session, :u, 'booked', now(), '')",
+    "certificate_rules": "(tenant_id, course_id, renew_days) VALUES (:t, :course, 30)",
+    "certificates": "(id, tenant_id, number, code, user_id, course_id, enrolment_id, holder, title,"
+    " language, issued_at) VALUES (gen_random_uuid(), :t, 1, 'x', :u, :course, :enrolment, 'x',"
+    " 'x', 'en', now())",
+    "skills": "(id, tenant_id, name, description, row_version) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, '', 1)",
+    "course_skills": "(tenant_id, course_id, skill_id, level) VALUES (:t, :course, :skill, 1)",
+    "role_skills": "(tenant_id, skill_id, work_role, level) VALUES (:t, :skill, 'x', 1)",
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
@@ -209,6 +217,7 @@ PARENTS: dict[str, tuple[str, str]] = {
     "enrolment": ("enrolments", ROWS["enrolments"].replace(":course2", ":course")),
     "attempt": ("step_attempts", ROWS["step_attempts"]),
     "session": ("training_sessions", ROWS["training_sessions"]),
+    "skill": ("skills", ROWS["skills"]),
 }
 
 

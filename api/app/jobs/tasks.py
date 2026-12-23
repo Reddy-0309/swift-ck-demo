@@ -174,6 +174,8 @@ def learning(timestamp: int) -> None:
             with session_scope(tenant_id, worker_engine()) as db:
                 enrolment.remind(db)
                 training.remind(db)
+            with session_scope(tenant_id, worker_engine()) as db:
+                enrolment.renew_due(db)
         except Exception:
             log.exception("learning run failed", extra={"tenant_id": tenant_id})
             failed += 1

@@ -392,12 +392,21 @@ class Enrolment(IdMixin, TenantMixin, TimeMixin, Base):
     __tablename__ = "enrolments"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id"),
-        UniqueConstraint("tenant_id", "user_id", "course_id"),
+        # One round at a time. Taking a course again keeps the earlier round and its attempts.
+        Index(
+            "uq_enrolments_current",
+            "tenant_id",
+            "user_id",
+            "course_id",
+            unique=True,
+            postgresql_where=text("replaced_at IS NULL"),
+        ),
         _to("users", "user_id", ondelete="CASCADE"),
         _to("courses", "course_id"),
         _to("course_versions", "version_id"),
         CheckConstraint(
-            _in("source", ("self", "staff", "group", "path", "rule", "import")), name="source"
+            _in("source", ("self", "staff", "group", "path", "rule", "import", "renewal")),
+            name="source",
         ),
         CheckConstraint("(started_at IS NULL) = (version_id IS NULL)", name="version_when_started"),
         Index("ix_enrolments_course", "tenant_id", "course_id"),
@@ -415,6 +424,8 @@ class Enrolment(IdMixin, TenantMixin, TimeMixin, Base):
     completed_at: Mapped[datetime | None]
     #: Kept, so that a standing rule does not add somebody whom staff took off the course.
     removed_at: Mapped[datetime | None]
+    #: Set when the person takes the course again, for example before a certificate ends.
+    replaced_at: Mapped[datetime | None]
 
 
 class StepAttempt(IdMixin, TenantMixin, Base):

@@ -10,6 +10,7 @@ from fastapi import APIRouter, FastAPI
 from app.api.routes import (
     account,
     auth,
+    awards,
     courses,
     enrolment,
     guides,
@@ -44,6 +45,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     enrolment.router,
     learn.router,
     training.router,
+    awards.router,
     system.router,
 )
 HEADERS = {

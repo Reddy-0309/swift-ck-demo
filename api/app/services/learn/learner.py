@@ -48,6 +48,7 @@ class Mine:
     live: dict[uuid.UUID, CourseVersion]
     versions: dict[uuid.UUID, CourseVersion]
     done: dict[uuid.UUID, dict[uuid.UUID, StepProgress]]
+    ever_done: set[uuid.UUID]
     steps: dict[uuid.UUID, list[CourseStep]] = field(default_factory=dict)
 
     def version(self, course_id: uuid.UUID) -> CourseVersion | None:
@@ -55,9 +56,6 @@ class Mine:
         if e and e.version_id:
             return self.versions.get(e.version_id)
         return self.live.get(course_id)
-
-    def finished(self) -> set[uuid.UUID]:
-        return {c for c, e in self.enrolments.items() if e.completed_at}
 
 
 def _mine(db: TenantSession, who: Principal) -> Mine:
@@ -79,7 +77,8 @@ def _mine(db: TenantSession, who: Principal) -> Mine:
         )
     }
     versions = {v.id: v for v in repo.versions(db, found)}
-    me = Mine(who, rows, found, live, versions, repo.progress(db, [e.id for e in rows.values()]))
+    done = repo.progress(db, [e.id for e in rows.values()])
+    me = Mine(who, rows, found, live, versions, done, repo.courses_finished(db, who.user_id))
     shown = [v.id for c in found if (v := me.version(c))]
     for x in repo.steps(db, shown):
         me.steps.setdefault(x.version_id, []).append(x)
@@ -119,7 +118,7 @@ def _card(me: Mine, course: Course, waits: set[uuid.UUID]) -> dict[str, object] 
 
 def home(db: TenantSession, who: Principal) -> s.LearnerHome:
     me = _mine(db, who)
-    waits = graph.waits_for(db, who.user_id, list(me.courses), me.finished())
+    waits = graph.waits_for(db, who.user_id, list(me.courses), me.ever_done)
     cards = {c.id: _card(me, c, waits[c.id]) for c in me.courses.values()}
     shown = {k: s.LearnerCourse.model_validate(v) for k, v in cards.items() if v}
     mine = [c for k, c in shown.items() if k in me.enrolments]
@@ -140,7 +139,7 @@ def course(
     version = me.version(course_id)
     if found is None or version is None:
         raise NotFound("Course not found")
-    waits = graph.waits_for(db, who.user_id, [course_id], me.finished())[course_id]
+    waits = graph.waits_for(db, who.user_id, [course_id], me.ever_done)[course_id]
     card = _card(me, found, waits)
     e = me.enrolments.get(course_id)
     steps = me.steps.get(version.id, [])
@@ -217,7 +216,7 @@ def start(db: TenantSession, who: Principal, course_id: uuid.UUID) -> None:
     version = me.live.get(course_id)
     if version is None or me.courses[course_id].archived_at:
         raise Conflict("This course is no longer offered", code="course_closed")
-    if graph.waits_for(db, who.user_id, [course_id], me.finished())[course_id]:
+    if graph.waits_for(db, who.user_id, [course_id], me.ever_done)[course_id]:
         raise Conflict("Finish the courses before this one first", code="prerequisites")
     e.version_id, e.started_at = version.id, utcnow()
     audit.record(

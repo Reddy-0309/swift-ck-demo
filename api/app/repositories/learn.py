@@ -7,7 +7,7 @@ from collections.abc import Iterable, Sequence
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import and_, delete, func, select, update
+from sqlalchemy import and_, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import TenantSession
@@ -586,7 +586,10 @@ def add_enrolment(db: TenantSession, row: dict[str, Any]) -> uuid.UUID | None:
     return db.scalar(
         insert(Enrolment)
         .values(id=uuid.uuid4(), tenant_id=db.tenant_id, **row)
-        .on_conflict_do_nothing(index_elements=["tenant_id", "user_id", "course_id"])
+        .on_conflict_do_nothing(
+            index_elements=["tenant_id", "user_id", "course_id"],
+            index_where=text("replaced_at IS NULL"),
+        )
         .returning(Enrolment.id)
     )
 
@@ -598,6 +601,7 @@ def enrolment(
         Enrolment.tenant_id == db.tenant_id,
         Enrolment.user_id == user_id,
         Enrolment.course_id == course_id,
+        Enrolment.replaced_at.is_(None),
     )
     if lock:
         q = q.with_for_update().execution_options(populate_existing=True)
@@ -611,7 +615,9 @@ def enrolments(
     course_id: uuid.UUID | None = None,
     removed: bool = False,
 ) -> Sequence[Enrolment]:
-    q = select(Enrolment).where(Enrolment.tenant_id == db.tenant_id)
+    q = select(Enrolment).where(
+        Enrolment.tenant_id == db.tenant_id, Enrolment.replaced_at.is_(None)
+    )
     if user_id:
         q = q.where(Enrolment.user_id == user_id)
     if course_id:
@@ -625,10 +631,27 @@ def enrolment_counts(db: TenantSession) -> dict[uuid.UUID, tuple[int, int]]:
     """People on each course, and how many finished."""
     rows = db.execute(
         select(Enrolment.course_id, func.count(), func.count(Enrolment.completed_at))
-        .where(Enrolment.tenant_id == db.tenant_id, Enrolment.removed_at.is_(None))
+        .where(
+            Enrolment.tenant_id == db.tenant_id,
+            Enrolment.removed_at.is_(None),
+            Enrolment.replaced_at.is_(None),
+        )
         .group_by(Enrolment.course_id)
     )
     return {c: (n, done) for c, n, done in rows}
+
+
+def courses_finished(db: TenantSession, user_id: uuid.UUID) -> set[uuid.UUID]:
+    """In any round: taking a course again does not close the courses that need it."""
+    return set(
+        db.scalars(
+            select(Enrolment.course_id).where(
+                Enrolment.tenant_id == db.tenant_id,
+                Enrolment.user_id == user_id,
+                Enrolment.completed_at.is_not(None),
+            )
+        )
+    )
 
 
 def due_between(db: TenantSession, first: date, last: date) -> Sequence[tuple[Enrolment, User]]:
