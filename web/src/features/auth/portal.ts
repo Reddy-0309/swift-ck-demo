@@ -7,11 +7,13 @@ export type Portal = Schemas["PortalOut"];
 
 /** Whose address this is. Without an answer the page works as the common sign-in page. */
 export function usePortalHere() {
-  return useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["portal-at"],
     staleTime: 30 * 60_000,
+    retry: 1,
     queryFn: ({ signal }) => unwrap(client.GET("/api/portal-at", { params: { query: { origin: location.origin } }, signal })),
-  }).data;
+  });
+  return { org: data?.org, portal: data?.portal?.known ? data.portal : undefined, isLoading };
 }
 
 /** The look of the organisation whose code somebody typed, once they stop typing. */

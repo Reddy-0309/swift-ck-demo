@@ -5,7 +5,7 @@ import { Button, Check, ErrorNotice, Notice, TextField } from "@/design/ui";
 import { client, unwrap } from "@/lib/api";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
-import { AuthFrame } from "./Frame";
+import { AuthFrame, OrgField } from "./Frame";
 
 export function Activate() {
   const { t } = useI18n();
@@ -31,7 +31,7 @@ export function Activate() {
             save.mutate(formValues(e.currentTarget));
           }}
         >
-          <TextField name="org" label={t("signin.org")} autoCapitalize="none" autoComplete="organization" dir="ltr" required />
+          <OrgField />
           <TextField name="login" label={t("signin.login")} autoCapitalize="none" autoComplete="username" dir="ltr" required />
           <TextField name="code" label={t("code.code")} autoCapitalize="characters" autoComplete="one-time-code" dir="ltr" required />
           <div>

@@ -33,6 +33,22 @@ it("asks for no code and shows the client's look at the client's own address", a
   expect(await seen.find((r) => r.url.endsWith("/login"))?.json()).toMatchObject({ org: "acme" });
 });
 
+it("knows the client on the pages for a first or a forgotten password too", async () => {
+  const seen = serve({
+    "POST /api/auth/refresh": out,
+    "GET /api/portal-at": () => [200, { org: "acme", portal: ACME }],
+    "POST /api/auth/forgot": () => [204, null],
+  });
+  const user = open("/forgot");
+  // No field that vanishes again: the form waits until the address is known.
+  expect(screen.queryByLabelText(/Organisation code/)).toBeNull();
+  await user.type(await screen.findByLabelText(/^Sign-in name/), "w.asha");
+  expect(screen.queryByLabelText(/Organisation code/)).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Send code" }));
+  await waitFor(() => expect(seen.some((r) => r.url.endsWith("/forgot"))).toBe(true));
+  expect(await seen.find((r) => r.url.endsWith("/forgot"))?.json()).toMatchObject({ org: "acme", login: "w.asha" });
+});
+
 it("never lets branding touch the safety colours", async () => {
   const set = vi.spyOn(CSSStyleDeclaration.prototype, "setProperty");
   serve({ "POST /api/auth/refresh": out, "GET /api/portal-at": () => [200, { org: "acme", portal: ACME }] });

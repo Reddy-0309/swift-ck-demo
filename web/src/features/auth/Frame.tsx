@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { useLook } from "@/app/look";
+import { Loading, TextField } from "@/design/ui";
 import { In } from "@/features/knowledge/parts";
 import { LANGUAGES, useI18n, type Language } from "@/lib/i18n";
 import { usePortalHere, usePortalWords, type Portal } from "./portal";
@@ -11,7 +12,7 @@ import { usePortalHere, usePortalWords, type Portal } from "./portal";
 export function AuthFrame({ title, portal, children }: { title: string; portal?: Portal | undefined; children: ReactNode }) {
   const { t, language, setLanguage } = useI18n();
   const here = usePortalHere();
-  const look = portal ?? (here?.portal?.known ? here.portal : undefined);
+  const look = portal ?? here.portal;
   const words = usePortalWords(look);
   const [heading, welcome, help] = [words("heading"), words("welcome"), words("help")];
   const name = look?.name ?? t("app.name");
@@ -61,7 +62,8 @@ export function AuthFrame({ title, portal, children }: { title: string; portal?:
       <main className="flex items-start justify-center px-4 py-8 lg:items-center">
         <div className="grid w-full max-w-md gap-5">
           <h1>{title}</h1>
-          {children}
+          {/* Until the address says whose it is, nobody knows which fields to show. */}
+          {here.isLoading ? <Loading /> : children}
           {help && (
             <p className="border-t border-line pt-4 whitespace-pre-line text-muted">
               <In language={help.language}>{help.text}</In>
@@ -70,5 +72,25 @@ export function AuthFrame({ title, portal, children }: { title: string; portal?:
         </div>
       </main>
     </div>
+  );
+}
+
+/** At a client's own address nobody has to know a code. */
+export function OrgField({ onType }: { onType?: (typed: string) => void }) {
+  const { t } = useI18n();
+  const { org } = usePortalHere();
+  if (org) return <input type="hidden" name="org" value={org} />;
+  return (
+    <TextField
+      name="org"
+      label={t("signin.org")}
+      hint={t("signin.orgHint")}
+      autoComplete="organization"
+      autoCapitalize="none"
+      spellCheck={false}
+      dir="ltr"
+      required
+      onChange={(e) => onType?.(e.target.value)}
+    />
   );
 }

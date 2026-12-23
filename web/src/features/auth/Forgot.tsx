@@ -5,7 +5,7 @@ import { Button, ErrorNotice, Notice, TextField } from "@/design/ui";
 import { client, unwrap } from "@/lib/api";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
-import { AuthFrame } from "./Frame";
+import { AuthFrame, OrgField } from "./Frame";
 
 export function Forgot() {
   const { t } = useI18n();
@@ -27,7 +27,7 @@ export function Forgot() {
             ask.mutate({ org: v.org ?? "", login: v.login ?? "" });
           }}
         >
-          <TextField name="org" label={t("signin.org")} autoCapitalize="none" autoComplete="organization" dir="ltr" required />
+          <OrgField />
           <TextField name="login" label={t("signin.login")} autoCapitalize="none" autoComplete="username" dir="ltr" required />
           <Button kind="primary" type="submit" busy={ask.isPending}>
             {t("forgot.submit")}

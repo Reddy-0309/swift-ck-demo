@@ -6,7 +6,7 @@ import { Button, Check, ErrorNotice, Notice, TextField } from "@/design/ui";
 import { client, unwrap } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { formValues } from "@/lib/forms";
-import { AuthFrame } from "./Frame";
+import { AuthFrame, OrgField } from "./Frame";
 import { usePortalHere, usePortalOf } from "./portal";
 import { enter, SecondStep, type Next } from "./SecondStep";
 
@@ -17,10 +17,9 @@ export function SignIn({ ended }: { ended: boolean }) {
   const [next, setNext] = useState<Next | null>(null);
   const here = usePortalHere();
   const [typed, setTyped] = useState("");
-  // At a client's own address nobody has to know a code.
-  const org = here?.org ?? typed.trim().toLowerCase();
-  const found = usePortalOf(here?.org ? "" : typed);
-  const portal = here?.portal?.known ? here.portal : found;
+  const org = here.org ?? typed.trim().toLowerCase();
+  const found = usePortalOf(here.org ? "" : typed);
+  const portal = here.portal ?? found;
 
   const signIn = useMutation({
     mutationFn: async (body: { org: string; login: string; password: string }) => setNext(await enter(await unwrap(client.POST("/api/auth/login", { body })), begin)),
@@ -39,22 +38,10 @@ export function SignIn({ ended }: { ended: boolean }) {
         onSubmit={(e: SubmitEvent<HTMLFormElement>) => {
           e.preventDefault();
           const v = formValues(e.currentTarget);
-          signIn.mutate({ org: here?.org ?? v.org ?? "", login: v.login ?? "", password: v.password ?? "" });
+          signIn.mutate({ org: v.org ?? "", login: v.login ?? "", password: v.password ?? "" });
         }}
       >
-        {!here?.org && (
-          <TextField
-            name="org"
-            label={t("signin.org")}
-            hint={t("signin.orgHint")}
-            autoComplete="organization"
-            autoCapitalize="none"
-            spellCheck={false}
-            dir="ltr"
-            required
-            onChange={(e) => setTyped(e.target.value)}
-          />
-        )}
+        <OrgField onType={setTyped} />
         <TextField
           name="login"
           label={t("signin.login")}
