@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
@@ -11,7 +12,10 @@ from app.core.db import TenantSession, session_scope
 from app.core.errors import Forbidden, Unauthenticated
 from app.core.principal import Principal
 from app.core.security import read_access
+from app.models import HostApp, HostKey
 from app.services import auth
+from app.services.knowledge import hosts
+from app.services.knowledge.delivery import Reader
 
 
 def client_ip(request: Request) -> str:
@@ -98,4 +102,45 @@ def public(reason: str) -> list[Any]:
 
 
 signed_in: list[Any] = [Depends(SignedIn())]
-Marker = Requires | Public | SignedIn
+
+
+# ---------------------------------------------------------------------------- client applications
+
+
+@dataclass(frozen=True)
+class HostSession:
+    db: TenantSession
+    host: HostApp
+    key: HostKey
+
+
+@dataclass(frozen=True)
+class HostPerson(HostSession):
+    user: Reader
+
+
+class ByHost:
+    """Declares that a client application calls this route, with its own key and no sign-in."""
+
+    def __call__(self, request: Request) -> None:
+        if not request.headers.get("x-swift-key"):
+            raise Unauthenticated("Send the application key")
+
+
+def _host(request: Request) -> Iterator[HostSession]:
+    with hosts.session(request.headers.get("x-swift-key", ""), client_ip(request)) as found:
+        request.state.tenant_id = found[0].tenant_id
+        yield HostSession(*found)
+
+
+HostCall = Annotated[HostSession, Depends(_host, scope="function")]
+
+
+def _host_person(request: Request, call: HostCall) -> HostPerson:
+    user = hosts.person(call.db, call.host, call.key, request.headers.get("x-swift-user", ""))
+    return HostPerson(call.db, call.host, call.key, user)
+
+
+HostUser = Annotated[HostPerson, Depends(_host_person, scope="function")]
+by_host: list[Any] = [Depends(ByHost())]
+Marker = Requires | Public | SignedIn | ByHost

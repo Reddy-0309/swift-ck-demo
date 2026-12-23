@@ -126,6 +126,21 @@ def audit_verify(args: Args) -> int:
     return 1 if bad else 0
 
 
+def revoke_package_key(args: Args) -> int:
+    """After a leak. Hosts refuse packages signed with this key once they read the key list."""
+    from app.core.security import utcnow
+    from app.repositories import delivery
+
+    with session_scope("", worker_engine()) as db:
+        key = delivery.signing_key(db, args.key_id)
+        if key is None:
+            print("There is no such key.", file=sys.stderr)
+            return 1
+        key.revoked_at = key.revoked_at or utcnow()
+    print(f"Key {args.key_id} is revoked. Set a new SCK_PACKAGE_SIGNING_PRIVATE_KEY and restart.")
+    return 0
+
+
 def reindex(args: Args) -> int:
     from app.services.knowledge import search
 
@@ -142,12 +157,16 @@ def reseal(_: Args) -> int:
     from app.core import security
     from app.core.db import app_engine
     from app.models import TotpDevice
+    from app.repositories import delivery
 
     count = 0
     for tenant_id in _tenants(None):
         with session_scope(tenant_id, app_engine()) as db:
             for device in db.scalars(select(TotpDevice).where(TotpDevice.tenant_id == tenant_id)):
                 device.sealed_secret = security.reseal(device.sealed_secret)
+                count += 1
+            for key in delivery.sealed_host_keys(db):
+                key.sealed_secret = security.reseal(key.sealed_secret)
                 count += 1
     print(f"Resealed {count} values. The old key can be removed once queued mail has been sent.")
     return 0
@@ -212,6 +231,8 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--org", type=_org)
     c = add("reindex", reindex, "add approved texts that the search index is missing")
     c.add_argument("--org", type=_org)
+    c = add("revoke-package-key", revoke_package_key, "stop trusting a package signing key")
+    c.add_argument("key_id")
     add("reseal", reseal, "re-encrypt stored secrets with the newest key")
     c = add("jobs", jobs, "list or retry failed background jobs")
     c.add_argument("action", choices=("failed", "retry"))

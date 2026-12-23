@@ -11,6 +11,7 @@ from app.api.routes import (
     account,
     auth,
     guides,
+    hosts,
     knowledge,
     media,
     orgs,
@@ -34,6 +35,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     guides.router,
     media.router,
     knowledge.router,
+    hosts.router,
     system.router,
 )
 HEADERS = {

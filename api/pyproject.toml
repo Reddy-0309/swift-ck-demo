@@ -75,7 +75,8 @@ name = "Answers never reach a model (invariant 10)"
 type = "forbidden"
 source_modules = [
     "app.services.knowledge.delivery", "app.services.knowledge.resolve", "app.services.knowledge.search",
-    "app.services.knowledge.events", "app.api.routes.knowledge", "app.content_main",
+    "app.services.knowledge.events", "app.services.knowledge.hosts", "app.services.knowledge.packages",
+    "app.api.routes.hosts", "app.api.routes.knowledge", "app.content_main",
 ]
 forbidden_modules = ["app.adapters.llm", "app.services.knowledge.extraction", "app.jobs.tasks"]
 [[tool.importlinter.contracts]]

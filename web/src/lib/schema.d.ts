@@ -311,6 +311,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/deployments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Host Deployment */
+        post: operations["host_deployment_api_host_deployments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Host Question */
+        post: operations["host_question_api_host_knowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hosts */
+        get: operations["list_hosts_api_hosts_get"];
+        put?: never;
+        /** Create Host */
+        post: operations["create_host_api_hosts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hosts/{host_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Host */
+        put: operations["change_host_api_hosts__host_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hosts/{host_id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate Host Key */
+        post: operations["rotate_host_key_api_hosts__host_id__key_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/knowledge/guides": {
         parameters: {
             query?: never;
@@ -342,6 +428,46 @@ export interface paths {
         get: operations["read_guide_api_knowledge_guides__key__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/knowledge/needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unanswered
+         * @description Questions of the last 90 days that got no answer. They do not say who asked.
+         */
+        get: operations["unanswered_api_knowledge_needs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/knowledge/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description The reply is 200 for every outcome. A caller reads ``outcome`` and ``reason``.
+         */
+        post: operations["ask_api_knowledge_resolve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -620,6 +746,75 @@ export interface paths {
         post?: never;
         /** Unassign */
         delete: operations["unassign_api_orgs__org_id__staff__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/package-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Package Keys */
+        get: operations["package_keys_api_package_keys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Packages */
+        get: operations["list_packages_api_packages_get"];
+        put?: never;
+        /** Create Package */
+        post: operations["create_package_api_packages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/packages/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Package Options */
+        get: operations["package_options_api_packages_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/packages/{package_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Download Package */
+        post: operations["download_package_api_packages__package_id__download_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1324,6 +1519,43 @@ export interface components {
             /** Uncited Reason */
             uncited_reason: string | null;
         };
+        /**
+         * C1ContextRequest
+         * @description What the person is doing. Their role comes from the verified identity, never from here.
+         */
+        C1ContextRequest: {
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Contract Version
+             * @constant
+             */
+            contract_version: "1.0";
+            /** Equipment Model */
+            equipment_model?: string | null;
+            /** Host App Id */
+            host_app_id: string;
+            /** Host Version */
+            host_version: string;
+            /** Language */
+            language: string;
+            /** Query */
+            query?: string | null;
+            /** Request Id */
+            request_id: string;
+            /** Screen Id */
+            screen_id?: string | null;
+            /** Situation Code */
+            situation_code?: string | null;
+            /** Task Id */
+            task_id?: string | null;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Workflow State */
+            workflow_state?: string | null;
+            /** Zone Id */
+            zone_id?: string | null;
+        };
         /** C2KnowledgeResponse */
         C2KnowledgeResponse: {
             /** Available Languages */
@@ -1556,6 +1788,35 @@ export interface components {
             /** Names */
             names: string[];
         };
+        /** DeploymentNew */
+        DeploymentNew: {
+            /** Host Version */
+            host_version: string;
+            /**
+             * Package Id
+             * Format: uuid
+             */
+            package_id: string;
+        };
+        /** DeploymentOut */
+        DeploymentOut: {
+            /** Content */
+            content: string;
+            /** Host Version */
+            host_version: string;
+            /**
+             * Package Id
+             * Format: uuid
+             */
+            package_id: string;
+            /** Package Name */
+            package_name: string;
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
+        };
         /** DiffRow */
         DiffRow: {
             /** Key */
@@ -1684,6 +1945,95 @@ export interface components {
             /** Source Changed */
             source_changed: boolean;
         };
+        /** HostChange */
+        HostChange: {
+            /** Active */
+            active: boolean;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Work Roles
+             * @default []
+             */
+            work_roles?: string[];
+        };
+        /** HostListed */
+        HostListed: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deployments */
+            deployments: components["schemas"]["DeploymentOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Work Roles */
+            work_roles: string[];
+        };
+        /** HostNew */
+        HostNew: {
+            /** Name */
+            name: string;
+            /**
+             * Work Roles
+             * @default []
+             */
+            work_roles?: string[];
+        };
+        /** HostOut */
+        HostOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Work Roles */
+            work_roles: string[];
+        };
+        /**
+         * HostSecrets
+         * @description The only reply that ever holds these two secrets.
+         */
+        HostSecrets: {
+            /** Api Key */
+            api_key: string;
+            /** Claim Secret */
+            claim_secret: string;
+            host: components["schemas"]["HostOut"];
+        };
         /** ImpactOut */
         ImpactOut: {
             compared_with: components["schemas"]["VersionRef"] | null;
@@ -1736,12 +2086,20 @@ export interface components {
         };
         /** LibraryItem */
         LibraryItem: {
+            /** Asset Ids */
+            asset_ids: string[];
+            /** Equipment Models */
+            equipment_models: string[];
             /** Key */
             key: string;
             /** Languages */
             languages: string[];
             /** Risk */
             risk: string;
+            /** Situation Codes */
+            situation_codes: string[];
+            /** Task Ids */
+            task_ids: string[];
             /** Title */
             title: string;
             /** Title Language */
@@ -1874,6 +2232,33 @@ export interface components {
              */
             version_id: string;
         };
+        /** NeedOut */
+        NeedOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Channel */
+            channel: string;
+            /** Context */
+            context: {
+                [key: string]: string;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Question */
+            question: string | null;
+            /** Reason */
+            reason: string;
+            /** Reason Detail */
+            reason_detail: string | null;
+        };
         /** OrgChange */
         OrgChange: {
             /**
@@ -1973,6 +2358,102 @@ export interface components {
          * @enum {string}
          */
         Outcome: "answer" | "need_context" | "abstain" | "not_permitted";
+        /** PackageLink */
+        PackageLink: {
+            /** Url */
+            url: string;
+        };
+        /** PackageNew */
+        PackageNew: {
+            /**
+             * Days
+             * @default 30
+             */
+            days?: number;
+            /** Guide Ids */
+            guide_ids: string[];
+            /** Languages */
+            languages: string[];
+            /** Name */
+            name: string;
+        };
+        /** PackageOption */
+        PackageOption: {
+            /**
+             * Guide Id
+             * Format: uuid
+             */
+            guide_id: string;
+            /** Languages */
+            languages: string[];
+            /** Title */
+            title: string;
+        };
+        /** PackageOut */
+        PackageOut: {
+            /** Expired */
+            expired: boolean;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Guides */
+            guides: number;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Key Id */
+            key_id: string;
+            /** Key Revoked */
+            key_revoked: boolean;
+            /** Languages */
+            languages: string[];
+            /** Name */
+            name: string;
+            /**
+             * Package Id
+             * Format: uuid
+             */
+            package_id: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size */
+            size: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "current" | "stale" | "withdrawn_content";
+            /** Usable */
+            usable: boolean;
+        };
+        /** PackageStatus */
+        PackageStatus: {
+            /** Expired */
+            expired: boolean;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Key Revoked */
+            key_revoked: boolean;
+            /**
+             * Package Id
+             * Format: uuid
+             */
+            package_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "current" | "stale" | "withdrawn_content";
+            /** Usable */
+            usable: boolean;
+        };
         /** PageOut */
         PageOut: {
             /** Confidence */
@@ -2051,6 +2532,26 @@ export interface components {
             code: string;
             /** Missing */
             missing: string[];
+        };
+        /** PublicKeyOut */
+        PublicKeyOut: {
+            /**
+             * Algorithm
+             * @default Ed25519
+             * @constant
+             */
+            algorithm?: "Ed25519";
+            /**
+             * First Used At
+             * Format: date-time
+             */
+            first_used_at: string;
+            /** Key Id */
+            key_id: string;
+            /** Public Key */
+            public_key: string;
+            /** Revoked At */
+            revoked_at: string | null;
         };
         /** PublishIn */
         PublishIn: {
@@ -3447,6 +3948,200 @@ export interface operations {
             };
         };
     };
+    host_deployment_api_host_deployments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeploymentNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageStatus"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    host_question_api_host_knowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["C1ContextRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["C2KnowledgeResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_hosts_api_hosts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_host_api_hosts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostSecrets"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_host_api_hosts__host_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                host_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rotate_host_key_api_hosts__host_id__key_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                host_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostSecrets"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     library_api_knowledge_guides_get: {
         parameters: {
             query: {
@@ -3490,6 +4185,68 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["C2KnowledgeResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unanswered_api_knowledge_needs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NeedOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ask_api_knowledge_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["C1ContextRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -4146,6 +4903,157 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    package_keys_api_package_keys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicKeyOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_packages_api_packages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_package_api_packages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    package_options_api_packages_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageOption"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    download_package_api_packages__package_id__download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageLink"];
+                };
             };
             /** @description Default Response */
             default: {

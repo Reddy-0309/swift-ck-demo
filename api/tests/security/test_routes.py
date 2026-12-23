@@ -8,7 +8,7 @@ import uuid
 import pytest
 from fastapi.routing import APIRoute
 
-from app.api.deps import Public, Requires, SignedIn
+from app.api.deps import ByHost, Public, Requires, SignedIn
 from app.core.capabilities import ALLOWED_ROLES, ROLE_CAPS, Cap, capabilities
 from app.main import ROUTERS
 from tests.conftest import Client, make_org, make_user
@@ -27,14 +27,17 @@ PUBLIC = {
     "/api/auth/activate",
     "/api/health/live",
     "/api/health/ready",
+    "/api/package-keys",
 }
+#: Called by client applications with their own key. No person's sign-in opens them.
+HOSTS = {"/api/host/knowledge", "/api/host/deployments"}
 
 
-def markers(route: APIRoute) -> list[Requires | Public | SignedIn]:
+def markers(route: APIRoute) -> list[Requires | Public | SignedIn | ByHost]:
     return [
         d.dependency
         for d in route.dependencies
-        if isinstance(d.dependency, Requires | Public | SignedIn)
+        if isinstance(d.dependency, Requires | Public | SignedIn | ByHost)
     ]
 
 
@@ -46,9 +49,10 @@ def test_the_scan_sees_every_route(app) -> None:
 @pytest.mark.parametrize("route", ROUTES, ids=IDS)
 def test_each_route_declares_who_may_call_it(route: APIRoute) -> None:
     found = markers(route)
-    assert len(found) == 1, "declare exactly one of needs(...), signed_in or public(...)"
+    assert len(found) == 1, "declare exactly one of needs(...), signed_in, by_host or public(...)"
     marker = found[0]
     assert isinstance(marker, Public) == (route.path in PUBLIC)
+    assert isinstance(marker, ByHost) == (route.path in HOSTS)
     if isinstance(marker, Public):
         assert len(marker.reason) > 5
     if isinstance(marker, Requires):
@@ -93,3 +97,9 @@ def test_role_by_route_matrix(role: str, people) -> None:
         r = call(people[role], route)
         refused = r.status_code == 403 and r.json()["code"] == "missing_capability"
         assert refused == (not held & set(marker.caps)), f"{role} on {route.path}: {r.text}"
+
+
+@pytest.mark.parametrize("route", [r for r in ROUTES if r.path in HOSTS], ids=str)
+def test_no_persons_sign_in_opens_a_host_route(route: APIRoute, people) -> None:  # type: ignore[no-untyped-def]
+    for person in people.values():
+        assert call(person, route).status_code == 401

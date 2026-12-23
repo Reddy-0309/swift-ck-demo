@@ -7,7 +7,7 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime
 from typing import NamedTuple
 
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import TenantSession
@@ -207,6 +207,16 @@ def live_key(db: TenantSession, host_id: uuid.UUID) -> HostKey | None:
 
 def sealed_host_keys(db: TenantSession) -> Sequence[HostKey]:
     return db.scalars(select(HostKey).where(HostKey.tenant_id == db.tenant_id)).all()
+
+
+def host_used(db: TenantSession, host_id: uuid.UUID, now: datetime) -> None:
+    """Outside the row version, so that traffic never spoils an administrator's edit."""
+    table = HostApp.__table__
+    db.execute(
+        update(table)  # type: ignore[arg-type]
+        .where(table.c.tenant_id == db.tenant_id, table.c.id == host_id)
+        .values(last_used_at=now)
+    )
 
 
 def use_claim(db: TenantSession, host_id: uuid.UUID, jti: str, expires_at: datetime) -> bool:

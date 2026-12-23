@@ -90,6 +90,13 @@ ACTIONS: dict[str, frozenset[str]] = {
     "rights.recorded": frozenset({"expires"}),
     "rights.changed": frozenset({"expires"}),
     "template.added": frozenset({"sha256"}),
+    "host.created": frozenset({"work_roles"}),
+    "host.changed": frozenset({"fields", "status"}),
+    "host.key_rotated": frozenset(),
+    "host.claim_refused": frozenset({"reason"}),
+    "host.package_reported": frozenset({"package_id", "host_version", "status"}),
+    "package.created": frozenset({"guides", "languages", "key_id", "sha256", "expires_at"}),
+    "package.downloaded": frozenset(),
 }
 
 
