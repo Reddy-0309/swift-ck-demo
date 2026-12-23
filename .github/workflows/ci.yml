@@ -85,11 +85,17 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Secrets in the history
         run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
+      # The one accepted flaw, see docs/SECURITY.md section 10. This step fails once a fix is released.
+      - name: The accepted Pillow flaw still has no fix
+        run: |
+          version=$(sed -n '/^name = "pillow"$/{n;s/version = "\(.*\)"/\1/p}' api/uv.lock)
+          curl -fsS "https://pypi.org/pypi/pillow/$version/json" |
+            jq -e '[.vulnerabilities[] | select(.aliases | index("CVE-2026-137940")) | .fixed_in] | length > 0 and (add | length == 0)'
       - name: Python packages
         run: |
           pipx install uv==0.11.32
           uv export --frozen --no-dev --no-emit-project --project api -o requirements.txt -q
-          uvx pip-audit --disable-pip -r requirements.txt
+          uvx pip-audit --disable-pip -r requirements.txt --ignore-vuln CVE-2026-137940
       - name: npm packages
         run: npm audit --omit=dev --audit-level=high
         working-directory: web

@@ -244,6 +244,7 @@ which hosts installed it and which offline devices have not reconnected, so the 
 | RLS does not stop full SQL injection as the app role | Bound parameters, linting, narrow roles |
 | Swift's infrastructure admins can reach data | Least privilege, provider audit logs, MFA |
 | Injection scanning misses new wording | Human approval is the barrier |
+| Pillow 13.0.0 has CVE-2026-137940, a crash in `ImageMath`, with no fixed version | Accepted on 2026-12-23. The function is never called and lint bans it. CI fails once a fix is released |
 
 ## 11. Before go-live
 
