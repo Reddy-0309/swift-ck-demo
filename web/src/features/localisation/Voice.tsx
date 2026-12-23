@@ -162,7 +162,7 @@ export function VoiceQueue() {
             {x.note && <Notice kind="error">{x.note}</Notice>}
             <div className="flex flex-wrap gap-2">
               {can("media.produce") && !x.outdated && x.state !== "checked" && (
-                <Button aria-label={t("voice.recordNamed", { text: x.text.slice(0, 60) })} onClick={() => setOpen({ what: "record", item: x })}>
+                <Button aria-label={t(x.state === "queued" ? "voice.recordNamed" : "voice.replaceNamed", { text: x.text.slice(0, 60) })} onClick={() => setOpen({ what: "record", item: x })}>
                   {t(x.state === "queued" ? "voice.record" : "voice.replace")}
                 </Button>
               )}

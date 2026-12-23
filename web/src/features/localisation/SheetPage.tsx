@@ -156,7 +156,7 @@ function Strings({ sheet }: { sheet: Sheet }) {
   const pages = Math.max(1, Math.ceil(found.length / PAGE));
   const at = Math.min(page, pages - 1);
   const count = (s: string) => sheet.strings.filter((x) => x.state === s).length;
-  const ready = sheet.strings.filter((s) => s.state === "in_review" && s.may_approve).length;
+  const ready = sheet.strings.filter((s) => s.state === "in_review" && s.may_approve && !s.problems.length).length;
   return (
     <Panel title={t("loc.stringsTitle")}>
       <div className="flex flex-wrap gap-3">

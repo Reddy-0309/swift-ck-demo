@@ -2,11 +2,12 @@
 
 A multi-tenant e-learning operating system for Swift Solution Pvt Ltd.
 
-Four phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
+Five phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
 action is recorded. Swift Knowledge: a client manual becomes a reviewed guide with translations, slides, audio and diagrams.
 Delivery: workers find approved guidance on a phone, and client applications get it over an API or in signed packages.
 Swift Learn: courses with packages, quizzes, videos and live sessions, certificates, sign-in with the client's own accounts, and
-the client's own look and address. The production studio and analytics follow in later phases.
+the client's own look and address. Swift Studio: client projects from the first form to the released course, with client review,
+change requests, conversion of documents, translation and rights. Practice, analytics and hardening follow in later phases.
 
 | Read | For |
 |---|---|
@@ -58,6 +59,11 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `logistics` | `trainer` | Mark handed-in work, once `lead` has made a group with this instructor |
 | `logistics` | `lead` | Live sessions with a check-in code, certificates, skills, motivation and questions |
 | `logistics` | `client.admin` | Settings: look, sign-in, learning systems and webhooks |
+| `swift` | `pm` | Open Navdhara Logistics: Projects, a brief to finish, a board, a shared build and a change that waits for the client |
+| `swift` | `designer` | In the same client: Conversion (a document as proposals) and Translation (texts, files, glossary) |
+| `swift` | `media` | In the same client: Assets, and where rights that end soon are used |
+| `swift` | `qa` | The release check of a build. Nobody who worked on the build can release it |
+| `logistics` | `reviewer` | Work to review: comments on a shared build, and the decision about a change |
 | `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.

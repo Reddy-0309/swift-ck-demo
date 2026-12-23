@@ -270,6 +270,8 @@ These fill gaps the PRD leaves open.
 - **Clients see only what was shared.** Client screens have their own endpoints and schemas, which have no field for
   internal notes, tasks or makers. Internal comments exist only in the staff schema.
 - **Comments are pinned to a fraction of the page or picture**, a second of a video, or the key of a scene, never to pixels.
+- **Who may add files to a build.** Project managers, designers and media producers may upload and preview films and packages,
+  because a build can exist before any course uses it. Only `course.manage` can put them in a course.
 - **Working time.** Each project has its own timezone, working days, hours and holidays. Stage limits count working days,
   so the PRD's "48 h" discovery is two working days.
 - **Change requests** are in scope, billable or taken from the monthly retainer. The last two need a decision by a client

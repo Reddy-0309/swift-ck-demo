@@ -54,6 +54,9 @@ Everything that crosses a numbered line is untrusted, including package JavaScri
 | T16 | One tenant exhausts shared resources | Quotas, per-tenant job limits, request limits | Load test |
 | T17 | Demo accounts reach production | Seed code absent from the production image; start-up check | Production image test |
 | T18 | A vulnerable dependency | Lock files, image pinning by digest, scans in CI | CI gate |
+| T19 | A client sees internal notes, or a build that was not shared | Client screens have their own endpoints, and their schemas have no field for internal text, tasks or makers | Client reviewer reads every review endpoint; browser test |
+| T20 | Work goes out without the client's or QA's agreement | Sign-off belongs to the hash of one build; makers cannot sign; publishing compares the hash with the present content | New build, changed content, own work, direct SQL |
+| T21 | A translation file brings XXE, wrong values or an approval | `defusedxml`, size limit, codes and numbers compared, a file never sets a state above "in progress" | Hostile XLIFF, round trip |
 
 ## 4. Secrets and keys
 

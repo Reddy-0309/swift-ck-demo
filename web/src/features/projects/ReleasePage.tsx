@@ -112,7 +112,7 @@ export function Component() {
                 {c.by && c.at && <p className="text-sm text-muted">{t("projects.savedBy", { by: c.by, when: dateTime(c.at, "en") })}</p>}
               </div>
               {!c.automatic && r.may_sign && (
-                <Button aria-label={t("release.doNamed", { name: named(t, "check", c.code) })} onClick={() => setOpen(c)}>
+                <Button aria-label={t(c.state ? "tasks.changeNamed" : "release.doNamed", { name: named(t, "check", c.code) })} onClick={() => setOpen(c)}>
                   {t(c.state ? "tasks.change" : "release.do")}
                 </Button>
               )}
