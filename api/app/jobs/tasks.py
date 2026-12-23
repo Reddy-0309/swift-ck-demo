@@ -16,6 +16,7 @@ from app.models import WorkerHeartbeat
 from app.parsing import ParseError
 from app.services import checkpoints, limits, mail, uploads
 from app.services.knowledge import events, extraction, media, review, search, sources
+from app.services.learn import courseware, enrolment, progress, videos
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -80,6 +81,42 @@ def make_slides(tenant_id: str, media_id: str) -> None:
         media.finish_slides(db, uuid.UUID(media_id), built, error)
 
 
+@app.task(name="courseware.unpack", queue=TASKS["courseware.unpack"], retry=Backoff())
+def unpack_courseware(tenant_id: str, courseware_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = courseware.job(db, uuid.UUID(courseware_id))
+    if job is None:
+        return
+    found, error = None, ""
+    try:
+        found = courseware.unpack(job)
+    except ParseError as exc:
+        error = exc.code
+    with session_scope(tenant_id, worker_engine()) as db:
+        courseware.finish(db, uuid.UUID(courseware_id), found, error)
+
+
+@app.task(name="video.convert", queue=TASKS["video.convert"], retry=Backoff())
+def convert_video(tenant_id: str, video_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        job = videos.job(db, uuid.UUID(video_id))
+    if job is None:
+        return
+    found, error = None, ""
+    try:
+        found = videos.convert(*job)
+    except ParseError as exc:
+        error = exc.code
+    with session_scope(tenant_id, worker_engine()) as db:
+        videos.finish(db, uuid.UUID(video_id), found, error)
+
+
+@app.task(name="learn.rules", queue=TASKS["learn.rules"], retry=Backoff())
+def run_rules(tenant_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        enrolment.run_rules(db)
+
+
 def beat(db: TenantSession) -> None:
     now = utcnow()
     db.execute(
@@ -121,6 +158,26 @@ def sweep(timestamp: int) -> None:
             review.start_due(db)
             search.index_missing(db)
             events.forget_old(db)
+            progress.count_waiting(db)
+            courseware.forget_old(db)
+
+
+@app.periodic(cron="11 * * * *")
+@app.task(name="learn.hourly", queue="default", queueing_lock="learn.hourly")
+def learning(timestamp: int) -> None:
+    """Rules and reminders, each organisation on its own so that one failure stays there."""
+    failed = 0
+    for tenant_id in _tenants():
+        try:
+            with session_scope(tenant_id, worker_engine()) as db:
+                enrolment.run_rules(db)
+            with session_scope(tenant_id, worker_engine()) as db:
+                enrolment.remind(db)
+        except Exception:
+            log.exception("learning run failed", extra={"tenant_id": tenant_id})
+            failed += 1
+    if failed:
+        raise RuntimeError(f"{failed} learning runs failed")
 
 
 @app.periodic(cron="*/10 * * * *")

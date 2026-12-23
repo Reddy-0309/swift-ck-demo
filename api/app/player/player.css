@@ -1,0 +1,6 @@
+html, body { block-size: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 1rem/1.6 system-ui, sans-serif; background: #fff; }
+select { flex: none; min-block-size: 2.75rem; padding-inline: 0.75rem; font: inherit; border: 0; border-block-end: 1px solid #8a94a0; background: #fff; color: #17202a; }
+select:focus-visible { outline: 3px solid #1f5fa8; outline-offset: -3px; }
+[hidden] { display: none; }
+iframe { flex: 1; inline-size: 100%; border: 0; }

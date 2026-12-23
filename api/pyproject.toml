@@ -76,9 +76,14 @@ type = "forbidden"
 source_modules = [
     "app.services.knowledge.delivery", "app.services.knowledge.resolve", "app.services.knowledge.search",
     "app.services.knowledge.events", "app.services.knowledge.hosts", "app.services.knowledge.packages",
-    "app.api.routes.hosts", "app.api.routes.knowledge", "app.content_main",
+    "app.api.routes.hosts", "app.api.routes.knowledge", "app.content_main", "app.services.learn", "app.api.routes.learn",
 ]
 forbidden_modules = ["app.adapters.llm", "app.services.knowledge.extraction", "app.jobs.tasks"]
+[[tool.importlinter.contracts]]
+name = "The content gateway stays small"
+type = "forbidden"
+source_modules = ["app.content_main", "app.services.learn.tracking"]
+forbidden_modules = ["app.api", "app.jobs", "app.services.auth", "app.services.knowledge", "app.services.mail"]
 [[tool.importlinter.contracts]]
 name = "The file reader knows nothing of the rest of the system"
 type = "forbidden"

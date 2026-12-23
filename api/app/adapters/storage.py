@@ -124,7 +124,11 @@ class S3Storage:
 
     def read(self, key: str, start: int = 0, end: int | None = None) -> Iterator[bytes]:
         """The object, or the bytes from ``start`` to ``end`` with both included."""
-        span = {"Range": f"bytes={start}-{'' if end is None else end}"} if start or end else {}
+        span = (
+            {"Range": f"bytes={start}-{'' if end is None else end}"}
+            if start or end is not None
+            else {}
+        )
         try:
             body = self.client.get_object(
                 Bucket=self.bucket,

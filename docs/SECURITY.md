@@ -128,7 +128,7 @@ Counters live in PostgreSQL. Lockout is temporary, so an attacker cannot lock so
 | Origin | Policy |
 |---|---|
 | App and API | Strict CSP: `script-src 'self'` and no inline script or style, so no nonce is needed; `frame-ancestors 'none'`, `X-Frame-Options: DENY`, HSTS, `Referrer-Policy: no-referrer`, restrictive `Permissions-Policy` |
-| Content | CSP `sandbox allow-scripts allow-same-origin allow-forms allow-popups`; `connect-src 'self'`; `frame-ancestors` lists `'self'` and the app origin; service workers refused |
+| Content | CSP `sandbox` with scripts, its own origin, forms, popups, dialogs and downloads, and never top navigation; inline script and `eval` allowed, because authoring tools need them and the separate origin is the barrier; `connect-src 'self'`; `frame-ancestors` lists `'self'` and the app origin; service workers refused |
 
 The brief asks for `frame-ancestors 'self'` on the player. On its own that would stop the app from embedding it, because the app is a
 different origin, so the app origin is listed too. `allow-same-origin` is safe here only because each package has its own

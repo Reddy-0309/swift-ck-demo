@@ -24,6 +24,15 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Open {link}. The code works once and expires in {hours} hours.\n"
         "If you did not ask for this, you can ignore this message.\n",
     ),
+    "due": (
+        "{course} is due on {due}",
+        "Hello {name},\n\nPlease finish the course {course} by {due}.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "overdue": (
+        "{course} is overdue",
+        "Hello {name},\n\nThe course {course} was due on {due}. Please finish it soon.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
 }
 
 
@@ -32,12 +41,18 @@ def _one_line(value: str) -> str:
 
 
 def queue(
-    db: TenantSession, *, to: str, template: str, org: Organisation, **values: object
+    db: TenantSession,
+    *,
+    to: str,
+    template: str,
+    org: Organisation,
+    path: str = "/activate",
+    **values: object,
 ) -> None:
     from app.jobs.queue import enqueue
 
     subject, body = TEMPLATES[template]
-    link = f"{get_settings().app_origin}/activate"
+    link = f"{get_settings().app_origin}{path}"
     fields = {
         k: _one_line(str(v))
         for k, v in {"org": org.name, "code_org": org.id, "link": link, **values}.items()

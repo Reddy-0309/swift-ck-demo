@@ -303,7 +303,7 @@ def _cmi5(root: Element, warnings: set[str]) -> Read:
             _text(_kid(au, "url")),
             mastery=_number(au.get("masteryScore", "")),
             move_on=au.get("moveOn", "NotApplicable"),
-            data=_text(_kid(au, "launchParameters"))[:4096],
+            data=_text(_kid(au, "launchparameters"))[:4096],
         )
         for au in root.iter()
         if _local(au.tag) == "au" and au.get("id")

@@ -106,7 +106,8 @@ def test_content_origin_headers() -> None:
     http = TestClient(content_main.create_app(), base_url="https://pkg.content.test")
     r = http.get("/health/live")
     policy = r.headers["content-security-policy"]
-    assert policy.startswith("sandbox allow-scripts allow-same-origin allow-forms allow-popups;")
+    assert policy.startswith("sandbox allow-scripts allow-same-origin allow-forms allow-popups ")
+    assert "allow-top-navigation" not in policy
     assert "connect-src 'self'" in policy
     assert policy.endswith("frame-ancestors 'self' https://app.test")
     assert "x-frame-options" not in r.headers

@@ -61,6 +61,8 @@ ENV = {
     "SCK_S3_SECRET_KEY": os.environ.get("SCK_TEST_S3_SECRET_KEY", "devsecret-devsecret"),
     "SCK_S3_BUCKET_PRIVATE": f"test-private-{WORKER}",
     "SCK_S3_BUCKET_AUDIT": f"test-audit-{WORKER}",
+    "SCK_S3_BUCKET_CONTENT": f"test-content-{WORKER}",
+    "SCK_CONTENT_DATABASE_URL": url("swift_content"),
 }
 for name in [n for n in os.environ if n.startswith("SCK_") and not n.startswith("SCK_TEST_")]:
     del os.environ[name]
@@ -69,7 +71,7 @@ os.environ.update(ENV)
 import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.adapters.storage import audit_storage, private_storage  # noqa: E402
+from app.adapters.storage import audit_storage, content_storage, private_storage  # noqa: E402
 from app.core.db import app_engine, session_scope  # noqa: E402
 from app.core.security import hash_password, new_totp_secret, seal, totp_at, utcnow  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -116,7 +118,7 @@ def alembic(name: str, *args: str) -> str:
 def _services() -> Iterator[None]:
     prepare_database(DB)
     alembic(DB, "upgrade", "head")
-    for storage in (private_storage(), audit_storage()):
+    for storage in (private_storage(), audit_storage(), content_storage()):
         if not storage.ready():
             storage.client.create_bucket(Bucket=storage.bucket)
     with session_scope("swift") as db:
@@ -263,3 +265,10 @@ def team(client):  # type: ignore[no-untyped-def]
     from tests.team import Team
 
     return Team(client)
+
+
+@pytest.fixture
+def school(client):  # type: ignore[no-untyped-def]
+    from tests.school import School
+
+    return School(client)

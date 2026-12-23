@@ -249,6 +249,7 @@ def _change_status(
     else:
         _keep_an_admin(db, org, user)
         repo.revoke_sessions(db, user.id, utcnow())
+        auth.close_content(db, user)
     user.status = after.value
     audit.record(
         db,

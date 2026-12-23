@@ -12,6 +12,7 @@ from app.core.db import TenantSession
 from app.core.principal import Principal
 from app.models import GuideVersion, MediaAsset, Translation
 from app.repositories import knowledge as repo
+from app.repositories import learn
 from app.services.knowledge import guides, media, texts
 from app.services.knowledge.texts import Text
 from app.services.knowledge.wording import Line
@@ -192,6 +193,8 @@ def of(db: TenantSession, who: Principal, version_id: uuid.UUID) -> Impact:
         # Something that follows the guide has no version. A fixed copy names the one it holds.
         if d.state == "active" and d.version_id in (None, affected.id):
             found.setdefault(d.kind, []).append(d.name)
+    if courses := learn.courses_linking(db, version.guide_id):
+        found["course"] = [v.title for _, v in courses]
     for kind, caps in NAME_CAPS.items():
         if names := found.get(kind):
             allowed = any(c in who.caps for c in caps)

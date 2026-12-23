@@ -47,7 +47,7 @@ KINDS = {
         },
     ),
     "image": Kind(
-        (Cap.SOURCE_UPLOAD, Cap.ASSET_MANAGE, Cap.BRANDING_MANAGE),
+        (Cap.SOURCE_UPLOAD, Cap.ASSET_MANAGE, Cap.BRANDING_MANAGE, Cap.COURSE_MANAGE),
         20 * MB,
         {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
     ),

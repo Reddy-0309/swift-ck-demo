@@ -45,6 +45,7 @@ from app.models import (
     UserStatus,
 )
 from app.repositories import identity as repo
+from app.repositories import learn
 from app.services import limits, mail
 
 #: Two tabs may refresh at the same moment; the slower one still holds the old cookie.
@@ -114,12 +115,21 @@ def sign_in(
     return _start_session(db, user, org, mfa=False, user_agent=user_agent)
 
 
+def close_content(db: TenantSession, user: User | None) -> None:
+    """Open packages and videos end together with the session they were opened from."""
+    if user:
+        now = utcnow()
+        learn.end_launches(db, now, viewer_ref=str(user.actor_ref))
+        learn.end_plays(db, str(user.actor_ref), now)
+
+
 def _start_session(
     db: TenantSession, user: User, org: Organisation, *, mfa: bool, user_agent: str
 ) -> Issued:
     now = utcnow()
     if org.single_session:
         repo.revoke_sessions(db, user.id, now)
+        close_content(db, user)
     secret = secrets.token_urlsafe(32)
     row = UserSession(
         id=uuid.uuid4(),
@@ -168,6 +178,7 @@ def refresh(db: TenantSession, session_id: uuid.UUID, secret: str) -> Issued:
             return _issue(row, None)
         # An old token came back: someone copied it. End the session for everyone holding it.
         row.revoked_at = now
+        close_content(db, repo.user(db, row.user_id))
         _audit(db, "auth.refresh_reused", repo.user(db, row.user_id))
         raise ended
     user, org = repo.user(db, row.user_id), repo.organisation(db)
@@ -185,6 +196,7 @@ def sign_out(db: TenantSession, session_id: uuid.UUID, secret: str) -> None:
         return
     if sha256_hex(secret) in (row.refresh_hash, row.previous_hash):
         row.revoked_at = utcnow()
+        close_content(db, repo.user(db, row.user_id))
         _audit(db, "auth.signed_out", repo.user(db, row.user_id))
 
 
@@ -446,6 +458,7 @@ def activate(db: TenantSession, login_id: str, code: str, password: str) -> None
     limits.clear_attempts("password", db.tenant_id, login_id)
     match.used_at, user.status = now, UserStatus.ACTIVE.value
     repo.revoke_sessions(db, user.id, now)
+    close_content(db, user)
     _audit(db, "auth.password_set", user, purpose=match.purpose)
 
 
@@ -457,6 +470,7 @@ def change_password(db: TenantSession, principal: Principal, current: str, new: 
     limits.clear_attempts("reauth", str(principal.user_id))
     _set_password(user, new)
     repo.revoke_sessions(db, user.id, utcnow(), keep=principal.session_id)
+    close_content(db, user)
     _audit(db, "auth.password_set", user, purpose="change")
 
 
@@ -465,6 +479,7 @@ def end_session(db: TenantSession, principal: Principal, session_id: uuid.UUID) 
     if row is None or row.user_id != principal.user_id or row.revoked_at:
         raise NotFound("Session not found")
     row.revoked_at = utcnow()
+    close_content(db, repo.user(db, row.user_id))
     audit.record(
         db,
         "auth.session_revoked",

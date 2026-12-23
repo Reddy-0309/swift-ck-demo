@@ -5,6 +5,7 @@ Reads the database on every call and keeps no cache, so a withdrawal counts from
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
@@ -50,6 +51,7 @@ def reader(db: TenantSession, who: Principal) -> Reader:
 
 @dataclass
 class Item:
+    guide_id: uuid.UUID
     key: str
     title: str
     #: The language of ``title``. The guide's own language if the wanted one is not approved.
@@ -74,6 +76,7 @@ def library(db: TenantSession, who: Principal, language: str) -> list[Item]:
         other = titles.get((v.id, language))
         out.append(
             Item(
+                v.guide_id,
                 guides[v.guide_id].key,
                 other or v.title,
                 language if other else v.language,
@@ -86,6 +89,17 @@ def library(db: TenantSession, who: Principal, language: str) -> list[Item]:
             )
         )
     return sorted(out, key=lambda i: i.title.casefold())
+
+
+def live_guides(db: TenantSession, guide_ids: set[uuid.UUID]) -> set[uuid.UUID]:
+    """Which of these guides have a version in effect now."""
+    if not guide_ids:
+        return set()
+    return {v.guide_id for v in repo.effective(db, utcnow())} & guide_ids
+
+
+def guides_exist(db: TenantSession, guide_ids: set[uuid.UUID]) -> bool:
+    return not guide_ids or len(repo.guides(db, guide_ids)) == len(guide_ids)
 
 
 def no(

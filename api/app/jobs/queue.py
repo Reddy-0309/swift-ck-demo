@@ -22,6 +22,9 @@ TASKS = {
     "source.read": "documents",
     "source.extract": "documents",
     "media.slides": "media",
+    "courseware.unpack": "documents",
+    "video.convert": "media",
+    "learn.rules": "default",
 }
 
 
