@@ -30,6 +30,7 @@ function useItems(): Item[] {
     { to: "/hosts", label: "nav.hosts", show: knowledge && can("host.manage") },
     { to: "/courses", label: "nav.courses", show: knowledge && can("course.manage") },
     { to: "/enrolment", label: "nav.enrolment", show: knowledge && can("enrolment.manage") },
+    { to: "/sessions", label: "nav.sessions", show: knowledge && (can("session.manage") || can("session.run")) },
     { to: "/grading", label: "nav.grading", show: knowledge && can("assignment.grade") },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/people", label: "nav.people", show: can("user.manage") },

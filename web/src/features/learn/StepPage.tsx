@@ -9,6 +9,7 @@ import { client, unwrap, type Schemas } from "@/lib/api";
 import { direction, isLanguage, useI18n } from "@/lib/i18n";
 import { Assignment } from "./Assignment";
 import { PackageFrame } from "./PackageFrame";
+import { LiveSession } from "./LiveSession";
 import { Quiz } from "./Quiz";
 import { useCourse, useLearnChange, useLearnKeys, type Content, type CourseDetail, type StepPath } from "./parts";
 
@@ -99,6 +100,7 @@ function Body({ content, course, path }: { content: Content; course: CourseDetai
   }
   if (content.quiz) return <Quiz key={content.id} quiz={content.quiz} done={content.done} language={course.language} path={path} />;
   if (content.kind === "assignment") return <Assignment content={content} language={course.language} path={path} />;
+  if (content.kind === "session") return <LiveSession content={content} language={course.language} path={path} />;
   if (content.kind === "package") return <PackageFrame content={content} path={path} />;
   return (
     <Suspense fallback={<Loading />}>

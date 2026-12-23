@@ -75,7 +75,7 @@ class RosterRow(Out):
     by_code: bool | None
 
 
-class SessionOut(SessionListed):
+class SessionDetail(SessionListed):
     people: list[RosterRow]
     ratings: int
     average: float | None

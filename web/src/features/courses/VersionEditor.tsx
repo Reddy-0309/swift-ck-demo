@@ -31,6 +31,7 @@ const EMPTY = {
   package: { kind: "package" },
   link: { kind: "link", url: "https://", note: "" },
   assignment: { kind: "assignment", instructions: "", rubric: [], pass_percent: 60 },
+  session: { kind: "session", note: "" },
 } satisfies Record<Body["kind"], Body>;
 export const KINDS = Object.keys(EMPTY) as Body["kind"][];
 const BLOCKS = ["heading", "text", "list", "note", "warning", "image"] as const;
@@ -241,6 +242,9 @@ function StepFields({ step, language, onStep }: { step: Step; language: string; 
           <TextField type="url" required pattern="https://.*" maxLength={1000} dir="ltr" label={t("linkEdit.url")} hint={t("linkEdit.hint")} value={body.url} onChange={(e) => onChange({ ...body, url: e.target.value })} />
           <TextArea maxLength={2000} label={t("linkEdit.note")} value={body.note ?? ""} onChange={(e) => onChange({ ...body, note: e.target.value })} {...words} />
         </>
+      )}
+      {body.kind === "session" && (
+        <TextArea maxLength={2000} label={t("training.note")} value={body.note ?? ""} onChange={(e) => onChange({ ...body, note: e.target.value })} {...words} />
       )}
       {body.kind === "assignment" && <AssignmentFields body={body} language={language} onChange={onChange} />}
       {(guides.data?.length ?? 0) + (step.guide_ids?.length ?? 0) > 0 && (

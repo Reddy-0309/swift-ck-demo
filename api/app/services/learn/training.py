@@ -310,13 +310,13 @@ def listing(db: TenantSession, who: Principal, *, past: bool) -> list[t.SessionL
     return _listed(db, found)
 
 
-def detail(db: TenantSession, who: Principal, session_id: uuid.UUID) -> t.SessionOut:
+def detail(db: TenantSession, who: Principal, session_id: uuid.UUID) -> t.SessionDetail:
     row = _run(db, who, session_id)
     people = store.roster(db, row.id)
     given = [b for b, _ in people if b.rating]
     # Few answers would show who said what.
     enough = len(given) >= get_settings().min_cell_size
-    return t.SessionOut(
+    return t.SessionDetail(
         **_listed(db, [row])[0].model_dump(),
         people=[
             t.RosterRow(

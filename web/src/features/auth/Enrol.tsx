@@ -1,27 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { create } from "qrcode";
-import { useEffect, useMemo, useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
+import { QrCode } from "@/design/QrCode";
 import { Button, Check, ErrorNotice, Loading, TextField } from "@/design/ui";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
-
-/** Drawn as one path in the page: no image request, and nothing sent to a QR service. */
-function QrCode({ text, label }: { text: string; label: string }) {
-  const { size, path } = useMemo(() => {
-    const { modules } = create(text, { errorCorrectionLevel: "M" });
-    let d = "";
-    for (let y = 0; y < modules.size; y++) {
-      for (let x = 0; x < modules.size; x++) if (modules.get(y, x)) d += `M${x} ${y}h1v1h-1z`;
-    }
-    return { size: modules.size, path: d };
-  }, [text]);
-  return (
-    <svg role="img" aria-label={label} viewBox={`-4 -4 ${size + 8} ${size + 8}`} className="size-52 bg-white" shapeRendering="crispEdges">
-      <path d={path} fill="#000" />
-    </svg>
-  );
-}
 
 type Token = Schemas["TokenOut"];
 

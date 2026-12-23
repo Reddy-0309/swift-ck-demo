@@ -37,7 +37,7 @@ def plan(body: t.SessionNew, who: CurrentUser, db: DB) -> Made:
 
 
 @router.get("/sessions/{session_id}", dependencies=RUN)
-def session(session_id: uuid.UUID, who: CurrentUser, db: DB) -> t.SessionOut:
+def session(session_id: uuid.UUID, who: CurrentUser, db: DB) -> t.SessionDetail:
     return training.detail(db, who, session_id)
 
 

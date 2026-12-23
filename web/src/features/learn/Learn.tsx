@@ -8,6 +8,7 @@ import { In } from "@/features/knowledge/parts";
 import { client, unwrap } from "@/lib/api";
 import { day } from "@/lib/format";
 import { direction, useI18n } from "@/lib/i18n";
+import { ComingSessions } from "./LiveSession";
 import { percent, StepStatus, useCourse, useLearnChange, useLearnKeys, type Course, type CourseDetail } from "./parts";
 
 /** Today where the organisation is, because that is where a due date ends. */
@@ -90,6 +91,7 @@ export function LearnHome() {
               </ul>
             )}
           </Panel>
+          <ComingSessions />
           {home.data.catalogue.length > 0 && (
             <Panel title={t("learn.catalogue")}>
               <ul className="divide-y divide-line">

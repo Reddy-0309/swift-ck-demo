@@ -12,6 +12,30 @@ export function day(value: string, language: Language): string {
   return new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
 }
 
+/** "12 Jan 2027, 10:00 – 12:00 am", in the time of the organisation, wherever the reader is. */
+export function period(start: string, end: string, zone: string, language: Language): string {
+  const format = new Intl.DateTimeFormat(locale(language), { dateStyle: "medium", timeStyle: "short", timeZone: zone });
+  return format.formatRange(new Date(start), new Date(end));
+}
+
+/** A moment as a date and time field shows it in this time zone: "2027-01-12T10:00". */
+export function wallTime(moment: string | number, zone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  }).formatToParts(new Date(moment));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+}
+
+/** The other way: what somebody typed as a time in this zone, as a moment. */
+export function momentOf(typed: string, zone: string): string {
+  const wanted = Date.parse(`${typed}Z`);
+  let moment = wanted;
+  // Twice, because the first step can cross a change of the clocks.
+  for (let i = 0; i < 2; i++) moment += wanted - Date.parse(`${wallTime(moment, zone)}Z`);
+  return new Date(moment).toISOString();
+}
+
 /** "3:07", for a place in a video. */
 export function clock(seconds: number): string {
   const s = Math.floor(seconds);

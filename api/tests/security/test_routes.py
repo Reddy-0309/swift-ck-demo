@@ -122,3 +122,10 @@ def test_role_by_route_matrix(role: str, people) -> None:
 def test_no_persons_sign_in_opens_a_host_route(route: APIRoute, people) -> None:  # type: ignore[no-untyped-def]
     for person in people.values():
         assert call(person, route).status_code == 401
+
+
+def test_schema_names_are_unique() -> None:
+    """Two schemas with one name change the names in the generated client of both."""
+    from app.main import schema
+
+    assert [n for n in schema()["components"]["schemas"] if "__" in n] == []

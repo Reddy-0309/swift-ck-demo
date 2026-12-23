@@ -101,6 +101,7 @@ export const routes: RouteObject[] = [
       { path: "/learn", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.LearnHome })) },
       { path: "/learn/:courseId", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.CoursePage })) },
       { path: "/learn/:courseId/:stepId", lazy: () => import("@/features/learn/StepPage") },
+      { path: "/check-in/:sessionId", lazy: () => import("@/features/learn/CheckIn") },
       {
         element: <InClient any={["knowledge.query"]} title="field.title" />,
         children: [
@@ -158,6 +159,14 @@ export const routes: RouteObject[] = [
             children: [
               { path: "/enrolment", lazy: () => import("@/features/courses/Enrolment") },
               { path: "/courses/:courseId/people", lazy: () => import("@/features/courses/Roster") },
+            ],
+          },
+          {
+            element: <InClient any={["session.manage", "session.run"]} title="nav.sessions" />,
+            children: [
+              { path: "/sessions", lazy: () => import("@/features/training/Sessions") },
+              { path: "/sessions/:sessionId", lazy: () => import("@/features/training/SessionPage") },
+              { path: "/sessions/:sessionId/code", lazy: () => import("@/features/training/CodePage") },
             ],
           },
           {
