@@ -7,6 +7,7 @@ import { Forgot } from "@/features/auth/Forgot";
 import { SignIn } from "@/features/auth/SignIn";
 import { Home } from "@/features/Home";
 import { useI18n } from "@/lib/i18n";
+import type { Key } from "@/locales/en";
 import { useMe, useSession } from "./session";
 import { AdminArea, Shell } from "./Shell";
 
@@ -38,14 +39,14 @@ function Can({ any }: { any: string[] }) {
   return any.some(can) ? <Outlet /> : <NotFound />;
 }
 
-/** Guides and documents. Swift people first open the client these belong to. */
-function InClient() {
+/** Screens about one client. Swift people first open the client these belong to. */
+function InClient({ any, title }: { any: string[]; title: Key }) {
   const { t } = useI18n();
   const { me, can, away } = useMe();
-  if (!can("knowledge.read")) return <NotFound />;
+  if (!any.some(can)) return <NotFound />;
   if (away || !me.is_swift) return <Outlet />;
   return (
-    <Page title={t("nav.guides")}>
+    <Page title={t(title)}>
       <p>{t("studio.openClient")}</p>
       <p>
         <Link to="/clients">{t("orgs.title")}</Link>
@@ -80,12 +81,25 @@ export const routes: RouteObject[] = [
       { path: "/", element: <Home /> },
       { path: "/account", element: <Account /> },
       {
+        element: <InClient any={["knowledge.query"]} title="field.title" />,
+        children: [
+          {
+            path: "/field",
+            lazy: () => import("@/features/field/Field").then((m) => ({ Component: m.FieldLayout })),
+            children: [
+              { index: true, lazy: () => import("@/features/field/Field").then((m) => ({ Component: m.FieldHome })) },
+              { path: ":key", lazy: () => import("@/features/field/Field").then((m) => ({ Component: m.FieldGuide })) },
+            ],
+          },
+        ],
+      },
+      {
         element: <AdminArea />,
         children: [
           { path: "/clients", lazy: () => import("@/features/admin/Clients") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },
           {
-            element: <InClient />,
+            element: <InClient any={["knowledge.read"]} title="nav.guides" />,
             children: [
               { path: "/reviews", lazy: () => import("@/features/knowledge/Reviews") },
               { path: "/guides", lazy: () => import("@/features/knowledge/Guides") },
@@ -94,12 +108,21 @@ export const routes: RouteObject[] = [
               { path: "/translations/:translationId", lazy: () => import("@/features/knowledge/TranslationPage") },
               { path: "/documents", lazy: () => import("@/features/knowledge/Documents") },
               { path: "/documents/:sourceId", lazy: () => import("@/features/knowledge/DocumentPage") },
+              { path: "/needs", lazy: () => import("@/features/knowledge/Needs") },
               { path: "/preview/:key", lazy: () => import("@/features/knowledge/Preview") },
               {
                 element: <Can any={["rights.manage"]} />,
                 children: [{ path: "/rights", lazy: () => import("@/features/knowledge/Rights") }],
               },
             ],
+          },
+          {
+            element: <InClient any={["package.export", "package.download"]} title="nav.packages" />,
+            children: [{ path: "/packages", lazy: () => import("@/features/delivery/Packages") }],
+          },
+          {
+            element: <InClient any={["host.manage"]} title="nav.hosts" />,
+            children: [{ path: "/hosts", lazy: () => import("@/features/delivery/Hosts") }],
           },
           {
             element: <Can any={["user.manage"]} />,

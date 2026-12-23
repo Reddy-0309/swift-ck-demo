@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { HazardCard } from "@/design/HazardCard";
 import { SelectField, Tag } from "@/design/ui";
 import { CONTENT_LANGUAGES, HAZARD_OF, languageName, named } from "@/lib/content";
-import { direction, isLanguage, useI18n } from "@/lib/i18n";
+import { direction, isLanguage, translate, useI18n } from "@/lib/i18n";
+import type { Key } from "@/locales/en";
 
 /** Everything between the first and last Latin letter or digit of a run, such as "V-12" or "60 °C". */
 const LATIN = /([-−+]?[A-Za-z0-9](?:[\w°%.,:/+ -]*[A-Za-z0-9°%])?)/;
@@ -55,8 +56,8 @@ export function LanguageSelect({
   );
 }
 
-const GOOD = ["published", "approved", "ready"];
-const BAD = ["withdrawn", "suspended", "failed", "stale"];
+const GOOD = ["published", "approved", "ready", "current"];
+const BAD = ["withdrawn", "suspended", "failed", "stale", "withdrawn_content"];
 
 export function StateTag({ state, group = "state" }: { state: string; group?: string }) {
   const { t } = useI18n();
@@ -77,7 +78,8 @@ export interface Line {
 
 /** Guide text the way a reader sees it: numbered steps, and every hazard as its own card. */
 export function GuideText({ lines, language }: { lines: Line[]; language: string }) {
-  const { t } = useI18n();
+  // The name of a block follows the language of the text, like the heading of a hazard card.
+  const heading = isLanguage(language) ? language : "en";
   const steps = new Map(lines.filter((l) => l.type === "step").map((l, i) => [l.id, i + 1]));
   return (
     <div lang={language} dir={direction(language)} className="grid gap-3">
@@ -86,7 +88,7 @@ export function GuideText({ lines, language }: { lines: Line[]; language: string
         const hazard = HAZARD_OF[line.type];
         if (hazard) {
           return (
-            <HazardCard key={line.id} kind={hazard} language={isLanguage(language) ? language : "en"} textLanguage={language}>
+            <HazardCard key={line.id} kind={hazard} language={heading} textLanguage={language}>
               <p>{words}</p>
             </HazardCard>
           );
@@ -95,7 +97,9 @@ export function GuideText({ lines, language }: { lines: Line[]; language: string
         return (
           <div key={line.id} className="flex gap-3">
             {step === undefined ? (
-              <span className="sr-only">{named(t, "block", line.type)}</span>
+              <span className="sr-only" lang={heading}>
+                {translate(heading, `block.${line.type}` as Key)}
+              </span>
             ) : (
               <span className="min-w-7 text-end text-lg font-bold tabular-nums">
                 <bdi>{step}</bdi>.

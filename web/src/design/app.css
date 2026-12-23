@@ -26,6 +26,16 @@
   --safe: #1d6b45;
 }
 
+/* Reading in sunlight: no greys, larger text. The safety colours stay as they are. */
+html[data-outdoor] {
+  --paper: #ffffff;
+  --ink: #000000;
+  --muted: #000000;
+  --line: #000000;
+  --control: #000000;
+  font-size: 125%;
+}
+
 @theme inline {
   --color-brand: var(--brand);
   --color-paper: var(--paper);

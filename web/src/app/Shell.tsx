@@ -19,10 +19,14 @@ function useItems(): Item[] {
   const knowledge = away || !me.is_swift;
   return [
     { to: "/", label: "nav.home", show: true },
+    { to: "/field", label: "field.title", show: knowledge },
     { to: "/reviews", label: "nav.reviews", show: knowledge && can("knowledge.read") },
     { to: "/guides", label: "nav.guides", show: knowledge && can("knowledge.read") },
     { to: "/documents", label: "nav.documents", show: knowledge && can("knowledge.read") },
     { to: "/rights", label: "nav.rights", show: knowledge && can("rights.manage") },
+    { to: "/needs", label: "nav.needs", show: knowledge && can("knowledge.read") },
+    { to: "/packages", label: "nav.packages", show: knowledge && (can("package.export") || can("package.download")) },
+    { to: "/hosts", label: "nav.hosts", show: knowledge && can("host.manage") },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/audit", label: "nav.audit", show: can("audit.view") },

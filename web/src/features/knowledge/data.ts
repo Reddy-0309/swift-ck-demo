@@ -28,6 +28,25 @@ export function useGuide(id: string | undefined) {
   });
 }
 
+/** What a reader gets for one guide. Never from memory: it may have been withdrawn since. */
+export function useAnswer(guideKey: string, language: string) {
+  const key = useKeys();
+  return useQuery({
+    queryKey: key("answer", guideKey, language),
+    staleTime: 0,
+    gcTime: 0,
+    queryFn: ({ signal }) =>
+      unwrap(client.GET("/api/knowledge/guides/{key}", { params: { path: { key: guideKey }, query: { language } }, signal })),
+  });
+}
+
+/** Load everything of this client again. */
+export function useRefresh() {
+  const key = useKeys();
+  const queries = useQueryClient();
+  return () => queries.invalidateQueries({ queryKey: key() });
+}
+
 export function useGuides() {
   const key = useKeys();
   return useQuery({

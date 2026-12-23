@@ -22,6 +22,27 @@ test("a Swift administrator adds a worker to a client, who then signs in", async
   await expectGoodScreen(page);
   await page.getByRole("button", { name: /^Open Suvarna Stores/ }).click();
   await expect(page.getByText("Working in a client")).toBeVisible();
+
+  await test.step("an application gets a key that is shown once, and a package is made", async () => {
+    await page.getByRole("link", { name: "Applications" }).click();
+    await page.getByRole("button", { name: "Add application" }).click();
+    const form = page.getByRole("dialog");
+    await form.getByLabel("Name", { exact: true }).fill(`Till ${Date.now()}`);
+    await expectGoodScreen(page);
+    await form.getByRole("button", { name: "Add application" }).click();
+    await expect(page.getByRole("dialog")).toContainText("sck_host_retail.");
+    await expectGoodScreen(page);
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("sck_host_");
+    await expectGoodScreen(page);
+    await page.getByRole("link", { name: "Packages" }).click();
+    await page.getByRole("button", { name: "Make a package" }).click();
+    await expect(page.getByRole("dialog").getByText("There is no published guide that everyone may read.")).toBeVisible();
+    await expectGoodScreen(page);
+    await page.getByRole("button", { name: "Close" }).click();
+  });
+
   await page.getByRole("link", { name: "People" }).click();
   await expect(page.getByRole("table")).toBeVisible();
   await expectGoodScreen(page);

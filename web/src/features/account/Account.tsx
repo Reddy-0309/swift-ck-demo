@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type SubmitEvent } from "react";
+import { useConfirmed } from "@/app/confirm";
 import { useMe, useSession } from "@/app/session";
 import { Button, Dialog, ErrorNotice, Loading, Notice, Page, Panel, SelectField, TextField } from "@/design/ui";
 import { Enrol } from "@/features/auth/Enrol";
-import { ApiError, client, HOME, unwrap } from "@/lib/api";
+import { client, HOME, unwrap } from "@/lib/api";
 import { formValues } from "@/lib/forms";
 import { dateTime, deviceName } from "@/lib/format";
 import { EnglishOnly, isLanguage, LANGUAGES, useI18n } from "@/lib/i18n";
@@ -65,66 +66,33 @@ function Password() {
   );
 }
 
-const needsConfirming = (e: unknown) => e instanceof ApiError && e.code === "reauthentication_required";
-
 function Authenticator() {
   const { t } = useI18n();
   const { me } = useMe();
   const { begin } = useSession();
   const [challenge, setChallenge] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const toggle = useMutation({
-    mutationFn: async () => {
-      if (!me.mfa_enrolled) {
-        setChallenge((await unwrap(client.POST("/api/me/mfa", HOME))).challenge);
-        return;
-      }
-      await unwrap(client.DELETE("/api/me/mfa", HOME));
-      location.reload();
-    },
-    onError: (e) => {
-      if (needsConfirming(e)) setConfirming(true);
-    },
-  });
-  const confirm = useMutation({
-    mutationFn: (body: { password: string; code: string }) => unwrap(client.POST("/api/me/reauth", { body, ...HOME })),
-    onSuccess: () => {
-      setConfirming(false);
-      toggle.mutate();
-    },
+  const toggle = useConfirmed(async () => {
+    if (!me.mfa_enrolled) {
+      setChallenge((await unwrap(client.POST("/api/me/mfa", HOME))).challenge);
+      return;
+    }
+    await unwrap(client.DELETE("/api/me/mfa", HOME));
+    location.reload();
   });
   return (
     <Panel title={t("account.mfa")}>
       <p>{t(me.mfa_enrolled ? "account.mfaOn" : "account.mfaOff")}</p>
-      {needsConfirming(toggle.error) ? null : <ErrorNotice error={toggle.error} />}
+      <ErrorNotice error={toggle.error} />
       {me.mfa_enrolled && me.mfa_required ? (
         <p className="text-muted">{t("account.mfaNeeded")}</p>
       ) : (
         <div>
-          <Button busy={toggle.isPending} onClick={() => toggle.mutate()}>
+          <Button busy={toggle.isPending} onClick={() => toggle.mutate(undefined)}>
             {t(me.mfa_enrolled ? "account.mfaTurnOff" : "account.mfaTurnOn")}
           </Button>
         </div>
       )}
-      {confirming && (
-        <Dialog title={t("account.confirm")} onClose={() => setConfirming(false)}>
-          <form
-            className="grid gap-4"
-            onSubmit={(e: SubmitEvent<HTMLFormElement>) => {
-              e.preventDefault();
-              const v = formValues(e.currentTarget);
-              confirm.mutate({ password: v.password ?? "", code: v.code ?? "" });
-            }}
-          >
-            <ErrorNotice error={confirm.error} />
-            <TextField name="password" type="password" autoComplete="current-password" label={t("signin.password")} dir="ltr" required />
-            {me.mfa_enrolled && <TextField name="code" label={t("mfa.code")} autoComplete="one-time-code" dir="ltr" required />}
-            <Button type="submit" kind="primary" busy={confirm.isPending}>
-              {t("mfa.submit")}
-            </Button>
-          </form>
-        </Dialog>
-      )}
+      {toggle.dialog}
       {challenge && (
         <Dialog title={t("enrol.title")} onClose={() => setChallenge("")}>
           <Enrol
