@@ -15,6 +15,11 @@ dependencies = [
   "cryptography>=46",
   "pyjwt>=2.10",
   "argon2-cffi>=25.1",
+  "pypdfium2>=5.16.0",
+  "pillow>=13.0.0",
+  "defusedxml>=0.7.1",
+  "python-pptx>=1.0.2",
+  "httpx>=0.29.0",
 ]
 
 [dependency-groups]
@@ -27,6 +32,7 @@ dev = [
     "import-linter>=2.5",
     "boto3-stubs[s3]",
     "pip-audit>=2.9",
+    "types-defusedxml>=0.7.0.20260504",
 ]
 
 [tool.uv]
@@ -47,6 +53,10 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+module = ["pypdfium2.*", "lxml.*", "pptx.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
@@ -58,6 +68,16 @@ root_package = "app"
 name = "Layers"
 type = "layers"
 layers = ["app.api", "app.services", "app.repositories", "app.models"]
+[[tool.importlinter.contracts]]
+name = "Answers never reach a model (invariant 10)"
+type = "forbidden"
+source_modules = ["app.services.knowledge.delivery", "app.api.routes.knowledge", "app.content_main"]
+forbidden_modules = ["app.adapters.llm", "app.services.knowledge.extraction", "app.jobs.tasks"]
+[[tool.importlinter.contracts]]
+name = "The file reader knows nothing of the rest of the system"
+type = "forbidden"
+source_modules = ["app.parsing"]
+forbidden_modules = ["app.core", "app.models", "app.repositories", "app.services", "app.adapters", "app.api"]
 [[tool.importlinter.contracts]]
 name = "Seed code is reached only through the CLI"
 type = "forbidden"
