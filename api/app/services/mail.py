@@ -1,0 +1,68 @@
+"""Outgoing mail. The message is stored sealed, sent by the worker, then cleared."""
+
+from __future__ import annotations
+
+import uuid
+
+from app.core.config import get_settings
+from app.core.db import TenantSession
+from app.core.security import seal, unseal, utcnow
+from app.models import MailMessage, Organisation
+from app.repositories import ops
+
+TEMPLATES: dict[str, tuple[str, str]] = {
+    "invite": (
+        "Your {org} account on Swift Platform",
+        "Hello {name},\n\nAn account was created for you.\n\n"
+        "Organisation: {code_org}\nSign-in name: {login}\nOne-time code: {code}\n\n"
+        "Open {link} and choose a password. The code works once and expires in {hours} hours.\n",
+    ),
+    "reset": (
+        "Reset your Swift Platform password",
+        "Hello {name},\n\nUse this code to choose a new password.\n\n"
+        "Organisation: {code_org}\nSign-in name: {login}\nOne-time code: {code}\n\n"
+        "Open {link}. The code works once and expires in {hours} hours.\n"
+        "If you did not ask for this, you can ignore this message.\n",
+    ),
+}
+
+
+def _one_line(value: str) -> str:
+    return " ".join(value.split())
+
+
+def queue(
+    db: TenantSession, *, to: str, template: str, org: Organisation, **values: object
+) -> None:
+    from app.jobs.queue import enqueue
+
+    subject, body = TEMPLATES[template]
+    link = f"{get_settings().app_origin}/activate"
+    fields = {
+        k: _one_line(str(v))
+        for k, v in {"org": org.name, "code_org": org.id, "link": link, **values}.items()
+    }
+    message = MailMessage(
+        id=uuid.uuid4(),
+        tenant_id=db.tenant_id,
+        template=template,
+        sealed_message=seal(
+            "\n".join([_one_line(to), _one_line(subject.format(**fields)), body.format(**fields)])
+        ),
+        status="queued",
+        created_at=utcnow(),
+    )
+    db.add(message)
+    db.flush()
+    enqueue(db, "mail.send", message_id=str(message.id))
+
+
+def send(db: TenantSession, message_id: uuid.UUID) -> None:
+    from app.adapters.mail import send_mail
+
+    message = ops.mail(db, message_id)
+    if message is None or message.status == "sent" or message.sealed_message is None:
+        return
+    to, subject, body = unseal(message.sealed_message).split("\n", 2)
+    send_mail(to, subject, body, message_id=str(message.id))
+    message.status, message.sent_at, message.sealed_message = "sent", utcnow(), None

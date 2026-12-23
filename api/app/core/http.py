@@ -1,0 +1,137 @@
+"""What both web apps share: correlation ids, access logs, response headers and error bodies."""
+
+from __future__ import annotations
+
+import logging
+import re
+import time
+import uuid
+from collections.abc import Mapping
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy.orm.exc import StaleDataError
+from starlette.datastructures import MutableHeaders
+from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app.core.errors import DomainError
+from app.core.logs import correlation_id
+
+log = logging.getLogger("swift.http")
+MAX_BODY = 1024 * 1024  # files go straight to object storage, so requests are small
+
+
+class Shell:
+    """A plain ASGI middleware, so the context variable is visible to every handler."""
+
+    def __init__(self, app: ASGIApp, headers: Mapping[str, str]) -> None:
+        self.app, self.headers = app, headers
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        given = dict(scope["headers"]).get(b"x-correlation-id", b"").decode("latin-1")
+        cid = given if re.fullmatch(r"[A-Za-z0-9-]{8,64}", given) else str(uuid.uuid4())
+        token = correlation_id.set(cid)
+        started, status, replied = time.perf_counter(), 500, False
+
+        async def wrapped(message: Message) -> None:
+            nonlocal status, replied
+            if message["type"] == "http.response.start":
+                status, replied = message["status"], True
+                headers = MutableHeaders(scope=message)
+                for name, value in self.headers.items():
+                    headers[name] = value
+                headers["X-Correlation-Id"] = cid
+            await send(message)
+
+        received = 0
+
+        async def limited() -> Message:
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > MAX_BODY:
+                raise HTTPException(413, "The request is too large")
+            return message
+
+        try:
+            await self.app(scope, limited, wrapped)
+        except Exception as exc:
+            # Handled here, not in an exception handler, so the reply keeps headers and its id.
+            log.error("unhandled error", exc_info=exc)
+            if replied:
+                raise
+            message = "Something went wrong. Quote the reference if you ask for help."
+            await _body(500, "internal", message)(scope, receive, wrapped)
+        finally:
+            route = scope.get("route")
+            log.info(
+                "request",
+                extra={
+                    "method": scope["method"],
+                    # The pattern, not the address: addresses can hold ids and search terms.
+                    "route": getattr(route, "path", "unmatched"),
+                    "status": status,
+                    "ms": round((time.perf_counter() - started) * 1000),
+                    "tenant_id": scope.get("state", {}).get("tenant_id"),
+                },
+            )
+            correlation_id.reset(token)
+
+
+def _body(
+    status: int,
+    code: str,
+    message: str,
+    headers: Mapping[str, str] | None = None,
+    fields: list[str] | None = None,
+) -> JSONResponse:
+    content = {
+        "code": code,
+        "message": message,
+        "correlation_id": correlation_id.get(),
+        "fields": fields or [],
+    }
+    return JSONResponse(content, status, headers=headers)
+
+
+def install(app: FastAPI, headers: Mapping[str, str]) -> None:
+    @app.exception_handler(DomainError)
+    async def domain(_: Request, exc: DomainError) -> JSONResponse:
+        return _body(exc.status, exc.code, exc.message, exc.headers)
+
+    @app.exception_handler(StaleDataError)
+    async def stale(_: Request, exc: StaleDataError) -> JSONResponse:
+        return _body(409, "stale", "Someone else changed this. Reload and try again.")
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # Field names only. The rejected values may be passwords.
+        fields = sorted({".".join(str(p) for p in e["loc"][1:]) for e in exc.errors()})
+        return _body(422, "invalid", "Check the highlighted fields", fields=fields)
+
+    @app.exception_handler(HTTPException)
+    async def http(_: Request, exc: HTTPException) -> JSONResponse:
+        codes = {404: "not_found", 405: "method_not_allowed", 413: "too_large"}
+        messages = {404: "Not found", 405: "Not allowed", 413: "The request is too large"}
+        return _body(
+            exc.status_code,
+            codes.get(exc.status_code, "http_error"),
+            messages.get(exc.status_code, "The request failed"),
+            exc.headers,
+        )
+
+    app.add_middleware(Shell, headers=headers)
+
+
+COMMON = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}

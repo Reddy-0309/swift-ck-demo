@@ -1,0 +1,219 @@
+"""Per-tenant hash chain (docs/ARCHITECTURE.md §12).
+
+``record`` queues an entry; it is written just before commit. Details accept only fields
+declared for the action, which keeps personal data out of a record that can never be edited.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+
+from app.core.db import TenantSession, tenant_scope
+from app.core.security import sha256_hex, utcnow
+from app.models.ops import AuditEntry, AuditHead
+
+GENESIS = "0" * 64
+
+ACTIONS: dict[str, frozenset[str]] = {
+    "auth.signed_in": frozenset({"mfa"}),
+    "auth.sign_in_failed": frozenset({"reason"}),
+    "auth.signed_out": frozenset(),
+    "auth.refresh_reused": frozenset(),
+    "auth.reauthenticated": frozenset(),
+    "auth.session_revoked": frozenset({"by_self"}),
+    "auth.mfa_enrolled": frozenset(),
+    "auth.mfa_removed": frozenset({"by_self"}),
+    "auth.recovery_code_used": frozenset({"remaining"}),
+    "auth.password_set": frozenset({"purpose"}),
+    "auth.code_issued": frozenset({"purpose", "delivery"}),
+    "user.created": frozenset({"roles", "is_minor", "source"}),
+    "user.updated": frozenset({"fields"}),
+    "user.roles_changed": frozenset({"before", "after"}),
+    "user.status_changed": frozenset({"before", "after"}),
+    "org.created": frozenset({"kind", "region"}),
+    "org.updated": frozenset({"fields"}),
+    "staff.assigned": frozenset({"client"}),
+    "staff.unassigned": frozenset({"client"}),
+    "staff.entered": frozenset(),
+    "upload.accepted": frozenset({"kind", "sha256", "size"}),
+    "upload.rejected": frozenset({"kind", "reason"}),
+}
+
+
+@dataclass(frozen=True)
+class Queued:
+    tenant_id: str
+    actor_ref: str | None
+    action: str
+    entity_type: str
+    entity_id: str
+    details: dict[str, Any]
+
+
+def _check(action: str, details: dict[str, Any]) -> None:
+    allowed = ACTIONS.get(action)
+    if allowed is None:
+        raise ValueError(f"Undeclared audit action '{action}'")
+    if extra := set(details) - allowed:
+        raise ValueError(f"Undeclared audit fields for {action}: {sorted(extra)}")
+    for key, value in details.items():
+        items = value if isinstance(value, list) else [value]
+        for item in items:
+            if not isinstance(item, str | int | bool | None) or len(str(item)) > 128:
+                raise ValueError(f"Audit field '{key}' must be a short scalar or list of them")
+
+
+def record(
+    db: TenantSession,
+    action: str,
+    *,
+    entity_type: str,
+    entity_id: str,
+    actor_ref: str | None,
+    tenant_id: str | None = None,
+    **details: Any,
+) -> None:
+    _check(action, details)
+    db.info.setdefault("audit_queue", []).append(
+        Queued(tenant_id or db.tenant_id, actor_ref, action, entity_type, entity_id, details)
+    )
+    # Make sure a transaction exists, so before_commit has something to commit.
+    db.connection()
+
+
+def entry_hash(
+    prev_hash: str,
+    *,
+    seq: int,
+    tenant_id: str,
+    at: datetime,
+    actor_ref: str | None,
+    action: str,
+    entity_type: str,
+    entity_id: str,
+    details: dict[str, Any],
+) -> str:
+    body = json.dumps(
+        {
+            "seq": seq,
+            "tenant_id": tenant_id,
+            "at": at.isoformat(timespec="microseconds"),
+            "actor_ref": actor_ref,
+            "action": action,
+            "entity_type": entity_type,
+            "entity_id": entity_id,
+            "details": details,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return sha256_hex(prev_hash + body)
+
+
+def write_queued(db: TenantSession) -> None:
+    db.flush()
+    queue: list[Queued] = db.info.pop("audit_queue", [])
+    by_tenant: dict[str, list[Queued]] = defaultdict(list)
+    for item in queue:
+        by_tenant[item.tenant_id].append(item)
+    for tenant_id in sorted(by_tenant):  # fixed order, so two transactions cannot deadlock
+        with tenant_scope(db, tenant_id):
+            _append(db, tenant_id, by_tenant[tenant_id])
+
+
+def _append(db: TenantSession, tenant_id: str, items: Iterable[Queued]) -> None:
+    db.execute(
+        insert(AuditHead)
+        .values(tenant_id=tenant_id, seq=0, entry_hash=GENESIS)
+        .on_conflict_do_nothing()
+    )
+    head = db.scalars(
+        select(AuditHead)
+        .where(AuditHead.tenant_id == tenant_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+    for q in items:
+        at, seq = utcnow(), head.seq + 1
+        digest = entry_hash(
+            head.entry_hash,
+            seq=seq,
+            tenant_id=tenant_id,
+            at=at,
+            actor_ref=q.actor_ref,
+            action=q.action,
+            entity_type=q.entity_type,
+            entity_id=q.entity_id,
+            details=q.details,
+        )
+        db.add(
+            AuditEntry(
+                tenant_id=tenant_id,
+                seq=seq,
+                at=at,
+                actor_ref=q.actor_ref,
+                action=q.action,
+                entity_type=q.entity_type,
+                entity_id=q.entity_id,
+                details=q.details,
+                prev_hash=head.entry_hash,
+                entry_hash=digest,
+            )
+        )
+        head.seq, head.entry_hash = seq, digest
+
+
+@dataclass(frozen=True)
+class ChainResult:
+    ok: bool
+    entries: int
+    head_hash: str
+    problem: str | None = None
+
+
+def verify(db: TenantSession, checkpoint: tuple[int, str] | None = None) -> ChainResult:
+    """Recompute the chain. ``checkpoint`` comes from write-once storage, outside the database."""
+    prev, expected = GENESIS, 1
+    seen_checkpoint = checkpoint is None or checkpoint[0] == 0
+    rows = db.scalars(
+        select(AuditEntry)
+        .where(AuditEntry.tenant_id == db.tenant_id)
+        .order_by(AuditEntry.seq)
+        .execution_options(yield_per=1000)
+    )
+    for e in rows:
+        if e.seq != expected:
+            return ChainResult(False, expected - 1, prev, f"entry {expected} is missing")
+        digest = entry_hash(
+            prev,
+            seq=e.seq,
+            tenant_id=e.tenant_id,
+            at=e.at,
+            actor_ref=e.actor_ref,
+            action=e.action,
+            entity_type=e.entity_type,
+            entity_id=e.entity_id,
+            details=e.details,
+        )
+        if e.prev_hash != prev or e.entry_hash != digest:
+            return ChainResult(False, expected - 1, prev, f"entry {e.seq} was changed")
+        if checkpoint and e.seq == checkpoint[0]:
+            if digest != checkpoint[1]:
+                return ChainResult(False, e.seq, digest, "history differs from the checkpoint")
+            seen_checkpoint = True
+        prev, expected = digest, expected + 1
+    head = db.get(AuditHead, db.tenant_id, populate_existing=True)
+    if head and (head.seq != expected - 1 or head.entry_hash != prev):
+        return ChainResult(False, expected - 1, prev, "newest entries are missing")
+    if not seen_checkpoint:
+        return ChainResult(False, expected - 1, prev, "entries before the checkpoint are missing")
+    return ChainResult(True, expected - 1, prev)

@@ -1,0 +1,45 @@
+"""The API. ``uvicorn --factory app.main:create_app``."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, FastAPI
+
+from app.api.routes import account, auth, orgs, system, trust, users
+from app.core.config import get_settings
+from app.core.http import COMMON, install
+from app.core.logs import configure_logging
+from app.schemas.identity import Problem
+
+ROUTERS: tuple[APIRouter, ...] = (
+    auth.router,
+    account.router,
+    orgs.router,
+    users.router,
+    trust.router,
+    system.router,
+)
+HEADERS = {
+    **COMMON,
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "X-Frame-Options": "DENY",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Cache-Control": "no-store",
+}
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()  # refuses to start when something is missing or weak
+    configure_logging()
+    show = settings.environment in ("development", "test")
+    app = FastAPI(
+        title="Swift Platform",
+        version="2.0.0",
+        openapi_url="/api/openapi.json" if show else None,
+        docs_url=None,
+        redoc_url=None,
+        responses={"default": {"model": Problem}},
+    )
+    for router in ROUTERS:
+        app.include_router(router)
+    install(app, HEADERS)
+    return app
