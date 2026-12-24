@@ -1,0 +1,173 @@
+"""Outgoing mail. The message is stored sealed, sent by the worker, then cleared."""
+
+from __future__ import annotations
+
+import uuid
+
+from app.core.config import get_settings
+from app.core.db import TenantSession
+from app.core.security import seal, unseal, utcnow
+from app.models import MailMessage, Organisation
+from app.repositories import ops
+
+TEMPLATES: dict[str, tuple[str, str]] = {
+    "invite": (
+        "Your {org} account on Swift Platform",
+        "Hello {name},\n\nAn account was created for you.\n\n"
+        "Organisation: {code_org}\nSign-in name: {login}\nOne-time code: {code}\n\n"
+        "Open {link} and choose a password. The code works once and expires in {hours} hours.\n",
+    ),
+    "reset": (
+        "Reset your Swift Platform password",
+        "Hello {name},\n\nUse this code to choose a new password.\n\n"
+        "Organisation: {code_org}\nSign-in name: {login}\nOne-time code: {code}\n\n"
+        "Open {link}. The code works once and expires in {hours} hours.\n"
+        "If you did not ask for this, you can ignore this message.\n",
+    ),
+    "due": (
+        "{course} is due on {due}",
+        "Hello {name},\n\nPlease finish the course {course} by {due}.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "overdue": (
+        "{course} is overdue",
+        "Hello {name},\n\nThe course {course} was due on {due}. Please finish it soon.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "nudge": (
+        "Please go on with {course}",
+        "Hello {name},\n\nYour manager asks you to go on with the course {course}. If something "
+        "stops you, tell them.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "report_ready": (
+        "The training report for {quarter} is ready",
+        "Hello {name},\n\nThe report for {quarter} is ready. Sign in to download it.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "privacy_answer": (
+        "Your request about your personal data",
+        "Hello {name},\n\n{outcome}\n\n{reason}\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_receipt": (
+        "We received your complaint",
+        "Hello,\n\nWe received your complaint. This message is automatic. A person will answer "
+        "within 72 hours.\n\nYour code: {code}\nOrganisation: {code_org}\n\nKeep the code. With it "
+        "you can read the answer without an account.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_answer": (
+        "There is an answer to your complaint",
+        "Hello,\n\nSomebody answered your complaint. For your privacy, the answer is not in this "
+        "message.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_new": (
+        "New complaint {number}",
+        "Hello,\n\nComplaint {number} arrived. Answer within 72 hours.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_replied": (
+        "New message on complaint {number}",
+        "Hello,\n\nThe person who sent complaint {number} wrote again.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_due": (
+        "Complaint {number}: less than {hours} hours left",
+        "Hello,\n\nLess than {hours} hours are left for {clock} on complaint {number}.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "grievance_missed": (
+        "Late: complaint {number} at {about}",
+        "Hello,\n\nThe time for {clock} on complaint {number} at {about} has passed. Please make "
+        "sure that somebody answers today.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "usage": (
+        "{about} has used {percent}% of its {what}",
+        "Hello,\n\n{about} has used {percent}% or more of the {what} in its plan this month. "
+        "Nothing was stopped.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "seat": (
+        "You have a seat: {session}",
+        "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"
+        "If you cannot come, give the seat back so that somebody else can use it.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "session_changed": (
+        "Changed: {session}",
+        "Hello {name},\n\n{session} was changed. It is now {when}. {place}\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "session_cancelled": (
+        "Cancelled: {session}",
+        "Hello {name},\n\n{session}, planned for {when}, does not take place. "
+        "Please choose another date.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "build_shared": (
+        "For your review: {deliverable}",
+        "Hello {name},\n\nBuild {number} of {deliverable} is ready for your review. It belongs to "
+        "the project {project}.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "change_estimated": (
+        "Your decision is needed: {change}",
+        "Hello {name},\n\nWe estimated the change {change} for the project {project}. "
+        "Work starts after you accept it.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "rights_expiring": (
+        "Ending soon: rights for {rights}",
+        "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "
+        "or replace the files before that date.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "rights_expired": (
+        "Expired: rights for {rights}",
+        "Hello {name},\n\nThe rights for {rights} ended on {when}. Used in: {used}.\n\nNothing "
+        "with these files can be published until you renew the rights or replace the files.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "session_soon": (
+        "Soon: {session}",
+        "Hello {name},\n\n{session} starts {when}. {place}\n\nOpen {link}\n\n{org}\n",
+    ),
+}
+
+
+def _one_line(value: str) -> str:
+    return " ".join(value.split())
+
+
+def queue(
+    db: TenantSession,
+    *,
+    to: str,
+    template: str,
+    org: Organisation,
+    path: str = "/activate",
+    **values: object,
+) -> None:
+    from app.jobs.queue import enqueue
+
+    subject, body = TEMPLATES[template]
+    link = f"{get_settings().portal_origin(org.id)}{path}"
+    fields = {
+        k: _one_line(str(v))
+        for k, v in {"org": org.name, "code_org": org.id, "link": link, **values}.items()
+    }
+    message = MailMessage(
+        id=uuid.uuid4(),
+        tenant_id=db.tenant_id,
+        template=template,
+        sealed_message=seal(
+            "\n".join([_one_line(to), _one_line(subject.format(**fields)), body.format(**fields)])
+        ),
+        status="queued",
+        created_at=utcnow(),
+    )
+    db.add(message)
+    db.flush()
+    enqueue(db, "mail.send", message_id=str(message.id))
+
+
+def send(db: TenantSession, message_id: uuid.UUID) -> None:
+    from app.adapters.mail import send_mail
+    from app.services import branding
+
+    message = ops.mail(db, message_id)
+    if message is None or message.status == "sent" or message.sealed_message is None:
+        return
+    to, subject, body = unseal(message.sealed_message).split("\n", 2)
+    send_mail(to, subject, body, sender=branding.sender(db), message_id=str(message.id))
+    message.status, message.sent_at, message.sealed_message = "sent", utcnow(), None

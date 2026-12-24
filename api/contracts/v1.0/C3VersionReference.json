@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "SourceSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "block_id": {
+          "title": "Block Id",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "span_end": {
+          "title": "Span End",
+          "type": "integer"
+        },
+        "span_start": {
+          "title": "Span Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "block_id",
+        "page",
+        "span_start",
+        "span_end"
+      ],
+      "title": "SourceSpan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "approval_state": {
+      "enum": [
+        "draft",
+        "in_review",
+        "published",
+        "superseded",
+        "withdrawn",
+        "suspended"
+      ],
+      "title": "Approval State",
+      "type": "string"
+    },
+    "approver": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Approver"
+    },
+    "effective_from": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Effective From"
+    },
+    "effective_to": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Effective To"
+    },
+    "object_id": {
+      "title": "Object Id",
+      "type": "string"
+    },
+    "source_document_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source Document Id"
+    },
+    "source_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source Hash"
+    },
+    "spans": {
+      "items": {
+        "$ref": "#/$defs/SourceSpan"
+      },
+      "title": "Spans",
+      "type": "array"
+    },
+    "superseded_by": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Superseded By"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "withdrawn_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Withdrawn At"
+    }
+  },
+  "required": [
+    "object_id",
+    "version",
+    "source_document_id",
+    "source_hash",
+    "spans",
+    "approval_state",
+    "approver",
+    "effective_from",
+    "effective_to",
+    "superseded_by",
+    "withdrawn_at"
+  ],
+  "title": "C3VersionReference",
+  "type": "object"
+}

@@ -1,0 +1,287 @@
+# Local development. Every port is bound to this computer only. Not for production.
+#
+#   docker compose up --build
+#   docker compose run --rm api python -m app.cli seed-demo
+
+name: swift
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+# Loads the secrets that "secrets" generated for this computer. None are kept in the repository.
+x-with-secrets: &with-secrets
+  entrypoint: ["sh", "-c", 'set -a; . /run/dev-secrets/env; set +a; exec "$$@"', "--"]
+  volumes: ["dev-secrets:/run/dev-secrets:ro"]
+
+# Two fictional client applications. They get no secret of Swift's, only their own keys.
+x-demo-host: &demo-host
+  image: swift-hosts:dev
+  environment:
+    SWIFT_API_URL: http://api:8000
+  volumes: ["demo-hosts:/run/demo-hosts:ro"]
+  depends_on:
+    api: { condition: service_healthy }
+
+x-hardened: &hardened
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging: *logging
+
+x-app-env: &app-env
+  SCK_ENVIRONMENT: development
+  SCK_DATABASE_URL: postgresql://swift_app:${SWIFT_APP_PASSWORD:-dev-only-app}@postgres:5432/swift
+  SCK_APP_ORIGIN: http://localhost:8080
+  SCK_CONTENT_DOMAIN: content.localhost:8081
+  # Each client also has an address of its own, for example http://logistics.clients.localhost:8080
+  SCK_PORTAL_DOMAIN: clients.localhost:8080
+  # The browser and this container reach Keycloak by different names. Refused in production.
+  SCK_PRIVATE_ORIGIN_MAP: http://localhost:8180=http://keycloak:8180
+  SCK_TRUSTED_PROXY_HOPS: "1"
+  SCK_S3_ENDPOINT: http://storage:8333
+  SCK_S3_PUBLIC_ENDPOINT: http://localhost:9000
+  SCK_S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-dev-only-key}
+  SCK_S3_SECRET_KEY: ${STORAGE_SECRET_KEY:-dev-only-storage-secret}
+  SCK_SMTP_HOST: mail
+  SCK_SMTP_PORT: "1025"
+  SCK_SMTP_STARTTLS: "false"
+  SCK_METRICS_PORT: "9100" # not published: only containers of this file reach it
+  SCK_OTLP_ENDPOINT: ${SCK_OTLP_ENDPOINT:-} # http://jaeger:4318 with "--profile monitoring"
+  SCK_TRACE_SAMPLE: "1"
+  SCK_LLM_URL: ${SCK_LLM_URL:-} # http://ollama:11434 with "--profile ai"
+  SCK_LLM_MODEL: ${SCK_LLM_MODEL:-}
+  SCK_EMBED_URL: ${SCK_EMBED_URL:-}
+  SCK_EMBED_MODEL: ${SCK_EMBED_MODEL:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment:
+      POSTGRES_DB: swift
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-postgres}
+      POSTGRES_INITDB_ARGS: "--locale=C.UTF-8 --encoding=UTF8"
+      SWIFT_OWNER_PASSWORD: ${SWIFT_OWNER_PASSWORD:-dev-only-owner}
+      SWIFT_APP_PASSWORD: ${SWIFT_APP_PASSWORD:-dev-only-app}
+      SWIFT_WORKER_PASSWORD: ${SWIFT_WORKER_PASSWORD:-dev-only-worker}
+      SWIFT_CONTENT_PASSWORD: ${SWIFT_CONTENT_PASSWORD:-dev-only-content}
+      SWIFT_PORTFOLIO_PASSWORD: ${SWIFT_PORTFOLIO_PASSWORD:-dev-only-portfolio}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./infra/postgres/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      # Over TCP: the first start runs a temporary server that only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "swift"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    logging: *logging
+
+  storage: # S3-compatible. See docs/adr/0002-local-object-storage.md
+    image: chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+    command:
+      - mini
+      - -dir=/data
+      - -webdav=false
+      - -admin.ui=false
+      - -bucket=swift-private,swift-content,swift-audit
+      - -s3.allowedOrigins=http://localhost:8080,http://logistics.clients.localhost:8080,http://retail.clients.localhost:8080,http://bank.clients.localhost:8080,http://manufacturing.clients.localhost:8080,http://healthcare.clients.localhost:8080,http://egov.clients.localhost:8080
+      - -s3.config=/etc/seaweedfs/keys.json
+    configs: [{ source: storage-keys, target: /etc/seaweedfs/keys.json }]
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-dev-only-key}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-dev-only-storage-secret}
+    volumes: ["storage:/data"]
+    ports: ["127.0.0.1:9000:8333"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    logging: *logging
+
+  mail: # Read outgoing mail at http://localhost:8025
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    user: "65534:65534"
+    ports: ["127.0.0.1:8025:8025"]
+    logging: *logging
+
+  keycloak: # A stand-in for a client's identity provider. The demo client "logistics" uses it
+    image: keycloak/keycloak:26.4@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
+    command: ["start-dev", "--import-realm", "--http-port=8180"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_PASSWORD:-dev-only-keycloak}
+      KC_HEALTH_ENABLED: "true"
+    volumes: ["./infra/keycloak:/opt/keycloak/data/import:ro"]
+    ports: ["127.0.0.1:8180:8180"]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    logging: *logging
+
+  secrets: # Runs once per computer
+    build: { context: api, target: dev }
+    image: swift-api:dev
+    user: root
+    network_mode: none
+    command:
+      - sh
+      - -c
+      - |
+        umask 022
+        [ -s /run/dev-secrets/env ] || python -m app.cli gen-secrets > /run/dev-secrets/env
+        chown 10001 /run/demo-hosts && chmod 700 /run/demo-hosts
+    volumes: ["dev-secrets:/run/dev-secrets", "demo-hosts:/run/demo-hosts"]
+
+  migrate:
+    image: swift-api:dev
+    pull_policy: never
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      SCK_MIGRATION_DATABASE_URL: postgresql://swift_owner:${SWIFT_OWNER_PASSWORD:-dev-only-owner}@postgres:5432/swift
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: [*hardened, *with-secrets]
+    image: swift-api:dev
+    pull_policy: never
+    command:
+      - uvicorn
+      - --factory
+      - app.main:create_app
+      - --host=0.0.0.0
+      - --port=8000
+      - --workers=2
+      - --no-proxy-headers
+      - --no-server-header
+      - --no-access-log
+    volumes: ["dev-secrets:/run/dev-secrets:ro", "demo-hosts:/run/demo-hosts"]
+    environment:
+      <<: *app-env
+      SCK_PORTFOLIO_DATABASE_URL: postgresql://swift_portfolio:${SWIFT_PORTFOLIO_PASSWORD:-dev-only-portfolio}@postgres:5432/swift
+      SCK_DEMO_HOSTS_DIR: /run/demo-hosts # seed-demo leaves the demo hosts' keys and packages here
+      SCK_WORKER_DATABASE_URL: postgresql://swift_worker:${SWIFT_WORKER_PASSWORD:-dev-only-worker}@postgres:5432/swift
+      SCK_MIGRATION_DATABASE_URL: postgresql://swift_owner:${SWIFT_OWNER_PASSWORD:-dev-only-owner}@postgres:5432/swift
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_healthy }
+
+  worker:
+    <<: [*hardened, *with-secrets]
+    build: { context: api, target: worker }
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *app-env
+      SCK_WORKER_DATABASE_URL: postgresql://swift_worker:${SWIFT_WORKER_PASSWORD:-dev-only-worker}@postgres:5432/swift
+    # Videos and packages are unpacked on disk: /tmp is memory.
+    volumes: ["dev-secrets:/run/dev-secrets:ro", "work:/work"]
+    healthcheck:
+      test: ["CMD", "sh", "-c", ". /run/dev-secrets/env; export SCK_JWT_SECRET SCK_FERNET_KEY SCK_HOST_KEY_PEPPER SCK_PACKAGE_SIGNING_PRIVATE_KEY; python -m app.worker --check"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_healthy }
+
+  content: # Its own origin. It gets no platform secret: only a database role and a read-only storage key.
+    <<: *hardened
+    build: { context: api, target: content }
+    environment:
+      SCK_ENVIRONMENT: development
+      SCK_APP_ORIGIN: http://localhost:8080
+      SCK_PORTAL_DOMAIN: clients.localhost:8080
+      SCK_CONTENT_DATABASE_URL: postgresql://swift_content:${SWIFT_CONTENT_PASSWORD:-dev-only-content}@postgres:5432/swift
+      SCK_S3_ENDPOINT: http://storage:8333
+      SCK_S3_ACCESS_KEY: ${CONTENT_ACCESS_KEY:-dev-only-content-key}
+      SCK_S3_SECRET_KEY: ${CONTENT_SECRET_KEY:-dev-only-content-secret}
+      SCK_METRICS_PORT: "9100"
+      SCK_OTLP_ENDPOINT: ${SCK_OTLP_ENDPOINT:-}
+      SCK_TRACE_SAMPLE: "1"
+    ports: ["127.0.0.1:8081:8001"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_healthy }
+
+  web: # Open http://localhost:8080
+    <<: *hardened
+    build: { context: web }
+    environment:
+      API_UPSTREAM: api:8000
+      STORAGE_ORIGIN: http://localhost:9000
+      CONTENT_ORIGINS: http://*.content.localhost:8081
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: # nginx looks up the address of the API once, so it starts again with it
+      api: { condition: service_healthy, restart: true }
+
+  bank: # Open http://localhost:8091
+    <<: [*hardened, *demo-host]
+    build: { context: hosts }
+    command: ["python", "bank/app.py"]
+    ports: ["127.0.0.1:8091:8090"]
+
+  portal: # Open http://localhost:8092
+    <<: [*hardened, *demo-host]
+    pull_policy: never
+    command: ["python", "portal/app.py"]
+    ports: ["127.0.0.1:8092:8090"]
+
+  # Optional monitoring. See "Monitoring" in the README.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    volumes: ["./infra/monitoring:/etc/prometheus:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  jaeger:
+    image: jaegertracing/jaeger:2.9.0
+    profiles: [monitoring]
+    environment: { JAEGER_LISTEN_HOST: 0.0.0.0 }
+    ports: ["127.0.0.1:16686:16686"]
+  grafana: # Open http://localhost:3000/d/swift-service
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    environment: # Read only and without accounts, because only this computer reaches it.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./infra/monitoring/grafana/sources.yml:/etc/grafana/provisioning/datasources/swift.yml:ro
+      - ./infra/monitoring/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/swift.yml:ro
+      - ./infra/monitoring/grafana/service.json:/etc/swift-dashboards/service.json:ro
+    ports: ["127.0.0.1:3000:3000"]
+
+  # Optional local model for drafting. See "Draft with a local model" in the README.
+  ollama:
+    image: ollama/ollama:0.12.6
+    profiles: [ai]
+    volumes: ["models:/root/.ollama"]
+    ports: ["127.0.0.1:11434:11434"]
+
+volumes:
+  db:
+  storage:
+  dev-secrets:
+  demo-hosts:
+  models:
+  work:
+
+configs:
+  storage-keys:
+    content: |
+      {"identities": [
+        {"name": "platform",
+         "credentials": [{"accessKey": "${STORAGE_ACCESS_KEY:-dev-only-key}", "secretKey": "${STORAGE_SECRET_KEY:-dev-only-storage-secret}"}],
+         "actions": ["Admin", "Read", "Write", "List", "Tagging"]},
+        {"name": "content",
+         "credentials": [{"accessKey": "${CONTENT_ACCESS_KEY:-dev-only-content-key}", "secretKey": "${CONTENT_SECRET_KEY:-dev-only-content-secret}"}],
+         "actions": ["Read:swift-content"]}
+      ]}

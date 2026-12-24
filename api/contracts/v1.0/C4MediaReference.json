@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "approval_state": {
+      "enum": [
+        "approved",
+        "minor_revision_pending"
+      ],
+      "title": "Approval State",
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "language_version_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Language Version Id"
+    },
+    "media_id": {
+      "title": "Media Id",
+      "type": "string"
+    },
+    "object_version_hash": {
+      "title": "Object Version Hash",
+      "type": "string"
+    },
+    "rendition_uri": {
+      "title": "Rendition Uri",
+      "type": "string"
+    },
+    "rights_license_id": {
+      "title": "Rights License Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "slides",
+        "audio",
+        "diagram"
+      ],
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "media_id",
+    "type",
+    "title",
+    "object_version_hash",
+    "language_version_id",
+    "rights_license_id",
+    "approval_state",
+    "rendition_uri",
+    "expires_at"
+  ],
+  "title": "C4MediaReference",
+  "type": "object"
+}

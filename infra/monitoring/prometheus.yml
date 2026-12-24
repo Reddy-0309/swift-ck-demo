@@ -1,0 +1,11 @@
+# For the "monitoring" profile of docker-compose.yml. In production, copy the jobs and the rules
+# into your own Prometheus, and add an Alertmanager that reaches the person on duty.
+global: { scrape_interval: 15s, evaluation_interval: 15s }
+rule_files: [/etc/prometheus/alerts.yml]
+scrape_configs:
+  - job_name: api
+    static_configs: [{ targets: ["api:9100"] }]
+  - job_name: worker
+    static_configs: [{ targets: ["worker:9100"] }]
+  - job_name: content
+    static_configs: [{ targets: ["content:9100"] }]

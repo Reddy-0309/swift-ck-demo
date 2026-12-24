@@ -1,0 +1,103 @@
+[project]
+name = "swift-platform-api"
+version = "2.0.0a1"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.121",
+  "uvicorn>=0.38",
+  "sqlalchemy>=2.0",
+  "psycopg[binary,pool]>=3.2",
+  "alembic>=1.17",
+  "pydantic>=2.12",
+  "pydantic-settings>=2.11",
+  "procrastinate>=3.12",
+  "boto3>=1.40",
+  "cryptography>=46",
+  "pyjwt>=2.10",
+  "argon2-cffi>=25.1",
+  "pypdfium2>=5.16.0",
+  "pillow>=13.0.0",
+  "defusedxml>=0.7.1",
+  "python-pptx>=1.0.2",
+  "httpx>=0.29.0",
+  "typst==0.15.2",
+  "prometheus-client>=0.27.0",
+  "opentelemetry-sdk>=1.46.2",
+  "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+  "sentry-sdk>=3.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-xdist>=3",
+    "httpx>=0.28",
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "import-linter>=2.5",
+    "boto3-stubs[s3]",
+    "pip-audit>=2.9",
+    "types-defusedxml>=0.7.0.20260504",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "DTZ", "RUF", "TID251"]
+ignore = ["S101", "B008", "RUF001"]
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"PIL.ImageMath".msg = "Has an open flaw, CVE-2026-137940. See docs/SECURITY.md section 10"
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+"migrations/**" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2.*", "lxml.*", "pptx.*", "typst.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["rls: cross-tenant leak suite", "s3: needs an S3-compatible server", "security: stands for a threat in docs/SECURITY.md"]
+
+[tool.importlinter]
+root_package = "app"
+[[tool.importlinter.contracts]]
+name = "Layers"
+type = "layers"
+layers = ["app.api", "app.services", "app.repositories", "app.models"]
+[[tool.importlinter.contracts]]
+name = "Answers never reach a model (invariant 10)"
+type = "forbidden"
+source_modules = [
+    "app.services.knowledge.delivery", "app.services.knowledge.resolve", "app.services.knowledge.search",
+    "app.services.knowledge.events", "app.services.knowledge.hosts", "app.services.knowledge.packages",
+    "app.api.routes.hosts", "app.api.routes.knowledge", "app.content_main", "app.services.learn", "app.api.routes.learn",
+    "app.services.practice", "app.api.routes.practice", "app.services.field", "app.api.routes.field",
+    "app.services.impact", "app.api.routes.impact",
+]
+forbidden_modules = ["app.adapters.llm", "app.services.knowledge.extraction", "app.services.studio.drafting", "app.jobs.tasks"]
+[[tool.importlinter.contracts]]
+name = "The content gateway stays small"
+type = "forbidden"
+source_modules = ["app.content_main", "app.services.learn.tracking"]
+forbidden_modules = ["app.api", "app.jobs", "app.services.auth", "app.services.knowledge", "app.services.mail"]
+[[tool.importlinter.contracts]]
+name = "The file reader knows nothing of the rest of the system"
+type = "forbidden"
+source_modules = ["app.parsing"]
+forbidden_modules = ["app.core", "app.models", "app.repositories", "app.services", "app.adapters", "app.api"]
+[[tool.importlinter.contracts]]
+name = "Seed code is reached only through the CLI"
+type = "forbidden"
+source_modules = ["app.main", "app.content_main", "app.worker", "app.services", "app.api"]
+forbidden_modules = ["app.seed"]

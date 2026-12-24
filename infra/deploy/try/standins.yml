@@ -1,0 +1,61 @@
+# For try.sh only: what the hosting account provides in production. All of it with TLS.
+x-trust: &trust # the certificates of a trial come from an authority that try.sh makes
+  environment:
+    SSL_CERT_FILE: /trial-ca.pem
+    AWS_CA_BUNDLE: /trial-ca.pem
+  volumes: ["./trial/ca.pem:/trial-ca.pem:ro"]
+
+services:
+  edge: { ports: !override ["127.0.0.1:${TRY_PORT:-8443}:443"] }
+  api: *trust
+  worker: *trust
+  content: *trust
+  migrate: *trust
+  cli: *trust
+
+  db:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment: { POSTGRES_DB: swift, POSTGRES_PASSWORD: trial, POSTGRES_INITDB_ARGS: "--locale=C.UTF-8 --encoding=UTF8" }
+    entrypoint:
+      - sh
+      - -c
+      - install -o postgres -m 600 /certs/services.key /tmp/k && install -o postgres /certs/services.pem /tmp/c
+        && exec docker-entrypoint.sh postgres -c ssl=on -c ssl_key_file=/tmp/k -c ssl_cert_file=/tmp/c
+    volumes: ["./trial:/certs:ro", "../postgres:/roles:ro"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"], interval: 2s, retries: 40 }
+    networks: { back: { aliases: [db.swift.test] } }
+  storage:
+    image: chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
+    command: [mini, -dir=/data, -webdav=false, -admin.ui=false, "-bucket=swift-private,swift-content,swift-audit", -s3.config=/keys.json]
+    configs: [{ source: trial-keys, target: /keys.json }]
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"], interval: 2s, retries: 40 }
+    networks: [back]
+  storage-tls:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    configs: [{ source: storage-tls, target: /etc/caddy/Caddyfile }]
+    volumes: ["./trial:/certs:ro"]
+    networks: { back: { aliases: [s3.swift.test] } }
+  mail:
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment: { MP_SMTP_TLS_CERT: /certs/services.pem, MP_SMTP_TLS_KEY: /certs/services.key, MP_SMTP_REQUIRE_STARTTLS: "true", MP_SMTP_AUTH_ACCEPT_ANY: "true" }
+    volumes: ["./trial:/certs:ro"]
+    networks: { back: { aliases: [smtp.swift.test] } }
+
+configs:
+  storage-tls:
+    content: |
+      { 
+        auto_https disable_redirects
+      }
+      https://s3.swift.test {
+        tls /certs/services.pem /certs/services.key
+        reverse_proxy storage:8333
+      }
+  trial-keys:
+    content: |
+      {"identities": [
+        {"name": "platform", "credentials": [{"accessKey": "trial-platform", "secretKey": "trial-platform-secret"}],
+         "actions": ["Admin", "Read", "Write", "List", "Tagging"]},
+        {"name": "content", "credentials": [{"accessKey": "trial-content", "secretKey": "trial-content-secret"}],
+         "actions": ["Read:swift-content"]}
+      ]}

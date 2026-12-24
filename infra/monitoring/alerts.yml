@@ -1,0 +1,88 @@
+# Each alert has a section of the same name in docs/RUNBOOKS.md. A test checks this.
+# page: wake somebody. ticket: look at it in the next working hours.
+groups:
+  - name: swift
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~"api|worker|content"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "{{ $labels.job }} does not answer" }
+      - alert: ErrorRate
+        expr: >
+          sum by (job) (rate(swift_http_seconds_count{status="5xx"}[5m]))
+          / sum by (job) (rate(swift_http_seconds_count[5m])) > 0.01
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "More than 1% of requests to {{ $labels.job }} fail" }
+      - alert: GuidanceErrors
+        expr: >
+          sum(rate(swift_http_seconds_count{status="5xx",route=~"/api/knowledge/resolve|/api/host/.*|/api/field/.*"}[5m])) > 0
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "Workers do not get guidance" }
+      - alert: SlowAnswers
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(swift_http_seconds_bucket{job="api"}[5m]))) > 0.5
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "One request in twenty takes more than 0.5 s" }
+      - alert: ManyAbstentions
+        expr: >
+          sum(increase(swift_resolve_total{outcome!="answer"}[1h]))
+          / sum(increase(swift_resolve_total[1h])) > 0.5
+          and sum(increase(swift_resolve_total[1h])) > 50
+        for: 30m
+        labels: { severity: ticket }
+        annotations: { summary: "More than half of the questions got no guide" }
+      - alert: WorkerSilent
+        expr: max(swift_worker_silent_seconds) > 180 or absent(swift_worker_silent_seconds)
+        for: 3m
+        labels: { severity: page }
+        annotations: { summary: "No worker ran a job in the last three minutes" }
+      - alert: QueueOld
+        expr: >
+          max by (queue) (swift_queue_oldest_seconds{queue=~"critical|default"}) > 300
+          or max by (queue) (swift_queue_oldest_seconds) > 3600
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "Jobs wait too long in {{ $labels.queue }}" }
+      - alert: JobsGivenUp
+        expr: max(swift_jobs_given_up) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "Jobs failed at every attempt" }
+      - alert: PermissionErrors
+        expr: sum by (job) (increase(swift_errors_total{kind="permission"}[10m])) > 0
+        labels: { severity: page }
+        annotations: { summary: "The database refused a row or a table to {{ $labels.job }}" }
+      - alert: ReplayAttempts
+        expr: >
+          sum(increase(swift_audit_events_total{action="auth.refresh_reused"}[10m])) > 5
+          or sum(increase(swift_audit_events_total{action="host.claim_refused"}[10m])) > 20
+        labels: { severity: page }
+        annotations: { summary: "Used tokens or claims are sent again" }
+      - alert: SignInFailures
+        expr: sum(increase(swift_audit_events_total{action="auth.sign_in_failed"}[10m])) > 100
+        labels: { severity: ticket }
+        annotations: { summary: "Many failed sign-ins" }
+      - alert: AuditChainBroken
+        expr: sum(increase(swift_audit_checks_total{outcome!="sound"}[1d])) > 0
+        labels: { severity: page }
+        annotations: { summary: "An audit chain does not verify" }
+      - alert: AuditNotChecked
+        expr: (sum(increase(swift_jobs_total{task="audit.verify",outcome="done"}[26h])) or vector(0)) < 0.5
+        for: 26h
+        labels: { severity: ticket }
+        annotations: { summary: "Audit chains were not checked last night" }
+      - alert: DeadlineMissed
+        expr: sum(increase(swift_audit_events_total{action="grievance.missed"}[1h])) > 0
+        labels: { severity: ticket }
+        annotations: { summary: "The deadline of a complaint passed" }
+      - alert: StorageGrowth
+        expr: >
+          sum(max by (tenant) (swift_storage_gigabytes))
+          > 1.5 * sum(max by (tenant) (swift_storage_gigabytes offset 7d)) and
+          sum(max by (tenant) (swift_storage_gigabytes)) > 100
+        for: 1h
+        labels: { severity: ticket }
+        annotations: { summary: "Stored files grew by half in a week" }

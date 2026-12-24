@@ -1,0 +1,13 @@
+{
+  "extraction.step_recall": {"min": 0.95},
+  "extraction.hazard_recall": {"min": 1.0},
+  "extraction.invented_blocks": {"max": 0},
+  "retrieval.precision": {"min": 0.97},
+  "retrieval.recall_at_1": {"min": 0.9},
+  "retrieval.hazard_recall": {"min": 1.0},
+  "retrieval.false_abstention": {"max": 0.1},
+  "retrieval.correct_abstention": {"min": 0.95},
+  "retrieval.leaks": {"max": 0},
+  "runtime.without_model": {"min": 1.0},
+  "runtime.p95_ms": {"max": 300}
+}

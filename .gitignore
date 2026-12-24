@@ -1,4 +1,26 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+infra/deploy/env/*.env
+infra/deploy/certificates/
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+api/benchmarks/results/
+
+# Web
 node_modules/
 dist/
 *.local
 *.tsbuildinfo
+playwright-report/
+test-results/

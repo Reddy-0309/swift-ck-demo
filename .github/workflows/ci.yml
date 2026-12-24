@@ -1,0 +1,143 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv==0.11.32
+      - run: uv sync --frozen
+      - run: docker compose -f ../docker-compose.test.yml up -d --wait
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-kan tesseract-ocr-hin tesseract-ocr-tam tesseract-ocr-tel ffmpeg
+      - run: uv run ruff check . ../hosts && uv run ruff format --check . ../hosts
+      - run: uv run mypy app
+      - run: uv run lint-imports
+      - run: uv run pytest -n auto
+        env:
+          SCK_TEST_ADMIN_URL: postgresql://postgres:devroot@127.0.0.1:55432
+          SCK_TEST_S3_ENDPOINT: http://127.0.0.1:58333
+          SCK_TEST_S3_ACCESS_KEY: devkey
+          SCK_TEST_S3_SECRET_KEY: devsecret-devsecret
+
+  benchmarks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv==0.11.32
+      - run: uv sync --frozen
+      - run: docker compose -f ../docker-compose.test.yml up -d --wait
+      - run: uv run python -m benchmarks.run --gate > /dev/null
+      - run: uv run python -m benchmarks.load --gate --minutes 1
+      - if: always()
+        run: cat benchmarks/results/*.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: The API types match the API
+        run: |
+          pipx install uv==0.11.32
+          uv sync --frozen --project ../api
+          npm run api-types
+          git diff --exit-code src/lib/schema.d.ts
+
+  # The real stack from empty volumes, then the browser tests against it.
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait --wait-timeout 240
+      - name: The production image has no demo data
+        run: |
+          docker build -q --target api -t swift-api:prod api
+          docker run --rm swift-api:prod sh -c 'test ! -e app/seed && test "$(id -u)" != 0'
+      - name: Demo data, twice, without duplicates
+        run: |
+          docker compose run --rm api python -m app.cli seed-demo | tee seed.txt
+          docker compose run --rm api python -m app.cli seed-demo | grep -q "Added 0 demo people"
+          echo "E2E_PASSWORD=$(sed -n 's/^Password for.*: //p' seed.txt)" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_SECRET=$(sed -n 's/^Authenticator.*: //p' seed.txt)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e -- --trace off
+        working-directory: web
+      - name: Restore a backup, and change every key
+        run: sh infra/rehearsal/run.sh
+      - name: A clean installation with the production settings
+        run: sh infra/deploy/try.sh
+      - if: failure()
+        run: |
+          cat web/test-results/*/error-context.md || true
+          docker compose ps -a && docker compose logs --tail 1500 api worker web
+
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Alert rules
+        run: |
+          docker run --rm -v "$PWD/infra/monitoring:/r:ro" -w /r --entrypoint sh prom/prometheus:v3.5.0 \
+            -c 'promtool check config --syntax-only prometheus.yml && promtool test rules alerts.test.yml'
+      - name: Secrets in the history
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
+      # The one accepted flaw, see docs/SECURITY.md section 10. This step fails once a fix is released.
+      - name: The accepted Pillow flaw still has no fix
+        run: |
+          version=$(sed -n '/^name = "pillow"$/{n;s/version = "\(.*\)"/\1/p}' api/uv.lock)
+          curl -fsS "https://pypi.org/pypi/pillow/$version/json" |
+            jq -e '[.vulnerabilities[] | select(.aliases | index("CVE-2026-137940")) | .fixed_in] | length > 0 and (add | length == 0)'
+      - name: Python packages
+        run: |
+          pipx install uv==0.11.32
+          uv export --frozen --no-dev --no-emit-project --project api -o requirements.txt -q
+          uvx pip-audit --disable-pip -r requirements.txt --ignore-vuln CVE-2026-137940
+      - name: npm packages
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: web
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: api, build: "--target api api" }
+          - { name: worker, build: "--target worker api" }
+          - { name: web, build: "web" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -q -t scan:${{ matrix.name }} ${{ matrix.build }}
+      - name: Critical flaws that have a fix
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:v0.104.0 \
+            scan:${{ matrix.name }} --only-fixed --fail-on critical

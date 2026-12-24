@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "Outcome": {
+      "enum": [
+        "answer",
+        "need_context",
+        "abstain",
+        "not_permitted"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "actor": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Actor",
+      "type": "string"
+    },
+    "channel": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Channel",
+      "type": "string"
+    },
+    "context": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maxProperties": 20,
+      "title": "Context",
+      "type": "object"
+    },
+    "event_id": {
+      "maxLength": 64,
+      "minLength": 8,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_name": {
+      "enum": [
+        "knowledge.viewed",
+        "media.played",
+        "media.opened",
+        "practice.attempted",
+        "knowledge.requested",
+        "knowledge.abstained",
+        "knowledge.need_context",
+        "knowledge.not_permitted",
+        "help.opened"
+      ],
+      "title": "Event Name",
+      "type": "string"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "maxLength": 8,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "object_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Id"
+    },
+    "object_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Version"
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tenant": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Tenant",
+      "type": "string"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_name",
+    "event_id",
+    "tenant",
+    "actor",
+    "timestamp",
+    "channel"
+  ],
+  "title": "C5AnalyticsEvent",
+  "type": "object"
+}
