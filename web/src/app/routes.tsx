@@ -253,6 +253,10 @@ export const routes: RouteObject[] = [
             children: [{ path: "/people", lazy: () => import("@/features/admin/People") }],
           },
           {
+            element: <Can any={["privacy.request", "privacy.manage"]} />,
+            children: [{ path: "/privacy", lazy: () => import("@/features/privacy/Privacy") }],
+          },
+          {
             element: <Can any={["audit.view"]} />,
             children: [{ path: "/audit", lazy: () => import("@/features/admin/Audit") }],
           },

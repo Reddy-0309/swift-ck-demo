@@ -98,6 +98,7 @@ function EditPerson({ person, onClose, onCode }: { person: Person; onClose: () =
               work_role: v.work_role,
               department: v.department,
               location: v.location,
+              is_minor: v.is_minor,
               roles: v.roles,
               review_languages: v.review_languages,
             })

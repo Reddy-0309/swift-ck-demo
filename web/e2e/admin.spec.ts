@@ -23,6 +23,17 @@ test("a Swift administrator adds a worker to a client, who then signs in", async
   await page.getByRole("button", { name: /^Open Suvarna Stores/ }).click();
   await expect(page.getByText("Working in a client")).toBeVisible();
 
+  await test.step("holds and retention are shown, and a dry run counts", async () => {
+    await page.getByRole("link", { name: "Privacy", exact: true }).click();
+    await page.getByRole("link", { name: "Legal holds" }).click();
+    await expect(page.getByRole("button", { name: "Place a hold" })).toBeVisible();
+    await expectGoodScreen(page);
+    await page.getByRole("link", { name: "Retention" }).click();
+    await page.getByRole("button", { name: "Dry run" }).first().click();
+    await expect(page.getByText("Another person decides").first()).toBeVisible();
+    await expectGoodScreen(page);
+  });
+
   await test.step("an application gets a key that is shown once, and a package is made", async () => {
     await page.getByRole("link", { name: "Applications" }).click();
     await page.getByRole("button", { name: "Add application" }).click();

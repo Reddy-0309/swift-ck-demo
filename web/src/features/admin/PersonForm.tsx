@@ -106,7 +106,7 @@ export function PersonForm({ person, error, busy, onSave }: Props) {
           ))}
         </div>
       </fieldset>
-      {!person && <Check name="is_minor" label={t("people.minor")} hint={t("people.minorHint")} />}
+      {!own && org.available_roles.includes("worker") && <Check name="is_minor" label={t("people.minor")} hint={t("people.minorHint")} defaultChecked={person?.is_minor} />}
       <div>
         <Button type="submit" kind="primary" busy={busy}>
           {t(person ? "app.save" : "people.add")}
