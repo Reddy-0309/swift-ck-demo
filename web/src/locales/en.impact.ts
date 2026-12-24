@@ -224,6 +224,7 @@ export const impact = {
   "kpi.editName": "Edit {name}",
   "kpi.import": "Import values",
   "kpi.importHelp": "A CSV file with one row for each month. A value for the same month replaces the earlier one. A file with a wrong row changes nothing. Use a point for decimals, and no commas inside numbers.",
+  "kpi.apply": "Import these values",
   "kpi.would": "Rows: {rows}. Values that would change: {changed}.",
   "kpi.done": "Imported. Rows: {rows}. Values changed: {changed}.",
   "import.unknown_code": "No figure has this code:",

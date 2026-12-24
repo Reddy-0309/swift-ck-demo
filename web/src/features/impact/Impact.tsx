@@ -191,7 +191,7 @@ function KpiImport() {
         </Button>
         {result && !result.applied && result.problems.length === 0 && (
           <Button kind="primary" disabled={!text} busy={send.isPending} onClick={() => go(false)}>
-            {t("import.apply")}
+            {t("kpi.apply")}
           </Button>
         )}
       </div>
