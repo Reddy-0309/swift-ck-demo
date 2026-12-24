@@ -277,6 +277,21 @@ ROWS: dict[str, str] = {
     "scenario_attempts": "(id, tenant_id, version_id, user_id, mode, state, choices, hints, hinted,"
     " results, started_at) VALUES (gen_random_uuid(), :t, :scenario_version, :u, 'assisted',"
     " 'open', '{}', 0, false, '[]', now())",
+    "surveys": "(id, tenant_id, course_id, open, questions) VALUES"
+    " (gen_random_uuid(), :t, :course2, true, '[]')",
+    "survey_answers": "(id, tenant_id, survey_id, answers) VALUES"
+    " (gen_random_uuid(), :t, :survey, '{}')",
+    "survey_receipts": "(tenant_id, survey_id, user_id) VALUES (:t, :survey, :u)",
+    "checklists": "(id, tenant_id, title, language, items) VALUES"
+    " (gen_random_uuid(), :t, 'x', 'en', '[]')",
+    "observations": "(id, tenant_id, checklist_id, user_id, subject_ref, observer_ref, day,"
+    " results, note, created_at) VALUES (gen_random_uuid(), :t, :checklist, :u, 'a', 'b',"
+    " current_date, '{}', '', now())",
+    "kpis": "(id, tenant_id, code, name, unit, better) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, 'x', '%', 'up')",
+    "kpi_values": "(tenant_id, kpi_id, month, value) VALUES (:t, :kpi, '2026-01-01', 1)",
+    "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :enrolment, 'r', now())",
     "conversion_items": "(id, tenant_id, conversion_id, position, kind, content, origin, state)"
     " VALUES (gen_random_uuid(), :t, :conversion, 1, 'gap', '{}', 'written', 'proposed')",
 }
@@ -331,6 +346,9 @@ PARENTS: dict[str, tuple[str, str]] = {
     "asset": ("assets", ROWS["assets"]),
     "strings": ("string_tables", ROWS["string_tables"]),
     "entry": ("string_entries", ROWS["string_entries"]),
+    "survey": ("surveys", ROWS["surveys"].replace(":course2", ":course")),
+    "checklist": ("checklists", ROWS["checklists"]),
+    "kpi": ("kpis", ROWS["kpis"]),
     "scenario": ("scenarios", ROWS["scenarios"]),
     "scenario2": ("scenarios", ROWS["scenarios"]),
     "scenario_version": (

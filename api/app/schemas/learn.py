@@ -120,6 +120,8 @@ class QuizBody(In):
     pass_percent: Percent = 70
     #: When a learner sees the right answers.
     answers: Literal["never", "when_done", "always"] = "when_done"
+    #: Asked before or after the training, to compare the two. Nobody can fail the first.
+    measures: Literal["", "before", "after"] = ""
 
 
 class VideoQuestion(QuestionIn):
@@ -459,6 +461,8 @@ class LearnerCourse(Out):
 class LearnerCourseOut(LearnerCourse):
     ordered: bool
     newer_version: bool
+    #: When a manager last asked this person to go on.
+    nudged_at: datetime | None
     content: list[LearnerStep]
 
 

@@ -11,6 +11,7 @@ from app import cli
 from app.core.config import get_settings
 from app.core.db import session_scope
 from app.seed import demo
+from app.services.impact import periods, reports
 from tests.conftest import Made, make_org
 from tests.team import run_jobs
 
@@ -64,6 +65,11 @@ def test_seed_twice_changes_nothing_the_second_time(client) -> None:
         with session_scope(org) as db:
             live = text("SELECT count(*) FROM core.scenario_versions WHERE state = 'published'")
             assert db.scalar(live) == 1
+    with session_scope("logistics") as db:  # the reports have a past to show
+        course = db.scalar(text("SELECT id FROM core.courses WHERE code = 'DL-DAMAGE'"))
+        now, *earlier = [reports.course(db, course, q) for q in periods.offered(db)[:3]]
+        assert sum(r.completed or 0 for r in (now, *earlier)) >= 20
+        assert any(r.gain.people for r in (now, *earlier))
     assert demo.finish(wait_seconds=0) is False  # nothing is ready before the worker ran
     run_jobs("logistics")
     assert demo.finish(wait_seconds=0) is demo.finish(wait_seconds=0) is True

@@ -33,6 +33,11 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThe course {course} was due on {due}. Please finish it soon.\n\n"
         "Open {link}\n\n{org}\n",
     ),
+    "nudge": (
+        "Please go on with {course}",
+        "Hello {name},\n\nYour manager asks you to go on with the course {course}. If something "
+        "stops you, tell them.\n\nOpen {link}\n\n{org}\n",
+    ),
     "seat": (
         "You have a seat: {session}",
         "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"

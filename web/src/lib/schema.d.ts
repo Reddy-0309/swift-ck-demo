@@ -537,6 +537,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checklists */
+        get: operations["checklists_api_checklists_get"];
+        put?: never;
+        /** New Checklist */
+        post: operations["new_checklist_api_checklists_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/checklists/{checklist_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Checklist */
+        put: operations["change_checklist_api_checklists__checklist_id__put"];
+        post?: never;
+        /** Archive Checklist */
+        delete: operations["archive_checklist_api_checklists__checklist_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/client/builds": {
         parameters: {
             query?: never;
@@ -1054,6 +1090,24 @@ export interface paths {
         put?: never;
         /** Add People */
         post: operations["add_people_api_courses__course_id__people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{course_id}/survey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Survey */
+        get: operations["survey_api_courses__course_id__survey_get"];
+        /** Save Survey */
+        put: operations["save_survey_api_courses__course_id__survey_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1663,6 +1717,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impact/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course */
+        get: operations["course_api_impact_courses__course_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/knowledge/guides": {
         parameters: {
             query?: never;
@@ -1734,6 +1822,58 @@ export interface paths {
          * @description The reply is 200 for every outcome. A caller reads ``outcome`` and ``reason``.
          */
         post: operations["ask_api_knowledge_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi List */
+        get: operations["kpi_list_api_kpis_get"];
+        put?: never;
+        /** New Kpi */
+        post: operations["new_kpi_api_kpis_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpis/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Kpis */
+        post: operations["import_kpis_api_kpis_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kpis/{kpi_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Kpi */
+        put: operations["change_kpi_api_kpis__kpi_id__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2025,6 +2165,24 @@ export interface paths {
         put?: never;
         /** Submit Work */
         post: operations["submit_work_api_learn_courses__course_id__steps__step_id__work_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/courses/{course_id}/survey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Survey */
+        get: operations["my_survey_api_learn_courses__course_id__survey_get"];
+        put?: never;
+        /** Answer Survey */
+        post: operations["answer_survey_api_learn_courses__course_id__survey_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4186,6 +4344,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Team */
+        get: operations["my_team_api_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/team/nudges/{enrolment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nudge */
+        post: operations["nudge_api_team_nudges__enrolment_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/team/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Observe */
+        post: operations["observe_api_team_observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/team/{user_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observations */
+        get: operations["observations_api_team__user_id__observations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/translations/{translation_id}": {
         parameters: {
             query?: never;
@@ -6020,6 +6246,62 @@ export interface components {
             /** State */
             state: string | null;
         };
+        /** ChecklistChange */
+        ChecklistChange: {
+            /** Course Id */
+            course_id?: string | null;
+            /** Items */
+            items: components["schemas"]["ChecklistItem"][];
+            /** Language */
+            language: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** ChecklistIn */
+        ChecklistIn: {
+            /** Course Id */
+            course_id?: string | null;
+            /** Items */
+            items: components["schemas"]["ChecklistItem"][];
+            /** Language */
+            language: string;
+            /** Title */
+            title: string;
+        };
+        /** ChecklistItem */
+        ChecklistItem: {
+            /** Key */
+            key?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** ChecklistOut */
+        ChecklistOut: {
+            /** Course Id */
+            course_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["ChecklistPart"][];
+            /** Language */
+            language: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** ChecklistPart */
+        ChecklistPart: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
         /** Choice */
         Choice: {
             /**
@@ -6357,6 +6639,26 @@ export interface components {
              */
             visibility: "catalogue" | "cohort" | "private";
         };
+        /** CourseImpact */
+        CourseImpact: {
+            /** Completed */
+            completed: number | null;
+            /** Gain */
+            gain: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Rating */
+            rating: number | null;
+            /** Started */
+            started: number | null;
+            /** Title */
+            title: string;
+        };
         /** CourseListed */
         CourseListed: {
             /** Archived */
@@ -6475,6 +6777,42 @@ export interface components {
             language: string;
             /** Title */
             title: string;
+        };
+        /** CourseReport */
+        CourseReport: {
+            /** Completed */
+            completed: number | null;
+            /** Definitions */
+            definitions: {
+                [key: string]: string;
+            };
+            /** Departments */
+            departments: components["schemas"]["GroupCount"][];
+            gain: components["schemas"]["Gain"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["ItemResult"][];
+            /** Kpis */
+            kpis: components["schemas"]["KpiResult"][];
+            /** Language */
+            language: string;
+            /** Minimum */
+            minimum: number;
+            /** Observed */
+            observed: components["schemas"]["ObservedList"][];
+            /** Quarter */
+            quarter: string;
+            /** Started */
+            started: number | null;
+            /** Survey */
+            survey: components["schemas"]["SurveyResult"][];
+            /** Title */
+            title: string;
+            transfer: components["schemas"]["Transfer"];
         };
         /** CourseVersionOut */
         CourseVersionOut: {
@@ -7097,6 +7435,15 @@ export interface components {
             /** Working Days */
             working_days: number;
         };
+        /** Gain */
+        Gain: {
+            /** After */
+            after: number | null;
+            /** Before */
+            before: number | null;
+            /** People */
+            people: number | null;
+        };
         /** GoTo */
         GoTo: {
             /** Url */
@@ -7113,6 +7460,13 @@ export interface components {
             marks: number[];
             /** Row Version */
             row_version: number;
+        };
+        /** GroupCount */
+        GroupCount: {
+            /** Name */
+            name: string | null;
+            /** People */
+            people: number | null;
         };
         /** GroupIn */
         GroupIn: {
@@ -7368,6 +7722,32 @@ export interface components {
             media_effect: string;
             version: components["schemas"]["VersionRef"];
         };
+        /** ImpactOverview */
+        ImpactOverview: {
+            /** Answered */
+            answered: number;
+            /** Courses */
+            courses: components["schemas"]["CourseImpact"][];
+            /** Definitions */
+            definitions: {
+                [key: string]: string;
+            };
+            /** Minimum */
+            minimum: number;
+            /** Needs */
+            needs: components["schemas"]["NeedGroup"][];
+            /** Quarter */
+            quarter: string;
+            /** Quarters */
+            quarters: string[];
+            /** Unanswered */
+            unanswered: number;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+        };
         /** ImportIn */
         ImportIn: {
             /** Csv */
@@ -7465,6 +7845,23 @@ export interface components {
             /** State */
             state: string;
         };
+        /** ItemResult */
+        ItemResult: {
+            /** Answers */
+            answers: number | null;
+            /** Prompt */
+            prompt: string;
+            /** Right */
+            right: number | null;
+            /** Separates */
+            separates: number | null;
+            /** Signs */
+            signs: ("too_easy" | "too_hard" | "misleading")[];
+            /** Step */
+            step: string;
+            /** Version */
+            version: number;
+        };
         /** ItemState */
         ItemState: {
             /** Row Version */
@@ -7479,6 +7876,108 @@ export interface components {
         Join: {
             /** On */
             on: boolean;
+        };
+        /** KpiChange */
+        KpiChange: {
+            /**
+             * Better
+             * @enum {string}
+             */
+            better: "up" | "down";
+            /** Course Id */
+            course_id?: string | null;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+            /** Unit */
+            unit: string;
+        };
+        /** KpiFile */
+        KpiFile: {
+            /**
+             * Dry Run
+             * @default true
+             */
+            dry_run?: boolean;
+            /** Text */
+            text: string;
+        };
+        /** KpiImported */
+        KpiImported: {
+            /** Applied */
+            applied: boolean;
+            /** Changed */
+            changed: number;
+            /** Problems */
+            problems: components["schemas"]["RowProblem"][];
+            /** Rows */
+            rows: number;
+        };
+        /** KpiIn */
+        KpiIn: {
+            /**
+             * Better
+             * @enum {string}
+             */
+            better: "up" | "down";
+            /** Code */
+            code: string;
+            /** Course Id */
+            course_id?: string | null;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+        };
+        /** KpiOut */
+        KpiOut: {
+            /**
+             * Better
+             * @enum {string}
+             */
+            better: "up" | "down";
+            /** Code */
+            code: string;
+            /** Course Id */
+            course_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+            /** Unit */
+            unit: string;
+            /** Values */
+            values: components["schemas"]["KpiPoint"][];
+        };
+        /** KpiPoint */
+        KpiPoint: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Value */
+            value: number;
+        };
+        /** KpiResult */
+        KpiResult: {
+            /**
+             * Better
+             * @enum {string}
+             */
+            better: "up" | "down";
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Values */
+            values: components["schemas"]["KpiPoint"][];
         };
         /** LabelIn */
         LabelIn: {
@@ -7621,6 +8120,8 @@ export interface components {
             language: string;
             /** Newer Version */
             newer_version: boolean;
+            /** Nudged At */
+            nudged_at: string | null;
             /** Ordered */
             ordered: boolean;
             /**
@@ -8069,6 +8570,17 @@ export interface components {
             /** Needed */
             needed: number;
         };
+        /** NeedGroup */
+        NeedGroup: {
+            /** About */
+            about: string;
+            /** Language */
+            language: string;
+            /** Reason */
+            reason: string;
+            /** Times */
+            times: number;
+        };
         /** NeedOut */
         NeedOut: {
             /**
@@ -8100,6 +8612,80 @@ export interface components {
         NewSource: {
             /** Csv */
             csv: string;
+        };
+        /** ObservationIn */
+        ObservationIn: {
+            /**
+             * Checklist Id
+             * Format: uuid
+             */
+            checklist_id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Results */
+            results: {
+                [key: string]: "yes" | "no" | "na";
+            };
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** ObservationOut */
+        ObservationOut: {
+            /** Checklist */
+            checklist: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Mine */
+            mine: boolean;
+            /** No */
+            no: number;
+            /** Note */
+            note: string;
+            /** Yes */
+            yes: number;
+        };
+        /** ObservedItem */
+        ObservedItem: {
+            /** After */
+            after: number | null;
+            /** Before */
+            before: number | null;
+            /** People After */
+            people_after: number | null;
+            /** People Before */
+            people_before: number | null;
+            /** Text */
+            text: string;
+        };
+        /** ObservedList */
+        ObservedList: {
+            /** Items */
+            items: components["schemas"]["ObservedItem"][];
+            /** Language */
+            language: string;
+            /** Title */
+            title: string;
         };
         /** Option */
         Option: {
@@ -8946,6 +9532,12 @@ export interface components {
              * @enum {string}
              */
             kind: "quiz";
+            /**
+             * Measures
+             * @default
+             * @enum {string}
+             */
+            measures?: "" | "before" | "after";
             /**
              * Pass Percent
              * @default 70
@@ -10735,6 +11327,26 @@ export interface components {
             /** Moved */
             moved: number;
         };
+        /** StuckCourse */
+        StuckCourse: {
+            /** Due On */
+            due_on: string | null;
+            /**
+             * Enrolment Id
+             * Format: uuid
+             */
+            enrolment_id: string;
+            /** Language */
+            language: string;
+            /** Last Active At */
+            last_active_at: string | null;
+            /** Nudged At */
+            nudged_at: string | null;
+            /** Signs */
+            signs: ("overdue" | "quiet" | "not_started" | "failing" | "no_attempts")[];
+            /** Title */
+            title: string;
+        };
         /** StudioTaskOut */
         StudioTaskOut: {
             /** Done */
@@ -10810,6 +11422,98 @@ export interface components {
             minor?: boolean;
             /** Row Version */
             row_version: number;
+        };
+        /** SurveyAsked */
+        SurveyAsked: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rating" | "text";
+            /** Text */
+            text: string;
+        };
+        /** SurveyForMe */
+        SurveyForMe: {
+            /** Questions */
+            questions: components["schemas"]["SurveyAsked"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "none" | "later" | "open" | "answered";
+        };
+        /** SurveyIn */
+        SurveyIn: {
+            /**
+             * Open
+             * @default true
+             */
+            open?: boolean;
+            /** Questions */
+            questions: components["schemas"]["SurveyQuestion"][];
+            /** Row Version */
+            row_version?: number | null;
+        };
+        /** SurveyOut */
+        SurveyOut: {
+            /** Open */
+            open: boolean;
+            /** Questions */
+            questions: components["schemas"]["SurveyAsked"][];
+            /** Row Version */
+            row_version: number;
+        };
+        /** SurveyQuestion */
+        SurveyQuestion: {
+            /** Key */
+            key?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rating" | "text";
+            /** Text */
+            text: string;
+        };
+        /** SurveyReply */
+        SurveyReply: {
+            /**
+             * Ratings
+             * @default {}
+             */
+            ratings?: {
+                [key: string]: number;
+            };
+            /**
+             * Texts
+             * @default {}
+             */
+            texts?: {
+                [key: string]: string;
+            };
+        };
+        /** SurveyResult */
+        SurveyResult: {
+            /** Answers */
+            answers: number | null;
+            /** Comments */
+            comments: string[];
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rating" | "text";
+            /** Mean */
+            mean: number | null;
+            /** Spread */
+            spread: (number | null)[];
+            /** Text */
+            text: string;
         };
         /** TableLanguages */
         TableLanguages: {
@@ -10939,6 +11643,22 @@ export interface components {
             /** Ranks */
             ranks: components["schemas"]["Rank"][];
         };
+        /** Teammate */
+        Teammate: {
+            /** Name */
+            name: string;
+            /** Observations */
+            observations: number;
+            /** Stuck */
+            stuck: components["schemas"]["StuckCourse"][];
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Work Role */
+            work_role: string | null;
+        };
         /** TemplateNew */
         TemplateNew: {
             /** Name */
@@ -11052,6 +11772,17 @@ export interface components {
              * @default []
              */
             recovery_codes?: string[];
+        };
+        /** Transfer */
+        Transfer: {
+            /** Guides */
+            guides: number;
+            /** People */
+            people: number | null;
+            /** Used After */
+            used_after: number | null;
+            /** Used Before */
+            used_before: number | null;
         };
         /** TranslationDecision */
         TranslationDecision: {
@@ -13002,6 +13733,130 @@ export interface operations {
             };
         };
     };
+    checklists_api_checklists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    new_checklist_api_checklists_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_checklist_api_checklists__checklist_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checklist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    archive_checklist_api_checklists__checklist_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checklist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     waiting_api_client_builds_get: {
         parameters: {
             query?: never;
@@ -14162,6 +15017,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrolledOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    survey_api_courses__course_id__survey_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyOut"] | null;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_survey_api_courses__course_id__survey_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyOut"];
                 };
             };
             /** @description Default Response */
@@ -15660,6 +16581,70 @@ export interface operations {
             };
         };
     };
+    overview_api_impact_get: {
+        parameters: {
+            query?: {
+                quarter?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactOverview"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    course_api_impact_courses__course_id__get: {
+        parameters: {
+            query?: {
+                quarter?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseReport"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     library_api_knowledge_guides_get: {
         parameters: {
             query: {
@@ -15774,6 +16759,134 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["C2KnowledgeResponse"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    kpi_list_api_kpis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    new_kpi_api_kpis_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    import_kpis_api_kpis_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiFile"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiImported"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_kpi_api_kpis__kpi_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kpi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {
@@ -16367,6 +17480,70 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WorkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    my_survey_api_learn_courses__course_id__survey_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyForMe"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    answer_survey_api_learn_courses__course_id__survey_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyReply"];
             };
         };
         responses: {
@@ -21400,6 +22577,128 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    my_team_api_team_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teammate"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    nudge_api_team_nudges__enrolment_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    observe_api_team_observations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    observations_api_team__user_id__observations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationOut"][];
+                };
             };
             /** @description Default Response */
             default: {

@@ -26,6 +26,7 @@ from app.models import (
 from app.repositories import learn as repo
 from app.repositories import ops
 from app.schemas import learn as s
+from app.services.impact import team
 from app.services.knowledge import delivery
 from app.services.learn import (
     courseware,
@@ -183,6 +184,7 @@ def course(
         {
             **(card or {}),
             "ordered": version.ordered,
+            "nudged_at": team.last_nudge(db, e.id) if e and not e.completed_at else None,
             "newer_version": bool(newest and newest.id != version.id),
             "content": content,
         }
@@ -381,7 +383,8 @@ def submit_quiz(
     score = sum(q["points"] for q in drawn if right[q["id"]]) / sum(q["points"] for q in drawn)
     body = here.step.body
     # Compared as whole percent, the way it is shown, so 69.6 % never reads as a failed 70 %.
-    passed = round(score * 100) >= body["pass_percent"]
+    # A quiz before the training only measures where somebody starts.
+    passed = body.get("measures") == "before" or round(score * 100) >= body["pass_percent"]
     now = utcnow()
     attempt.state = {
         **attempt.state,

@@ -110,7 +110,9 @@ class Team:
 
     def reader(self, work_role: str | None, *roles: str) -> Client:
         c = self.client()
-        assert c.sign_in(make_user(self.org, *roles, work_role=work_role)).status_code == 200
+        user = make_user(self.org, *roles, work_role=work_role)
+        assert c.sign_in(user).status_code == 200
+        c.user = user  # type: ignore[attr-defined]
         return c
 
     # ------------------------------------------------------------ files

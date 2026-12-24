@@ -313,6 +313,24 @@ These fill gaps the PRD leaves open.
   effect and no scenario on those guides is paused. It is a `gap` when it is unpublished or none of its guides is in effect, and `partial` in between.
   A path is `ready` when all its courses are, and a `gap` when none is ready or partial.
 
+### Impact rules added in phase 6
+
+- **Figures are counted from the source records each time.** There is no second store of totals that could disagree. People under 18 are left out.
+- **Only whole quarters are offered**, in the organisation's time zone, until the end of yesterday. Free dates would let a reader subtract two
+  periods that differ by one day.
+- **Small groups are hidden** below `SCK_MIN_CELL_SIZE`. In a table with a total, the smallest other group is hidden too, with every group of
+  that size. A unit test tries every small table and checks that no hidden group can be worked out, also by somebody who knows the rule.
+  A list of courses shows no total of people. A figure of 0 is shown. A share of answers is shown when the group is large enough, even if it is 0 or 100 %.
+  What remains: a running quarter grows day by day, so somebody who writes the figures down each day sees changes in large groups.
+- **Survey answers carry no person, no time and no order.** A separate receipt says that somebody answered. Answers wait until there are enough
+  and join the figures together, on one day. The row and its receipt are written in one transaction, so a database administrator could still link them.
+- **Learning** compares the first attempts of the same people at a quiz marked `before` and one marked `after`. Nobody fails the first.
+- **Behaviour** compares what managers observed before and after a person finished, and counts who opened a linked guide in the 30 days around it.
+  Host systems send no names, so their use is not in that count. Both are shown as association, never as cause.
+- **Results** are monthly numbers that the client imports. They stand next to the training on their own axis.
+- **Every figure ships with its definition** from `services/impact/definitions.py`. The screen and the PDF show the same words.
+- **A manager's team** is the adult learners of the groups they lead. They see who is stuck, observe, and may ask somebody to go on once a week.
+
 ### Numbered records
 
 Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in

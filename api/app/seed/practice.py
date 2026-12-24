@@ -35,7 +35,8 @@ SCENARIOS: dict[str, tuple[str, str, str, list[tuple[str, str, bool, str]], dict
             "pass_mark": 100, "start": "arrive", "independent_start": "corner",
             "scenes": [
                 {
-                    "key": "arrive", "text": "The sender holds out the parcel. It is torn on one side.",
+                    "key": "arrive", "text": "The sender holds out the parcel. "
+                    "It is torn on one side.",
                     "hint": "Think about who must explain the damage if it is found at handover.",
                     "choices": [
                         _choice("take", "Take it and go on with the trip",
