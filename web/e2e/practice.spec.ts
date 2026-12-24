@@ -42,7 +42,10 @@ test("a worker practises with help, then alone, and sees why, in Kannada", async
   await expect(page.getByText("ನಿಮ್ಮ ಅಂಕ 0%")).toBeVisible();
   await expect(page.getByText("ನೀವು ಇದಕ್ಕೆ ವಿರುದ್ಧವಾಗಿ ಮಾಡಿದ್ದೀರಿ. ಆಯ್ಕೆ 1 ರಿಂದ ನಿರ್ಧಾರವಾಯಿತು.")).toBeVisible();
   await page.getByRole("link", { name: "Damaged packaging at pickup" }).first().click();
-  await expect(page.getByText("Damaged packaging at pickup").first()).toBeVisible();
+  // Nothing is approved in Kannada, so the guide says so and offers the language it does have.
+  await expect(page.getByText("ಈ ಭಾಷೆಯಲ್ಲಿ ಅನುಮೋದಿತ ಪಠ್ಯ ಇಲ್ಲ.", { exact: false })).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "English" }).first().click();
+  await expect(page.getByRole("heading", { name: "Damaged packaging at pickup" })).toBeVisible();
 });
 
 test("a designer writes a scenario and somebody else approves it", async ({ browser }) => {

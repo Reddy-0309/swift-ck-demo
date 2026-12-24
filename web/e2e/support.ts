@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 
 function setting(name: string): string {
@@ -29,7 +29,14 @@ export async function signIn(page: Page, org: string, login: string, { atPortal 
   if (!atPortal) await page.locator("[name=org]").fill(org);
   await page.locator("[name=login]").fill(login);
   await page.locator("[name=password]").fill(setting("E2E_PASSWORD"));
-  await page.locator("form button[type=submit]").click();
+  // All tests share one address, and the service allows 30 sign-ins a minute from one. Wait like a person would.
+  for (;;) {
+    const answer = page.waitForResponse((r) => r.url().endsWith("/api/auth/login"));
+    await page.locator("form button[type=submit]").click();
+    if ((await answer).status() !== 429) return;
+    test.setTimeout(test.info().timeout + 15_000);
+    await page.waitForTimeout(15_000);
+  }
 }
 
 /** Automated rules find only part of the problems. The README lists the manual ones. */
