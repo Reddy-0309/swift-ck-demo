@@ -34,8 +34,10 @@ test("a worker reads a guide without a connection, and signing out leaves nothin
   await expect(page.getByText(/ಸಂಪರ್ಕವಿಲ್ಲ/)).toBeVisible();
   await expectGoodScreen(page);
   const guides = page.getByRole("region").or(page.locator("main")).getByRole("link");
+  const title = await guides.first().innerText();
   await guides.first().click();
-  await expect(page.locator("main ol li, main li").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+  await expect(page.locator("main").getByText("1.", { exact: true })).toBeVisible();
   await expectGoodScreen(page);
   // Kannada letters come from the font on the phone.
   expect(await page.evaluate(() => document.fonts.check('16px "Noto Sans Kannada Variable"', "ಕ"))).toBe(true);

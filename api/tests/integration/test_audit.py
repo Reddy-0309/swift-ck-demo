@@ -91,6 +91,59 @@ def test_a_checkpoint_finds_a_chain_that_was_cut_and_whose_head_was_rewound() ->
         assert "before the checkpoint" in (checkpoints.verify(db).problem or "")
 
 
+def rewind(org: str, seq: int) -> None:
+    """What restoring yesterday's backup does to one organisation."""
+    tamper(f"DELETE FROM core.audit_entries WHERE tenant_id = %(org)s AND seq > {seq}", org)
+    tamper(
+        f"UPDATE core.audit_heads h SET seq = {seq}, entry_hash = (SELECT entry_hash FROM "
+        f"core.audit_entries e WHERE e.tenant_id = h.tenant_id AND e.seq = {seq}) "
+        "WHERE tenant_id = %(org)s",
+        org,
+    )
+
+
+def test_a_restore_is_recorded_and_the_chain_can_be_checked_again() -> None:
+    org = make_org()
+    write(org, 2)
+    with session_scope(org) as db:
+        checkpoints.write(db)
+    write(org, 3)
+    with session_scope(org) as db:
+        checkpoints.write(db)
+        assert checkpoints.restored(db) == 0, "nothing is lost, so nothing is recorded"
+    rewind(org, 3)
+    with session_scope(org) as db:
+        assert not checkpoints.verify(db).ok
+        assert checkpoints.restored(db) == 5
+    with session_scope(org) as db:
+        assert checkpoints.restored(db) == 0
+        assert checkpoints.verify(db).ok
+    write(org, 4)
+    with session_scope(org) as db:
+        checkpoints.write(db)
+        assert checkpoints.verify(db) == audit.verify(db)
+    # The marker does not cover anything that is cut later.
+    rewind(org, 6)
+    with session_scope(org) as db:
+        assert "before the checkpoint" in (checkpoints.verify(db).problem or "")
+
+
+def test_a_restore_that_is_not_in_the_trail_is_a_problem() -> None:
+    org = make_org()
+    write(org, 4)
+    with session_scope(org) as db:
+        checkpoints.write(db)
+    rewind(org, 2)
+    with pytest.raises(RuntimeError), session_scope(org) as db:
+        checkpoints.restored(db)
+        raise RuntimeError
+    with session_scope(org) as db:
+        assert "not in the audit trail" in (checkpoints.verify(db).problem or "")
+        assert checkpoints.restored(db) == 4, "running it again finishes it"
+    with session_scope(org) as db:
+        assert checkpoints.verify(db).ok
+
+
 def test_a_rebuilt_history_differs_from_the_checkpoint() -> None:
     org = make_org()
     write(org, 2)

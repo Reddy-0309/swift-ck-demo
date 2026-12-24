@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import time
 import uuid
 from collections.abc import Callable, Mapping
+from weakref import WeakKeyDictionary
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -24,6 +26,68 @@ from app.core.logs import correlation_id
 log = logging.getLogger("swift.http")
 METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 MAX_BODY = 1024 * 1024  # files go straight to object storage, so requests are small
+
+
+class Gate:
+    """Lets a fixed number of requests in, fewer than there are threads and connections.
+
+    A request keeps its database connection while its answer waits for a thread. Without a limit,
+    every thread can end up waiting for a connection, and nobody can give one back.
+    Requests that wait for another system have places of their own, so that one client's sign-in
+    service that hangs does not stop the others' work.
+    """
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        at_once: int,
+        slow_at_once: int = 1,
+        slow: tuple[str, ...] = (),
+        patience: float = 10,
+    ) -> None:
+        self.app, self.sizes, self.slow, self.patience = (
+            app,
+            (at_once, slow_at_once),
+            slow,
+            patience,
+        )
+        self.places: WeakKeyDictionary[asyncio.AbstractEventLoop, list[asyncio.Semaphore]] = (
+            WeakKeyDictionary()
+        )
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        # Health checks stay outside: a busy process is not a broken one.
+        if scope["type"] != "http" or scope["path"].startswith("/api/health/"):
+            await self.app(scope, receive, send)
+            return
+        loop = asyncio.get_running_loop()
+        if loop not in self.places:
+            self.places[loop] = [asyncio.Semaphore(n) for n in self.sizes]
+        places = self.places[loop][bool(self.slow) and scope["path"].startswith(self.slow)]
+        try:
+            async with asyncio.timeout(self.patience):
+                await places.acquire()
+        except TimeoutError:
+            busy = _body(503, "unavailable", "Many people are here now", {"Retry-After": "5"})
+            await busy(scope, receive, send)
+            return
+        inside = True
+
+        def leave() -> None:
+            nonlocal inside
+            if inside:
+                inside = False
+                places.release()
+
+        async def wrapped(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                leave()  # the work is committed; a slow phone must not keep others out
+            await send(message)
+
+        try:
+            await self.app(scope, receive, wrapped)
+        finally:
+            leave()
 
 
 class Shell:

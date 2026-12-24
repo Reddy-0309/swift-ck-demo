@@ -25,3 +25,12 @@ They do not support a claim to a client until real questions replace them.
 are the calibration half, which may be used to choose them (`--sweep` prints the choices). Even ones are held out.
 The gates must pass on all questions and again on the held-out half. A change to the way words are indexed needs a
 new `INDEX_VERSION`, a new calibration and `python -m app.cli reindex`.
+
+## Load
+
+`python -m benchmarks.load` checks the service targets of [PRD §9](../../docs/PRD.md): 50 organisations with 1,000 learners each, 2,000 of
+them at work at once. It makes its own database (about three minutes), starts the API and calls it at fixed rates. `--again` uses the data
+of the last run, `--minutes` and `--workers` set the length and the number of API processes, `--gate` fails when 95% of the answers take
+longer than 500 ms or one request fails. Close other programs first: everything shares this computer.
+
+It does not measure video, uploads, the worker, the browser or a real network.

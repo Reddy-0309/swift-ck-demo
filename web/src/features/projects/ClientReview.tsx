@@ -22,7 +22,7 @@ function useClientProjects() {
 export function ReviewList() {
   const { t } = useI18n();
   const key = useKeys();
-  const list = useQuery({ queryKey: key("client-builds"), queryFn: ({ signal }) => unwrap(client.GET("/api/client/builds", { signal })) });
+  const list = useQuery({ queryKey: key("client-builds"), queryFn: ({ signal }) => unwrap(client.GET("/api/client/builds", { signal })), staleTime: 0 });
   const projects = useClientProjects();
   return (
     <Page title={t("nav.clientReview")}>

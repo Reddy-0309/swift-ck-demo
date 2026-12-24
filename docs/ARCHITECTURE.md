@@ -690,13 +690,25 @@ stay compatible with the previous release, so a rollback needs no schema change.
 - Point-in-time recovery and versioned buckets, with a restore test before launch and every quarter. After a
   restore, the erasure list is applied again before the system opens.
 
-**After a restore:** keep the site closed; run `alembic upgrade head`, then `python -m app.cli erase-again`, then
-`python -m app.cli audit-verify`; open the site. `erase-again` prints how many people it erased. It can run again without harm. The audit
+**After a restore:** keep the site and the worker stopped; run `alembic upgrade head`, then `python -m app.cli audit-restored`,
+`python -m app.cli erase-again` and `python -m app.cli audit-verify`; start the worker and open the site. `audit-restored` puts the
+numbers of the lost audit entries into each chain and into the audit bucket, because the copies of those entries are still there and
+would otherwise report a cut chain for ever. `erase-again` prints how many people it erased. It can run again without harm. The audit
 bucket must not be rolled back together with the database, because it holds the list.
 
 ## 16. Capacity
 
-Planning assumptions, to be tested in P6.9: 2,000 concurrent learners sending a heartbeat every 30 s is about 67
+Planning assumptions: 2,000 concurrent learners sending a heartbeat every 30 s is about 67
 requests per second, the largest steady load. Heartbeats update one launch-session row and write no
 audit entry. Resolve is expected below 20 requests per second. Video bytes come from storage or a CDN, not
 the API. Transcoding is the main variable cost and is metered per tenant.
+
+`python -m benchmarks.load --gate` measures this: 50 organisations, 50,000 learners and half a million earlier events, with
+heartbeats at 67, questions at 20, pages at 50 and sign-ins at 3.4 requests per second. In December 2026, two API processes
+answered 95% within 130 ms, on four processors that the database and the callers shared. The target is 500 ms.
+
+**Requests at once.** Each API process works on 6 requests together, and on 4 more that wait for a client's sign-in service, a
+learning system or storage. The others wait up to 10 seconds, then get 503 with `Retry-After`. Two reasons, both found by the
+load test: a request holds its database connection while its answer waits for a thread, so without a limit all threads can wait
+for connections that never come back; and many Python threads in one process slow each other down, so that 20 at once took
+seconds where 6 took a tenth of one. **For more capacity, add processes, not requests at once.** A process uses at most 20 connections.

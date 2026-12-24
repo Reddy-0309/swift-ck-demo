@@ -50,6 +50,7 @@ ACTIONS: dict[str, frozenset[str]] = {
     "privacy.copy_made": frozenset(),
     "privacy.copy_downloaded": frozenset(),
     "privacy.erased": frozenset({"cause"}),
+    "audit.restored": frozenset({"kept_to", "lost_to"}),
     "privacy.hold_placed": frozenset(),
     "privacy.hold_lifted": frozenset(),
     "consent.notice_published": frozenset({"version"}),

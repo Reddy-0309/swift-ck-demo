@@ -157,6 +157,18 @@ def erase_again(args: Args) -> int:
     return 0
 
 
+def audit_restored(args: Args) -> int:
+    """After restoring a backup, before the worker starts: says openly which entries are gone."""
+    from app.services import checkpoints
+
+    for tenant_id in _tenants(args.org):
+        with session_scope(tenant_id, worker_engine()) as db:
+            if last := checkpoints.restored(db):
+                print(f"{tenant_id}: the restore is recorded. Entries up to {last} were lost.")
+    print("Done.")
+    return 0
+
+
 def reindex(args: Args) -> int:
     from app.services.knowledge import search
 
@@ -242,6 +254,10 @@ def parser() -> argparse.ArgumentParser:
     c = add("audit-verify", audit_verify, "recompute audit chains against their checkpoints")
     c.add_argument("--org", type=_org)
     c = add("erase-again", erase_again, "after a restore: erase people who were erased before")
+    c.add_argument("--org", type=_org)
+    c = add(
+        "audit-restored", audit_restored, "after a restore: record which audit entries are lost"
+    )
     c.add_argument("--org", type=_org)
     c = add("reindex", reindex, "add approved texts that the search index is missing")
     c.add_argument("--org", type=_org)

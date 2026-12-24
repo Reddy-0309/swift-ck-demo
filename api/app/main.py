@@ -42,7 +42,8 @@ from app.api.routes import (
 )
 from app.core import telemetry
 from app.core.config import get_settings
-from app.core.http import COMMON, install
+from app.core.db import AT_ONCE, SLOW_AT_ONCE
+from app.core.http import COMMON, Gate, install
 from app.core.logs import configure_logging
 from app.schemas.identity import Problem
 
@@ -88,6 +89,10 @@ HEADERS = {
 }
 
 
+#: Routes that wait for a client's sign-in service or learning system, or for storage.
+SLOW = ("/api/sso/", "/api/me/sso", "/api/connections/sso", "/api/lti", "/api/uploads")
+
+
 def _build(*, show: bool) -> FastAPI:
     app = FastAPI(
         title="Swift Platform",
@@ -99,6 +104,8 @@ def _build(*, show: bool) -> FastAPI:
     )
     for router in ROUTERS:
         app.include_router(router)
+    # Added before what install() adds, so it is inside of that and its refusals are logged.
+    app.add_middleware(Gate, at_once=AT_ONCE, slow_at_once=SLOW_AT_ONCE, slow=SLOW)
     install(app, HEADERS)
     return app
 

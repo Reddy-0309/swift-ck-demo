@@ -17,6 +17,18 @@ test("a Swift administrator adds a worker to a client, who then signs in", async
     await expectGoodScreen(page);
   });
 
+  await test.step("a client's plan changes", async () => {
+    await page.goto("/usage");
+    await page.getByRole("button", { name: /^Change .*[Ss]eats.*Suvarna/ }).click();
+    const plan = page.getByRole("dialog");
+    await expectGoodScreen(page);
+    await plan.getByRole("spinbutton").fill("321");
+    await plan.getByRole("button", { name: "Save changes" }).click();
+    await expect(plan).toHaveCount(0);
+    await expect(page.getByRole("cell", { name: "321", exact: true })).toBeVisible();
+    await page.goto("/");
+  });
+
   await test.step("every screen in the menu opens", async () => {
     test.setTimeout(150_000);
     await everyScreen(page);

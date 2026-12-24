@@ -178,7 +178,7 @@ test("a client project goes from the first form to gold", async ({ browser }) =>
     await button(pm, "Share with the client").click();
     await expect(button(pm, "Share with the client")).toHaveCount(0);
     await link(reviewer, "Work to review").click();
-    await reviewer.getByRole("row", { name: new RegExp(title) }).getByRole("link", { name: "Closing card" }).first().click();
+    await reviewer.getByRole("row", { name: /Closing card Build 2/ }).filter({ hasText: title }).getByRole("link").click();
     await expect(reviewer.getByText("Build 2", { exact: true })).toBeVisible();
     await button(reviewer, "Confirm it is solved").click();
     await expect(reviewer.getByText("No open comments.")).toBeVisible();

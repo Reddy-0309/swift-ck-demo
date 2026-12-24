@@ -7,3 +7,5 @@ d821616d7f614c466692b8146cd20307511557a2:api/app/api/routes/lms_play.py:generic-
 d2880cc1c823215993e589a16bb6f1bde0fbbbe8:src/seed/clientContent.ts:generic-api-key:16
 # The word "placeholder" in base64. cmi5 lessons expect a token, and this one opens nothing.
 26124e9032a60a4a41f2a8c2f0feba9c35eee2cf:api/app/content_main.py:generic-api-key:334
+# An invented token that a test plants, to prove that tokens reach no log.
+5bc7ff7d70e0087018d04c53483c6f33b6cfed86:api/tests/integration/test_telemetry.py:generic-api-key:31
