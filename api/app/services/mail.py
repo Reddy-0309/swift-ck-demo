@@ -47,6 +47,35 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Your request about your personal data",
         "Hello {name},\n\n{outcome}\n\n{reason}\n\nOpen {link}\n\n{org}\n",
     ),
+    "grievance_receipt": (
+        "We received your complaint",
+        "Hello,\n\nWe received your complaint. This message is automatic. A person will answer "
+        "within 72 hours.\n\nYour code: {code}\nOrganisation: {code_org}\n\nKeep the code. With it "
+        "you can read the answer without an account.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_answer": (
+        "There is an answer to your complaint",
+        "Hello,\n\nSomebody answered your complaint. For your privacy, the answer is not in this "
+        "message.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_new": (
+        "New complaint {number}",
+        "Hello,\n\nComplaint {number} arrived. Answer within 72 hours.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_replied": (
+        "New message on complaint {number}",
+        "Hello,\n\nThe person who sent complaint {number} wrote again.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "grievance_due": (
+        "Complaint {number}: less than {hours} hours left",
+        "Hello,\n\nLess than {hours} hours are left for {clock} on complaint {number}.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "grievance_missed": (
+        "Late: complaint {number} at {about}",
+        "Hello,\n\nThe time for {clock} on complaint {number} at {about} has passed. Please make "
+        "sure that somebody answers today.\n\nOpen {link}\n\n{org}\n",
+    ),
     "seat": (
         "You have a seat: {session}",
         "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"

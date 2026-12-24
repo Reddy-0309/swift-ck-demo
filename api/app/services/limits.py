@@ -46,6 +46,8 @@ SCIM = Limit("scim", 1200, 60)
 PORTAL_IP = Limit("portal-ip", 240, 60)
 VERIFY_IP = Limit("verify-ip", 20, 60)
 QUESTIONS = Limit("questions", 10, 3600)
+COMPLAINT_IP = Limit("complaint-ip", 20, 60)
+COMPLAINT_MAIL = Limit("complaint-mail", 6, 3600)
 CHECK_IN = Limit("check-in", 10, 60)
 
 _HIT = text(

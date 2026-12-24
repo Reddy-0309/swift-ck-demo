@@ -13,7 +13,7 @@ from app.schemas.knowledge import Language
 
 Words = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=2000)]
-Category = Literal["events", "security", "usage", "people"]
+Category = Literal["events", "security", "usage", "people", "complaints"]
 
 
 class PrivacyAsk(In):

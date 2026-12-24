@@ -13,7 +13,7 @@ import { PersonPicker } from "./PersonPicker";
 
 type Period = Schemas["PeriodOut"];
 type Category = Schemas["PurgeNew"]["category"];
-const isCategory = (c: string): c is Category => ["events", "security", "usage", "people"].includes(c);
+const isCategory = (c: string): c is Category => ["events", "security", "usage", "people", "complaints"].includes(c);
 
 function PeriodRow({ period, held }: { period: Period; held: boolean }) {
   const { t } = useI18n();

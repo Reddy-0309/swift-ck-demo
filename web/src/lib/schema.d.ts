@@ -709,6 +709,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complain */
+        post: operations["complain_api_complaints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints/officer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Officer Name */
+        get: operations["officer_name_api_complaints_officer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complaint Reply */
+        post: operations["complaint_reply_api_complaints_reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complaint Status */
+        post: operations["complaint_status_api_complaints_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/connections": {
         parameters: {
             query?: never;
@@ -1469,6 +1537,109 @@ export interface paths {
         /** Lock Term */
         put: operations["lock_term_api_glossary__term_id__lock_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grievances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grievance List */
+        get: operations["grievance_list_api_grievances_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grievances/officer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Officer */
+        get: operations["officer_api_grievances_officer_get"];
+        /** Save Officer */
+        put: operations["save_officer_api_grievances_officer_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grievances/{grievance_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grievance Detail */
+        get: operations["grievance_detail_api_grievances__grievance_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grievances/{grievance_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answer_api_grievances__grievance_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grievances/{grievance_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note */
+        post: operations["note_api_grievances__grievance_id__note_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grievances/{grievance_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve */
+        post: operations["resolve_api_grievances__grievance_id__resolve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2556,6 +2727,41 @@ export interface paths {
         head?: never;
         /** Change Me */
         patch: operations["change_me_api_me_patch"];
+        trace?: never;
+    };
+    "/api/me/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Complaints */
+        get: operations["my_complaints_api_me_complaints_get"];
+        put?: never;
+        /** Complain Signed In */
+        post: operations["complain_signed_in_api_me_complaints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/complaints/{complaint_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** My Reply */
+        post: operations["my_reply_api_me_complaints__complaint_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/me/mfa": {
@@ -6813,6 +7019,107 @@ export interface components {
             /** Resolved At */
             resolved_at: string | null;
         };
+        /** ComplaintEntryOut */
+        ComplaintEntryOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By Name */
+            by_name: string;
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * ComplaintFiled
+         * @description The code is shown once. It opens the complaint without an account.
+         */
+        ComplaintFiled: {
+            /**
+             * Acknowledge By
+             * Format: date-time
+             */
+            acknowledge_by: string;
+            /** Code */
+            code: string;
+            /**
+             * Resolve By
+             * Format: date-time
+             */
+            resolve_by: string;
+        };
+        /** ComplaintIn */
+        ComplaintIn: {
+            /** Text */
+            text: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "privacy" | "wrong_guidance" | "access" | "conduct" | "other";
+        };
+        /** ComplaintKey */
+        ComplaintKey: {
+            /** Code */
+            code: string;
+            /**
+             * Org
+             * @default
+             */
+            org?: string;
+        };
+        /**
+         * ComplaintOut
+         * @description What the person sees. Staff notes are not in here.
+         */
+        ComplaintOut: {
+            /**
+             * Acknowledge By
+             * Format: date-time
+             */
+            acknowledge_by: string;
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Entries */
+            entries: components["schemas"]["ComplaintEntryOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Late */
+            late: boolean;
+            /** Officer */
+            officer: string;
+            /** Outcome */
+            outcome: string | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /**
+             * Resolve By
+             * Format: date-time
+             */
+            resolve_by: string;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** State */
+            state: string;
+            /** Text */
+            text: string;
+            /** Topic */
+            topic: string;
+        };
+        /** ComplaintReply */
+        ComplaintReply: {
+            /** Text */
+            text: string;
+        };
         /**
          * Content
          * @description One shape for every kind, so that the screen can edit them all in the same way.
@@ -7806,6 +8113,120 @@ export interface components {
             marks: number[];
             /** Row Version */
             row_version: number;
+        };
+        /** GrievanceAnswer */
+        GrievanceAnswer: {
+            /** Text */
+            text: string;
+            /**
+             * Waiting
+             * @default false
+             */
+            waiting?: boolean;
+        };
+        /** GrievanceEnd */
+        GrievanceEnd: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "upheld" | "partly_upheld" | "not_upheld";
+            /** Text */
+            text: string;
+        };
+        /** GrievanceOut */
+        GrievanceOut: {
+            /**
+             * Acknowledge By
+             * Format: date-time
+             */
+            acknowledge_by: string;
+            /** Acknowledge Missed At */
+            acknowledge_missed_at: string | null;
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Email */
+            email: string | null;
+            /** Entries */
+            entries: components["schemas"]["ComplaintEntryOut"][];
+            /** Has Account */
+            has_account: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Own */
+            own: boolean;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /**
+             * Resolve By
+             * Format: date-time
+             */
+            resolve_by: string;
+            /** Resolve Missed At */
+            resolve_missed_at: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** State */
+            state: string;
+            /** Text */
+            text: string;
+            /** Topic */
+            topic: string;
+        };
+        /** GrievanceRow */
+        GrievanceRow: {
+            /**
+             * Acknowledge By
+             * Format: date-time
+             */
+            acknowledge_by: string;
+            /** Acknowledge Missed At */
+            acknowledge_missed_at: string | null;
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Own */
+            own: boolean;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /**
+             * Resolve By
+             * Format: date-time
+             */
+            resolve_by: string;
+            /** Resolve Missed At */
+            resolve_missed_at: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** State */
+            state: string;
+            /** Topic */
+            topic: string;
         };
         /** GroupCount */
         GroupCount: {
@@ -9100,6 +9521,29 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** OfficerIn */
+        OfficerIn: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+        };
+        /** OfficerOut */
+        OfficerOut: {
+            /** Name */
+            name: string;
+        };
+        /** OfficerSettings */
+        OfficerSettings: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Row Version */
+            row_version: number;
+        };
         /** Option */
         Option: {
             /**
@@ -9946,6 +10390,33 @@ export interface components {
             /** Workdays */
             workdays: number[];
         };
+        /** PublicComplaint */
+        PublicComplaint: {
+            /** Email */
+            email?: string | null;
+            /**
+             * Language
+             * @default en
+             */
+            language?: string;
+            /**
+             * Name
+             * @default
+             */
+            name?: string;
+            /**
+             * Org
+             * @default
+             */
+            org?: string;
+            /** Text */
+            text: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "privacy" | "wrong_guidance" | "access" | "conduct" | "other";
+        };
         /** PublicKeyOut */
         PublicKeyOut: {
             /**
@@ -9966,6 +10437,18 @@ export interface components {
             /** Revoked At */
             revoked_at: string | null;
         };
+        /** PublicReply */
+        PublicReply: {
+            /** Code */
+            code: string;
+            /**
+             * Org
+             * @default
+             */
+            org?: string;
+            /** Text */
+            text: string;
+        };
         /** PublishIn */
         PublishIn: {
             /** Content Hash */
@@ -9979,7 +10462,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "events" | "security" | "usage" | "people";
+            category: "events" | "security" | "usage" | "people" | "complaints";
         };
         /** PurgeOut */
         PurgeOut: {
@@ -14734,6 +15217,136 @@ export interface operations {
             };
         };
     };
+    complain_api_complaints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicComplaint"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintFiled"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    officer_name_api_complaints_officer_get: {
+        parameters: {
+            query?: {
+                org?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficerOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    complaint_reply_api_complaints_reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicReply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    complaint_status_api_complaints_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintKey"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     settings_api_connections_get: {
         parameters: {
             query?: never;
@@ -16621,6 +17234,225 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TermLock"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    grievance_list_api_grievances_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrievanceRow"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    officer_api_grievances_officer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficerSettings"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_officer_api_grievances_officer_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    grievance_detail_api_grievances__grievance_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grievance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrievanceOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    answer_api_grievances__grievance_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grievance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrievanceAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    note_api_grievances__grievance_id__note_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grievance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintReply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    resolve_api_grievances__grievance_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grievance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrievanceEnd"];
             };
         };
         responses: {
@@ -19037,6 +19869,101 @@ export interface operations {
             };
         };
     };
+    my_complaints_api_me_complaints_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    complain_signed_in_api_me_complaints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintFiled"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    my_reply_api_me_complaints__complaint_id__reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintReply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     start_mfa_api_me_mfa_post: {
         parameters: {
             query?: never;
@@ -21074,7 +22001,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                category: "events" | "security" | "usage" | "people";
+                category: "events" | "security" | "usage" | "people" | "complaints";
             };
             cookie?: never;
         };

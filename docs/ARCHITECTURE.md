@@ -335,6 +335,8 @@ These fill gaps the PRD leaves open.
   by a message without figures. The words of the report are English; names and questions keep their own language.
 - **A manager's team** is the adult learners of the groups they lead. They see who is stuck, observe, and may ask somebody to go on once a week.
 
+- **Complaint clocks** (`services/grievance.py`) are plain functions of `now`. The worker calls them every 10 minutes and an answer calls them
+  too, so a late answer is recorded as late even if the worker was down.
 - **Erasure walks a written list of tables** in `repositories/privacy.py`. A test plants a name, sign-in name, address and text in many places,
   erases the person and searches every row of every table, the job queue and storage, so a new table that keeps personal data makes it fail
   once the test fills it. Equal files of other people survive, because objects are named by their content.

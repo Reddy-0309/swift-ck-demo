@@ -57,6 +57,7 @@ Everything that crosses a numbered line is untrusted, including package JavaScri
 | T19 | A client sees internal notes, or a build that was not shared | Client screens have their own endpoints, and their schemas have no field for internal text, tasks or makers | Client reviewer reads every review endpoint; browser test |
 | T20 | Work goes out without the client's or QA's agreement | Sign-off belongs to the hash of one build; makers cannot sign; publishing compares the hash with the present content | New build, changed content, own work, direct SQL |
 | T21 | A translation file brings XXE, wrong values or an approval | `defusedxml`, size limit, codes and numbers compared, a file never sets a state above "in progress" | Hostile XLIFF, round trip |
+| T22 | The complaint form is used to find people, to flood an inbox or to read a stranger's case | Same answer for every address, a random code of 80 bits, 20 requests per IP per minute, 6 mails per address and hour, no text in mail | Same-answer, wrong-code, flooding and cross-tenant tests |
 
 ## 4. Secrets and keys
 
@@ -193,6 +194,7 @@ the client's admin, with Swift supporting and tracking it. Contracts must state 
 | Financial and usage records | 7 years | Delete |
 | Analytics events | 2 years | Keep only aggregates |
 | Sessions and security logs | 1 year | Delete |
+| Closed complaints | 3 years from the decision | Delete with their messages |
 | Audit entries | 7 years after client ends | Remove up to a checkpoint |
 | Backups | 35 days | Expire |
 
@@ -200,7 +202,7 @@ Tenants can change periods within approved limits. A purge starts with a dry run
 the first time, respects legal holds and leaves an audit record. After the first approved run it repeats every 30 days by itself, until the
 period changes.
 
-Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts. **Not built:** removing audit entries after 7 years, prospects
+Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; closed complaints came with P6.5. **Not built:** removing audit entries after 7 years, prospects
 (the product holds none), and the expiry of backups, which the hosting account must be set to.
 
 ### Requests and erasure
@@ -239,6 +241,16 @@ Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts. 
 
 An automatic receipt does not count as acknowledgement. A named person must respond. Anyone can file without an
 account, and the public form reveals nothing about whether a person is known to the system.
+
+- A complaint belongs to the organisation it names. One that names none, or an unknown one, goes to Swift, and the answer looks the same.
+- The person gets a random code once. It opens the complaint without an account and is stored as a hash. A complaint sent through the public form
+  is never linked to an account, even when the address matches.
+- "72 hours" and "30 days" include their last second. A job looks every 10 minutes; an answer given after the deadline is marked late at that
+  moment as well, and the database refuses a late answer without the mark.
+- Warnings go to the Grievance Officer and the administrators of the organisation. A missed deadline of a client also goes to Swift's, with the
+  number of the complaint and the name of the client only.
+- Nobody answers their own complaint, checked in the service and by the database.
+- The names of the officers are settings. **Swift still has to name its own Grievance Officer.**
 
 ### CCPA and GDPR
 

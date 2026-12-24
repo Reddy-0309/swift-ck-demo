@@ -83,6 +83,11 @@ export function SignIn({ ended }: { ended: boolean }) {
             {t("signin.forgot")}
           </Link>
         </li>
+        <li>
+          <Link className="inline-flex min-h-11 items-center" to="/complaint">
+            {t("complaint.new")}
+          </Link>
+        </li>
       </ul>
     </AuthFrame>
   );

@@ -293,6 +293,13 @@ ROWS: dict[str, str] = {
     "reports": "(id, tenant_id, quarter, scheduled, by_ref) VALUES"
     " (gen_random_uuid(), :t, '2026-Q1', false, '')",
     "report_readers": "(tenant_id, user_id) VALUES (:t, :u)",
+    "grievances": "(id, tenant_id, number, code_hash, user_id, name, language, topic, text,"
+    " state, received_at, acknowledge_by, resolve_by) VALUES (gen_random_uuid(), :t, 9,"
+    " md5(random()::text), :u, '', 'en', 'other', 't', 'received', now(), now(), now())",
+    "grievance_entries": "(id, tenant_id, grievance_id, kind, by_name, text, at) VALUES"
+    " (gen_random_uuid(), :t, :grievance, 'reply', '', 't', now())",
+    "grievance_officers": "(tenant_id, name, email, row_version) VALUES"
+    " (:t, 'x', 'x@example.com', 1)",
     "consent_notices": "(id, tenant_id, version, language, text, by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 9, 'en', 't', 'r', now())",
     "consents": "(id, tenant_id, user_id, purpose, evidence, by_ref, given_at) VALUES"
@@ -336,6 +343,7 @@ GLOBAL_KEYS: set[tuple[str, ...]] = {
 #: Rows that other rows point at: parameter name to table and how to make one.
 PARENTS: dict[str, tuple[str, str]] = {
     "source": ("sources", ROWS["sources"]),
+    "grievance": ("grievances", ROWS["grievances"].replace(":t, 9", ":t, 8")),
     "guide": ("guides", ROWS["guides"]),
     "guide2": ("guides", ROWS["guides"]),
     "guide3": ("guides", ROWS["guides"]),

@@ -15,7 +15,7 @@ from app.core.security import utcnow
 from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
-from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
+from app.services import checkpoints, grievance, limits, lti, mail, sso, uploads, webhooks
 from app.services.impact import document, publishing
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
@@ -284,6 +284,22 @@ def sweep(timestamp: int) -> None:
             courseware.forget_old(db)
             requests.sweep(db)
             retention.repeat(db)
+
+
+@app.periodic(cron="*/10 * * * *")
+@app.task(name="grievance.clocks", queue="default", queueing_lock="grievance.clocks")
+def grievance_clocks(timestamp: int) -> None:
+    """Warnings and missed deadlines. Each organisation runs alone, so a failure stays there."""
+    failed = 0
+    for tenant_id in _tenants():
+        try:
+            with session_scope(tenant_id, worker_engine()) as db:
+                grievance.tick(db, utcnow())
+        except Exception:
+            log.exception("grievance clocks failed", extra={"tenant_id": tenant_id})
+            failed += 1
+    if failed:
+        raise RuntimeError(f"{failed} grievance runs failed")
 
 
 @app.periodic(cron="11 * * * *")

@@ -4,6 +4,7 @@ import { useConfirmed } from "@/app/confirm";
 import { useMe, useSession } from "@/app/session";
 import { Button, Dialog, ErrorNotice, Loading, Notice, Page, Panel, SelectField, TextField } from "@/design/ui";
 import { Enrol } from "@/features/auth/Enrol";
+import { MyComplaints } from "@/features/grievance/MyComplaints";
 import { YourData } from "./YourData";
 import { client, HOME, unwrap } from "@/lib/api";
 import { formValues } from "@/lib/forms";
@@ -205,6 +206,7 @@ export function Account() {
         </EnglishOnly>
         <Devices />
         <YourData />
+        <MyComplaints />
       </div>
     </Page>
   );

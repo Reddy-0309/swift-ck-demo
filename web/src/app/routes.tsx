@@ -85,6 +85,7 @@ function Broken() {
 
 export const routes: RouteObject[] = [
   { path: "/verify/:code", errorElement: <Broken />, hydrateFallbackElement: <Loading />, lazy: () => import("@/features/public/Verify") },
+  { path: "/complaint", errorElement: <Broken />, hydrateFallbackElement: <Loading />, lazy: () => import("@/features/grievance/PublicComplaint") },
   // Outside the two groups: somebody can be signed in already when they come back.
   { path: "/sso", element: <SsoReturn />, errorElement: <Broken /> },
   { path: "/lti", element: <LtiReturn />, errorElement: <Broken /> },
@@ -254,7 +255,11 @@ export const routes: RouteObject[] = [
           },
           {
             element: <Can any={["privacy.request", "privacy.manage"]} />,
-            children: [{ path: "/privacy", lazy: () => import("@/features/privacy/Privacy") }],
+            children: [
+              { path: "/privacy", lazy: () => import("@/features/privacy/Privacy") },
+              { path: "/grievances", lazy: () => import("@/features/grievance/Desk").then((m) => ({ Component: m.DeskHome })) },
+              { path: "/grievances/:grievanceId", lazy: () => import("@/features/grievance/Desk").then((m) => ({ Component: m.DeskDetail })) },
+            ],
           },
           {
             element: <Can any={["audit.view"]} />,

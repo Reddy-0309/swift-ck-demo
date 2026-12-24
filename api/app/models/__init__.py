@@ -31,6 +31,7 @@ from app.models.external import (
     SignInAttempt,
     SsoConnection,
 )
+from app.models.grievance import Grievance, GrievanceEntry, GrievanceOfficer
 from app.models.identity import (
     OneTimeCode,
     Organisation,
@@ -193,6 +194,9 @@ __all__ = [
     "FeedCard",
     "FeedSeen",
     "GlossaryTerm",
+    "Grievance",
+    "GrievanceEntry",
+    "GrievanceOfficer",
     "Group",
     "GroupMember",
     "Guide",

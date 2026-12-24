@@ -7,7 +7,7 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, delete, func, or_, select, update
+from sqlalchemy import Select, and_, delete, func, or_, select, update
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.core.db import TenantSession
@@ -22,6 +22,8 @@ from app.models import (
     Enrolment,
     ExternalIdentity,
     FeedSeen,
+    Grievance,
+    GrievanceEntry,
     Group,
     GroupMember,
     KnowledgeEvent,
@@ -208,6 +210,7 @@ OLD: dict[str, tuple[Old, ...]] = {
         (MailMessage, MailMessage.created_at, None),
     ),
     "usage": ((UsageDay, UsageDay.day, None),),
+    "complaints": ((Grievance, Grievance.resolved_at, Grievance.user_id),),
 }
 
 
@@ -223,7 +226,8 @@ def _old(db: TenantSession, rule: Old, before: datetime) -> list[Any]:
         ids = list(db.scalars(kept))
         if ids:
             as_text = column is User.actor_ref
-            where.append(person.not_in([str(i) for i in ids] if as_text else ids))
+            others = person.not_in([str(i) for i in ids] if as_text else ids)
+            where.append(or_(person.is_(None), others))
     return where
 
 
@@ -320,6 +324,13 @@ def erase_rows(db: TenantSession, user: User) -> None:
         (PrivacyRequest, PrivacyRequest.user_id == user.id, {"note": ""}),
         (LegalHold, LegalHold.user_id == user.id, {"reason": ""}),
     )
+    # The complaint stays, with its dates and outcome, but not its words.
+    filed = select(Grievance.id).where(Grievance.tenant_id == tid, Grievance.user_id == user.id)
+    empties += (
+        (GrievanceEntry, GrievanceEntry.grievance_id.in_(filed), {"text": "", "by_name": ""}),
+        (GrievanceEntry, GrievanceEntry.by_ref == ref, {"by_name": ""}),
+        (Grievance, Grievance.user_id == user.id, {"text": "", "name": "", "email": None}),
+    )
     for model, where, values in empties:
         db.execute(update(model).where(model.tenant_id == tid, where).values(**values))
     db.execute(
@@ -355,7 +366,37 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
         ScenarioVersion.id == ScenarioAttempt.version_id,
     )
     of_attempt = (StepAttempt.tenant_id == tid, StepAttempt.id == PackageState.attempt_id)
+    of_grievance = (
+        Grievance.tenant_id == tid,
+        Grievance.id == GrievanceEntry.grievance_id,
+    )
     return {
+        "Complaints": rows(
+            select(
+                Grievance.number,
+                Grievance.topic,
+                Grievance.text,
+                Grievance.state,
+                Grievance.received_at,
+                Grievance.resolved_at,
+                Grievance.outcome,
+            ).where(Grievance.tenant_id == tid, Grievance.user_id == uid)
+        ),
+        "Messages about complaints": rows(
+            select(
+                Grievance.number,
+                GrievanceEntry.kind,
+                GrievanceEntry.text,
+                GrievanceEntry.at,
+            )
+            .join(Grievance, and_(*of_grievance))
+            .where(
+                GrievanceEntry.tenant_id == tid,
+                Grievance.user_id == uid,
+                GrievanceEntry.kind != "note",
+            )
+            .order_by(GrievanceEntry.at)
+        ),
         "Review languages": rows(
             select(UserLanguage.language).where(
                 UserLanguage.tenant_id == tid, UserLanguage.user_id == uid

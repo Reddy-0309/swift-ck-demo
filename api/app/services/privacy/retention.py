@@ -22,7 +22,13 @@ from app.services import auth
 from app.services.privacy import erasing
 
 #: Default, shortest and longest, in years. Logs must stay at least a year.
-PERIODS = {"events": (2, 1, 2), "security": (1, 1, 3), "usage": (7, 7, 10), "people": (7, 1, 10)}
+PERIODS = {
+    "events": (2, 1, 2),
+    "security": (1, 1, 3),
+    "usage": (7, 7, 10),
+    "people": (7, 1, 10),
+    "complaints": (3, 1, 7),
+}
 REPEAT = timedelta(days=30)
 
 

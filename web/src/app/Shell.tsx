@@ -49,6 +49,7 @@ function useItems(): Item[] {
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/privacy", label: "nav.privacy", show: can("privacy.request") || can("privacy.manage") },
+    { to: "/grievances", label: "nav.grievances", show: can("privacy.request") || can("privacy.manage") },
     { to: "/audit", label: "nav.audit", show: can("audit.view") },
     { to: "/settings", label: "nav.settings", show: can("org.manage") || can("branding.manage") || can("sso.manage") },
     { to: "/account", label: "nav.account", show: true },
