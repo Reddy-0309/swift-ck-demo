@@ -306,5 +306,6 @@ which hosts installed it and which offline devices have not reconnected, so the 
 - [x] Key rotation rehearsal: the same script changes every key
 - [ ] Incident rehearsal with the people who will be on call
 - [x] Production image contains no seed code or default secrets: checked in CI
+- [ ] Offline app tried on a real low-cost Android phone
 - [ ] Native review of every published translation
 - [ ] Grievance Officer named and published

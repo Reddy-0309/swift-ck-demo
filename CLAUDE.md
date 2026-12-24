@@ -8,14 +8,17 @@ Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs
 
 ## Current state
 
-**Phases 1 (foundation), 2 (Knowledge core), 3 (delivery and hosts), 4 (Learn) and 5 (Studio) are approved. Phase 6 is in progress.**
+**All six phases are approved: 1 (foundation), 2 (Knowledge core), 3 (delivery and hosts), 4 (Learn), 5 (Studio) and 6 (Impact, Trust & Ops,
+offline and release quality).** Still open: the offline app on a real low-cost Android phone (P6.7), and `docs/SECURITY.md` §11 before go-live.
 Phase 1 has identity, sessions, MFA, capabilities, forced RLS, the audit chain, storage, the worker, the CLI and the web
 shell. Phase 2 has documents, drafting with citations, review, translation, withdrawal and media.
 Phase 3 has search, benchmarks, `/field`, signed packages, the host API and two demo hosts.
 Phase 4 has courses, the content gateway, tracking, lessons, quizzes, video, enrolment, live sessions, certificates, skills,
 engagement, SSO, SCIM, LTI, webhooks and client branding.
 Phase 5 has project intake, boards, client review, change requests, the conversion workbench, localisation, assets and rights, and
-the release gate. The second prototype is at commit `c4220a8` (branch
+the release gate.
+Phase 6 has practice, analytics, reports, the privacy centre, grievances, portfolio and usage, the offline field app, observability,
+the load test, rehearsals of restore and key change, and `docs/DEPLOYMENT.md`. The second prototype is at commit `c4220a8` (branch
 `platform`). Use it as reference for domain concepts and synthetic fixtures only; never copy its
 storage, auth, seeding or schema code.
 Update this section when a phase is approved.

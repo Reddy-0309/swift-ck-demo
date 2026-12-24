@@ -272,7 +272,7 @@ Remove the browser demo (D-09) and create the layout in ARCHITECTURE §3.
 
 ### P6.7 Offline field app
 - **Accept:** ARCHITECTURE §10 and D-06.
-- **Test:** withdrawn guide purged before new content; clock turned back; storage deleted; interrupted sync; logout removes data; tested on a real low-cost Android phone.
+- **Test:** withdrawn guide purged before new content; clock turned back; storage deleted; interrupted sync; logout removes data; tested on a real low-cost Android phone. **The phone test is open; Phase 6 was approved with it on 2026-12-24.**
 
 ### P6.8 Observability
 - **Accept:** traces, metrics, Sentry with scrubbing, dashboards, alerts and runbooks.

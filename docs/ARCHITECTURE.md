@@ -711,5 +711,5 @@ met the target at 1.6 times this load, and no longer at 1.8 times. Two processes
 **Requests at once.** Each API process works on 3 requests together, and on 4 more that wait for a client's sign-in service, a
 learning system or storage. The others wait up to 10 seconds, then get 503 with `Retry-After`. Two reasons, both found by the
 load test: a request holds its database connection while its answer waits for a thread, so without a limit all threads can wait
-for connections that never come back; and many Python threads in one process slow each other down, so that 20 at once took
-seconds where a few took a tenth of one. **For more capacity, add processes, not requests at once.** A process uses at most 20 connections.
+for connections that never come back; and many Python threads in one process slow each other down, so that at 1.6
+times the target load, 95% of answers took 1,063 ms with 20 at once and 316 ms with 3. **For more capacity, add processes, not requests at once.** A process uses at most 20 connections.
