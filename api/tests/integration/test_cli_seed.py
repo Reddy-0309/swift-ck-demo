@@ -60,6 +60,10 @@ def test_seed_twice_changes_nothing_the_second_time(client) -> None:
     assert totals() == before
     assert (first.courses, second.courses) == (3, 0)
     assert (first.projects, second.projects) == (1, 0)
+    for org in ("logistics", "retail"):
+        with session_scope(org) as db:
+            live = text("SELECT count(*) FROM core.scenario_versions WHERE state = 'published'")
+            assert db.scalar(live) == 1
     assert demo.finish(wait_seconds=0) is False  # nothing is ready before the worker ran
     run_jobs("logistics")
     assert demo.finish(wait_seconds=0) is demo.finish(wait_seconds=0) is True

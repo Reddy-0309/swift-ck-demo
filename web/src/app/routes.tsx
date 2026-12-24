@@ -107,6 +107,8 @@ export const routes: RouteObject[] = [
       { path: "/learn/:courseId", lazy: () => import("@/features/learn/Learn").then((m) => ({ Component: m.CoursePage })) },
       { path: "/learn/:courseId/:stepId", lazy: () => import("@/features/learn/StepPage") },
       { path: "/learn/certificates/:certificateId", lazy: () => import("@/features/learn/Certificate") },
+      { path: "/practice", lazy: () => import("@/features/practice/Practice").then((m) => ({ Component: m.PracticeHome })) },
+      { path: "/practice/:attemptId", lazy: () => import("@/features/practice/Practice").then((m) => ({ Component: m.AttemptPage })) },
       { path: "/check-in/:sessionId", lazy: () => import("@/features/learn/CheckIn") },
       {
         element: <InClient any={["knowledge.query"]} title="field.title" />,
@@ -191,6 +193,17 @@ export const routes: RouteObject[] = [
           {
             element: <InClient any={["host.manage"]} title="nav.hosts" />,
             children: [{ path: "/hosts", lazy: () => import("@/features/delivery/Hosts") }],
+          },
+          {
+            element: <InClient any={["scenario.manage", "version.review"]} title="nav.scenarios" />,
+            children: [
+              { path: "/scenarios", lazy: () => import("@/features/practice/Scenarios") },
+              { path: "/scenarios/:scenarioId", lazy: () => import("@/features/practice/ScenarioPage") },
+            ],
+          },
+          {
+            element: <InClient any={["course.manage", "project.manage", "version.review", "analytics.view"]} title="nav.readiness" />,
+            children: [{ path: "/readiness", lazy: () => import("@/features/practice/Readiness") }],
           },
           {
             element: <InClient any={["course.manage"]} title="nav.courses" />,

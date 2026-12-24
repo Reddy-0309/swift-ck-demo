@@ -1,3 +1,4 @@
+import { impact } from "./en.impact";
 import { projects } from "./en.projects";
 import { studio } from "./en.studio";
 
@@ -302,6 +303,36 @@ const worker = {
   "error.other_person": "You signed in there as somebody else. Nothing was changed.",
   "error.no_password": "Set a password first. Otherwise you could not sign in any more.",
   "error.other_portal": "This address belongs to another organisation. Use the address you were given.",
+  "nav.practice": "Practice",
+  "practice.help": "Try a situation from work. Nothing here is real, so a mistake costs nothing.",
+  "practice.none": "There is nothing to practise yet.",
+  "practice.assisted": "With help",
+  "practice.independent": "On your own",
+  "practice.unseen": "On your own shows a new situation, without hints.",
+  "practice.same": "On your own, there are no hints, and you see the outcomes at the end.",
+  "practice.best": "Best score: {score}%. Times tried: {count}.",
+  "practice.passed": "Passed",
+  "practice.notPassed": "Not passed yet",
+  "practice.paused": "Closed for now. The guidance behind this is being checked.",
+  "practice.situation": "Situation",
+  "practice.choose": "What do you do?",
+  "practice.showHint": "Show a hint",
+  "practice.hint": "Hint",
+  "practice.chose": "Choice {n}:",
+  "practice.score": "Your score is {score}%. To pass you need {mark}% and every rule marked as needed.",
+  "practice.why": "Why this score",
+  "practice.met": "You showed this.",
+  "practice.broken": "You did the opposite.",
+  "practice.missed": "None of your choices showed this.",
+  "practice.by": "Decided by choice {n}.",
+  "practice.critical": "Needed to pass",
+  "practice.guidance": "Approved guidance",
+  "practice.guidanceNew": "Approved guidance, changed since you practised",
+  "practice.gone": "The guidance for this is no longer in effect. Ask your supervisor what applies now.",
+  "practice.again": "Try again",
+  "practice.all": "All situations",
+  "error.paused": "This is closed for now. The guidance behind it is being checked.",
+  "error.scenario_changed": "There is a newer version. Go back and start again.",
 } as const;
 
 /** Administration and authenticator set-up. English until translated and reviewed. */
@@ -405,6 +436,6 @@ const admin = {
   "design.title": "Design reference",
 } as const;
 
-export const en = { ...worker, ...admin, ...studio, ...projects };
+export const en = { ...worker, ...admin, ...studio, ...projects, ...impact };
 export type WorkerKey = keyof typeof worker;
 export type Key = keyof typeof en;

@@ -14,7 +14,7 @@ from app.core.db import TenantSession, session_scope, tenant_scope
 from app.core.security import hash_password, new_totp_secret, seal, utcnow
 from app.models import StaffAssignment, TotpDevice, User, UserStatus
 from app.repositories import identity as repo
-from app.seed import hosts, knowledge, learn, studio
+from app.seed import hosts, knowledge, learn, practice, studio
 from app.services import orgs, users
 
 
@@ -179,6 +179,7 @@ def run(password: str | None = None) -> Result:
                 hosts.load(db, knowledge.person(db, "admin"))
                 courses += learn.load(db)
                 projects += studio.load(db)
+                practice.load(db)
     return Result(created, added, courses, projects, password if created else None, secrets_shown)
 
 
