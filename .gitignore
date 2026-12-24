@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+infra/deploy/env/*.env
+infra/deploy/certificates/
 *.pem
 *.key
 

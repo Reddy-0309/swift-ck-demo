@@ -32,6 +32,11 @@ flowchart LR
 
 Everything that crosses a numbered line is untrusted, including package JavaScript, document text and model output.
 
+**The one place that reads across clients** is Swift's portfolio console. It uses a database user of its own, `swift_portfolio`, that can
+read three views in the schema `portfolio` and nothing else. The views belong to `swift_definer`, which may read only listed columns:
+no name, address, answer or text is among them. Training figures appear only for at least five people and leave out people under 18.
+Without `SCK_PORTFOLIO_DATABASE_URL` the console is off.
+
 ## 3. Threats and controls
 
 | # | Threat | Control | Proof |
@@ -288,7 +293,7 @@ which hosts installed it and which offline devices have not reconnected, so the 
 | Swift's infrastructure admins can reach data | Least privilege, provider audit logs, MFA |
 | Injection scanning misses new wording | Human approval is the barrier |
 | Someone who holds a seat can check in with a code that a friend sends within 40 seconds | Staff see the list and correct it |
-| SSO, SCIM and LTI do not say who is under 18 | Clients must not connect such groups before P6.4 |
+| SSO, SCIM and LTI do not say who is under 18 | Clients leave such groups out of these connections and add them by hand or import, with the consent of a parent |
 | Some identity providers leave out `email_verified`, so new people cannot enter | Create them through SCIM or import |
 | Pillow 13.0.0 has CVE-2026-137940, a crash in `ImageMath`, with no fixed version | Accepted on 2026-12-23. The function is never called and lint bans it. CI fails once a fix is released |
 
@@ -296,8 +301,10 @@ which hosts installed it and which offline devices have not reconnected, so the 
 
 - [ ] External penetration test, including the content origin and tenant isolation
 - [ ] Legal review of §8 and of the client data-processing agreement
-- [ ] Restore test with erasure replay
-- [ ] Key rotation and incident rehearsal
-- [ ] Production image contains no seed code or default secrets
+- [x] Restore test with erasure replay: `infra/rehearsal/run.sh`, in CI
+- [ ] The same restore on the hosting account, with its point-in-time recovery
+- [x] Key rotation rehearsal: the same script changes every key
+- [ ] Incident rehearsal with the people who will be on call
+- [x] Production image contains no seed code or default secrets: checked in CI
 - [ ] Native review of every published translation
 - [ ] Grievance Officer named and published

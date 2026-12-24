@@ -1,0 +1,23 @@
+# Certificates are files, because wildcard names need a DNS check that depends on the provider.
+{
+	auto_https disable_certs
+	admin off
+	servers {
+		# Browsers wait at most this long, so a slow sender cannot hold a connection.
+		timeouts {
+			read_header 10s
+			read_body 60s
+		}
+	}
+}
+
+{$APP_HOST}, *.{$PORTAL_DOMAIN} {
+	tls /certificates/app.pem /certificates/app.key
+	# Caddy replaces X-Forwarded-For that a visitor sends. nginx in "web" adds the second entry.
+	reverse_proxy web:8080
+}
+
+*.{$CONTENT_DOMAIN} {
+	tls /certificates/content.pem /certificates/content.key
+	reverse_proxy content:8001
+}

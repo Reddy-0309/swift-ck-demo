@@ -2,18 +2,21 @@
 
 A multi-tenant e-learning operating system for Swift Solution Pvt Ltd.
 
-Five phases are built. The foundation: people sign in, work in the right organisation and nowhere else, and every governed
+The foundation: people sign in, work in the right organisation and nowhere else, and every governed
 action is recorded. Swift Knowledge: a client manual becomes a reviewed guide with translations, slides, audio and diagrams.
 Delivery: workers find approved guidance on a phone, and client applications get it over an API or in signed packages.
 Swift Learn: courses with packages, quizzes, videos and live sessions, certificates, sign-in with the client's own accounts, and
 the client's own look and address. Swift Studio: client projects from the first form to the released course, with client review,
-change requests, conversion of documents, translation and rights. Practice, analytics and hardening follow in later phases.
+change requests, conversion of documents, translation and rights. Swift Impact: practice in scenarios, numbers and reports that show what training changed. Trust and
+operations: privacy requests, complaints, retention, usage and plans, guides and lessons without a connection, and monitoring.
 
 | Read | For |
 |---|---|
 | [docs/PRD.md](docs/PRD.md) | What is built, for whom, and the open decisions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threats and controls |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Installing, upgrading and restoring |
+| [docs/RUNBOOKS.md](docs/RUNBOOKS.md) | What to do for each alert, after an incident and to change a key |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Phases, slices and acceptance criteria |
 | [docs/adr/](docs/adr/) | Decisions made while building |
 
@@ -54,6 +57,10 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `swift` | `media` | Add a rights record, then slides or a diagram for a published guide |
 | `retail` | `client.admin` | The same people screen, limited to one client |
 | `logistics` | `worker.kn` | Find guidance: choose English, "Keep on this phone", then switch the network off and reload |
+| `logistics` | `worker.hi` | Practice: a scenario with consequences, and help from an approved guide on the way |
+| `logistics` | `client.admin` | Impact: 90 days of training, use of guides and business figures, and a report as PDF or CSV |
+| `logistics` | `manager` | My team, with who is ready for which task |
+| `logistics` | `client.admin` | Privacy: requests, consent of parents, holds and how long data is kept |
 | `swift` | `pm` | Portfolio, and Usage and plans: one client is above its plan |
 | `retail` | `client.admin` | Complaints: one new, one waiting for an answer; and Privacy |
 | (none) | (none) | http://localhost:8080/complaint takes a complaint without an account |
@@ -129,30 +136,12 @@ native reader of each language.
 
 ## Put it in production
 
-1. Create the secrets with `python -m app.cli gen-secrets` and store them in a secret manager. [.env.example](.env.example)
-   lists every setting. The process refuses to start if one is missing, weak or reused.
-2. Create the database roles with [infra/postgres/01-roles.sh](infra/postgres/01-roles.sh).
-3. Run `alembic upgrade head` as `swift_owner`, then deploy the worker, the API, the content gateway and the web.
-4. After an upgrade that changes the search index, run `python -m app.cli reindex`. The worker also does this each hour.
-5. Create the first people with `python -m app.cli create-tenant` and `create-admin`. There is no web page for this.
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers the first installation, upgrades and restoring a backup. To try the production images and
+settings on this computer:
+
+```bash
+sh infra/deploy/try.sh
+```
 
 If the package signing key leaks, run `python -m app.cli revoke-package-key <key id>` and set a new key. Packages signed with a
-replaced key stay valid until they expire; packages signed with a revoked key do not.
-
-**Content gateway.** Uploaded packages are other people's code, so they get their own host names and their own credentials:
-
-- Point `*.<SCK_CONTENT_DOMAIN>` at the `content` service, with a wildcard certificate. Never serve it on the app's host name.
-- Give it the `swift_content` database role (`SCK_CONTENT_DATABASE_URL`) and a storage key that can only read the
-  `swift-content` bucket. It needs no other secret.
-- Set `CONTENT_ORIGINS=https://*.<SCK_CONTENT_DOMAIN>` on the web container, so that the app may show these frames.
-
-**Client addresses.** To give each client its own address, set `SCK_PORTAL_DOMAIN` and point `*.<SCK_PORTAL_DOMAIN>` at the web container
-with a wildcard certificate. Keep `SCK_CONTENT_DOMAIN` outside it. Without this setting everyone uses `SCK_APP_ORIGIN`.
-
-**Storage.** Both buckets stay private. Allow cross-origin `PUT` and `GET` from the app's origin and the client addresses, and expose the `ETag` header:
-browsers upload files and read video segments directly with short-lived signed addresses.
-
-**Worker.** Converting a video needs `ffmpeg` (in the image) and free disk space of about three times the video at `/work`.
-
-End TLS in front of the app and the gateway. The production images do not contain
-the demo data.
+replaced key stay valid until they expire; packages signed with a revoked key do not. Other keys are in [docs/RUNBOOKS.md](docs/RUNBOOKS.md).
