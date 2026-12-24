@@ -39,7 +39,7 @@ jobs:
       - run: uv sync --frozen
       - run: docker compose -f ../docker-compose.test.yml up -d --wait
       - run: uv run python -m benchmarks.run --gate > /dev/null
-      - run: uv run python -m benchmarks.load --gate --minutes 1 > /dev/null
+      - run: uv run python -m benchmarks.load --gate --minutes 1
       - if: always()
         run: cat benchmarks/results/*.md >> "$GITHUB_STEP_SUMMARY" || true
 
