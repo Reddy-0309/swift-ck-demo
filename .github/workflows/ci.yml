@@ -98,6 +98,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - name: Alert rules
+        run: |
+          docker run --rm -v "$PWD/infra/monitoring:/r:ro" -w /r --entrypoint sh prom/prometheus:v3.5.0 \
+            -c 'promtool check config --syntax-only prometheus.yml && promtool test rules alerts.test.yml'
       - name: Secrets in the history
         run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
       # The one accepted flaw, see docs/SECURITY.md section 10. This step fails once a fix is released.

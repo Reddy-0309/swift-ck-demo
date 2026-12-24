@@ -21,6 +21,8 @@ USER 10001
 FROM base AS api
 COPY alembic.ini ./
 COPY migrations ./migrations
+# Its processes add up their metrics here.
+ENV PROMETHEUS_MULTIPROC_DIR=/tmp/metrics
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s \
   CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=4)"]

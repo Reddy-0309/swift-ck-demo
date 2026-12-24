@@ -11,9 +11,10 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.adapters import llm
 from app.adapters.outbound import OutboundError
+from app.core import telemetry
 from app.core.db import TenantSession, session_scope, worker_engine
 from app.core.security import utcnow
-from app.jobs.queue import TASKS, Backoff, app
+from app.jobs.queue import app, clock, task
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
 from app.services import (
@@ -44,19 +45,19 @@ def _tenants() -> Iterator[str]:
     yield from ids
 
 
-@app.task(name="mail.send", queue=TASKS["mail.send"], retry=Backoff())
+@task("mail.send")
 def send_mail(tenant_id: str, message_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         mail.send(db, uuid.UUID(message_id))
 
 
-@app.task(name="upload.check", queue=TASKS["upload.check"], retry=Backoff())
+@task("upload.check")
 def check_upload(tenant_id: str, upload_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         uploads.check(db, uuid.UUID(upload_id))
 
 
-@app.task(name="source.read", queue=TASKS["source.read"], retry=Backoff())
+@task("source.read")
 def read_source(tenant_id: str, source_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         source = sources.get(db, uuid.UUID(source_id))
@@ -68,7 +69,7 @@ def read_source(tenant_id: str, source_id: str) -> None:
         sources.finish(db, uuid.UUID(source_id), result)
 
 
-@app.task(name="source.extract", queue=TASKS["source.extract"], retry=Backoff())
+@task("source.extract")
 def extract_guides(tenant_id: str, run_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         found = extraction.begin(db, uuid.UUID(run_id))
@@ -84,7 +85,7 @@ def extract_guides(tenant_id: str, run_id: str) -> None:
         extraction.finish(db, uuid.UUID(run_id), result)
 
 
-@app.task(name="media.slides", queue=TASKS["media.slides"], retry=Backoff())
+@task("media.slides")
 def make_slides(tenant_id: str, media_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = media.slide_job(db, uuid.UUID(media_id))
@@ -99,7 +100,7 @@ def make_slides(tenant_id: str, media_id: str) -> None:
         media.finish_slides(db, uuid.UUID(media_id), built, error)
 
 
-@app.task(name="courseware.unpack", queue=TASKS["courseware.unpack"], retry=Backoff())
+@task("courseware.unpack")
 def unpack_courseware(tenant_id: str, courseware_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = courseware.job(db, uuid.UUID(courseware_id))
@@ -114,7 +115,7 @@ def unpack_courseware(tenant_id: str, courseware_id: str) -> None:
         courseware.finish(db, uuid.UUID(courseware_id), found, error)
 
 
-@app.task(name="video.convert", queue=TASKS["video.convert"], retry=Backoff())
+@task("video.convert")
 def convert_video(tenant_id: str, video_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = videos.job(db, uuid.UUID(video_id))
@@ -129,7 +130,7 @@ def convert_video(tenant_id: str, video_id: str) -> None:
         videos.finish(db, uuid.UUID(video_id), found, error)
 
 
-@app.task(name="conversion.draft", queue=TASKS["conversion.draft"], retry=Backoff())
+@task("conversion.draft")
 def draft_conversion(tenant_id: str, conversion_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         found = workbench.begin(db, uuid.UUID(conversion_id))
@@ -145,7 +146,7 @@ def draft_conversion(tenant_id: str, conversion_id: str) -> None:
         workbench.finish(db, uuid.UUID(conversion_id), result)
 
 
-@app.task(name="build.render", queue=TASKS["build.render"], retry=Backoff())
+@task("build.render")
 def render_build(tenant_id: str, build_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = builds.job(db, uuid.UUID(build_id))
@@ -160,7 +161,7 @@ def render_build(tenant_id: str, build_id: str) -> None:
         builds.finish(db, uuid.UUID(build_id), pages, error)
 
 
-@app.task(name="report.make", queue=TASKS["report.make"], retry=Backoff())
+@task("report.make")
 def make_report(tenant_id: str, report_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         found = publishing.begin(db, uuid.UUID(report_id))
@@ -171,7 +172,7 @@ def make_report(tenant_id: str, report_id: str) -> None:
         publishing.finish(db, uuid.UUID(report_id), pdf)
 
 
-@app.task(name="privacy.copy", queue=TASKS["privacy.copy"], retry=Backoff())
+@task("privacy.copy")
 def make_copy(tenant_id: str, request_id: str) -> None:
     row_id = uuid.UUID(request_id)
     with session_scope(tenant_id, worker_engine()) as db:
@@ -183,13 +184,13 @@ def make_copy(tenant_id: str, request_id: str) -> None:
         requests.finish_copy(db, row_id, size)
 
 
-@app.task(name="privacy.erase", queue=TASKS["privacy.erase"], retry=Backoff())
+@task("privacy.erase")
 def erase_person(tenant_id: str, request_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         requests.erase(db, uuid.UUID(request_id))
 
 
-@app.task(name="retention.purge", queue=TASKS["retention.purge"], retry=Backoff())
+@task("retention.purge")
 def purge(tenant_id: str, purge_id: str) -> None:
     row_id = uuid.UUID(purge_id)
     with session_scope(tenant_id, worker_engine()) as db:
@@ -202,7 +203,7 @@ def purge(tenant_id: str, purge_id: str) -> None:
         retention.finish(db, row_id, done)
 
 
-@app.task(name="learn.rules", queue=TASKS["learn.rules"], retry=Backoff())
+@task("learn.rules")
 def run_rules(tenant_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         enrolment.run_rules(db)
@@ -212,7 +213,7 @@ class NotSent(RuntimeError):
     """Another system did not take what we sent. The job runs again later."""
 
 
-@app.task(name="webhook.send", queue=TASKS["webhook.send"], retry=Backoff())
+@task("webhook.send")
 def send_webhook(tenant_id: str, delivery_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = webhooks.job(db, uuid.UUID(delivery_id))
@@ -225,7 +226,7 @@ def send_webhook(tenant_id: str, delivery_id: str) -> None:
         raise NotSent(problem)
 
 
-@app.task(name="lti.grade", queue=TASKS["lti.grade"], retry=Backoff())
+@task("lti.grade")
 def send_grade(tenant_id: str, grade_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = lti.grade_job(db, uuid.UUID(grade_id))
@@ -238,7 +239,7 @@ def send_grade(tenant_id: str, grade_id: str) -> None:
         raise NotSent(problem)
 
 
-@app.task(name="lti.people", queue=TASKS["lti.people"], retry=Backoff())
+@task("lti.people")
 def read_people(tenant_id: str, roster_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
         job = lti.people_job(db, uuid.UUID(roster_id))
@@ -263,14 +264,14 @@ def beat(db: TenantSession) -> None:
 
 
 @app.periodic(cron="* * * * *")
-@app.task(name="system.heartbeat", queue="critical", queueing_lock="system.heartbeat")
+@clock("system.heartbeat", "critical")
 def heartbeat(timestamp: int) -> None:
     with session_scope("", worker_engine()) as db:
         beat(db)
 
 
 @app.periodic(cron="7 * * * *")
-@app.task(name="audit.checkpoint", queue="default", queueing_lock="audit.checkpoint")
+@clock("audit.checkpoint", "default")
 def checkpoint(timestamp: int) -> None:
     failed = []
     for tenant_id in _tenants():
@@ -284,8 +285,31 @@ def checkpoint(timestamp: int) -> None:
         raise RuntimeError(f"{len(failed)} audit checkpoints failed")
 
 
+@app.periodic(cron="13 20 * * *")
+@clock("audit.verify", "reports")
+def verify_audit(timestamp: int) -> None:
+    """Every night, before the working day in India: read each chain from its first entry."""
+    broken = 0
+    for tenant_id in _tenants():
+        try:
+            with session_scope(tenant_id, worker_engine()) as db:
+                found = checkpoints.verify(db)
+            if not found.ok:
+                log.error(
+                    "audit chain is broken: %s", found.problem, extra={"tenant_id": tenant_id}
+                )
+            telemetry.CHAINS.labels("sound" if found.ok else "broken").inc()
+            broken += not found.ok
+        except Exception:
+            log.exception("audit check failed", extra={"tenant_id": tenant_id})
+            telemetry.CHAINS.labels("unchecked").inc()
+            broken += 1
+    if broken:
+        raise RuntimeError(f"{broken} audit chains are broken or could not be checked")
+
+
 @app.periodic(cron="23 * * * *")
-@app.task(name="system.sweep", queue="retention", queueing_lock="system.sweep")
+@clock("system.sweep", "retention")
 def sweep(timestamp: int) -> None:
     limits.sweep()
     for tenant_id in _tenants():
@@ -304,7 +328,7 @@ def sweep(timestamp: int) -> None:
 
 
 @app.periodic(cron="*/10 * * * *")
-@app.task(name="grievance.clocks", queue="default", queueing_lock="grievance.clocks")
+@clock("grievance.clocks", "default")
 def grievance_clocks(timestamp: int) -> None:
     """Warnings and missed deadlines. Each organisation runs alone, so a failure stays there."""
     failed = 0
@@ -320,7 +344,7 @@ def grievance_clocks(timestamp: int) -> None:
 
 
 @app.periodic(cron="41 * * * *")
-@app.task(name="usage.hourly", queue="default", queueing_lock="usage.hourly")
+@clock("usage.hourly", "default")
 def metering(timestamp: int) -> None:
     """Seats, languages and storage, then warnings. Each organisation runs alone."""
     failed = 0
@@ -328,6 +352,7 @@ def metering(timestamp: int) -> None:
         try:
             with session_scope(tenant_id, worker_engine()) as db:
                 usage.measure(db, utcnow())
+                telemetry.STORED.labels(tenant_id).set(usage.storage_today(db, utcnow()))
                 usage.warn(db, utcnow())
         except Exception:
             log.exception("metering failed", extra={"tenant_id": tenant_id})
@@ -337,7 +362,7 @@ def metering(timestamp: int) -> None:
 
 
 @app.periodic(cron="11 * * * *")
-@app.task(name="learn.hourly", queue="default", queueing_lock="learn.hourly")
+@clock("learn.hourly", "default")
 def learning(timestamp: int) -> None:
     """Rules, reminders and licences. Each organisation runs alone, so a failure stays there."""
     failed = 0

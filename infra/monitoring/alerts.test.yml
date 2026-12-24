@@ -1,0 +1,47 @@
+# docker compose --profile monitoring run --rm --entrypoint promtool prometheus test rules /etc/prometheus/alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - { series: 'swift_errors_total{job="api",kind="permission"}', values: "0 0 1 1 1" }
+      - { series: 'swift_audit_checks_total{job="worker",outcome="broken"}', values: "0 0 0 1 1" }
+      - { series: 'swift_audit_checks_total{job="worker",outcome="sound"}', values: "0 0 5 5 5" }
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PermissionErrors
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: PermissionErrors
+        exp_alerts:
+          - exp_labels: { severity: page, job: api }
+            exp_annotations: { summary: "The database refused a row or a table to api" }
+      - eval_time: 4m
+        alertname: AuditChainBroken
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations: { summary: "An audit chain does not verify" }
+  - interval: 1m
+    input_series:
+      - { series: 'swift_http_seconds_count{job="api",status="2xx",route="/api/me"}', values: "0+100x30" }
+      - { series: 'swift_http_seconds_count{job="api",status="5xx",route="/api/me"}', values: "0+2x30" }
+      - { series: 'swift_queue_oldest_seconds{queue="media"}', values: "900x30" }
+      - { series: 'swift_queue_oldest_seconds{queue="default"}', values: "900x30" }
+      - { series: 'swift_worker_silent_seconds', values: "20x30" }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ErrorRate
+        exp_alerts:
+          - exp_labels: { severity: page, job: api }
+            exp_annotations: { summary: "More than 1% of requests to api fail" }
+      - eval_time: 20m
+        alertname: QueueOld
+        exp_alerts:
+          - exp_labels: { severity: ticket, queue: default }
+            exp_annotations: { summary: "Jobs wait too long in default" }
+      - eval_time: 20m
+        alertname: WorkerSilent
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: GuidanceErrors
+        exp_alerts: []

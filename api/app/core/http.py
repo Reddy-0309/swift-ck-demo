@@ -11,15 +11,18 @@ from collections.abc import Callable, Mapping
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from opentelemetry.trace import Span, SpanKind
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core import telemetry
 from app.core.errors import DomainError
 from app.core.logs import correlation_id
 
 log = logging.getLogger("swift.http")
+METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 MAX_BODY = 1024 * 1024  # files go straight to object storage, so requests are small
 
 
@@ -59,28 +62,50 @@ class Shell:
             return message
 
         try:
-            await self.app(scope, limited, wrapped)
-        except Exception as exc:
-            # Handled here, not in an exception handler, so the reply keeps headers and its id.
-            log.error("unhandled error", exc_info=exc)
-            if replied:
-                raise
-            message = "Something went wrong. Quote the reference if you ask for help."
-            await _body(500, "internal", message)(scope, receive, wrapped)
+            with telemetry.span("request", SpanKind.SERVER) as current:
+                try:
+                    await self.app(scope, limited, wrapped)
+                except Exception as exc:
+                    # Handled here, not in an exception handler, so the reply keeps headers and
+                    # its id.
+                    tenant = scope.get("state", {}).get("tenant_id")
+                    log.error("unhandled error", exc_info=exc, extra={"tenant_id": tenant})
+                    telemetry.count_error(exc)
+                    telemetry.failed(current, exc)
+                    if replied:
+                        raise
+                    message = "Something went wrong. Quote the reference if you ask for help."
+                    await _body(500, "internal", message)(scope, receive, wrapped)
+                finally:
+                    self._finish(scope, status, time.perf_counter() - started, current)
         finally:
-            route = scope.get("route")
-            log.info(
-                "request",
-                extra={
-                    "method": scope["method"],
-                    # The pattern, not the address: addresses can hold ids and search terms.
-                    "route": getattr(route, "path", "unmatched"),
-                    "status": status,
-                    "ms": round((time.perf_counter() - started) * 1000),
-                    "tenant_id": scope.get("state", {}).get("tenant_id"),
-                },
-            )
             correlation_id.reset(token)
+
+    @staticmethod
+    def _finish(scope: Scope, status: int, took: float, current: Span) -> None:
+        # The pattern, not the address: addresses can hold ids and search terms.
+        route = getattr(scope.get("route"), "path", "unmatched")
+        # A caller can invent methods, and each would become a series of its own.
+        method = scope["method"] if scope["method"] in METHODS else "other"
+        tenant = scope.get("state", {}).get("tenant_id")
+        work = telemetry.database_work()
+        log.info(
+            "request",
+            extra={
+                "method": method,
+                "route": route,
+                "status": status,
+                "ms": round(took * 1000),
+                "queries": work.queries,
+                "db_ms": round(work.seconds * 1000),
+                "tenant_id": tenant,
+            },
+        )
+        telemetry.HTTP.labels(method, route, f"{status // 100}xx").observe(took)
+        current.update_name(f"{method} {route}")
+        current.set_attributes({"http.route": route, "http.response.status_code": status})
+        if tenant:
+            current.set_attribute("tenant_id", tenant)
 
 
 def _body(

@@ -44,6 +44,34 @@ def test_a_job_commits_with_its_change_or_not_at_all() -> None:
     assert jobs_for(org) == [("mail.send", "todo")]
 
 
+def test_one_organisation_cannot_take_every_worker() -> None:
+    """Many large files of one client leave room for the single file of another."""
+    busy, other = make_org(), make_org()
+    with session_scope(busy) as db:
+        for _ in range(20):
+            enqueue(db, "source.read", source_id=str(uuid.uuid4()))
+    with session_scope(other) as db:
+        enqueue(db, "source.read", source_id=str(uuid.uuid4()))
+    with psycopg.connect(f"{SUPER}/{DB}") as c:
+        # What the workers do: take jobs until there is nothing they may start.
+        c.execute(
+            "DELETE FROM procrastinate_jobs WHERE args->>'tenant_id' <> ALL(%s)", ([busy, other],)
+        )
+        worker = c.execute("SELECT worker_id FROM procrastinate_register_worker_v1()").fetchone()
+        assert worker
+        taken = []
+        while True:
+            row = c.execute(
+                "SELECT args->>'tenant_id' FROM procrastinate_fetch_job_v2(%s, %s)",
+                (["documents"], worker[0]),
+            ).fetchone()
+            if not row or row[0] is None:
+                break
+            taken.append(row[0])
+        c.rollback()
+    assert sorted(taken) == sorted([busy, busy, other])
+
+
 def test_a_killed_workers_job_runs_again_once() -> None:
     """A worker takes a job and is killed. Another finishes it, and the effect happens once."""
     org = make_org()

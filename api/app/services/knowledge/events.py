@@ -7,6 +7,7 @@ import uuid
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 
+from app.core import telemetry
 from app.core.db import TenantSession
 from app.core.security import utcnow
 from app.models import GuideVersion, KnowledgeEvent, KnowledgeNeed
@@ -38,6 +39,11 @@ def mask(question: str) -> str:
     return _PRIVATE.sub("…", question)[:500]
 
 
+def count(reply: C2KnowledgeResponse) -> None:
+    """For the service's own monitoring: no organisation, no person, no question."""
+    telemetry.RESOLVED.labels(reply.outcome.value, reply.reason.value if reply.reason else "").inc()
+
+
 def record(
     db: TenantSession,
     reader: Reader,
@@ -46,6 +52,7 @@ def record(
     *,
     channel: str,
 ) -> None:
+    count(reply)
     if reader.minor:
         return
     now = utcnow()
@@ -90,6 +97,7 @@ def opened(
     db: TenantSession, reader: Reader, key: str, language: str, reply: C2KnowledgeResponse
 ) -> None:
     """A guide opened by its key, from the list or from a link."""
+    count(reply)
     if reader.minor:
         return
     event = C5AnalyticsEvent(

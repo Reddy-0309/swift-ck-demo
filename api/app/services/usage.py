@@ -55,6 +55,10 @@ def measure(db: TenantSession, now: datetime) -> None:
         repo.peak(db, today, "storage_gb", stored_bytes(db.tenant_id) / 1e9)
 
 
+def storage_today(db: TenantSession, now: datetime) -> float:
+    return repo.amount(db, now.date(), "storage_gb")
+
+
 def warn(db: TenantSession, now: datetime) -> None:
     org = identity.organisation(db)
     limits = repo.limits(db)

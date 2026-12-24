@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from sqlalchemy import Engine
 
 from app.adapters.storage import S3Storage
+from app.core import telemetry
 from app.core.config import DEV_MARKER, ConfigError, StorageSettings, portal_address
 from app.core.db import TenantSession, build_engine, session_scope
 from app.core.errors import Forbidden, Invalid, NotFound, Unauthenticated
@@ -438,6 +439,7 @@ def write_document(index: int, kind: str, request: Request, raw: Raw, at: Writin
 def create_app() -> FastAPI:
     settings = ContentSettings()
     configure_logging()
+    telemetry.configure("content")
     app = FastAPI(title="Swift content gateway", openapi_url=None, docs_url=None, redoc_url=None)
     app.state.gateway = Gateway(settings)
     app.include_router(router)

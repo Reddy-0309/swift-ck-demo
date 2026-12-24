@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
+from app.core import telemetry
 from app.core.db import TenantSession, tenant_scope
 from app.core.security import sha256_hex, utcnow
 from app.models.ops import AuditEntry, AuditHead
@@ -262,6 +263,7 @@ def record(
     **details: Any,
 ) -> None:
     _check(action, details)
+    telemetry.audited(action, details)
     db.info.setdefault("audit_queue", []).append(
         Queued(tenant_id or db.tenant_id, actor_ref, action, entity_type, entity_id, details)
     )

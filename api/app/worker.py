@@ -8,12 +8,14 @@ from datetime import timedelta
 
 from procrastinate import PsycopgConnector
 
+from app.core import telemetry
 from app.core.config import get_settings
 from app.core.db import session_scope, worker_engine
 from app.core.logs import configure_logging
 from app.core.security import utcnow
 from app.jobs import tasks
 from app.jobs.queue import app
+from app.jobs.watch import Queue
 from app.repositories import ops
 
 
@@ -32,6 +34,7 @@ def healthy() -> bool:
 
 def main() -> None:
     configure_logging()
+    telemetry.configure("worker", Queue())
     queues = [q for q in os.environ.get("SCK_WORKER_QUEUES", "").split(",") if q] or None
     with session_scope("", worker_engine()) as db:
         tasks.beat(db)

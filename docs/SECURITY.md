@@ -58,6 +58,9 @@ Everything that crosses a numbered line is untrusted, including package JavaScri
 | T20 | Work goes out without the client's or QA's agreement | Sign-off belongs to the hash of one build; makers cannot sign; publishing compares the hash with the present content | New build, changed content, own work, direct SQL |
 | T21 | A translation file brings XXE, wrong values or an approval | `defusedxml`, size limit, codes and numbers compared, a file never sets a state above "in progress" | Hostile XLIFF, round trip |
 | T22 | The complaint form is used to find people, to flood an inbox or to read a stranger's case | Same answer for every address, a random code of 80 bits, 20 requests per IP per minute, 6 mails per address and hour, no text in mail | Same-answer, wrong-code, flooding and cross-tenant tests |
+| T23 | Logs, traces or error reports carry personal data, answers or keys to a monitoring service | Named fields only, reports built from an allowed list, library lines filtered, labels from the code | Planted data in requests, jobs and library lines |
+
+`api/tests/security/threats.py` names the tests for each line, and `pytest -m security` runs them. A line without a test fails the build.
 
 ## 4. Secrets and keys
 
@@ -75,7 +78,7 @@ to another secret. It never derives one secret from another.
 - Secrets come from the platform's secret manager. `.env.example` holds names and generation commands only.
 - Host API keys and signing secrets are shown once. **The prototype stored host signing secrets in clear text and seeded demo
   values; no prototype key may be reused.**
-- **Emergency rotation:** disable the affected key, rotate, end sessions, record the event. The runbook is written in P6.9 and rehearsed.
+- **Emergency rotation:** disable the affected key, rotate, end sessions, record the event. The steps are in [RUNBOOKS.md](RUNBOOKS.md) and are rehearsed.
 
 ## 5. Sign-in and sessions
 
@@ -106,8 +109,9 @@ to another secret. It never derives one secret from another.
 
 | Route | Limit |
 |---|---|
-| Sign-in | 5 failures per account in 15 min, then increasing lockout; 30 per IP per min |
-| SSO start and callback | 20 per IP per min |
+| Sign-in | 5 failures per account in 15 min, then increasing lockout; 30 failures and 300 sign-ins per IP per min, so that a whole shift can start from one address |
+| Session refresh | 1,200 per IP per min. The token is 256 random bits, so guessing is no concern |
+| SSO start and callback | 240 per IP per min, for the same reason |
 | Resolve | 60 per user per min; 600 per host per min |
 | Imports and uploads | 10 per user per hour |
 | Public certificate check, grievance form | 20 per IP per min |
@@ -264,6 +268,8 @@ optional processing purpose has its own consent record. A processing register an
 3. Assess tenants, people and data affected.
 4. Notify clients under contract, and authorities and people within the legal limits confirmed above.
 5. Correct, test and publish a review.
+
+The steps, and those for each alert, are in [RUNBOOKS.md](RUNBOOKS.md).
 
 **Wrong approved guidance is a safety incident, not a content bug.** Withdrawal comes first. The system then lists who viewed that version,
 which hosts installed it and which offline devices have not reconnected, so the client can contact them.

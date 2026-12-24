@@ -21,6 +21,10 @@ dependencies = [
   "python-pptx>=1.0.2",
   "httpx>=0.29.0",
   "typst==0.15.2",
+  "prometheus-client>=0.27.0",
+  "opentelemetry-sdk>=1.46.2",
+  "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+  "sentry-sdk>=3.1.0",
 ]
 
 [dependency-groups]
@@ -63,7 +67,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
-markers = ["rls: cross-tenant leak suite", "s3: needs an S3-compatible server"]
+markers = ["rls: cross-tenant leak suite", "s3: needs an S3-compatible server", "security: stands for a threat in docs/SECURITY.md"]
 
 [tool.importlinter]
 root_package = "app"

@@ -48,6 +48,13 @@ def measured(db: TenantSession, day: date, meter: str) -> bool:
     return db.scalar(q) is not None
 
 
+def amount(db: TenantSession, day: date, meter: str) -> float:
+    q = select(UsageDay.amount).where(
+        UsageDay.tenant_id == db.tenant_id, UsageDay.day == day, UsageDay.meter == meter
+    )
+    return float(db.scalar(q) or 0)
+
+
 def month(db: TenantSession, start: date, end: date) -> dict[str, tuple[float, float]]:
     """For each meter: the sum and the highest day."""
     q = (

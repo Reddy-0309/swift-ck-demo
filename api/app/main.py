@@ -40,6 +40,7 @@ from app.api.routes import (
     users,
     workbench,
 )
+from app.core import telemetry
 from app.core.config import get_settings
 from app.core.http import COMMON, install
 from app.core.logs import configure_logging
@@ -110,6 +111,7 @@ def describe() -> dict[str, Any]:
 def create_app() -> FastAPI:
     settings = get_settings()  # refuses to start when something is missing or weak
     configure_logging()
+    telemetry.configure("api")
     app = _build(show=settings.environment in ("development", "test"))
     # What exists now lives as long as the process. Without this, the collector walks all of it
     # again and again, which makes some answers take three times as long.

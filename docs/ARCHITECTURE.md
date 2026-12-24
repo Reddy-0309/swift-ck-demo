@@ -563,7 +563,7 @@ fit, the fallback is a small `SKIP LOCKED` table behind the same `jobs.enqueue()
 
 - Delivery is at least once, so handlers are idempotent.
 - Retries use exponential backoff with jitter. Exhausted jobs go to a failed list with an alert and manual retry.
-- Per-tenant concurrency limits stop one large import from delaying everyone.
+- One organisation runs at most two jobs at once in each queue for long work (`documents`, `media`, `reports`, `retention`), so one large import does not delay everyone.
 - Reminders store the tenant's IANA timezone and the intended local time, so daylight-saving changes are handled.
 - The worker writes a heartbeat that `/api/health/ready` checks.
 
@@ -672,11 +672,21 @@ stay compatible with the previous release, so a rollback needs no schema change.
 |---|---|
 | `/api/health/live` | Process responds |
 | `/api/health/ready` | Database, storage and migration head: failure returns 503. Worker heartbeat and SMTP: reported as degraded, still 200, so a mail outage does not take the site down |
-| `/metrics` | Internal network only |
+| `:9100/metrics` | A port of its own in the API, the worker and the gateway (`SCK_METRICS_PORT`). Never published, so no route of the app can show it |
 
-- JSON logs carry a correlation id from request to job. Tenant id is logged; personal data is not.
-- Alerts: resolve errors and abstention rate, queue age, failed jobs, replay attempts, RLS or permission errors, SLA
-  clocks close to breach, audit verification failure, storage growth.
+- JSON logs carry a correlation id from request to job. Tenant id is logged; personal data is not. Libraries may only warn, and a filter
+  removes mail addresses, tokens, query strings and telephone numbers from their lines.
+- **Metrics** (Prometheus): requests by route pattern, answers of the knowledge service by outcome, jobs, audit entries by action, and the queue, which
+  the worker reads when it is asked. Labels hold names from our code or an organisation id, never an address or a person.
+- **Traces** (OpenTelemetry, `SCK_OTLP_ENDPOINT`): one span for a request and one for each job it caused, with the number of database
+  queries and their time. No SQL, no addresses, no messages of errors.
+- **Error reports** (Sentry, `SCK_SENTRY_DSN`): each report is built again from a list of allowed fields: error types, places in the
+  code, the correlation id, the organisation and the job. Messages, variables, requests and people are never sent. The
+  browser sends none.
+- Rules, their tests and a dashboard are in `infra/monitoring`; what to do for each alert is in [RUNBOOKS.md](RUNBOOKS.md).
+- `audit.verify` reads every audit chain each night and compares it with the write-once copies.
+- Alerts: resolve errors and abstention rate, queue age, failed jobs, replay attempts, RLS or permission errors, missed
+  deadlines (people get mail before one is missed), audit verification failure, storage growth.
 - Point-in-time recovery and versioned buckets, with a restore test before launch and every quarter. After a
   restore, the erasure list is applied again before the system opens.
 

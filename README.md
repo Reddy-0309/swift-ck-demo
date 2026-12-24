@@ -103,6 +103,17 @@ To remove everything, including the data and the generated secrets:
 docker compose down --volumes
 ```
 
+### Monitoring
+
+Metrics are always there. To see them, with traces and a dashboard:
+
+```bash
+SCK_OTLP_ENDPOINT=http://jaeger:4318 docker compose --profile monitoring up -d --wait
+```
+
+Open the dashboard at <http://localhost:3000/d/swift-service>, alerts at <http://localhost:9090/alerts> and traces at
+<http://localhost:16686>. [docs/RUNBOOKS.md](docs/RUNBOOKS.md) says what to do for each alert.
+
 ## Test it
 
 The commands for lint, types and tests are in [CLAUDE.md](CLAUDE.md#commands). For the browser tests, start the stack, then set
