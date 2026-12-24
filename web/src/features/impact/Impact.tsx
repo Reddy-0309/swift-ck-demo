@@ -11,6 +11,7 @@ import { day, month } from "@/lib/format";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
 import { Figure, useKpis, useOverview } from "./data";
+import { Reports } from "./Reports";
 import { Meaning, QuarterSelect } from "./parts";
 
 function Overview() {
@@ -246,11 +247,11 @@ function Kpis() {
 
 export function Component() {
   const { t } = useI18n();
-  const view = useView(["overview", "figures"]);
+  const view = useView(["overview", "reports", "figures"]);
   return (
     <Page title={t("nav.impact")}>
-      <Views label={t("nav.impact")} now={view} views={[["overview", "impact.overview"], ["figures", "kpi.title"]]} />
-      {view === "overview" ? <Overview /> : <Kpis />}
+      <Views label={t("nav.impact")} now={view} views={[["overview", "impact.overview"], ["reports", "reports.title"], ["figures", "kpi.title"]]} />
+      {view === "overview" ? <Overview /> : view === "reports" ? <Reports /> : <Kpis />}
     </Page>
   );
 }

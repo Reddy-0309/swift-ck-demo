@@ -19,6 +19,20 @@ test("the learning lead sees what training changed, with what each figure means"
   await expectGoodScreen(page);
 });
 
+test("the report is made, downloaded and read", async ({ page }) => {
+  await signIn(page, "logistics", "lead");
+  await expect(page.getByRole("navigation").first()).toBeVisible();
+  await page.goto("/impact?view=reports");
+  await page.getByRole("button", { name: "Make the PDF" }).click();
+  const button = page.getByRole("button", { name: /^Download the report/ }).first();
+  await expect(button).toBeVisible({ timeout: 20_000 });
+  await expectGoodScreen(page);
+  const [pdf] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(pdf.suggestedFilename()).toMatch(/^training-report-\d{4}-Q\d\.pdf$/);
+  const [table] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download the table (CSV)" }).click()]);
+  expect(table.suggestedFilename()).toMatch(/\.csv$/);
+});
+
 test("a manager records what somebody does at work", async ({ page }) => {
   await signIn(page, "logistics", "manager");
   await expect(page.getByRole("navigation").first()).toBeVisible();
