@@ -14,6 +14,7 @@ os.environ["PYTEST_XDIST_WORKER"] = "load"  # a database of its own
 
 import argparse
 import asyncio
+import json
 import logging
 import random
 import statistics
@@ -78,6 +79,7 @@ class Learner:
 class Tally:
     ms: dict[str, list[float]] = field(default_factory=lambda: defaultdict(list))
     wrong: Counter[str] = field(default_factory=Counter)
+    late: list[float] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------- the data
@@ -202,29 +204,59 @@ def people(places: list[Place]) -> list[Learner]:
 # ---------------------------------------------------------------------------- the callers
 
 
+@dataclass
+class Answer:
+    status_code: int
+    body: bytes
+
+    def json(self) -> Any:
+        return json.loads(self.body)
+
+
+async def ask(port: int, method: str, path: str, headers: dict[str, str], body: Any) -> Answer:
+    """One request on a connection of its own, as nginx sends them.
+
+    The pool of httpx looks through everything that waits whenever a request ends. Under load that
+    took more time than the service did, and was counted as the service's.
+    """
+    data = b"" if body is None else json.dumps(body).encode()
+    head = [f"{method} {path} HTTP/1.1", "Host: 127.0.0.1", "Connection: close",
+            "Content-Type: application/json", f"Content-Length: {len(data)}",
+            *(f"{k}: {v}" for k, v in headers.items())]  # fmt: skip
+    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+    try:
+        writer.write("\r\n".join(head).encode() + b"\r\n\r\n" + data)
+        top, _, rest = (await reader.read()).partition(b"\r\n\r\n")
+        if not top.startswith(b"HTTP/1.1 "):
+            raise ConnectionError("no answer")
+        return Answer(int(top[9:12]), rest)
+    finally:
+        writer.close()
+
+
 class Callers:
-    def __init__(self, base: str, places: list[Place], learners: list[Learner]) -> None:
+    def __init__(self, port: int, places: list[Place], learners: list[Learner]) -> None:
         self.places, self.learners, self.tally = places, learners, Tally()
-        self.http = httpx.AsyncClient(
-            base_url=base, timeout=30, limits=httpx.Limits(max_connections=400)
-        )
+        self.port = port
 
     async def call(
-        self, name: str, method: str, path: str, token: str, due: float, **kw: Any
-    ) -> httpx.Response | None:
+        self, name: str, method: str, path: str, token: str, due: float, json: Any = None
+    ) -> Answer | None:
         # Each learner has an address of their own.
         address = f"10.{hash(token) % 250}.{hash(token) // 250 % 250}.{hash(token) // 62500 % 250}"
         headers = {**ORIGIN, "X-Forwarded-For": address}
         if token:
             headers["Authorization"] = f"Bearer {token}"
         try:
-            r = await self.http.request(method, path, headers=headers, **kw)
-        except httpx.HTTPError as exc:
+            self.tally.late.append((time.perf_counter() - due) * 1000)
+            async with asyncio.timeout(30):
+                r = await ask(self.port, method, path, headers, json)
+        except (OSError, TimeoutError) as exc:
             self.tally.wrong[f"{name}: {type(exc).__name__}"] += 1
             return None
         self.tally.ms[name].append((time.perf_counter() - due) * 1000)
         if r.status_code >= 400:
-            self.tally.wrong[f"{name}: {r.status_code} {r.text[:120]}"] += 1
+            self.tally.wrong[f"{name}: {r.status_code} {r.body[:120]!r}"] += 1
         return r
 
     async def open_package(self, x: Learner, due: float) -> None:
@@ -286,8 +318,10 @@ class Callers:
         await asyncio.gather(*running)
 
 
-async def drive(base: str, places: list[Place], learners: list[Learner], seconds: float) -> Tally:
-    callers = Callers(base, places, learners)
+async def drive(
+    port: int, places: list[Place], learners: list[Learner], seconds: float, times: float
+) -> Tally:
+    callers = Callers(port, places, learners)
 
     async def opening(n: int, due: float) -> None:
         await callers.open_package(learners[n], due)
@@ -302,8 +336,7 @@ async def drive(base: str, places: list[Place], learners: list[Learner], seconds
         callers.beat: AT_WORK / 30, callers.courses: 15, callers.course: 15, callers.me: 15,
         callers.guides: 5, callers.resolve: 20, callers.sign_in: 3.4, callers.report: 0.5,
     }  # fmt: skip
-    await asyncio.gather(*(callers.at_rate(a, r, seconds) for a, r in rates.items()))
-    await callers.http.aclose()
+    await asyncio.gather(*(callers.at_rate(a, r * times, seconds) for a, r in rates.items()))
     return callers.tally
 
 
@@ -315,7 +348,8 @@ def main() -> int:
     p = argparse.ArgumentParser(prog="python -m benchmarks.load")
     p.add_argument("--gate", action="store_true", help="fail when the target is missed")
     p.add_argument("--minutes", type=float, default=3)
-    p.add_argument("--workers", type=int, default=2, help="processes of the API")
+    p.add_argument("--times", type=float, default=1, help="so many times the target load")
+    p.add_argument("--workers", type=int, default=4, help="processes of the API")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--again", action="store_true", help="use the data of the last run")
     args = p.parse_args()
@@ -339,7 +373,7 @@ def main() -> int:
             except httpx.TransportError:
                 time.sleep(0.2)
         seconds = args.minutes * 60
-        tally = asyncio.run(drive(base, places, learners, seconds))
+        tally = asyncio.run(drive(args.port, places, learners, seconds, args.times))
     finally:
         server.terminate()
         server.wait()
@@ -359,6 +393,8 @@ def main() -> int:
     total = share(steady, 0.95)
     lines += ["", f"All steady requests: 95% within {total:.0f} ms (target {TARGET_MS} ms)."
               f" Failed: {sum(tally.wrong.values())}."]  # fmt: skip
+    late = share(tally.late, 0.95)
+    lines += [f"The callers themselves started 95% within {late:.0f} ms of their time."]
     lines += [f"- {n} × {what}" for what, n in tally.wrong.most_common(10)]
     text = "\n".join(lines) + "\n"
     (HERE / "results").mkdir(exist_ok=True)

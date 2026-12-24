@@ -51,7 +51,7 @@ services:
       - app.main:create_app
       - --host=0.0.0.0
       - --port=8000
-      - --workers=${API_PROCESSES:-2}
+      - --workers=${API_PROCESSES:-4}
       - --no-proxy-headers
       - --no-server-header
       - --no-access-log

@@ -49,7 +49,7 @@ def build_engine(url: str, **kw: Any) -> Engine:
 #: Requests that one API process works on together. The others wait in ``app.core.http.Gate``.
 #: Measured with ``benchmarks.load``: the threads of a process take turns, and with 20 of them each
 #: waits so long for its turn that the same load takes seconds instead of a tenth of one.
-AT_ONCE = 6
+AT_ONCE = 3
 #: As many again of those that wait for another system, such as a client's sign-in service.
 SLOW_AT_ONCE = 4
 

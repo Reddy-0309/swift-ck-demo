@@ -704,11 +704,12 @@ audit entry. Resolve is expected below 20 requests per second. Video bytes come 
 the API. Transcoding is the main variable cost and is metered per tenant.
 
 `python -m benchmarks.load --gate` measures this: 50 organisations, 50,000 learners and half a million earlier events, with
-heartbeats at 67, questions at 20, pages at 50 and sign-ins at 3.4 requests per second. In December 2026, two API processes
-answered 95% within 130 ms, on four processors that the database and the callers shared. The target is 500 ms.
+heartbeats at 67, questions at 20, pages at 50 and sign-ins at 3.4 requests per second. In December 2026, four API processes
+answered 95% within 60 ms, on four processors that the database and the callers shared. The target is 500 ms. The same computer still
+met the target at 1.6 times this load, and no longer at 1.8 times. Two processes failed at 1.2 times: **run one for each processor.**
 
-**Requests at once.** Each API process works on 6 requests together, and on 4 more that wait for a client's sign-in service, a
+**Requests at once.** Each API process works on 3 requests together, and on 4 more that wait for a client's sign-in service, a
 learning system or storage. The others wait up to 10 seconds, then get 503 with `Retry-After`. Two reasons, both found by the
 load test: a request holds its database connection while its answer waits for a thread, so without a limit all threads can wait
 for connections that never come back; and many Python threads in one process slow each other down, so that 20 at once took
-seconds where 6 took a tenth of one. **For more capacity, add processes, not requests at once.** A process uses at most 20 connections.
+seconds where a few took a tenth of one. **For more capacity, add processes, not requests at once.** A process uses at most 20 connections.

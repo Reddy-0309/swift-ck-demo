@@ -30,7 +30,8 @@ new `INDEX_VERSION`, a new calibration and `python -m app.cli reindex`.
 
 `python -m benchmarks.load` checks the service targets of [PRD §9](../../docs/PRD.md): 50 organisations with 1,000 learners each, 2,000 of
 them at work at once. It makes its own database (about three minutes), starts the API and calls it at fixed rates. `--again` uses the data
-of the last run, `--minutes` and `--workers` set the length and the number of API processes, `--gate` fails when 95% of the answers take
-longer than 500 ms or one request fails. Close other programs first: everything shares this computer.
+of the last run, `--minutes` and `--workers` set the length and the number of API processes, `--times 1.5` raises the load, `--gate` fails when 95% of the answers take
+longer than 500 ms or one request fails. Close other programs first: everything shares this computer. The last line says
+how late the callers themselves were. If that is more than a few milliseconds, the computer is too slow for the test, not the service.
 
 It does not measure video, uploads, the worker, the browser or a real network.
