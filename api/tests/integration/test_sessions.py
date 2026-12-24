@@ -149,6 +149,7 @@ def test_check_in_with_the_code_on_the_screen(school, monkeypatch) -> None:
     assert code(one("POST", "/api/learn/check-in", json=send)) == (409, "check_in_closed")
 
 
+@pytest.mark.usefixtures("one_window")
 def test_guessing_codes_is_limited(school, monkeypatch) -> None:
     course = school.live(STEP)
     session = plan(school, course)

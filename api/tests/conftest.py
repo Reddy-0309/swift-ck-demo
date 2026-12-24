@@ -14,6 +14,7 @@ import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import psycopg
@@ -249,6 +250,16 @@ def assign(user: Made, *orgs: str) -> None:
             StaffAssignment(tenant_id="swift", user_id=user.id, client_id=o, created_at=utcnow())
             for o in orgs
         )
+
+
+@pytest.fixture
+def one_window(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Holds the clock of the request limits still.
+
+    They slide, so when a minute ends in the middle of a test, the limit rightly allows one more.
+    """
+    now = time.time()
+    monkeypatch.setattr("app.services.limits.time", SimpleNamespace(time=lambda: now))
 
 
 @pytest.fixture

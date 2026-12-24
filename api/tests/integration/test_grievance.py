@@ -137,6 +137,7 @@ def test_what_names_no_organisation_goes_to_swift(school) -> None:
     assert (tenant, entry) == ("swift", "Organisation typed: typo-org")
 
 
+@pytest.mark.usefixtures("one_window")
 def test_the_form_is_limited_per_address(school) -> None:
     c = school.client()
     seen = {c("POST", "/api/complaints/status", json={"code": "A" * 16}).status_code

@@ -141,6 +141,7 @@ def test_the_public_page_shows_lapsed_and_withdrawn(school, client) -> None:
         assert code(stranger("GET", bad)) == (404, "certificate_not_found")
 
 
+@pytest.mark.usefixtures("one_window")
 def test_the_public_page_is_limited(client) -> None:
     c = client()
     got = [c("GET", "/api/verify/nobody.AAAA").status_code for _ in range(21)]

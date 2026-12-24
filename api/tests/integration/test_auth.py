@@ -389,6 +389,7 @@ def test_a_whole_shift_signs_in_from_one_address(client, org) -> None:
     assert [one.sign_in(user, PASSWORD).status_code for _ in range(40)] == [200] * 40
 
 
+@pytest.mark.usefixtures("one_window")
 def test_wrong_attempts_from_one_address_are_limited_across_accounts(client, org) -> None:
     """Trying one common password on many accounts, which the account lock does not see."""
     one, right = client(), make_user(org)

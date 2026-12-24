@@ -288,6 +288,7 @@ def test_settings_keep_the_secret_and_need_a_recent_sign_in(idp, ready, org) -> 
     assert code(r) == (403, "reauthentication_required")
 
 
+@pytest.mark.usefixtures("one_window")
 def test_start_and_callback_are_limited(idp, ready, client, org) -> None:
     c = client()
     limit = limits.SSO_IP.count
