@@ -161,8 +161,8 @@ property above:
 |---|---|---|
 | `web` and `api` | Services of one Vercel project; Vercel sends `/api/` to `api` | Both receive the settings of the whole project, so `web` also holds secrets |
 | `worker` | An always-on daemon, only on the production address of the project | Shares those settings. The free plan stops it when its monthly quota is used |
-| Database | One Neon project, created in the Vercel dashboard | **PostgreSQL 18**: that page offers no choice. CI tests 16; the API suite also passed once on 18.7. Free: 100 compute hours a month, which an always-on worker uses in about 400 hours. Then the database stops until the next month |
-| Storage | The same Neon project | One storage key for all buckets, and no enforced Object Lock on `swift-audit` |
+| Database | The database `swift_platform` in the Neon project `swift-knowledge-db`, in the United States | The first prototype's data stays beside it, in the database `neondb`. **PostgreSQL 18**: Vercel offers no choice. CI tests 16; the API suite also passed once on 18.7. Free: 100 compute hours a month, which an always-on worker uses in about 400 hours. Then the database stops until the next month |
+| Storage | The same Neon project, also in the United States | One storage key for all buckets, and no enforced Object Lock on `swift-audit` |
 | `content` | **Not deployed** | It needs a wildcard on a registered domain of its own. Uploaded packages do not open. They are never served from the app's address instead |
 | Mail | None | Messages stay in the queue and fail |
 
@@ -175,7 +175,11 @@ Rules for it:
   Each part gets the address of its own role instead.
 - `SCK_MIGRATION_DATABASE_URL` is **never** a setting of the project. Roles, migrations and `seed-demo` run from a sandbox that is deleted
   afterwards. Use the direct database address: the pooled one refuses the options that the API sends.
-- A push deploys nothing (`git.deploymentEnabled`). Someone starts each deployment.
+- The site is the Vercel project `swift-ck-demo`. The parts run in `iad1`, near the database. Data of a real client may not be put there.
+- `STORAGE_ORIGIN` and `SCK_S3_PUBLIC_ENDPOINT` are the storage address. `swift-private` needs a CORS rule that allows `GET` and `PUT` from the
+  app's address and shows the `ETag` header.
+- A push of this branch deploys nothing (`git.deploymentEnabled`). Someone starts each deployment. **Until this branch is merged, a push to
+  `main` puts the first prototype back at that address.**
 - The demo password is given to people one by one and is not written in this repository.
 
 ## 9. Before the first client

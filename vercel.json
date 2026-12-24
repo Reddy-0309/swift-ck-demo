@@ -21,7 +21,7 @@
     "worker": {
       "root": "api/",
       "entrypoint": "Dockerfile#worker",
-      "instances": { "sin1": 1 },
+      "instances": { "iad1": 1 },
       "resources": { "requests": { "memory": "1Gi" } },
       "terminationGracePeriodSeconds": 60
     }
