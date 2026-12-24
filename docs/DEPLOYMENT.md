@@ -161,7 +161,8 @@ property above:
 |---|---|---|
 | `web` and `api` | Services of one Vercel project; Vercel sends `/api/` to `api` | Both receive the settings of the whole project, so `web` also holds secrets |
 | `worker` | An always-on daemon, only on the production address of the project | Shares those settings. The free plan stops it when its monthly quota is used |
-| Database and storage | One Neon project | One storage key for all buckets, and no enforced Object Lock on `swift-audit` |
+| Database | One Neon project, created in the Vercel dashboard | **PostgreSQL 18**: that page offers no choice. CI tests 16; the API suite also passed once on 18.7. Free: 100 compute hours a month, which an always-on worker uses in about 400 hours. Then the database stops until the next month |
+| Storage | The same Neon project | One storage key for all buckets, and no enforced Object Lock on `swift-audit` |
 | `content` | **Not deployed** | It needs a wildcard on a registered domain of its own. Uploaded packages do not open. They are never served from the app's address instead |
 | Mail | None | Messages stay in the queue and fail |
 
@@ -170,6 +171,8 @@ Rules for it:
 - `SCK_ENVIRONMENT=staging`. Production refuses synthetic data, and that stays so.
 - `PORT=8080`, `API_UPSTREAM=127.0.0.1:9` (the web image must not forward anything itself), `SCK_TRUSTED_PROXY_HOPS=1`, and
   `SCK_CONTENT_DOMAIN=content.invalid`.
+- Do **not** connect the database to the project in the dashboard. That gives every part the owner's password, which passes row-level security.
+  Each part gets the address of its own role instead.
 - `SCK_MIGRATION_DATABASE_URL` is **never** a setting of the project. Roles, migrations and `seed-demo` run from a sandbox that is deleted
   afterwards. Use the direct database address: the pooled one refuses the options that the API sends.
 - A push deploys nothing (`git.deploymentEnabled`). Someone starts each deployment.
