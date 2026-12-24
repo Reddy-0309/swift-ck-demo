@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import json
 
-from botocore.exceptions import BotoCoreError, ClientError
-
-from app.adapters.storage import StorageError, audit_storage
+from app.adapters.storage import audit_storage
 from app.core import audit
 from app.core.db import TenantSession
 from app.core.security import utcnow
@@ -34,16 +32,9 @@ def write(db: TenantSession) -> str | None:
 def all_for(tenant_id: str) -> list[tuple[int, str]]:
     storage = audit_storage()
     out: list[tuple[int, str]] = []
-    try:
-        pages = storage.client.get_paginator("list_objects_v2").paginate(
-            Bucket=storage.bucket, Prefix=f"{tenant_id}/"
-        )
-        for page in pages:
-            for item in page.get("Contents", []):
-                data = json.loads(b"".join(storage.read(item["Key"])))
-                out.append((int(data["seq"]), str(data["entry_hash"])))
-    except (ClientError, BotoCoreError) as exc:
-        raise StorageError("could not list checkpoints") from exc
+    for key in storage.keys(f"{tenant_id}/"):
+        data = json.loads(b"".join(storage.read(key)))
+        out.append((int(data["seq"]), str(data["entry_hash"])))
     return sorted(out)
 
 

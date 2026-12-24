@@ -18,7 +18,6 @@ from app.models import (
     HostClaim,
     HostDeployment,
     HostKey,
-    KnowledgeEvent,
     KnowledgeNeed,
     Package,
     PackageItem,
@@ -144,9 +143,7 @@ def needs(db: TenantSession, since: datetime, limit: int = 500) -> Sequence[Know
     ).all()
 
 
-def forget_before(db: TenantSession, events: datetime, claims: datetime) -> None:
-    for model in (KnowledgeEvent, KnowledgeNeed):
-        db.execute(delete(model).where(model.tenant_id == db.tenant_id, model.at < events))
+def forget_claims(db: TenantSession, claims: datetime) -> None:
     db.execute(
         delete(HostClaim).where(HostClaim.tenant_id == db.tenant_id, HostClaim.expires_at < claims)
     )

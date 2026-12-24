@@ -129,6 +129,14 @@ from app.models.ops import (
     WorkerHeartbeat,
 )
 from app.models.practice import Scenario, ScenarioAttempt, ScenarioGuide, ScenarioVersion
+from app.models.privacy import (
+    Consent,
+    ConsentNotice,
+    LegalHold,
+    PrivacyRequest,
+    Purge,
+    RetentionSetting,
+)
 from app.models.studio import (
     Build,
     ChangeRequest,
@@ -161,6 +169,8 @@ __all__ = [
     "CertificateRule",
     "ChangeRequest",
     "Checklist",
+    "Consent",
+    "ConsentNotice",
     "Conversion",
     "ConversionItem",
     "Counter",
@@ -201,6 +211,7 @@ __all__ = [
     "LaunchSession",
     "LeaderboardMember",
     "LearningPath",
+    "LegalHold",
     "LoginThrottle",
     "LtiGrade",
     "LtiPlatform",
@@ -219,11 +230,13 @@ __all__ = [
     "PathMember",
     "PlaySession",
     "PointEntry",
+    "PrivacyRequest",
     "Project",
     "ProjectBrief",
     "ProjectEvent",
     "ProjectStage",
     "ProjectTask",
+    "Purge",
     "Question",
     "QuestionBank",
     "RateLimitBucket",
@@ -232,6 +245,7 @@ __all__ = [
     "Reminder",
     "Report",
     "ReportReader",
+    "RetentionSetting",
     "ReviewPin",
     "ReviewReply",
     "RightsRecord",

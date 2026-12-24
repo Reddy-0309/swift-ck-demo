@@ -104,7 +104,7 @@ def test_people_under_18_cannot_be_activated(as_role, org) -> None:
     assert r.json()["code"] == "consent_required"
     assert c("POST", f"/api/users/{user_id}/reset", json={}).status_code == 409
     assert c("POST", "/api/users", json=new("y2", "manager", is_minor=True)).status_code == 422
-    with pytest.raises(IntegrityError, match="minor_not_active"), session_scope(org) as db:
+    with pytest.raises(IntegrityError, match="minor_has_consent"), session_scope(org) as db:
         db.execute(
             text("UPDATE core.users SET status = 'active', password_hash = 'x' WHERE id = :i"),
             {"i": user_id},

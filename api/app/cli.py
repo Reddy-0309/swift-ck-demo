@@ -145,6 +145,18 @@ def revoke_package_key(args: Args) -> int:
     return 0
 
 
+def erase_again(args: Args) -> int:
+    """After restoring a backup, before the system opens: people erased since then go again."""
+    from app.services.privacy import erasing
+
+    count = 0
+    for tenant_id in _tenants(args.org):
+        with session_scope(tenant_id, worker_engine()) as db:
+            count += erasing.again(db)
+    print(f"Erased {count} people again.")
+    return 0
+
+
 def reindex(args: Args) -> int:
     from app.services.knowledge import search
 
@@ -228,6 +240,8 @@ def parser() -> argparse.ArgumentParser:
     c = add("seed-demo", seed_demo, "load synthetic data (never in production)")
     c.add_argument("--password", help="for local use; random when left out")
     c = add("audit-verify", audit_verify, "recompute audit chains against their checkpoints")
+    c.add_argument("--org", type=_org)
+    c = add("erase-again", erase_again, "after a restore: erase people who were erased before")
     c.add_argument("--org", type=_org)
     c = add("reindex", reindex, "add approved texts that the search index is missing")
     c.add_argument("--org", type=_org)

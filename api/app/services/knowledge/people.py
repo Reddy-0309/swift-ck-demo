@@ -37,10 +37,11 @@ def names(db: TenantSession, refs: set[str]) -> dict[str, str]:
     return found
 
 
-def work_role(db: TenantSession, who: Principal) -> str | None:
+def work_role(db: TenantSession, who: Principal) -> tuple[str | None, bool]:
+    """The role at work, and whether the person is under 18."""
     with tenant_scope(db, who.home_tenant):
         user = identity.user(db, who.user_id)
-        return user.work_role if user else None
+        return (user.work_role, user.is_minor) if user else (None, False)
 
 
 def crew(db: TenantSession) -> list[tuple[str, str, list[str]]]:

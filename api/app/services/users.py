@@ -15,6 +15,7 @@ from app.core.errors import Conflict, Forbidden, Invalid, NotFound
 from app.core.principal import Principal
 from app.core.security import utcnow
 from app.models import Organisation, User, UserStatus
+from app.repositories import engagement
 from app.repositories import identity as repo
 from app.services import auth
 
@@ -99,6 +100,25 @@ def _keep_an_admin(db: TenantSession, org: Organisation, user: User) -> None:
         raise Conflict(
             "The organisation needs at least one active administrator", code="last_admin"
         )
+
+
+def keep_an_admin(db: TenantSession, user: User) -> None:
+    _keep_an_admin(db, _org(db, lock=True), user)
+
+
+def open_minor(db: TenantSession, actor: Principal, user: User) -> str | None:
+    """A parent agreed. A code for somebody who has no password yet."""
+    if user.password_hash is None and user.origin == "console":
+        user.status = UserStatus.INVITED.value
+        db.flush()
+        return auth.issue_code(db, user, _org(db), "invite", actor_ref=actor.actor_ref)
+    set_status(db, _org(db), user, UserStatus.ACTIVE, actor_ref=actor.actor_ref)
+    return None
+
+
+def close_minor(db: TenantSession, actor: Principal, user: User) -> None:
+    if user.status == UserStatus.ACTIVE:
+        set_status(db, _org(db), user, UserStatus.SUSPENDED, actor_ref=actor.actor_ref)
 
 
 def page(
@@ -200,11 +220,35 @@ def update(
             fields=sorted(changed),
         )
 
+    if (minor := changes.get("is_minor")) is not None and minor != user.is_minor:
+        _change_age(db, actor, org, user, minor)
     if (roles := changes.get("roles")) is not None and set(roles) != set(user.roles):
         _change_roles(db, actor, org, user, set(roles))
     if (status := changes.get("status")) is not None and status != user.status:
         _change_status(db, actor, org, user, UserStatus(status))
     return user
+
+
+def _change_age(
+    db: TenantSession, actor: Principal, org: Organisation, user: User, minor: bool
+) -> None:
+    from app.services.privacy import consent
+
+    _not_self(actor, user)
+    if minor and set(user.roles) != {"worker"}:
+        raise Invalid("People under 18 can only be learners", code="minor_role")
+    if minor and user.status == UserStatus.ACTIVE:
+        # The account waits for a parent from now on.
+        set_status(db, org, user, UserStatus.SUSPENDED, actor_ref=actor.actor_ref)
+    user.is_minor = minor
+    db.flush()
+    if minor:
+        engagement.leave(db, user.id)
+    consent.end(db, actor, user, "leaderboard" if minor else "parental")
+    audit.record(
+        db, "user.age_changed", entity_type="user", entity_id=str(user.id),
+        actor_ref=actor.actor_ref, is_minor=minor,
+    )  # fmt: skip
 
 
 def _not_self(actor: Principal, user: User) -> None:
@@ -249,7 +293,7 @@ def set_status(
     """Call with the organisation and the person locked. ``actor_ref`` is None for a directory."""
     before = user.status
     if after == UserStatus.ACTIVE:
-        if user.is_minor:
+        if user.is_minor and not user.consent_id:
             raise Forbidden("A parent or guardian must give consent first", code="consent_required")
         if user.password_hash is None and user.origin == "console":
             raise Conflict("This person has not chosen a password yet", code="not_activated")
@@ -258,6 +302,7 @@ def set_status(
         repo.revoke_sessions(db, user.id, utcnow())
         auth.close_content(db, user)
     user.status = after.value
+    user.closed_at = utcnow() if after == UserStatus.DEACTIVATED else None
     audit.record(
         db,
         "user.status_changed",
@@ -275,7 +320,7 @@ def reset_access(
     """A new code, and optionally a cleared authenticator, for someone who is locked out."""
     org, user = _org(db), get(db, user_id, lock=True)
     _not_self(actor, user)
-    if user.status not in (UserStatus.INVITED, UserStatus.ACTIVE) or user.is_minor:
+    if user.status not in (UserStatus.INVITED, UserStatus.ACTIVE) or auth.waits_for_parent(user):
         raise Conflict("This account is not open", code="not_open")
     if set(user.roles) & GOVERNANCE_ROLES and Cap.ORG_MANAGE not in actor.caps:
         # Otherwise a client admin could take over an approver's account and approve with it.

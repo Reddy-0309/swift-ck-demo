@@ -58,8 +58,7 @@ def users(
     db: TenantSession, *, search: str, status: str | None, limit: int, offset: int
 ) -> tuple[Sequence[User], int]:
     where = [User.tenant_id == db.tenant_id]
-    if status:
-        where.append(User.status == status)
+    where.append(User.status == status if status else User.status != "erased")
     if search:
         pattern = _like(search)
         where.append(

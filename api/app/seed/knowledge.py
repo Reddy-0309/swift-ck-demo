@@ -18,7 +18,7 @@ from app.core.config import SWIFT_TENANT
 from app.core.db import TenantSession, tenant_scope
 from app.core.principal import Principal
 from app.core.security import sha256_hex, utcnow
-from app.models import GuideVersion
+from app.models import GuideVersion, User
 from app.repositories import identity as identity_repo
 from app.repositories import knowledge as repo
 from app.services.knowledge import extraction, guides, review, sources, translations
@@ -117,11 +117,15 @@ def person(db: TenantSession, login: str) -> Principal:
     with tenant_scope(db, SWIFT_TENANT):
         user = identity_repo.user_by_login(db, login)
         assert user is not None
+    return as_principal(user, SWIFT_TENANT, client)
+
+
+def as_principal(user: User, home: str, client: str) -> Principal:
     return Principal(
         user_id=user.id,
         actor_ref=str(user.actor_ref),
         display_name=user.display_name,
-        home_tenant=SWIFT_TENANT,
+        home_tenant=home,
         tenant_id=client,
         session_id=uuid.uuid4(),
         roles=tuple(user.roles),

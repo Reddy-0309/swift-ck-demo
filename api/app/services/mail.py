@@ -43,6 +43,10 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThe report for {quarter} is ready. Sign in to download it.\n\n"
         "Open {link}\n\n{org}\n",
     ),
+    "privacy_answer": (
+        "Your request about your personal data",
+        "Hello {name},\n\n{outcome}\n\n{reason}\n\nOpen {link}\n\n{org}\n",
+    ),
     "seat": (
         "You have a seat: {session}",
         "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"

@@ -281,6 +281,10 @@ def authenticate(claims: AccessClaims, requested_org: str | None) -> Principal:
         )
 
 
+def waits_for_parent(user: User) -> bool:
+    return user.is_minor and user.consent_id is None
+
+
 def require_recent(principal: Principal) -> None:
     if utcnow() - principal.authenticated_at > RECENT:
         raise Forbidden("Confirm your password to continue", code="reauthentication_required")
@@ -487,7 +491,7 @@ def activate(db: TenantSession, login_id: str, code: str, password: str) -> None
     )
     if match is None or user.status not in (UserStatus.INVITED, UserStatus.ACTIVE):
         raise refused
-    if user.is_minor:
+    if waits_for_parent(user):
         raise Forbidden("A parent or guardian must give consent first", code="consent_required")
     _set_password(user, password)
     limits.clear_attempts("code", db.tenant_id, login_id)

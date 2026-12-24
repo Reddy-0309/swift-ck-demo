@@ -335,6 +335,12 @@ These fill gaps the PRD leaves open.
   by a message without figures. The words of the report are English; names and questions keep their own language.
 - **A manager's team** is the adult learners of the groups they lead. They see who is stuck, observe, and may ask somebody to go on once a week.
 
+- **Erasure walks a written list of tables** in `repositories/privacy.py`. A test plants a name, sign-in name, address and text in many places,
+  erases the person and searches every row of every table, the job queue and storage, so a new table that keeps personal data makes it fail
+  once the test fills it. Equal files of other people survive, because objects are named by their content.
+- **A copy of somebody's data** is a ZIP made in the worker, listed column by column, so a new secret column is not exported by accident.
+- **Minors are filtered where events are written**, not where they are read.
+
 ### Numbered records
 
 Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in
@@ -653,6 +659,10 @@ stay compatible with the previous release, so a rollback needs no schema change.
   clocks close to breach, audit verification failure, storage growth.
 - Point-in-time recovery and versioned buckets, with a restore test before launch and every quarter. After a
   restore, the erasure list is applied again before the system opens.
+
+**After a restore:** keep the site closed; run `alembic upgrade head`, then `python -m app.cli erase-again`, then
+`python -m app.cli audit-verify`; open the site. `erase-again` prints how many people it erased. It can run again without harm. The audit
+bucket must not be rolled back together with the database, because it holds the list.
 
 ## 16. Capacity
 

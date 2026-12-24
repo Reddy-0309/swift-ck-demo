@@ -283,4 +283,4 @@ Each has a default. Approving this pack accepts the defaults unless you change t
 | **D-09** | Replace the existing code? | Yes: P1.1 removes the browser demo from this branch. Git history, `main` and `platform` keep it | "Rewrap existing code" was read as permission to rewrite |
 | **D-10** | Add OCR for `ml`, `mr`, `bn`, `ar`? | No, as in the brief | These are supported content languages, so scans need manual typing |
 | **D-11** | May the phase order change slightly? | Yes, see [BACKLOG.md](BACKLOG.md#changes-from-the-brief) | Some Phase 6 items are needed in Phase 1 |
-| **D-12** | Can minors use the platform before consent flows exist? | No: accounts marked under 18 stay inactive until P6.4 ships | Avoids processing children's data without verified consent |
+| **D-12** | Can minors use the platform before consent flows exist? | Yes, since P6.4: an account opens only once an admin records a parent's verified consent. How to verify a parent still needs a legal decision | Avoids processing children's data without verified consent |

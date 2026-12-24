@@ -197,7 +197,11 @@ the client's admin, with Swift supporting and tracking it. Contracts must state 
 | Backups | 35 days | Expire |
 
 Tenants can change periods within approved limits. A purge starts with a dry run that lists counts, needs a second person's approval
-the first time, respects legal holds and leaves an audit record.
+the first time, respects legal holds and leaves an audit record. After the first approved run it repeats every 30 days by itself, until the
+period changes.
+
+Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts. **Not built:** removing audit entries after 7 years, prospects
+(the product holds none), and the expiry of backups, which the hosting account must be set to.
 
 ### Requests and erasure
 
@@ -207,14 +211,21 @@ the first time, respects legal holds and leaves an audit record.
 - **`actor_ref` is pseudonymous, not anonymous,** until the link to the person is gone. Audit `details` accept only listed fields, which
   keeps personal data out of a record that cannot be edited.
 - **Refusal or delay** is possible when law or a legal claim requires the record, such as safety-training evidence. The reason is recorded and sent.
-- Backups cannot be edited, so an erasure list is applied again after any restore.
+- Backups cannot be edited, so an erasure list is applied again after any restore. The list is a marker per person (organisation and user id, no
+  name) in the audit bucket, outside the database backup. `python -m app.cli erase-again` applies it; see "After a restore" in ARCHITECTURE §15.
+- An erasure needs a second person: the one who recorded the request cannot approve it, and nobody approves their own.
+- **What stays:** results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
+  People of a host app who were never linked to an account are known only by a digest, so a request cannot find them.
 
 ### People under 18
 
 - `is_minor` comes from the client's roster or a date of birth, and only the flag is kept where possible.
 - The account stays inactive until a parent's consent is verified. Consent is versioned and can be withdrawn.
 - Leaderboards, streak nudges, behavioural analytics and "who is stuck" are off. Completion records for the course itself remain.
-- D-12 blocks minors entirely until this ships in P6.4. How a parent's identity is verified needs a legal decision.
+- A database constraint refuses an active account for a minor without a consent (D-12). The admin records how the parent was checked and where the
+  proof is kept, never an ID number. **Which of the offered ways satisfies the law needs a legal decision.**
+- Taking consent back closes the account and ends its sessions at once. When a person is marked as under 18, the same happens.
+- No guide use, unanswered question, point or team figure is recorded for a minor. An unanswered question of theirs is lost to the owner of the guidance.
 
 ### Grievance clocks
 

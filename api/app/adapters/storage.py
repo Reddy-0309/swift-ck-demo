@@ -43,6 +43,7 @@ class StorageBackend(Protocol):
     def put(self, key: str, data: bytes, content_type: str) -> None: ...
     def move(self, source: str, target: str, content_type: str) -> None: ...
     def delete(self, key: str) -> None: ...
+    def keys(self, prefix: str) -> list[str]: ...
     def presign_download(self, key: str, filename: str) -> str: ...
     def presign_view(self, key: str, content_type: str, ttl: int | None = None) -> str: ...
     def ready(self) -> bool: ...
@@ -186,6 +187,15 @@ class S3Storage:
             self.client.delete_object(Bucket=self.bucket, Key=key)
         except (ClientError, BotoCoreError) as exc:
             raise StorageError("could not delete the object") from exc
+
+    def keys(self, prefix: str) -> list[str]:
+        try:
+            pages = self.client.get_paginator("list_objects_v2").paginate(
+                Bucket=self.bucket, Prefix=prefix
+            )
+            return [item["Key"] for page in pages for item in page.get("Contents", [])]
+        except (ClientError, BotoCoreError) as exc:
+            raise StorageError("could not list the objects") from exc
 
     def presign_download(self, key: str, filename: str) -> str:
         safe = "".join(c if c.isascii() and (c.isalnum() or c in "._- ") else "_" for c in filename)

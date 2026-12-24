@@ -19,6 +19,7 @@ from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
 from app.services.impact import document, publishing
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
+from app.services.privacy import copying, requests, retention
 from app.services.studio import builds, drafting, rights, workbench
 
 log = logging.getLogger("swift.jobs")
@@ -154,6 +155,37 @@ def make_report(tenant_id: str, report_id: str) -> None:
         publishing.finish(db, uuid.UUID(report_id), pdf)
 
 
+@app.task(name="privacy.copy", queue=TASKS["privacy.copy"], retry=Backoff())
+def make_copy(tenant_id: str, request_id: str) -> None:
+    row_id = uuid.UUID(request_id)
+    with session_scope(tenant_id, worker_engine()) as db:
+        found = requests.begin_copy(db, row_id)
+    if found is None:
+        return
+    size = copying.store(found, requests.copy_key(tenant_id, row_id))
+    with session_scope(tenant_id, worker_engine()) as db:
+        requests.finish_copy(db, row_id, size)
+
+
+@app.task(name="privacy.erase", queue=TASKS["privacy.erase"], retry=Backoff())
+def erase_person(tenant_id: str, request_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        requests.erase(db, uuid.UUID(request_id))
+
+
+@app.task(name="retention.purge", queue=TASKS["retention.purge"], retry=Backoff())
+def purge(tenant_id: str, purge_id: str) -> None:
+    row_id = uuid.UUID(purge_id)
+    with session_scope(tenant_id, worker_engine()) as db:
+        people = retention.due_people(db, row_id)
+    done = 0
+    for user_id in people:
+        with session_scope(tenant_id, worker_engine()) as db:
+            done += retention.erase_person(db, user_id)
+    with session_scope(tenant_id, worker_engine()) as db:
+        retention.finish(db, row_id, done)
+
+
 @app.task(name="learn.rules", queue=TASKS["learn.rules"], retry=Backoff())
 def run_rules(tenant_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
@@ -250,6 +282,8 @@ def sweep(timestamp: int) -> None:
             webhooks.forget_old(db, utcnow())
             progress.count_waiting(db)
             courseware.forget_old(db)
+            requests.sweep(db)
+            retention.repeat(db)
 
 
 @app.periodic(cron="11 * * * *")

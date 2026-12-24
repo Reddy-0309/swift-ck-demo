@@ -31,6 +31,9 @@ TASKS = {
     "build.render": "documents",
     "report.make": "reports",
     "conversion.draft": "documents",
+    "privacy.copy": "reports",
+    "privacy.erase": "retention",
+    "retention.purge": "retention",
 }
 
 

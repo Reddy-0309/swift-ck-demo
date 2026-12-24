@@ -207,6 +207,7 @@ class Change(In):
 
 
 class UserChange(Change):
+    is_minor: bool = False
     display_name: Text = ""
     email: Email | None = None
     language: str = Field(default="", max_length=8)

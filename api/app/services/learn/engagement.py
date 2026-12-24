@@ -26,9 +26,10 @@ from app.repositories import engagement as store
 from app.repositories import identity, rows
 from app.repositories import learn as repo
 from app.schemas import engagement as e
-from app.services import limits
+from app.services import limits, users
 from app.services.knowledge import delivery
 from app.services.learn import certificates, questions
+from app.services.privacy import consent
 
 SWITCHES = ("rewards", "leaderboard", "feed", "questions")
 POINTS = {"step": 10, "course": 50, "card": 5}
@@ -176,8 +177,10 @@ def join(db: TenantSession, who: Principal, on: bool) -> None:
     if on and not store.is_member(db, who.user_id):
         db.add(LeaderboardMember(tenant_id=db.tenant_id, user_id=who.user_id, joined_at=utcnow()))
         db.flush()
+        consent.start(db, who, "leaderboard")
     if not on:
         store.leave(db, who.user_id)
+        consent.end(db, who, users.get(db, who.user_id), "leaderboard")
 
 
 # ---------------------------------------------------------------------------- short cards

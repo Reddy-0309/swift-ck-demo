@@ -293,6 +293,18 @@ ROWS: dict[str, str] = {
     "reports": "(id, tenant_id, quarter, scheduled, by_ref) VALUES"
     " (gen_random_uuid(), :t, '2026-Q1', false, '')",
     "report_readers": "(tenant_id, user_id) VALUES (:t, :u)",
+    "consent_notices": "(id, tenant_id, version, language, text, by_ref, created_at) VALUES"
+    " (gen_random_uuid(), :t, 9, 'en', 't', 'r', now())",
+    "consents": "(id, tenant_id, user_id, purpose, evidence, by_ref, given_at) VALUES"
+    " (gen_random_uuid(), :t, :u, 'leaderboard', '', 'r', now())",
+    "legal_holds": "(id, tenant_id, user_id, reason, by_ref, created_at) VALUES"
+    " (gen_random_uuid(), :t, :u, 'x', 'r', now())",
+    "privacy_requests": "(id, tenant_id, user_id, subject_ref, kind, state, note, asked_by_ref,"
+    " answer_by, reason) VALUES"
+    " (gen_random_uuid(), :t, :u, 's', 'erasure', 'open', '', 'r', now(), '')",
+    "retention_settings": "(tenant_id, category, years) VALUES (:t, 'events', 1)",
+    "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
+    " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
     " (gen_random_uuid(), :t, :enrolment, 'r', now())",
     "conversion_items": "(id, tenant_id, conversion_id, position, kind, content, origin, state)"
@@ -310,6 +322,16 @@ WRITERS = {
 def engine_for(table: str) -> Engine:
     return build_engine(url(WRITERS.get(table, "swift_app")), pool_size=1)
 
+
+#: Keys that are meant to be the same for everybody. Any other key names its tenant or is random.
+GLOBAL_KEYS: set[tuple[str, ...]] = {
+    ("core.organisations", "id"),  # here the id is the tenant
+    ("core.courseware", "label"),  # a random name in a web address
+    ("core.signing_keys", "key_id"),  # the platform's own keys
+    ("core.worker_heartbeats", "name"),  # the platform's own processes
+    ("core.login_throttles", "key"),  # a digest, used before the tenant is known
+    ("core.rate_limit_buckets", "key", "slot"),  # the same
+}
 
 #: Rows that other rows point at: parameter name to table and how to make one.
 PARENTS: dict[str, tuple[str, str]] = {
@@ -475,6 +497,22 @@ def test_foreign_keys_between_tenant_tables_include_the_tenant() -> None:
             assert definition.startswith("FOREIGN KEY (tenant_id) "), (table, definition)
         else:
             assert definition.startswith("FOREIGN KEY (tenant_id, "), (table, definition)
+
+
+def test_no_key_is_shared_between_tenants() -> None:
+    """A key without the tenant lets one client block, or find out about, another one's row."""
+    with psycopg.connect(f"{SUPER}/{DB}") as c:
+        keys = c.execute(
+            "SELECT i.indrelid::regclass::text, array_agg(a.attname::text),"
+            " bool_or(a.atttypid = 'uuid'::regtype) FROM pg_index i JOIN pg_attribute a"
+            " ON a.attrelid = i.indrelid AND a.attnum = ANY (i.indkey)"
+            " JOIN pg_class t ON t.oid = i.indrelid WHERE i.indisunique"
+            " AND t.relnamespace = 'core'::regnamespace GROUP BY i.indexrelid, i.indrelid"
+        ).fetchall()
+    shared = {
+        (t, *sorted(cols)) for t, cols, random in keys if "tenant_id" not in cols and not random
+    }
+    assert shared == GLOBAL_KEYS
 
 
 @pytest.mark.parametrize("table", ROWS)

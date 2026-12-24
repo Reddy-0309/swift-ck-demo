@@ -14,7 +14,7 @@ from app.core.db import TenantSession, session_scope, tenant_scope
 from app.core.security import hash_password, new_totp_secret, seal, utcnow
 from app.models import StaffAssignment, TotpDevice, User, UserStatus
 from app.repositories import identity as repo
-from app.seed import history, hosts, knowledge, learn, practice, studio
+from app.seed import history, hosts, knowledge, learn, practice, privacy, studio
 from app.services import orgs, users
 
 
@@ -181,6 +181,7 @@ def run(password: str | None = None) -> Result:
                 projects += studio.load(db)
                 practice.load(db)
                 history.load(db)
+                privacy.load(db)
     return Result(created, added, courses, projects, password if created else None, secrets_shown)
 
 

@@ -37,6 +37,8 @@ class Reader:
     #: Staff who work on guides may read every one of them.
     reads_all: bool = False
     work_roles: frozenset[str] = frozenset()
+    #: What people under 18 do is not recorded.
+    minor: bool = False
 
     def may_read(self, version: GuideVersion) -> bool:
         if self.reads_all or not version.audience:
@@ -45,8 +47,9 @@ class Reader:
 
 
 def reader(db: TenantSession, who: Principal) -> Reader:
-    role = (people.work_role(db, who) or "").casefold()
-    return Reader(who.actor_ref, Cap.KNOWLEDGE_READ in who.caps, frozenset({role} - {""}))
+    role, minor = people.work_role(db, who)
+    known = frozenset({(role or "").casefold()} - {""})
+    return Reader(who.actor_ref, Cap.KNOWLEDGE_READ in who.caps, known, minor)
 
 
 @dataclass

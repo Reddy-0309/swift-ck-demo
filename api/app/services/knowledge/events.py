@@ -30,7 +30,6 @@ KEYS = (
     "task_id", "situation_code", "equipment_model", "asset_id", "zone_id", "workflow_state",
     "screen_id", "host_app_id", "host_version",
 )  # fmt: skip
-KEEP = timedelta(days=730)
 _PRIVATE = re.compile(r"\S+@\S+|https?://\S+|www\.\S+|\+?\d(?:[\s().-]*\d){5,}", re.IGNORECASE)
 
 
@@ -47,6 +46,8 @@ def record(
     *,
     channel: str,
 ) -> None:
+    if reader.minor:
+        return
     now = utcnow()
     context = {k: v for k in KEYS if (v := getattr(request, k))}
     context["asked"] = "question" if request.query else "keys"
@@ -89,6 +90,8 @@ def opened(
     db: TenantSession, reader: Reader, key: str, language: str, reply: C2KnowledgeResponse
 ) -> None:
     """A guide opened by its key, from the list or from a link."""
+    if reader.minor:
+        return
     event = C5AnalyticsEvent(
         schema_version="1.0",
         event_name=NAMES[reply.outcome],
@@ -133,6 +136,6 @@ def recent_needs(db: TenantSession) -> Sequence[KnowledgeNeed]:
 
 
 def forget_old(db: TenantSession) -> None:
-    now = utcnow()
+    """Events themselves go with the retention run, which a person approved."""
     # Claims are refused by their own expiry long before this, so an hour is ample.
-    repo.forget_before(db, events=now - KEEP, claims=now - timedelta(hours=1))
+    repo.forget_claims(db, utcnow() - timedelta(hours=1))

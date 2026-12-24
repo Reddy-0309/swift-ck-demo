@@ -29,6 +29,8 @@ class UserStatus(enum.StrEnum):
     ACTIVE = "active"
     SUSPENDED = "suspended"
     DEACTIVATED = "deactivated"
+    #: The row stays so that results stay counted. Nothing in it tells who it was.
+    ERASED = "erased"
 
 
 def _one_of(column: str, values: type[enum.StrEnum]) -> str:
@@ -76,8 +78,20 @@ class User(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
         Index("uq_users_login", "tenant_id", text("lower(login_id)"), unique=True),
         CheckConstraint(_one_of("status", UserStatus), name="status"),
         CheckConstraint("origin IN ('console', 'sso', 'scim', 'lti')", name="origin"),
-        # D-12: nobody under 18 can be active until the consent workflow ships in P6.4.
-        CheckConstraint("NOT (is_minor AND status = 'active')", name="minor_not_active"),
+        # Nobody under 18 can be active without the consent of a parent or guardian.
+        CheckConstraint(
+            "NOT (is_minor AND status = 'active' AND consent_id IS NULL)", name="minor_has_consent"
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "consent_id"],
+            ["core.consents.tenant_id", "core.consents.id"],
+            name="fk_users_consent",
+            use_alter=True,
+        ),
+        CheckConstraint(
+            "status <> 'erased' OR (email IS NULL AND password_hash IS NULL AND display_name = '')",
+            name="erased_is_empty",
+        ),
         CheckConstraint(
             "status <> 'active' OR password_hash IS NOT NULL OR origin <> 'console'",
             name="active_has_password",
@@ -99,6 +113,10 @@ class User(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
     department: Mapped[str | None] = mapped_column(String(120))
     location: Mapped[str | None] = mapped_column(String(120))
     hired_on: Mapped[date | None]
+    #: The open consent of a parent or guardian.
+    consent_id: Mapped[uuid.UUID | None]
+    #: Since when the account is closed. The retention period counts from here.
+    closed_at: Mapped[datetime | None]
 
 
 class UserLanguage(TenantMixin, Base):
