@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useMe } from "@/app/session";
 import { Button, ErrorNotice, Loading, Notice, Page, Panel, SelectField, Tag } from "@/design/ui";
 import { OutcomesPanel } from "@/features/awards/Outcomes";
+import { Measuring } from "@/features/impact/Setup";
 import { useChange } from "@/features/knowledge/data";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { named } from "@/lib/content";
@@ -185,6 +186,7 @@ export function Component() {
               </Button>
             </div>
           )}
+          <Measuring courseId={course.id} language={main?.language ?? "en"} />
           <OutcomesPanel courseId={course.id} />
           <Settings key={course.row_version} course={course} />
           <Panel title={t("courses.archive")}>

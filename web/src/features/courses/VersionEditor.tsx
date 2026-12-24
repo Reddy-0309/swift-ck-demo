@@ -26,7 +26,7 @@ interface Row {
 
 const EMPTY = {
   lesson: { kind: "lesson", blocks: [] },
-  quiz: { kind: "quiz", draw: 0, shuffle: true, attempts: 0, pass_percent: 70, answers: "when_done" },
+  quiz: { kind: "quiz", draw: 0, shuffle: true, attempts: 0, pass_percent: 70, answers: "when_done", measures: "" },
   video: { kind: "video", watch_percent: 90, questions: [] },
   package: { kind: "package" },
   link: { kind: "link", url: "https://", note: "" },
@@ -134,6 +134,16 @@ function QuizFields({ body, step, onChange, onStep }: { body: BodyOf<"quiz">; st
             {t(`quizEdit.${x}`)}
           </option>
         ))}
+      </SelectField>
+      <SelectField
+        label={t("quizEdit.measures")}
+        hint={t("quizEdit.measuresHint")}
+        value={body.measures ?? ""}
+        onChange={(e) => onChange({ ...body, measures: e.target.value === "before" || e.target.value === "after" ? e.target.value : "" })}
+      >
+        <option value="">{t("quizEdit.measures.none")}</option>
+        <option value="before">{t("quizEdit.measures.before")}</option>
+        <option value="after">{t("quizEdit.measures.after")}</option>
       </SelectField>
       <Check label={t("quizEdit.shuffle")} checked={body.shuffle ?? true} onChange={(e) => onChange({ ...body, shuffle: e.target.checked })} />
     </div>

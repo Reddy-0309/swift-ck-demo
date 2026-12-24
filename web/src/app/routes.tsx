@@ -206,6 +206,14 @@ export const routes: RouteObject[] = [
             children: [{ path: "/readiness", lazy: () => import("@/features/practice/Readiness") }],
           },
           {
+            element: <InClient any={["analytics.view"]} title="nav.impact" />,
+            children: [
+              { path: "/impact", lazy: () => import("@/features/impact/Impact") },
+              { path: "/impact/:courseId", lazy: () => import("@/features/impact/CourseImpact") },
+            ],
+          },
+          { element: <Can any={["team.view"]} />, children: [{ path: "/team", lazy: () => import("@/features/impact/Team") }] },
+          {
             element: <InClient any={["course.manage"]} title="nav.courses" />,
             children: [
               { path: "/courses", lazy: () => import("@/features/courses/Courses") },

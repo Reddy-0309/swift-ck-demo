@@ -12,6 +12,7 @@ import { Awards } from "./Awards";
 import { CourseQuestions, Extras } from "./Extras";
 import { ComingSessions } from "./LiveSession";
 import { percent, StepStatus, useCourse, useLearnChange, useLearnKeys, type Course, type CourseDetail } from "./parts";
+import { Survey } from "./Survey";
 
 /** Today where the organisation is, because that is where a due date ends. */
 function useToday() {
@@ -238,11 +239,13 @@ export function CoursePage() {
                 </ul>
               </Notice>
             )}
+            {course.nudged_at && <Notice>{t("learn.nudged")}</Notice>}
             {course.newer_version && <Notice>{t("learn.newer")}</Notice>}
             <div className="flex flex-wrap gap-3">
               <MoveOn course={course} />
             </div>
           </Panel>
+          {course.status === "done" && <Survey course={course} />}
           <Panel title={t("learn.parts")}>
             <Steps course={course} />
           </Panel>

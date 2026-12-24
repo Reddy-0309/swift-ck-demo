@@ -333,6 +333,13 @@ const worker = {
   "practice.all": "All situations",
   "error.paused": "This is closed for now. The guidance behind it is being checked.",
   "error.scenario_changed": "There is a newer version. Go back and start again.",
+  "survey.yours": "Your opinion",
+  "survey.promise": "Your answers are kept without your name. You can leave out any question.",
+  "survey.low": "Not at all",
+  "survey.high": "Very much",
+  "survey.send": "Send my answers",
+  "survey.thanks": "Thank you. Your answers were sent.",
+  "learn.nudged": "Your manager asked you to go on with this course. If something stops you, tell them.",
 } as const;
 
 /** Administration and authenticator set-up. English until translated and reviewed. */

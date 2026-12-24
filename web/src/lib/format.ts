@@ -94,3 +94,8 @@ export function readableShade(colour: string): string {
   }
   return shade;
 }
+
+/** "Jan 2027", from the first day of that month. */
+export function month(value: string, language: Language): string {
+  return new Intl.DateTimeFormat(locale(language), { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
+}
