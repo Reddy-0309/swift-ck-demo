@@ -46,9 +46,9 @@ test("a worker reads a guide without a connection, and signing out leaves nothin
   await expect(page.getByRole("button", { name: "ಈಗ ಪರಿಶೀಲಿಸಿ" })).toHaveCount(0);
   await expect.poll(() => stored(page)).toEqual({ count: 0, caches: 0 });
 
-  // The service ends the session as soon as it hears of it.
-  await context.setOffline(false);
+  // The open page tells the service as soon as the connection is back, so listen before that.
   const goodbye = page.waitForResponse((r) => r.url().endsWith("/api/auth/logout"));
+  await context.setOffline(false);
   await page.goto("/field");
   expect((await goodbye).status()).toBe(204);
   await expect(page.locator("[name=password]")).toBeVisible();
