@@ -300,6 +300,9 @@ ROWS: dict[str, str] = {
     " (gen_random_uuid(), :t, :grievance, 'reply', '', 't', now())",
     "grievance_officers": "(tenant_id, name, email, row_version) VALUES"
     " (:t, 'x', 'x@example.com', 1)",
+    "usage_limits": "(tenant_id, meter, included, row_version) VALUES (:t, 'seats', 5, 1)",
+    "usage_alerts": "(tenant_id, month, meter, level, at) VALUES"
+    " (:t, '2026-01-01', 'seats', 80, now())",
     "consent_notices": "(id, tenant_id, version, language, text, by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 9, 'en', 't', 'r', now())",
     "consents": "(id, tenant_id, user_id, purpose, evidence, by_ref, given_at) VALUES"
@@ -319,6 +322,7 @@ ROWS: dict[str, str] = {
 }
 #: Tables that the API itself may not write, and the role that does.
 WRITERS = {
+    "usage_alerts": "swift_worker",
     "courseware_files": "swift_worker",
     "reminders": "swift_worker",
     "package_states": "swift_content",

@@ -3404,6 +3404,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Portfolio Clients */
+        get: operations["portfolio_clients_api_portfolio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Limit */
+        put: operations["set_limit_api_portfolio_limits_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make Statement */
+        post: operations["make_statement_api_portfolio_statement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Portfolio Usage */
+        get: operations["portfolio_usage_api_portfolio_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/practice": {
         parameters: {
             query?: never;
@@ -6970,6 +7038,15 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ClientUsage */
+        ClientUsage: {
+            /** Lines */
+            lines: components["schemas"]["UsageLine"][];
+            /** Name */
+            name: string;
+            /** Tenant Id */
+            tenant_id: string;
+        };
         /** CodeOut */
         CodeOut: {
             /** One Time Code */
@@ -9066,6 +9143,20 @@ export interface components {
             /** Title Language */
             title_language: string;
         };
+        /** LimitIn */
+        LimitIn: {
+            /** Client */
+            client: string;
+            /** Included */
+            included: number | null;
+            /**
+             * Meter
+             * @enum {string}
+             */
+            meter: "seats" | "storage_gb" | "languages" | "video_minutes" | "ai_credits";
+            /** Row Version */
+            row_version: number;
+        };
         /** Line */
         Line: {
             /** Kind */
@@ -10146,6 +10237,39 @@ export interface components {
              * @default
              */
             welcome?: string;
+        };
+        /** PortfolioClient */
+        PortfolioClient: {
+            /** Active */
+            active: boolean;
+            /** Complaints Late */
+            complaints_late: number;
+            /** Complaints Open */
+            complaints_open: number;
+            /** Courses Live */
+            courses_live: number;
+            /** Deliverables Late */
+            deliverables_late: number;
+            /** Finished Percent */
+            finished_percent: number | null;
+            /** Guides Live */
+            guides_live: number;
+            /** Name */
+            name: string;
+            /** Overdue Percent */
+            overdue_percent: number | null;
+            /** Privacy Late */
+            privacy_late: number;
+            /** Privacy Open */
+            privacy_open: number;
+            /** Projects Active */
+            projects_active: number;
+            /** Reviews Waiting */
+            reviews_waiting: number;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Tenant Id */
+            tenant_id: string;
         };
         /** PracticeCard */
         PracticeCard: {
@@ -12263,6 +12387,47 @@ export interface components {
             /** Stages */
             stages: components["schemas"]["StageIn"][];
         };
+        /** Statement */
+        Statement: {
+            /** Clients */
+            clients: components["schemas"]["ClientUsage"][];
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Format
+             * @default swift-usage-1
+             */
+            format?: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /**
+             * Made At
+             * Format: date-time
+             */
+            made_at: string;
+            /** Month */
+            month: string;
+            /** Preliminary */
+            preliminary: boolean;
+        };
+        /** StatementAsk */
+        StatementAsk: {
+            /** Client */
+            client?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "csv" | "json";
+            /** Month */
+            month: string;
+        };
         /** StepContent */
         StepContent: {
             /** Done */
@@ -13048,6 +13213,23 @@ export interface components {
             upload: components["schemas"]["UploadOut"];
             /** Urls */
             urls: string[];
+        };
+        /** UsageLine */
+        UsageLine: {
+            /** Extra */
+            extra: number;
+            /** Included */
+            included: number | null;
+            /** Level */
+            level: number;
+            /** Meter */
+            meter: string;
+            /** Quantity */
+            quantity: number;
+            /** Row Version */
+            row_version?: number | null;
+            /** Unit */
+            unit: string;
         };
         /** UsageOut */
         UsageOut: {
@@ -21359,6 +21541,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portfolio_clients_api_portfolio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioClient"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_limit_api_portfolio_limits_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    make_statement_api_portfolio_statement_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatementAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portfolio_usage_api_portfolio_usage_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
                 };
             };
             /** @description Default Response */

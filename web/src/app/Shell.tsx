@@ -47,6 +47,8 @@ function useItems(): Item[] {
     { to: "/engagement", label: "nav.engagement", show: knowledge && (can("course.manage") || can("assignment.grade")) },
     { to: "/awards", label: "nav.awards", show: knowledge && (can("enrolment.manage") || can("analytics.view") || can("course.manage")) },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
+    { to: "/portfolio", label: "nav.portfolio", show: !away && can("portfolio.view") },
+    { to: "/usage", label: "nav.usage", show: !away && can("usage.view") },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/privacy", label: "nav.privacy", show: can("privacy.request") || can("privacy.manage") },
     { to: "/grievances", label: "nav.grievances", show: can("privacy.request") || can("privacy.manage") },

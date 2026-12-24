@@ -184,7 +184,9 @@ unique, and email is optional because many frontline workers have none.
 
 Staff belong to tenant `swift`. To work for a client they choose it; the API checks `staff_assignments`, sets that
 tenant for the transaction and audits the entry. There is no "all tenants" mode for ordinary requests.
-The portfolio console reads aggregates through `swift_portfolio`, which cannot read base tables.
+The portfolio console reads aggregates through `swift_portfolio`, which cannot read base tables. The views belong to `swift_definer`, which may
+read only the columns listed in migration 0021: states, dates, counts and codes, never a name, an address or a text. Training figures need five
+people and leave out minors. Staff see the clients they may open, the same list as on the Clients page.
 
 A session setting can be changed by anyone who can run arbitrary SQL as `swift_app`. RLS therefore protects
 against missed filters and wrong ids, not against full SQL injection. Bound parameters stay mandatory.
@@ -335,6 +337,11 @@ These fill gaps the PRD leaves open.
   by a message without figures. The words of the report are English; names and questions keep their own language.
 - **A manager's team** is the adult learners of the groups they lead. They see who is stuck, observe, and may ask somebody to go on once a week.
 
+- **Metering** (`services/usage.py`). `usage_days` holds one number for each meter and UTC day. Seats, languages and storage are measured by an
+  hourly job and keep the highest value of the day; the month shows its highest day. Video minutes and AI credits are added up. Storage is
+  what the buckets really hold. One AI credit is 1,000 tokens as the model counts them, also for answers that were thrown away; embeddings
+  are not counted. Retainer and billable hours are agreed change requests, in the month of the project's own clock. At 80% and 100% of a plan
+  Swift gets one message a month for each meter. Statements can be made again at any time and give the same numbers for a closed month.
 - **Complaint clocks** (`services/grievance.py`) are plain functions of `now`. The worker calls them every 10 minutes and an answer calls them
   too, so a late answer is recorded as late even if the worker was down.
 - **Erasure walks a written list of tables** in `repositories/privacy.py`. A test plants a name, sign-in name, address and text in many places,

@@ -48,6 +48,7 @@ ENV = {
     "SCK_ENVIRONMENT": "test",
     "SCK_DATABASE_URL": url("swift_app"),
     "SCK_WORKER_DATABASE_URL": url("swift_worker"),
+    "SCK_PORTFOLIO_DATABASE_URL": url("swift_portfolio"),
     "SCK_MIGRATION_DATABASE_URL": url("swift_owner"),
     "SCK_JWT_SECRET": base64.b64encode(os.urandom(48)).decode(),
     "SCK_HOST_KEY_PEPPER": base64.b64encode(os.urandom(48)).decode(),

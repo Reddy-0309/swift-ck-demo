@@ -163,6 +163,7 @@ services:
     volumes: ["dev-secrets:/run/dev-secrets:ro", "demo-hosts:/run/demo-hosts"]
     environment:
       <<: *app-env
+      SCK_PORTFOLIO_DATABASE_URL: postgresql://swift_portfolio:${SWIFT_PORTFOLIO_PASSWORD:-dev-only-portfolio}@postgres:5432/swift
       SCK_DEMO_HOSTS_DIR: /run/demo-hosts # seed-demo leaves the demo hosts' keys and packages here
       SCK_WORKER_DATABASE_URL: postgresql://swift_worker:${SWIFT_WORKER_PASSWORD:-dev-only-worker}@postgres:5432/swift
       SCK_MIGRATION_DATABASE_URL: postgresql://swift_owner:${SWIFT_OWNER_PASSWORD:-dev-only-owner}@postgres:5432/swift

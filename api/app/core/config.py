@@ -53,6 +53,8 @@ class Settings(StorageSettings):
 
     database_url: SecretStr = SecretStr("")
     worker_database_url: SecretStr = SecretStr("")
+    #: Reads the views of the portfolio console and nothing else. Empty turns the console off.
+    portfolio_database_url: SecretStr = SecretStr("")
     migration_database_url: SecretStr = SecretStr("")
 
     jwt_secret: SecretStr = SecretStr("")
@@ -219,6 +221,7 @@ def _problems(s: Settings) -> list[str]:
         "SCK_JWT_SECRET_PREVIOUS": previous,
         "SCK_S3_SECRET_KEY": s.s3_secret_key.get_secret_value(),
         "SCK_DATABASE_URL": s.database_url.get_secret_value(),
+        "SCK_PORTFOLIO_DATABASE_URL": s.portfolio_database_url.get_secret_value(),
     }
     out += [f"{n} is a development value" for n, v in everything.items() if DEV_MARKER in v]
     for name, value in {

@@ -153,6 +153,7 @@ from app.models.studio import (
     SignOff,
 )
 from app.models.training import SessionBooking, TrainingSession
+from app.models.usage import UsageAlert, UsageLimit
 from app.models.workbench import Conversion, ConversionItem
 
 __all__ = [
@@ -289,7 +290,9 @@ __all__ = [
     "Translation",
     "TranslationBlock",
     "Upload",
+    "UsageAlert",
     "UsageDay",
+    "UsageLimit",
     "User",
     "UserLanguage",
     "UserSession",

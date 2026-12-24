@@ -9,13 +9,14 @@ from collections.abc import Iterator
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 
+from app.adapters import llm
 from app.adapters.outbound import OutboundError
 from app.core.db import TenantSession, session_scope, worker_engine
 from app.core.security import utcnow
 from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
-from app.services import checkpoints, grievance, limits, lti, mail, sso, uploads, webhooks
+from app.services import checkpoints, grievance, limits, lti, mail, sso, uploads, usage, webhooks
 from app.services.impact import document, publishing
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
@@ -65,8 +66,10 @@ def extract_guides(tenant_id: str, run_id: str) -> None:
         run, source, pages = found
         engine = run.requested_engine
         db.expunge(source)
-    result = extraction.compute(source, pages, engine)
+    with llm.counted() as used:
+        result = extraction.compute(source, pages, engine)
     with session_scope(tenant_id, worker_engine()) as db:
+        usage.ai(db, used.tokens)
         extraction.finish(db, uuid.UUID(run_id), result)
 
 
@@ -124,8 +127,10 @@ def draft_conversion(tenant_id: str, conversion_id: str) -> None:
         row, source = found
         title, engine = source.title, row.requested_engine
         pages = extraction.page_texts(list(sources.texts(db, source.id)))
-    result = drafting.compute(title, pages, engine)
+    with llm.counted() as used:
+        result = drafting.compute(title, pages, engine)
     with session_scope(tenant_id, worker_engine()) as db:
+        usage.ai(db, used.tokens)
         workbench.finish(db, uuid.UUID(conversion_id), result)
 
 
@@ -300,6 +305,23 @@ def grievance_clocks(timestamp: int) -> None:
             failed += 1
     if failed:
         raise RuntimeError(f"{failed} grievance runs failed")
+
+
+@app.periodic(cron="41 * * * *")
+@app.task(name="usage.hourly", queue="default", queueing_lock="usage.hourly")
+def metering(timestamp: int) -> None:
+    """Seats, languages and storage, then warnings. Each organisation runs alone."""
+    failed = 0
+    for tenant_id in _tenants():
+        try:
+            with session_scope(tenant_id, worker_engine()) as db:
+                usage.measure(db, utcnow())
+                usage.warn(db, utcnow())
+        except Exception:
+            log.exception("metering failed", extra={"tenant_id": tenant_id})
+            failed += 1
+    if failed:
+        raise RuntimeError(f"{failed} metering runs failed")
 
 
 @app.periodic(cron="11 * * * *")

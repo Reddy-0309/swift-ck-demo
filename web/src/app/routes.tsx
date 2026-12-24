@@ -128,6 +128,8 @@ export const routes: RouteObject[] = [
         element: <AdminArea />,
         children: [
           { path: "/clients", lazy: () => import("@/features/admin/Clients") },
+          { path: "/portfolio", lazy: () => import("@/features/portfolio/Portfolio") },
+          { path: "/usage", lazy: () => import("@/features/portfolio/Usage") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },
           {
             element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.projects" />,

@@ -76,6 +76,11 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello,\n\nThe time for {clock} on complaint {number} at {about} has passed. Please make "
         "sure that somebody answers today.\n\nOpen {link}\n\n{org}\n",
     ),
+    "usage": (
+        "{about} has used {percent}% of its {what}",
+        "Hello,\n\n{about} has used {percent}% or more of the {what} in its plan this month. "
+        "Nothing was stopped.\n\nOpen {link}\n\n{org}\n",
+    ),
     "seat": (
         "You have a seat: {session}",
         "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"

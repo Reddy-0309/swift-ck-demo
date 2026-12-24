@@ -44,6 +44,7 @@ class StorageBackend(Protocol):
     def move(self, source: str, target: str, content_type: str) -> None: ...
     def delete(self, key: str) -> None: ...
     def keys(self, prefix: str) -> list[str]: ...
+    def used(self, prefix: str) -> int: ...
     def presign_download(self, key: str, filename: str) -> str: ...
     def presign_view(self, key: str, content_type: str, ttl: int | None = None) -> str: ...
     def ready(self) -> bool: ...
@@ -188,12 +189,19 @@ class S3Storage:
         except (ClientError, BotoCoreError) as exc:
             raise StorageError("could not delete the object") from exc
 
+    def used(self, prefix: str) -> int:
+        """Bytes under a prefix, as the storage itself counts them."""
+        return sum(size for _, size in self._listed(prefix))
+
     def keys(self, prefix: str) -> list[str]:
+        return [key for key, _ in self._listed(prefix)]
+
+    def _listed(self, prefix: str) -> list[tuple[str, int]]:
         try:
             pages = self.client.get_paginator("list_objects_v2").paginate(
                 Bucket=self.bucket, Prefix=prefix
             )
-            return [item["Key"] for page in pages for item in page.get("Contents", [])]
+            return [(i["Key"], i["Size"]) for page in pages for i in page.get("Contents", [])]
         except (ClientError, BotoCoreError) as exc:
             raise StorageError("could not list the objects") from exc
 

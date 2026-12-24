@@ -37,6 +37,10 @@ class Invalid(DomainError):
     status, code = 422, "invalid"
 
 
+class Unavailable(DomainError):
+    status, code = 503, "unavailable"
+
+
 class TooManyRequests(DomainError):
     status, code = 429, "too_many_requests"
 

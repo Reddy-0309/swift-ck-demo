@@ -59,6 +59,14 @@ def worker_engine() -> Engine:
     )
 
 
+@lru_cache
+def portfolio_engine() -> Engine | None:
+    url = get_settings().portfolio_database_url.get_secret_value()
+    if not url:
+        return None
+    return build_engine(url, pool_size=2, execution_options={"postgresql_readonly": True})
+
+
 _factory = sessionmaker(class_=TenantSession, expire_on_commit=False)
 
 
