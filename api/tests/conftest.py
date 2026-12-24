@@ -196,6 +196,15 @@ def client(app):  # type: ignore[no-untyped-def]
     return make
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    from tests.security.threats import ids
+
+    named = ids()
+    for item in items:
+        if item.nodeid.partition("[")[0] in named:
+            item.add_marker("security")
+
+
 def make_org(**kw: object) -> str:
     org_id = f"t-{uuid.uuid4().hex[:12]}"
     with session_scope(org_id) as db:

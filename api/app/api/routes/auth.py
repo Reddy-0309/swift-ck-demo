@@ -56,7 +56,7 @@ def sign_in_out(response: Response, result: auth.Issued | auth.NextStep) -> s.Si
 def login(body: s.SignIn, request: Request, response: Response) -> s.SignInOut:
     limits.hit(limits.SIGN_IN_IP, client_ip(request))
     sso.at_home(request.headers["origin"], body.org)
-    with session_scope(body.org) as db:
+    with limits.wrong(limits.SIGN_IN_WRONG, client_ip(request)), session_scope(body.org) as db:
         result = auth.sign_in(
             db, body.login, body.password.get_secret_value(), user_agent=agent(request)
         )
@@ -69,7 +69,7 @@ def login(body: s.SignIn, request: Request, response: Response) -> s.SignInOut:
 def mfa_verify(body: s.ChallengeCode, request: Request, response: Response) -> s.TokenOut:
     limits.hit(limits.SIGN_IN_IP, client_ip(request))
     tenant, user_id, _ = auth.challenge_tenant("verify", body.challenge)
-    with session_scope(tenant) as db:
+    with limits.wrong(limits.SIGN_IN_WRONG, client_ip(request)), session_scope(tenant) as db:
         issued = auth.verify_mfa(db, user_id, body.code, user_agent=agent(request))
     return _token(response, issued)
 

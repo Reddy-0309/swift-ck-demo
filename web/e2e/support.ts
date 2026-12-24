@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Response } from "@playwright/test";
 import { createHmac } from "node:crypto";
 
 function setting(name: string): string {
@@ -63,4 +63,26 @@ export async function expectGoodScreen(page: Page) {
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
   if (size) await page.setViewportSize(size);
+}
+
+/** Opens everything in this person's menu. Each screen has to load without a refusal and pass the checks. */
+export async function everyScreen(page: Page): Promise<string[]> {
+  const refused: string[] = [];
+  const watch = (r: Response) => {
+    if (r.url().includes("/api/") && r.status() >= 400) refused.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`);
+  };
+  await page.getByRole("navigation").first().waitFor();
+  const links = page.locator("#nav a");
+  const paths = await links.evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+  page.on("response", watch);
+  for (const path of paths) {
+    await page.locator(`#nav a[href="${path}"]`).click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(`main [role="status"]`).filter({ hasText: /^\S+(\s\S+){0,3}…$/ })).toHaveCount(0);
+    await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+    await expectGoodScreen(page);
+    expect(refused, path).toEqual([]);
+  }
+  page.off("response", watch);
+  return paths;
 }

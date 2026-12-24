@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminCode, expectGoodScreen, signIn } from "./support";
+import { adminCode, everyScreen, expectGoodScreen, signIn } from "./support";
 
 // One journey, because an authenticator code works only once.
 test("a Swift administrator adds a worker to a client, who then signs in", async ({ page, browser }) => {
@@ -17,11 +17,19 @@ test("a Swift administrator adds a worker to a client, who then signs in", async
     await expectGoodScreen(page);
   });
 
+  await test.step("every screen in the menu opens", async () => {
+    test.setTimeout(150_000);
+    await everyScreen(page);
+  });
+
   await page.getByRole("link", { name: "Clients" }).click();
   await expect(page.getByRole("table")).toBeVisible();
   await expectGoodScreen(page);
   await page.getByRole("button", { name: /^Open Suvarna Stores/ }).click();
   await expect(page.getByText("Working in a client")).toBeVisible();
+  await test.step("and every screen inside a client", async () => {
+    await everyScreen(page);
+  });
 
   await test.step("holds and retention are shown, and a dry run counts", async () => {
     await page.getByRole("link", { name: "Privacy", exact: true }).click();

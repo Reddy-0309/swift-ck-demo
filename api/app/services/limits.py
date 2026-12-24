@@ -6,6 +6,8 @@ Each check commits in its own short transaction, so a rejected request still cou
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -13,7 +15,7 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import session_scope
-from app.core.errors import TooManyRequests
+from app.core.errors import TooManyRequests, Unauthenticated
 from app.core.security import sha256_hex, utcnow
 from app.models import LoginThrottle
 
@@ -28,8 +30,10 @@ class Limit:
     seconds: int
 
 
-SIGN_IN_IP = Limit("signin-ip", 30, 60)
-REFRESH_IP = Limit("refresh-ip", 120, 60)
+#: A whole shift signs in within minutes, from one address. Only wrong attempts are counted tightly.
+SIGN_IN_IP = Limit("signin-ip", 300, 60)
+SIGN_IN_WRONG = Limit("signin-wrong", 30, 60)
+REFRESH_IP = Limit("refresh-ip", 1200, 60)
 CODE_IP = Limit("code-ip", 20, 60)
 FORGOT_LOGIN = Limit("forgot", 3, 3600)
 RESOLVE_USER = Limit("resolve", 60, 60)
@@ -40,7 +44,7 @@ HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)
 IMPORTS = Limit("import", 10, 3600)
 LAUNCHES = Limit("launch", 60, 3600)
-SSO_IP = Limit("sso-ip", 20, 60)
+SSO_IP = Limit("sso-ip", 240, 60)
 #: A whole class opens a course at once, often from one address.
 LAUNCH_IP = Limit("lti-ip", 240, 60)
 SCIM = Limit("scim", 1200, 60)
@@ -57,18 +61,36 @@ _HIT = text(
     "VALUES (:key, :w, 1, :exp) ON CONFLICT (key, slot) DO UPDATE SET count = b.count + 1 "
     "RETURNING count"
 )
-_PREVIOUS = text("SELECT count FROM core.rate_limit_buckets WHERE key = :key AND slot = :w")
+_COUNT = text("SELECT count FROM core.rate_limit_buckets WHERE key = :key AND slot = :w")
+
+
+@contextmanager
+def wrong(limit: Limit, subject: str) -> Iterator[None]:
+    """Counts only refused attempts, and lets nobody try who has used them up."""
+    _count(limit, subject, add=False)
+    try:
+        yield
+    except Unauthenticated:
+        _count(limit, subject)
+        raise
 
 
 def hit(limit: Limit, subject: str) -> None:
+    _count(limit, subject)
+
+
+def _count(limit: Limit, subject: str, *, add: bool = True) -> None:
     """Sliding window: this window's count plus the part of the last one still in range."""
     now = time.time()
     slot, into = int(now // limit.seconds), (now % limit.seconds) / limit.seconds
     key = f"{limit.name}:{sha256_hex(subject)}"[:80]
     with session_scope("") as db:
-        previous = db.scalar(_PREVIOUS, {"key": key, "w": slot - 1}) or 0
-        expires = utcnow() + timedelta(seconds=2 * limit.seconds)
-        current = db.scalar(_HIT, {"key": key, "w": slot, "exp": expires}) or 0
+        previous = db.scalar(_COUNT, {"key": key, "w": slot - 1}) or 0
+        if add:
+            expires = utcnow() + timedelta(seconds=2 * limit.seconds)
+            current = db.scalar(_HIT, {"key": key, "w": slot, "exp": expires}) or 0
+        else:
+            current = (db.scalar(_COUNT, {"key": key, "w": slot}) or 0) + 1
     if previous * (1 - into) + current > limit.count:
         raise TooManyRequests(
             "Too many requests. Try again shortly.",

@@ -10,7 +10,7 @@ import pytest
 from app.adapters import outbound
 from app.core.db import session_scope
 from app.models import ExternalIdentity, SignInAttempt, SsoConnection, User
-from app.services import oidc
+from app.services import limits, oidc
 from tests.conftest import PASSWORD, Client, make_org, make_user
 from tests.provider import OTHER, Provider
 from tests.team import audit_of, code, ok
@@ -290,8 +290,9 @@ def test_settings_keep_the_secret_and_need_a_recent_sign_in(idp, ready, org) -> 
 
 def test_start_and_callback_are_limited(idp, ready, client, org) -> None:
     c = client()
-    got = [c("POST", "/api/sso/start", json={"org": org}).status_code for _ in range(21)]
-    assert got == [200] * 20 + [429]
+    limit = limits.SSO_IP.count
+    got = [c("POST", "/api/sso/start", json={"org": org}).status_code for _ in range(limit + 1)]
+    assert got == [200] * limit + [429]
 
 
 def test_two_organisations_with_one_provider_stay_apart(idp, ready, client, org) -> None:

@@ -383,6 +383,21 @@ def test_parallel_guesses_cannot_pass_the_limit(client, org) -> None:
     assert codes.count(429) == 11
 
 
+def test_a_whole_shift_signs_in_from_one_address(client, org) -> None:
+    one = client()
+    user = make_user(org)
+    assert [one.sign_in(user, PASSWORD).status_code for _ in range(40)] == [200] * 40
+
+
+def test_wrong_attempts_from_one_address_are_limited_across_accounts(client, org) -> None:
+    """Trying one common password on many accounts, which the account lock does not see."""
+    one, right = client(), make_user(org)
+    codes = [one.sign_in(make_user(org), "Summer-2026").status_code for _ in range(31)]
+    assert codes == [401] * 30 + [429]
+    assert one.sign_in(right, PASSWORD).status_code == 429
+    assert client().sign_in(right, PASSWORD).status_code == 200
+
+
 def test_forgot_password_says_nothing_and_codes_expire(client, org) -> None:
     user = make_user(org, email="person@example.com")
     c = client()
