@@ -27,8 +27,9 @@ EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s \
   CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=4)"]
 # The app reads X-Forwarded-For itself, using SCK_TRUSTED_PROXY_HOPS, so uvicorn must not.
-CMD ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8000", \
-     "--workers", "2", "--no-proxy-headers", "--no-server-header", "--no-access-log"]
+# Some hosts choose the port, and small ones start faster with one process.
+CMD ["sh", "-c", "exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port ${PORT:-8000} \
+     --workers ${WEB_CONCURRENCY:-2} --no-proxy-headers --no-server-header --no-access-log"]
 
 FROM base AS content
 EXPOSE 8001

@@ -169,7 +169,7 @@ property above:
 Rules for it:
 
 - `SCK_ENVIRONMENT=staging`. Production refuses synthetic data, and that stays so.
-- `PORT=8080`, `API_UPSTREAM=127.0.0.1:9` (the web image must not forward anything itself), `SCK_TRUSTED_PROXY_HOPS=1`, and
+- `PORT=8080`, `WEB_CONCURRENCY=1` (one API process starts faster after a pause), `API_UPSTREAM=127.0.0.1:9` (the web image must not forward anything itself), `SCK_TRUSTED_PROXY_HOPS=1`, and
   `SCK_CONTENT_DOMAIN=content.invalid`.
 - Do **not** connect the database to the project in the dashboard. That gives every part the owner's password, which passes row-level security.
   Each part gets the address of its own role instead.

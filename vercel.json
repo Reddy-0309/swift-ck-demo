@@ -3,15 +3,7 @@
   "git": { "deploymentEnabled": false },
   "services": {
     "web": { "root": "web/", "runtime": "container", "entrypoint": "Dockerfile" },
-    "api": {
-      "root": "api/",
-      "runtime": "container",
-      "entrypoint": "Dockerfile#api",
-      "command": [
-        "uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8080",
-        "--no-proxy-headers", "--no-server-header", "--no-access-log"
-      ]
-    }
+    "api": { "root": "api/", "runtime": "container", "entrypoint": "Dockerfile#api" }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
