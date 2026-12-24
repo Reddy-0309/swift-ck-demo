@@ -287,6 +287,6 @@ def _survey(db: TenantSession, course_id: uuid.UUID, today: date) -> None:
             db.add(
                 SurveyAnswer(
                     id=uuid.uuid4(), tenant_id=db.tenant_id, survey_id=survey.id, answers=answers,
-                    released_on=today - timedelta(days=5 + 20 * batch),
+                    released_on=today - timedelta(days=5 + 15 * batch),
                 )
             )  # fmt: skip

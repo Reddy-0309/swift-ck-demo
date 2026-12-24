@@ -158,3 +158,37 @@ class Nudge(Keyed, Base):
     enrolment_id: Mapped[uuid.UUID]
     by_ref: Mapped[str] = mapped_column(REF)
     at: Mapped[datetime]
+
+
+class Report(Keyed, TimeMixin, Base):
+    """A quarterly report as a PDF. The figures stay as they were when it was made."""
+
+    __tablename__ = "reports"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        CheckConstraint("quarter ~ '^[0-9]{4}-Q[1-4]$'", name="quarter"),
+        CheckConstraint("(object_key IS NULL) = (finished_at IS NULL)", name="finished"),
+        # The scheduled report of a quarter is made and sent once, also when two workers run.
+        Index(
+            "uq_reports_scheduled", "tenant_id", "quarter", unique=True,
+            postgresql_where=text("scheduled"),
+        ),
+        Index("ix_reports_created", "tenant_id", text("created_at DESC")),
+    )  # fmt: skip
+
+    quarter: Mapped[str] = mapped_column(String(7))
+    scheduled: Mapped[bool]
+    #: Empty for a scheduled report.
+    by_ref: Mapped[str] = mapped_column(String(36))
+    object_key: Mapped[str | None] = mapped_column(String(300))
+    size: Mapped[int | None]
+    finished_at: Mapped[datetime | None]
+
+
+class ReportReader(TenantMixin, Base):
+    """Who gets a message when the scheduled report is ready. Nobody listed: no schedule."""
+
+    __tablename__ = "report_readers"
+    __table_args__ = (PrimaryKeyConstraint("tenant_id", "user_id"), _to("users", "user_id"))
+
+    user_id: Mapped[uuid.UUID]

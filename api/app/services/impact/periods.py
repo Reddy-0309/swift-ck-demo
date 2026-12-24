@@ -50,10 +50,10 @@ def before(day: date) -> date:
     return first_of(name_of(day - timedelta(days=1)))
 
 
-def today(db: TenantSession) -> tuple[date, ZoneInfo]:
+def today(db: TenantSession, now: datetime | None = None) -> tuple[date, ZoneInfo]:
     org = identity.organisation(db)
     zone = ZoneInfo(org.timezone if org else "UTC")
-    return utcnow().astimezone(zone).date(), zone
+    return (now or utcnow()).astimezone(zone).date(), zone
 
 
 def offered(db: TenantSession) -> list[str]:

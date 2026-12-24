@@ -290,6 +290,9 @@ ROWS: dict[str, str] = {
     "kpis": "(id, tenant_id, code, name, unit, better) VALUES (gen_random_uuid(), :t,"
     " gen_random_uuid()::text, 'x', '%', 'up')",
     "kpi_values": "(tenant_id, kpi_id, month, value) VALUES (:t, :kpi, '2026-01-01', 1)",
+    "reports": "(id, tenant_id, quarter, scheduled, by_ref) VALUES"
+    " (gen_random_uuid(), :t, '2026-Q1', false, '')",
+    "report_readers": "(tenant_id, user_id) VALUES (:t, :u)",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
     " (gen_random_uuid(), :t, :enrolment, 'r', now())",
     "conversion_items": "(id, tenant_id, conversion_id, position, kind, content, origin, state)"

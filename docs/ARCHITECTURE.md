@@ -329,6 +329,10 @@ These fill gaps the PRD leaves open.
   Host systems send no names, so their use is not in that count. Both are shown as association, never as cause.
 - **Results** are monthly numbers that the client imports. They stand next to the training on their own axis.
 - **Every figure ships with its definition** from `services/impact/definitions.py`. The screen and the PDF show the same words.
+- **The quarterly report** is made in the worker by Typst, from the same schemas as the screen, as PDF/UA-1 with structure tags and the language of
+  each text. The fonts come with the service, and client text reaches the template as data, never as markup. The table is CSV with one figure per row;
+  numbers stay numbers and text cells are escaped. Neither holds survey comments. The report that is due when a quarter ends is made once and announced
+  by a message without figures. The words of the report are English; names and questions keep their own language.
 - **A manager's team** is the adult learners of the groups they lead. They see who is stuck, observe, and may ask somebody to go on once a week.
 
 ### Numbered records

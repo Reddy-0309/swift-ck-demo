@@ -16,6 +16,7 @@ from app.jobs.queue import TASKS, Backoff, app
 from app.models import WorkerHeartbeat
 from app.parsing import ParseError
 from app.services import checkpoints, limits, lti, mail, sso, uploads, webhooks
+from app.services.impact import document, publishing
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
 from app.services.studio import builds, drafting, rights, workbench
@@ -142,6 +143,17 @@ def render_build(tenant_id: str, build_id: str) -> None:
         builds.finish(db, uuid.UUID(build_id), pages, error)
 
 
+@app.task(name="report.make", queue=TASKS["report.make"], retry=Backoff())
+def make_report(tenant_id: str, report_id: str) -> None:
+    with session_scope(tenant_id, worker_engine()) as db:
+        found = publishing.begin(db, uuid.UUID(report_id))
+    if found is None:
+        return
+    pdf = document.render(found)
+    with session_scope(tenant_id, worker_engine()) as db:
+        publishing.finish(db, uuid.UUID(report_id), pdf)
+
+
 @app.task(name="learn.rules", queue=TASKS["learn.rules"], retry=Backoff())
 def run_rules(tenant_id: str) -> None:
     with session_scope(tenant_id, worker_engine()) as db:
@@ -256,6 +268,8 @@ def learning(timestamp: int) -> None:
                 enrolment.renew_due(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 rights.remind(db)
+            with session_scope(tenant_id, worker_engine()) as db:
+                publishing.make_due(db)
         except Exception:
             log.exception("learning run failed", extra={"tenant_id": tenant_id})
             failed += 1

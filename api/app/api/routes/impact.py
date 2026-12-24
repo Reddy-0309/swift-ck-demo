@@ -11,7 +11,8 @@ from app.api.deps import DB, CurrentUser, HomeDB, needs
 from app.core.capabilities import Cap
 from app.schemas import impact as s
 from app.schemas.learn import Made
-from app.services.impact import kpis, reports, surveys, team
+from app.schemas.localisation import FileOut
+from app.services.impact import kpis, publishing, reports, surveys, team
 
 router = APIRouter(prefix="/api", tags=["impact"])
 WRITE = needs(Cap.COURSE_MANAGE)
@@ -101,6 +102,39 @@ def change_checklist(
 @router.delete("/checklists/{checklist_id}", status_code=204, dependencies=WRITE)
 def archive_checklist(checklist_id: uuid.UUID, who: CurrentUser, db: DB) -> None:
     team.archive_checklist(db, who, checklist_id)
+
+
+# ---------------------------------------------------------------------------- reports as files
+
+
+@router.get("/impact/reports", dependencies=VIEW)
+def report_list(db: DB) -> list[s.ReportOut]:
+    return publishing.listing(db)
+
+
+@router.post("/impact/reports", status_code=201, dependencies=FIGURES)
+def new_report(body: s.ReportNew, who: CurrentUser, db: DB) -> Made:
+    return Made(id=publishing.request(db, who, body.quarter))
+
+
+@router.post("/impact/reports/{report_id}/link", dependencies=FIGURES)
+def report_link(report_id: uuid.UUID, who: CurrentUser, db: DB) -> s.ReportLink:
+    return s.ReportLink(url=publishing.link(db, who, report_id))
+
+
+@router.post("/impact/table", dependencies=FIGURES)
+def report_table(body: s.ReportNew, who: CurrentUser, db: DB) -> FileOut:
+    return publishing.table(db, who, body.quarter)
+
+
+@router.get("/impact/readers", dependencies=FIGURES)
+def report_readers(db: DB) -> list[s.ReportReaderOut]:
+    return publishing.reader_list(db)
+
+
+@router.put("/impact/readers", status_code=204, dependencies=FIGURES)
+def choose_readers(body: s.ReportReadersIn, who: CurrentUser, db: DB) -> None:
+    publishing.choose_readers(db, who, body.user_ids)
 
 
 # ---------------------------------------------------------------------------- business figures

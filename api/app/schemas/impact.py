@@ -299,3 +299,34 @@ class ImpactOverview(Out):
     needs: list[NeedGroup]
     minimum: int
     definitions: dict[str, str]
+
+
+# ---------------------------------------------------------------------------- documents
+
+
+class ReportNew(In):
+    quarter: Annotated[str, StringConstraints(pattern=r"^\d{4}-Q[1-4]$")]
+
+
+class ReportOut(Out):
+    id: uuid.UUID
+    quarter: str
+    scheduled: bool
+    #: "late": not ready after an hour. Somebody may ask for it again.
+    state: Literal["waiting", "late", "ready"]
+    size: int | None
+    created_at: datetime
+
+
+class ReportLink(Out):
+    url: str
+
+
+class ReportReaderOut(Out):
+    user_id: uuid.UUID
+    name: str
+    chosen: bool
+
+
+class ReportReadersIn(In):
+    user_ids: Annotated[list[uuid.UUID], Field(max_length=50)]

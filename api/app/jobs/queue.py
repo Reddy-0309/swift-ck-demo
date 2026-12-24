@@ -29,6 +29,7 @@ TASKS = {
     "lti.people": "default",
     "webhook.send": "default",
     "build.render": "documents",
+    "report.make": "reports",
     "conversion.draft": "documents",
 }
 

@@ -38,6 +38,11 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nYour manager asks you to go on with the course {course}. If something "
         "stops you, tell them.\n\nOpen {link}\n\n{org}\n",
     ),
+    "report_ready": (
+        "The training report for {quarter} is ready",
+        "Hello {name},\n\nThe report for {quarter} is ready. Sign in to download it.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
     "seat": (
         "You have a seat: {session}",
         "Hello {name},\n\nA seat is free and it is yours: {session}, {when}. {place}\n\n"

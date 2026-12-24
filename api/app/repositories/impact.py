@@ -7,11 +7,12 @@ from collections.abc import Iterable, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Row, and_, cast, exists, func, select, update
+from sqlalchemy import Row, and_, cast, delete, exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.types import String as SqlString
 
 from app.core.db import TenantSession
+from app.core.security import utcnow
 from app.models import (
     Checklist,
     CourseStep,
@@ -23,6 +24,8 @@ from app.models import (
     KpiValue,
     Nudge,
     Observation,
+    Report,
+    ReportReader,
     StepAttempt,
     StepGuide,
     Survey,
@@ -416,3 +419,51 @@ def set_value(db: TenantSession, kpi_id: uuid.UUID, month: date, value: float) -
         ).returning(KpiValue.kpi_id)
     )
     return done.first() is not None
+
+
+# ---------------------------------------------------------------------------- reports as files
+
+
+def reports(db: TenantSession, limit: int = 50) -> Sequence[Report]:
+    return db.scalars(
+        select(Report)
+        .where(Report.tenant_id == db.tenant_id)
+        .order_by(Report.created_at.desc(), Report.id)
+        .limit(limit)
+    ).all()
+
+
+def add_report(
+    db: TenantSession, quarter: str, by_ref: str, *, scheduled: bool
+) -> uuid.UUID | None:
+    """None when the scheduled report of this quarter exists already."""
+    now = utcnow()
+    return db.scalar(
+        insert(Report)
+        .values(
+            id=uuid.uuid4(), tenant_id=db.tenant_id, quarter=quarter, scheduled=scheduled,
+            by_ref=by_ref, created_at=now, updated_at=now,
+        )
+        .on_conflict_do_nothing()
+        .returning(Report.id)
+    )  # fmt: skip
+
+
+def readers(db: TenantSession) -> list[User]:
+    return list(
+        db.scalars(
+            select(User)
+            .join(
+                ReportReader,
+                (ReportReader.tenant_id == User.tenant_id) & (ReportReader.user_id == User.id),
+            )
+            .where(ReportReader.tenant_id == db.tenant_id)
+            .order_by(User.display_name, User.id)
+        )
+    )
+
+
+def set_readers(db: TenantSession, user_ids: Iterable[uuid.UUID]) -> None:
+    db.execute(delete(ReportReader).where(ReportReader.tenant_id == db.tenant_id))
+    db.add_all(ReportReader(tenant_id=db.tenant_id, user_id=u) for u in user_ids)
+    db.flush()
