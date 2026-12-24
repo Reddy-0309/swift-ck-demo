@@ -297,6 +297,22 @@ These fill gaps the PRD leaves open.
   - Warnings go out once at 60, 30 and 7 days and on expiry. A new end date starts them again.
   - A recording by a person needs that person's voice release.
 
+### Practice and readiness rules added in phase 6
+
+- **A scenario is scenes, choices and rules.** A choice leads to another scene or ends the practice, and says which rules it meets
+  or breaks. Loops are refused, so every way through ends.
+- **Every rule cites one block of a guide in effect**, in the language of the scenario. A person writes the scenario, and somebody else with
+  `version.review` approves exactly the content and cited words they saw. Service and constraint both check it.
+- **Scoring is a fixed table.** A rule is met if a choice met it and none broke it. A rule nobody showed counts as missed. The score is the
+  share of rules met; every critical rule must be met to pass. No time, no model, no hidden weight.
+- **Two modes.** Assisted gives hints and feedback after each choice. Independent gives neither until the end, and may start at a scene
+  that assisted practice does not show. The server holds the place, so a browser never receives the outcome of a choice before it is made.
+- **Practice stops with its guidance.** If a cited block is withdrawn or worded differently, the scenario pauses for everyone until a new
+  version is approved. Results keep the score, and look up the cited words again each time, so withdrawn words are never shown.
+- **Readiness is computed, never typed in.** A course is `ready` when it is published, links at least one guide, every linked guide is in
+  effect and no scenario on those guides is paused. It is a `gap` when it is unpublished or none of its guides is in effect, and `partial` in between.
+  A path is `ready` when all its courses are, and a `gap` when none is ready or partial.
+
 ### Numbered records
 
 Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in

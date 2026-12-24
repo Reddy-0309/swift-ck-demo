@@ -2918,6 +2918,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home */
+        get: operations["home_api_practice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attempt */
+        get: operations["attempt_api_practice_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/attempts/{attempt_id}/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose */
+        post: operations["choose_api_practice_attempts__attempt_id__choice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/attempts/{attempt_id}/hint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hint */
+        post: operations["hint_api_practice_attempts__attempt_id__hint_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/{scenario_id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_api_practice__scenario_id__attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/project-formats": {
         parameters: {
             query?: never;
@@ -3110,6 +3195,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready */
+        get: operations["ready_api_readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews": {
         parameters: {
             query?: never;
@@ -3176,6 +3278,183 @@ export interface paths {
         /** Change Rights */
         put: operations["change_rights_api_rights__rights_id__put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Citable
+         * @description The approved words that a rule can cite.
+         */
+        get: operations["citable_api_scenario_guides_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-versions/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save */
+        put: operations["save_api_scenario_versions__version_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-versions/{version_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_scenario_versions__version_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-versions/{version_id}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recall */
+        post: operations["recall_api_scenario_versions__version_id__recall_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-versions/{version_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_scenario_versions__version_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-versions/{version_id}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Out
+         * @description Walk through a version without keeping an attempt.
+         */
+        post: operations["try_out_api_scenario_versions__version_id__try_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenario-versions/{version_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw */
+        post: operations["withdraw_api_scenario_versions__version_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing */
+        get: operations["listing_api_scenarios_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_api_scenarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios/{scenario_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shown */
+        get: operations["shown_api_scenarios__scenario_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios/{scenario_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New Draft */
+        post: operations["new_draft_api_scenarios__scenario_id__versions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4927,6 +5206,41 @@ export interface components {
              */
             rubric?: components["schemas"]["Criterion"][];
         };
+        /** AttemptNew */
+        AttemptNew: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "assisted" | "independent";
+        };
+        /** AttemptOut */
+        AttemptOut: {
+            /** Id */
+            id: string | null;
+            /** Language */
+            language: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "assisted" | "independent";
+            result: components["schemas"]["ScoreOut"] | null;
+            /** Said */
+            said: components["schemas"]["Said"][];
+            /**
+             * Scenario Id
+             * Format: uuid
+             */
+            scenario_id: string;
+            scene: components["schemas"]["SceneShown"] | null;
+            /** Situation */
+            situation: string;
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
+        };
         /** AuditOut */
         AuditOut: {
             /** Action */
@@ -5032,6 +5346,18 @@ export interface components {
             done: boolean;
             /** Watched Percent */
             watched_percent: number;
+        };
+        /** BlockChoice */
+        BlockChoice: {
+            /**
+             * Key
+             * Format: uuid
+             */
+            key: string;
+            /** Text */
+            text: string;
+            /** Type */
+            type: string;
         };
         /** BlockIn */
         BlockIn: {
@@ -5704,6 +6030,20 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ChoiceShown */
+        ChoiceShown: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** Choose */
+        Choose: {
+            /** After */
+            after: number;
+            /** Choice */
+            choice: string;
+        };
         /** CitationIn */
         CitationIn: {
             /** End */
@@ -6102,6 +6442,27 @@ export interface components {
             code: string;
             /** Step */
             step: string | null;
+        };
+        /** CourseReady */
+        CourseReady: {
+            /** Guides */
+            guides: components["schemas"]["GuideReady"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Published */
+            published: boolean;
+            /** Scenarios */
+            scenarios: components["schemas"]["ScenarioReady"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "gap";
+            /** Title */
+            title: string;
         };
         /** CourseRef */
         CourseRef: {
@@ -6791,6 +7152,18 @@ export interface components {
             /** Teacher Ids */
             teacher_ids: string[];
         };
+        /** GuideBlocks */
+        GuideBlocks: {
+            /** Blocks */
+            blocks: components["schemas"]["BlockChoice"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
         /** GuideChoice */
         GuideChoice: {
             /**
@@ -6843,6 +7216,22 @@ export interface components {
             source_changed: boolean;
             /** Versions */
             versions: components["schemas"]["VersionRef"][];
+        };
+        /** GuideReady */
+        GuideReady: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Languages */
+            languages: string[];
+            /** Live */
+            live: boolean;
+            /** Title */
+            title: string;
         };
         /** GuideRow */
         GuideRow: {
@@ -7599,6 +7988,15 @@ export interface components {
              */
             version_id: string;
         };
+        /** ModeRecord */
+        ModeRecord: {
+            /** Attempts */
+            attempts: number;
+            /** Best */
+            best: number | null;
+            /** Passed */
+            passed: boolean;
+        };
         /** Moderate */
         Moderate: {
             /**
@@ -7702,6 +8100,33 @@ export interface components {
         NewSource: {
             /** Csv */
             csv: string;
+        };
+        /** Option */
+        Option: {
+            /**
+             * Breaks
+             * @default []
+             */
+            breaks?: string[];
+            /**
+             * Feedback
+             * @default
+             */
+            feedback?: string;
+            /** Key */
+            key: string;
+            /**
+             * Meets
+             * @default []
+             */
+            meets?: string[];
+            /** Next */
+            next?: string | null;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
         };
         /** OrgChange */
         OrgChange: {
@@ -8001,6 +8426,23 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PathReady */
+        PathReady: {
+            /** Courses */
+            courses: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "gap";
+            /** Title */
+            title: string;
+        };
         /** PersonOut */
         PersonOut: {
             /**
@@ -8227,6 +8669,26 @@ export interface components {
              * @default
              */
             welcome?: string;
+        };
+        /** PracticeCard */
+        PracticeCard: {
+            assisted: components["schemas"]["ModeRecord"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            independent: components["schemas"]["ModeRecord"];
+            /** Language */
+            language: string;
+            /** Paused */
+            paused: boolean;
+            /** Situation */
+            situation: string;
+            /** Title */
+            title: string;
+            /** Unseen */
+            unseen: boolean;
         };
         /**
          * Problem
@@ -8555,6 +9017,13 @@ export interface components {
             /** Rating */
             rating: number;
         };
+        /** Readiness */
+        Readiness: {
+            /** Courses */
+            courses: components["schemas"]["CourseReady"][];
+            /** Paths */
+            paths: components["schemas"]["PathReady"][];
+        };
         /** Ready */
         Ready: {
             /** Checks */
@@ -8865,6 +9334,24 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** RuleCitation */
+        RuleCitation: {
+            /**
+             * Changed
+             * @default false
+             */
+            changed?: boolean;
+            /** Guide */
+            guide: string | null;
+            /** Guide Title */
+            guide_title: string | null;
+            /** Reason */
+            reason?: ("withdrawn" | "language" | "gone" | "restricted") | null;
+            /** Rule */
+            rule: string;
+            /** Text */
+            text: string | null;
+        };
         /** RuleIn */
         RuleIn: {
             /**
@@ -8938,6 +9425,21 @@ export interface components {
             /** Work Roles */
             work_roles: string[];
         };
+        /** RuleResult */
+        RuleResult: {
+            /** By */
+            by: number | null;
+            /** Critical */
+            critical: boolean;
+            guidance: components["schemas"]["RuleCitation"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "met" | "broken" | "missed";
+            /** Text */
+            text: string;
+        };
         /** RunNew */
         RunNew: {
             /**
@@ -8977,6 +9479,205 @@ export interface components {
             status: string;
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
+        };
+        /**
+         * Said
+         * @description One choice that was made.
+         */
+        Said: {
+            /** Choice */
+            choice: string;
+            /** Feedback */
+            feedback: string | null;
+            /** Scene */
+            scene: string;
+        };
+        /**
+         * ScenarioBody
+         * @description A draft may be incomplete. ``scoring.problems`` lists what is missing.
+         */
+        ScenarioBody: {
+            /** Independent Start */
+            independent_start?: string | null;
+            /**
+             * Pass Mark
+             * @default 100
+             */
+            pass_mark?: number;
+            /**
+             * Rules
+             * @default []
+             */
+            rules?: components["schemas"]["ScenarioRule"][];
+            /**
+             * Scenes
+             * @default []
+             */
+            scenes?: components["schemas"]["ScenarioScene"][];
+            /**
+             * Situation
+             * @default
+             */
+            situation?: string;
+            /** Start */
+            start?: string | null;
+        };
+        /** ScenarioDecision */
+        ScenarioDecision: {
+            /** Approve */
+            approve: boolean;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+        };
+        /** ScenarioListed */
+        ScenarioListed: {
+            /** Attempts */
+            attempts: number;
+            /** Code */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Paused */
+            paused: boolean;
+            /** Published */
+            published: number | null;
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
+        };
+        /** ScenarioMoved */
+        ScenarioMoved: {
+            /** Row Version */
+            row_version: number;
+        };
+        /** ScenarioNew */
+        ScenarioNew: {
+            /** Code */
+            code: string;
+            /** Language */
+            language: string;
+            /** Title */
+            title: string;
+        };
+        /** ScenarioOut */
+        ScenarioOut: {
+            /** Code */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            live: components["schemas"]["ScenarioVersionOut"] | null;
+            /** May Start Draft */
+            may_start_draft: boolean;
+            open: components["schemas"]["ScenarioVersionOut"] | null;
+            /** Paused */
+            paused: boolean;
+        };
+        /** ScenarioProblem */
+        ScenarioProblem: {
+            /** At */
+            at?: string | null;
+            /** Code */
+            code: string;
+        };
+        /** ScenarioReady */
+        ScenarioReady: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Paused */
+            paused: boolean;
+            /** Title */
+            title: string;
+        };
+        /** ScenarioRule */
+        ScenarioRule: {
+            /** Block Key */
+            block_key?: string | null;
+            /**
+             * Critical
+             * @default false
+             */
+            critical?: boolean;
+            /** Guide Id */
+            guide_id?: string | null;
+            /** Key */
+            key: string;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+        };
+        /** ScenarioScene */
+        ScenarioScene: {
+            /**
+             * Choices
+             * @default []
+             */
+            choices?: components["schemas"]["Option"][];
+            /**
+             * Hint
+             * @default
+             */
+            hint?: string;
+            /** Key */
+            key: string;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+        };
+        /** ScenarioVersionOut */
+        ScenarioVersionOut: {
+            /** Actions */
+            actions: ("edit" | "submit" | "recall" | "decide" | "withdraw")[];
+            /** Approved By */
+            approved_by: string | null;
+            body: components["schemas"]["ScenarioBody"];
+            /** Citations */
+            citations: components["schemas"]["RuleCitation"][];
+            /** Content Hash */
+            content_hash: string;
+            /** Editors */
+            editors: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Problems */
+            problems: components["schemas"]["ScenarioProblem"][];
+            /** Published At */
+            published_at: string | null;
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
         };
         /** SceneIn */
         SceneIn: {
@@ -9019,6 +9720,17 @@ export interface components {
             opens?: ("package" | "video") | null;
             /** Title */
             title: string;
+        };
+        /** SceneShown */
+        SceneShown: {
+            /** Choices */
+            choices: components["schemas"]["ChoiceShown"][];
+            /** Has Hint */
+            has_hint: boolean;
+            /** Hint */
+            hint: string | null;
+            /** Text */
+            text: string;
         };
         /** ScimGroupIn */
         ScimGroupIn: {
@@ -9065,6 +9777,17 @@ export interface components {
             kind?: ("course" | "guide" | "video" | "document") | null;
             /** Title */
             title: string;
+        };
+        /** ScoreOut */
+        ScoreOut: {
+            /** Pass Mark */
+            pass_mark: number;
+            /** Passed */
+            passed: boolean;
+            /** Rules */
+            rules: components["schemas"]["RuleResult"][];
+            /** Score */
+            score: number;
         };
         /** ScriptLineOut */
         ScriptLineOut: {
@@ -10440,6 +11163,16 @@ export interface components {
              */
             updated_at: string;
         };
+        /** TryOut */
+        TryOut: {
+            /** Choices */
+            choices: string[];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "assisted" | "independent";
+        };
         /** UploadFinish */
         UploadFinish: {
             /** Etags */
@@ -10819,6 +11552,16 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** VersionSave */
+        VersionSave: {
+            body: components["schemas"]["ScenarioBody"];
+            /** Language */
+            language: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
         };
         /** Versioned */
         Versioned: {
@@ -17592,6 +18335,167 @@ export interface operations {
             };
         };
     };
+    home_api_practice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeCard"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    attempt_api_practice_attempts__attempt_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    choose_api_practice_attempts__attempt_id__choice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Choose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    hint_api_practice_attempts__attempt_id__hint_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_api_practice__scenario_id__attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttemptNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     formats_api_project_formats_get: {
         parameters: {
             query?: never;
@@ -18102,6 +19006,35 @@ export interface operations {
             };
         };
     };
+    ready_api_readiness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Readiness"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     my_reviews_api_reviews_get: {
         parameters: {
             query?: never;
@@ -18244,6 +19177,361 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RightsOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    citable_api_scenario_guides_get: {
+        parameters: {
+            query: {
+                language: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideBlocks"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    save_api_scenario_versions__version_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_api_scenario_versions__version_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    recall_api_scenario_versions__version_id__recall_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioMoved"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submit_api_scenario_versions__version_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioMoved"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    try_out_api_scenario_versions__version_id__try_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TryOut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    withdraw_api_scenario_versions__version_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioMoved"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listing_api_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_api_scenarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    shown_api_scenarios__scenario_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    new_draft_api_scenarios__scenario_id__versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
                 };
             };
             /** @description Default Response */

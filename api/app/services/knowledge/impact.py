@@ -12,7 +12,7 @@ from app.core.db import TenantSession
 from app.core.principal import Principal
 from app.models import GuideVersion, MediaAsset, Translation
 from app.repositories import knowledge as repo
-from app.repositories import learn
+from app.repositories import learn, practice
 from app.services.knowledge import guides, media, texts
 from app.services.knowledge.texts import Text
 from app.services.knowledge.wording import Line
@@ -20,6 +20,7 @@ from app.services.knowledge.wording import Line
 #: Who may see the name of a dependent. Everyone else sees only how many there are.
 NAME_CAPS = {
     "course": (Cap.COURSE_MANAGE,),
+    "scenario": (Cap.SCENARIO_MANAGE, Cap.VERSION_REVIEW),
     "package": (Cap.PACKAGE_EXPORT, Cap.PACKAGE_DOWNLOAD),
     "host": (Cap.HOST_MANAGE,),
 }
@@ -195,6 +196,8 @@ def of(db: TenantSession, who: Principal, version_id: uuid.UUID) -> Impact:
             found.setdefault(d.kind, []).append(d.name)
     if courses := learn.courses_linking(db, version.guide_id):
         found["course"] = [v.title for _, v in courses]
+    if scenarios := practice.citing(db, version.guide_id):
+        found["scenario"] = [v.title for v in scenarios]
     for kind, caps in NAME_CAPS.items():
         if names := found.get(kind):
             allowed = any(c in who.caps for c in caps)

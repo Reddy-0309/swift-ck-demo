@@ -268,6 +268,15 @@ ROWS: dict[str, str] = {
     " (:t, :strings, 'hi', 'names', 'ok', '', 'r', now())",
     "voice_items": "(id, tenant_id, translation_id, text, state, voice, synthetic, heard, note)"
     " VALUES (gen_random_uuid(), :t, :string, 'x', 'queued', '', false, '{}', '')",
+    "scenarios": "(id, tenant_id, code, created_by_ref) VALUES (gen_random_uuid(), :t,"
+    " gen_random_uuid()::text, 'r')",
+    "scenario_versions": "(id, tenant_id, scenario_id, number, state, title, language, body, cited,"
+    " editor_refs, note) VALUES (gen_random_uuid(), :t, :scenario2, 1, 'draft', 'x', 'en', '{}',"
+    " '{}', '{r}', '')",
+    "scenario_guides": "(tenant_id, version_id, guide_id) VALUES (:t, :scenario_version, :guide)",
+    "scenario_attempts": "(id, tenant_id, version_id, user_id, mode, state, choices, hints, hinted,"
+    " results, started_at) VALUES (gen_random_uuid(), :t, :scenario_version, :u, 'assisted',"
+    " 'open', '{}', 0, false, '[]', now())",
     "conversion_items": "(id, tenant_id, conversion_id, position, kind, content, origin, state)"
     " VALUES (gen_random_uuid(), :t, :conversion, 1, 'gap', '{}', 'written', 'proposed')",
 }
@@ -322,6 +331,12 @@ PARENTS: dict[str, tuple[str, str]] = {
     "asset": ("assets", ROWS["assets"]),
     "strings": ("string_tables", ROWS["string_tables"]),
     "entry": ("string_entries", ROWS["string_entries"]),
+    "scenario": ("scenarios", ROWS["scenarios"]),
+    "scenario2": ("scenarios", ROWS["scenarios"]),
+    "scenario_version": (
+        "scenario_versions",
+        ROWS["scenario_versions"].replace(":scenario2", ":scenario"),
+    ),
     "string": ("string_translations", ROWS["string_translations"]),
 }
 

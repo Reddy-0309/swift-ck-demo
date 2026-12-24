@@ -180,6 +180,12 @@ ACTIONS: dict[str, frozenset[str]] = {
     "conversion.drafted": frozenset({"engine", "items"}),
     "conversion.exported": frozenset({"kind", "drafts"}),
     "change.moved": frozenset({"state"}),
+    "scenario.created": frozenset({"version"}),
+    "scenario.submitted": frozenset({"version"}),
+    "scenario.recalled": frozenset({"version"}),
+    "scenario.returned": frozenset({"version"}),
+    "scenario.published": frozenset({"version", "content_hash"}),
+    "scenario.withdrawn": frozenset({"version"}),
 }
 
 

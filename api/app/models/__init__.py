@@ -116,6 +116,7 @@ from app.models.ops import (
     Upload,
     WorkerHeartbeat,
 )
+from app.models.practice import Scenario, ScenarioAttempt, ScenarioGuide, ScenarioVersion
 from app.models.studio import (
     Build,
     ChangeRequest,
@@ -216,6 +217,10 @@ __all__ = [
     "ReviewReply",
     "RightsRecord",
     "RoleSkill",
+    "Scenario",
+    "ScenarioAttempt",
+    "ScenarioGuide",
+    "ScenarioVersion",
     "ScimGroup",
     "ScimToken",
     "ScimUser",
