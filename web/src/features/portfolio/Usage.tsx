@@ -84,7 +84,7 @@ function ClientPanel({ of, month }: { of: ClientUsage; month: string }) {
               ) : x.level >= 80 ? (
                 <Tag>{t("plan.near", { n: x.level })}</Tag>
               ) : (
-                t("plan.fine")
+                x.included !== null && t("plan.fine")
               ),
           },
           ...(can("org.manage")

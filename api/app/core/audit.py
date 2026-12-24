@@ -92,6 +92,7 @@ ACTIONS: dict[str, frozenset[str]] = {
     "guide.superseded": frozenset({"number", "by"}),
     "guide.suspended": frozenset({"number"}),
     "guide.resumed": frozenset({"number"}),
+    "guide.readers_listed": frozenset({"readers", "phones"}),
     "guide.withdrawn": frozenset({"number", "content_hash", "translations", "media", "packages"}),
     "guide.source_confirmed": frozenset({"source_id"}),
     "translation.started": frozenset({"number", "language", "revision", "origin"}),

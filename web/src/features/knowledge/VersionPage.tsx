@@ -12,6 +12,7 @@ import { useChange, useGuide, useStep, useVersion } from "./data";
 import { Editor } from "./Editor";
 import { Impact } from "./Impact";
 import { GuideText, In, LanguageName, LanguageSelect, RiskTag, StateTag } from "./parts";
+import { Reach } from "./Reach";
 import { SourcePane, type Span } from "./SourcePane";
 
 type Step = ReturnType<typeof useStep<Version>>;
@@ -397,7 +398,7 @@ function View({ version }: { version: Version }) {
   const { t } = useI18n();
   const { can } = useMe();
   const go = useNavigate();
-  const [open, setOpen] = useState<"" | "risk" | "impact" | "discard" | "publish" | Stop>("");
+  const [open, setOpen] = useState<"" | "risk" | "impact" | "reach" | "discard" | "publish" | Stop>("");
   const [dirty, setDirty] = useState(false);
   const onDirty = useCallback((d: boolean) => setDirty(d), []);
   const guide = useGuide(version.guide_id);
@@ -418,6 +419,9 @@ function View({ version }: { version: Version }) {
       {!open && <ErrorNotice error={step.error ?? other.error ?? checked.error} />}
       <Facts version={version}>
         <Button onClick={() => show("impact")}>{t("impact.show")}</Button>
+        {can("version.review") && ["published", "suspended", "withdrawn", "superseded"].includes(version.state) && (
+          <Button onClick={() => show("reach")}>{t("reach.show")}</Button>
+        )}
         {(editing || may("lower_risk")) && (
           <Button disabled={dirty} onClick={() => show("risk")}>
             {t("version.riskChange")}
@@ -485,6 +489,11 @@ function View({ version }: { version: Version }) {
         <Comments versionId={version.id} blocks={version.blocks} comments={version.comments.filter((c) => c.language === version.language)} />
       </div>
       {open === "risk" && <RiskDialog version={version} step={step} onClose={() => show("")} />}
+      {open === "reach" && (
+        <Dialog wide title={t("reach.show")} onClose={() => show("")}>
+          <Reach versionId={version.id} />
+        </Dialog>
+      )}
       {open === "impact" && (
         <Dialog wide title={t("impact.title")} onClose={() => show("")}>
           <Impact versionId={version.id} />

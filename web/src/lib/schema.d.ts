@@ -1490,6 +1490,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/field/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Known
+         * @description Lets the app notice that the browser has deleted a copy.
+         */
+        get: operations["known_api_field_copy_get"];
+        put?: never;
+        post?: never;
+        /** Remove */
+        delete: operations["remove_api_field_copy_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish */
+        post: operations["finish_api_field_finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field/guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Texts */
+        post: operations["texts_api_field_guides_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lessons */
+        post: operations["lessons_api_field_lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync */
+        post: operations["sync_api_field_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/glossary": {
         parameters: {
             query?: never;
@@ -5346,6 +5435,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/versions/{version_id}/reach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reach
+         * @description Who opened this version, and which phones still hold it.
+         */
+        get: operations["reach_api_versions__version_id__reach_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/versions/{version_id}/recall": {
         parameters: {
             query?: never;
@@ -7327,6 +7436,11 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** CopyOut */
+        CopyOut: {
+            /** Synced At */
+            synced_at: string | null;
+        };
         /** Counts */
         Counts: {
             /** Approved */
@@ -8089,6 +8203,24 @@ export interface components {
             /** Row Version */
             row_version: number;
         };
+        /** FieldPlan */
+        FieldPlan: {
+            /** Guides */
+            guides: components["schemas"]["KeepGuide"][];
+            /** Language */
+            language: string;
+            /** Lessons */
+            lessons: components["schemas"]["KeepLesson"][];
+            /** Other Language */
+            other_language: number;
+            /** Restricted */
+            restricted: number;
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+        };
         /** FileIn */
         FileIn: {
             /**
@@ -8127,6 +8259,18 @@ export interface components {
             kind: string;
             /** Page */
             page?: number | null;
+        };
+        /** FinishIn */
+        FinishIn: {
+            /** Events */
+            events: components["schemas"]["OfflineEvent"][];
+            /** Held */
+            held: string[];
+        };
+        /** FinishOut */
+        FinishOut: {
+            /** Refused */
+            refused: string[];
         };
         /** FlagOut */
         FlagOut: {
@@ -8447,6 +8591,13 @@ export interface components {
             /** Source Changed */
             source_changed: boolean;
         };
+        /** GuidesIn */
+        GuidesIn: {
+            /** Keys */
+            keys: string[];
+            /** Language */
+            language: string;
+        };
         /** HoldNew */
         HoldNew: {
             /** Reason */
@@ -8748,6 +8899,75 @@ export interface components {
         Join: {
             /** On */
             on: boolean;
+        };
+        /** KeepGuide */
+        KeepGuide: {
+            /** Hours */
+            hours: number;
+            /** Key */
+            key: string;
+            /** Risk */
+            risk: string;
+            /** Stamp */
+            stamp: string;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** KeepLesson */
+        KeepLesson: {
+            /** Course */
+            course: string;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Done */
+            done: boolean;
+            /** Hours */
+            hours: number;
+            /** Language */
+            language: string;
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
+            /** Title */
+            title: string;
+        };
+        /** KeptGuide */
+        KeptGuide: {
+            answer: components["schemas"]["C2KnowledgeResponse"];
+            /** Key */
+            key: string;
+            /** Stamp */
+            stamp: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** KeptLesson */
+        KeptLesson: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Parts */
+            parts: components["schemas"]["LessonPart"][];
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
         };
         /** KpiChange */
         KpiChange: {
@@ -9121,6 +9341,11 @@ export interface components {
             text: string;
             /** Type */
             type: string;
+        };
+        /** LessonsIn */
+        LessonsIn: {
+            /** Steps */
+            steps: components["schemas"]["StepRef"][];
         };
         /** LibraryItem */
         LibraryItem: {
@@ -9635,6 +9860,32 @@ export interface components {
             /** Row Version */
             row_version: number;
         };
+        /**
+         * OfflineEvent
+         * @description Something done without a connection. Its age is sent, as the phone's clock may be wrong.
+         */
+        OfflineEvent: {
+            /** Course Id */
+            course_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "guide" | "lesson";
+            /** Language */
+            language?: string | null;
+            /** Seconds Ago */
+            seconds_ago: number;
+            /** Step Id */
+            step_id?: string | null;
+            /** Version Id */
+            version_id?: string | null;
+        };
         /** Option */
         Option: {
             /**
@@ -10024,6 +10275,16 @@ export interface components {
             name: string;
             /** Teaches */
             teaches: boolean;
+        };
+        /** PhoneOut */
+        PhoneOut: {
+            /** Name */
+            name: string;
+            /**
+             * Synced At
+             * Format: date-time
+             */
+            synced_at: string;
         };
         /** PieceOut */
         PieceOut: {
@@ -10775,6 +11036,25 @@ export interface components {
             comment?: string;
             /** Rating */
             rating: number;
+        };
+        /** ReachOut */
+        ReachOut: {
+            /** Phones */
+            phones: components["schemas"]["PhoneOut"][];
+            /** Readers */
+            readers: components["schemas"]["ReaderOut"][];
+        };
+        /** ReaderOut */
+        ReaderOut: {
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Name */
+            name: string | null;
+            /** Times */
+            times: number;
         };
         /** Readiness */
         Readiness: {
@@ -12519,6 +12799,19 @@ export interface components {
             /** Video Id */
             video_id: string | null;
         };
+        /** StepRef */
+        StepRef: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
+        };
         /** StopIn */
         StopIn: {
             /** Reason */
@@ -12782,6 +13075,13 @@ export interface components {
             spread: (number | null)[];
             /** Text */
             text: string;
+        };
+        /** SyncIn */
+        SyncIn: {
+            /** Held */
+            held: string[];
+            /** Language */
+            language: string;
         };
         /** TableLanguages */
         TableLanguages: {
@@ -17266,6 +17566,194 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    known_api_field_copy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_api_field_copy_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    finish_api_field_finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinishOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    texts_api_field_guides_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptGuide"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lessons_api_field_lessons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptLesson"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sync_api_field_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldPlan"];
+                };
             };
             /** @description Default Response */
             default: {
@@ -26118,6 +26606,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reach_api_versions__version_id__reach_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReachOut"];
                 };
             };
             /** @description Default Response */

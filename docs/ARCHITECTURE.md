@@ -578,18 +578,29 @@ stateDiagram-v2
   Locked --> Verified: reconnect and check
 ```
 
-- Workbox caches the app shell. Guides and text lessons go to IndexedDB, encrypted with AES-GCM using a
-  non-extractable WebCrypto key per user and device.
+- **It is the worker's choice.** A copy is made only after "Keep guides on this phone", because phones and computers are shared. It holds one
+  language at a time. Swift people working in a client keep nothing.
+- A small service worker of our own (`web/src/sw.js`) keeps the app itself. It never touches `/api`. Guides and text lessons go to IndexedDB,
+  encrypted with AES-GCM using a non-extractable WebCrypto key for each copy.
 - **What that protects:** data left behind after logout (the key is deleted) and casual inspection. It does not protect
   against someone using an unlocked phone with a live session.
-- The app shows "Verified offline copy · synced X ago". Offline limits follow D-06. The check also uses the
-  last server time, so turning the clock back does not extend a limit.
-- **Reconnect order:** fetch the withdrawal list and purge, refresh content, then upload the queue. The list has
-  a version, so a long absence triggers a full comparison.
-- Queued progress carries an idempotency key and the content version. The server decides: completion is
-  never undone, and quizzes and assessments cannot be taken offline.
-- Restricted guides are never cached. Browsers may delete offline storage, especially on iOS, so the app checks at
-  start and tells the worker if a copy is missing.
+- The app shows "Checked X ago". Offline limits follow D-06; text lessons get the 14 days of a LOW guide. Time is counted from the
+  server's clock at the last check. The app also remembers the latest time it has seen: a clock that goes back locks everything until the
+  next connection. A clock turned back while the app is closed, to a time after it was last open, cannot be noticed.
+- **A connection does four things in this order:**
+  1. `POST /api/field/sync` says what the phone holds and returns everything it may hold now, with a stamp of each text.
+  2. The phone deletes whatever is not on that list or has another stamp. This happens before anything new is stored.
+  3. It fetches what is missing, twenty at a time. A sync that stops half way goes on from there.
+  4. `POST /api/field/finish` uploads what was read and done offline, and says what the phone holds now.
+- The full list is compared every time instead of a list of withdrawals with a version. It is short, and it also covers a changed audience, a
+  withdrawn language and a course that ended.
+- Queued progress carries an id that is counted once, and its age instead of a time, because the phone's clock may be wrong. The server
+  decides: completion is never undone, and quizzes and assessments cannot be taken offline. Recordings and pictures need a connection.
+- Guides for certain roles only are never kept; the app says how many. Browsers may delete offline storage, especially on iOS. A copy belongs to
+  the session, which lives in a cookie, so the service still knows about it and the app tells the worker that it is gone.
+- Signing out, a revoked session and another person signing in all delete the copy. Signing out without a connection deletes it at once and
+  ends the session at the next connection.
+- After a withdrawal, reviewers see who opened the version, and which phones still hold it and have not connected since.
 
 ## 11. Regions
 

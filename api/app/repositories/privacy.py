@@ -35,6 +35,7 @@ from app.models import (
     MailMessage,
     Nudge,
     Observation,
+    OfflinePhone,
     OneTimeCode,
     PackageState,
     PathMember,
@@ -284,7 +285,7 @@ def shared_object(db: TenantSession, row: Upload) -> bool:
 BY_USER: tuple[type[Any], ...] = (
     UserLanguage, UserSession, OneTimeCode, RecoveryCode, TotpDevice, ExternalIdentity, ScimUser,
     SignInAttempt, StaffAssignment, GroupMember, PathMember, LeaderboardMember, ReportReader,
-    SurveyReceipt, PointEntry, FeedSeen, CourseQuestion,
+    SurveyReceipt, PointEntry, FeedSeen, CourseQuestion, OfflinePhone,
 )  # fmt: skip
 
 
@@ -422,6 +423,11 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
                 UserSession.last_seen_at,
                 UserSession.revoked_at,
             ).where(UserSession.tenant_id == tid, UserSession.user_id == uid)
+        ),
+        "Phones with an offline copy": rows(
+            select(OfflinePhone.language, OfflinePhone.synced_at).where(
+                OfflinePhone.tenant_id == tid, OfflinePhone.user_id == uid
+            )
         ),
         "Linked accounts": rows(
             select(

@@ -273,7 +273,8 @@ which hosts installed it and which offline devices have not reconnected, so the 
 | Limit | What we do about it |
 |---|---|
 | A host can ignore Model A expiry | Reference verifier, contract terms, deployment status |
-| A phone that never reconnects keeps its copy | Offline limits lock it in the app |
+| A phone that never reconnects keeps its copy | Offline limits lock it in the app; reviewers see whose phone it is |
+| A clock turned back while the app is closed can lengthen an offline limit | The latest time the app has seen is kept; going back before that locks everything |
 | Offline encryption does not stop someone holding an unlocked phone | Short limits, no restricted content |
 | Video can be recorded from the screen | Watermark for tracing |
 | SCORM results come from the learner's browser and can be faked | Flags; use native quizzes, observation or proctoring for high-stakes proof |

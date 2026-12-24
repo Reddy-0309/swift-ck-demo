@@ -46,6 +46,7 @@ from app.models import (
 )
 from app.repositories import identity as repo
 from app.repositories import learn
+from app.services import field as phones
 from app.services import limits, mail
 
 #: Two tabs may refresh at the same moment; the slower one still holds the old cookie.
@@ -228,6 +229,7 @@ def sign_out(db: TenantSession, session_id: uuid.UUID, secret: str) -> None:
         return
     if sha256_hex(secret) in (row.refresh_hash, row.previous_hash):
         row.revoked_at = utcnow()
+        phones.forget_session(db, row.id)  # the phone deletes its copy first
         close_content(db, repo.user(db, row.user_id))
         _audit(db, "auth.signed_out", repo.user(db, row.user_id))
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import re
 import uuid
 from collections.abc import Sequence
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from app.core.db import TenantSession
 from app.core.security import utcnow
-from app.models import KnowledgeEvent, KnowledgeNeed
+from app.models import GuideVersion, KnowledgeEvent, KnowledgeNeed
 from app.repositories import delivery as repo
 from app.schemas.contracts import (
     C1ContextRequest,
@@ -109,7 +109,39 @@ def opened(
     _store(db, event, reply)
 
 
-def _store(db: TenantSession, e: C5AnalyticsEvent, reply: C2KnowledgeResponse) -> None:
+def opened_offline(
+    db: TenantSession,
+    reader: Reader,
+    sent_id: uuid.UUID,
+    version: GuideVersion,
+    language: str,
+    at: datetime,
+) -> None:
+    """From the copy on a phone, reported at the next connection. Only the first report counts."""
+    if reader.minor:
+        return
+    # Made from the person too, so nobody can use up somebody else's id.
+    event_id = uuid.uuid5(sent_id, f"{db.tenant_id}:{reader.actor}")
+    if repo.event_exists(db, event_id):
+        return
+    event = C5AnalyticsEvent(
+        schema_version="1.0",
+        event_name="knowledge.viewed",
+        event_id=str(event_id),
+        tenant=db.tenant_id,
+        actor=reader.actor,
+        timestamp=at,
+        channel="offline",
+        context={"asked": "guide"},
+        object_id=str(version.guide_id),
+        object_version=version.number,
+        language=language,
+        outcome=Outcome.ANSWER,
+    )
+    _store(db, event, None)
+
+
+def _store(db: TenantSession, e: C5AnalyticsEvent, reply: C2KnowledgeResponse | None) -> None:
     db.add(
         KnowledgeEvent(
             id=uuid.UUID(e.event_id),
@@ -124,8 +156,8 @@ def _store(db: TenantSession, e: C5AnalyticsEvent, reply: C2KnowledgeResponse) -
             object_version=e.object_version,
             language=e.language,
             outcome=e.outcome,
-            reason=reply.reason,
-            reason_detail=reply.reason_detail,
+            reason=reply.reason if reply else None,
+            reason_detail=reply.reason_detail if reply else None,
         )
     )
     db.flush()

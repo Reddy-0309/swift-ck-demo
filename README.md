@@ -53,6 +53,7 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `swift` | `bilingual` | Open Navdhara Logistics and review a sample translation |
 | `swift` | `media` | Add a rights record, then slides or a diagram for a published guide |
 | `retail` | `client.admin` | The same people screen, limited to one client |
+| `logistics` | `worker.kn` | Find guidance: choose English, "Keep on this phone", then switch the network off and reload |
 | `swift` | `pm` | Portfolio, and Usage and plans: one client is above its plan |
 | `retail` | `client.admin` | Complaints: one new, one waiting for an answer; and Privacy |
 | (none) | (none) | http://localhost:8080/complaint takes a complaint without an account |

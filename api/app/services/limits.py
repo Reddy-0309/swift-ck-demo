@@ -33,6 +33,8 @@ REFRESH_IP = Limit("refresh-ip", 120, 60)
 CODE_IP = Limit("code-ip", 20, 60)
 FORGOT_LOGIN = Limit("forgot", 3, 3600)
 RESOLVE_USER = Limit("resolve", 60, 60)
+#: A first copy of 1,000 guides takes 50 requests.
+FIELD = Limit("field", 120, 60)
 RESOLVE_HOST = Limit("host", 600, 60)
 HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)

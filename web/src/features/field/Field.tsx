@@ -8,6 +8,9 @@ import { Answer, type Reply } from "@/features/knowledge/Answer";
 import { useAnswer, useKeys } from "@/features/knowledge/data";
 import { In, LanguageSelect } from "@/features/knowledge/parts";
 import { CoursesAbout } from "@/features/learn/parts";
+import { useCopy } from "./copy";
+import { KeepOnPhone } from "./Keep";
+import { OfflineGuide, OfflineList, isAway } from "./Offline";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
@@ -41,6 +44,7 @@ export function FieldLayout() {
   const { t, language: mine } = useI18n();
   const [language, setLanguage] = useState<string>(mine);
   const [outdoor, setOutdoor] = useOutdoor();
+  const { me } = useMe();
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-4">
       <Outlet context={{ language, setLanguage } satisfies FieldContext} />
@@ -53,6 +57,7 @@ export function FieldLayout() {
           </Button>
         </div>
       </Panel>
+      {!me.is_swift && <KeepOnPhone language={language} />}
     </div>
   );
 }
@@ -85,10 +90,12 @@ function Guides() {
   const key = useKeys();
   const [search, setSearch] = useSearchParams();
   const view = VIEWS.find((v) => v === search.get("by")) ?? "all";
+  const { copy } = useCopy();
   const list = useQuery({
     queryKey: key("library", language),
     queryFn: ({ signal }) => unwrap(client.GET("/api/knowledge/guides", { params: { query: { language } }, signal })),
   });
+  if (isAway(list.error) && copy) return <OfflineList />;
   if (list.error) return <ErrorNotice error={list.error} onRetry={() => void list.refetch()} />;
   if (list.isPending) return <Loading />;
   if (list.data.length === 0) return <Notice>{t("field.none")}</Notice>;
@@ -188,9 +195,12 @@ export function FieldGuide() {
   const { t } = useI18n();
   const { language, setLanguage } = useField();
   const answer = useAnswer(guideKey, language);
+  const { copy } = useCopy();
+  const away = isAway(answer.error) && copy !== null;
   return (
     <Page title={t("field.guide")} actions={<Link to="/field" className="btn">{t("field.back")}</Link>}>
-      {answer.error && <ErrorNotice error={answer.error} onRetry={() => void answer.refetch()} />}
+      {away && <OfflineGuide guideKey={guideKey} />}
+      {answer.error && !away && <ErrorNotice error={answer.error} onRetry={() => void answer.refetch()} />}
       {answer.isPending && <Loading />}
       {answer.data && <Answer reply={answer.data} language={language} onLanguage={setLanguage} />}
       {answer.data?.outcome === "answer" && <CoursesAbout guideKey={guideKey} />}

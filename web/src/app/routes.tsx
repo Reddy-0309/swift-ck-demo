@@ -10,6 +10,7 @@ import { Home } from "@/features/Home";
 import { useI18n } from "@/lib/i18n";
 import type { Key } from "@/locales/en";
 import { useMe, useSession } from "./session";
+import { OfflineApp } from "@/features/field/Offline";
 import { AdminArea, Shell } from "./Shell";
 
 function Waiting({ children }: { children: ReactNode }) {
@@ -27,6 +28,7 @@ function SignedIn() {
       </Waiting>
     );
   }
+  if (state.status === "offline") return <OfflineApp />;
   return state.status === "out" ? <SignIn ended={state.ended} /> : <Shell />;
 }
 

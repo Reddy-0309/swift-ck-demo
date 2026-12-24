@@ -99,3 +99,11 @@ export function readableShade(colour: string): string {
 export function month(value: string, language: Language): string {
   return new Intl.DateTimeFormat(locale(language), { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
 }
+
+/** "3 hours ago". Hours and minutes matter on a phone that cannot connect. */
+export function ago(milliseconds: number, language: Language): string {
+  const minutes = Math.round(milliseconds / 60_000);
+  const format = new Intl.RelativeTimeFormat(locale(language));
+  if (minutes < 60) return format.format(-minutes, "minute");
+  return minutes < 48 * 60 ? format.format(-Math.round(minutes / 60), "hour") : format.format(-Math.round(minutes / 1440), "day");
+}

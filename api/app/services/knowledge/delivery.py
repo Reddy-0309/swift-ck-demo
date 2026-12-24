@@ -94,6 +94,47 @@ def library(db: TenantSession, who: Principal, language: str) -> list[Item]:
     return sorted(out, key=lambda i: i.title.casefold())
 
 
+@dataclass(frozen=True)
+class Keepable:
+    key: str
+    version: GuideVersion
+    #: None: not approved in the wanted language.
+    title: str | None
+    text_hash: str | None
+
+    @property
+    def restricted(self) -> bool:
+        return bool(self.version.audience)
+
+
+def keepable(db: TenantSession, who: Principal, language: str) -> list[Keepable]:
+    """What this person may read now, for the copy on their phone."""
+    me = reader(db, who)
+    versions = [v for v in repo.effective(db, utcnow()) if me.may_read(v)]
+    keys = {g.id: g.key for g in repo.guides(db, [v.guide_id for v in versions])}
+    found = {
+        t.version_id: t
+        for t in repo.translations(db, [v.id for v in versions], "approved")
+        if t.language == language
+    }
+    out = []
+    for v in versions:
+        t = found.get(v.id)
+        title = v.title if v.language == language else t.title if t else None
+        text_hash = None if v.language == language or t is None else f"{t.id}:{t.content_hash}"
+        out.append(Keepable(keys[v.guide_id], v, title, text_hash))
+    return out
+
+
+def is_person(actor: str) -> bool:
+    """Host applications send a digest that belongs to nobody we know."""
+    try:
+        uuid.UUID(actor)
+    except ValueError:
+        return False
+    return True
+
+
 def live_titles(db: TenantSession) -> list[tuple[uuid.UUID, str, str, str]]:
     """Id, key, title and language of each guide in effect. For staff who link to guides."""
     versions = list(repo.effective(db, utcnow()))

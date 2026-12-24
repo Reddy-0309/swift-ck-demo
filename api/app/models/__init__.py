@@ -118,6 +118,7 @@ from app.models.localisation import (
     TableOutput,
     VoiceItem,
 )
+from app.models.offline import OfflineCopy, OfflinePhone
 from app.models.ops import (
     RLS_EXEMPT_TABLES,
     AuditEntry,
@@ -225,6 +226,8 @@ __all__ = [
     "MediaAsset",
     "Nudge",
     "Observation",
+    "OfflineCopy",
+    "OfflinePhone",
     "OneTimeCode",
     "OrgKind",
     "Organisation",

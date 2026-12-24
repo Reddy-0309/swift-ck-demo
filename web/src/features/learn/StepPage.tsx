@@ -2,55 +2,21 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { Suspense, lazy } from "react";
 import { Link, useParams } from "react-router";
-import { HazardCard } from "@/design/HazardCard";
 import { Button, ErrorNotice, Loading, Notice, Page, Panel } from "@/design/ui";
-import { In, Isolated } from "@/features/knowledge/parts";
+import { In } from "@/features/knowledge/parts";
+import { useCopy } from "@/features/field/copy";
+import { OfflineLesson, isAway } from "@/features/field/Offline";
 import { client, unwrap, type Schemas } from "@/lib/api";
-import { direction, isLanguage, useI18n } from "@/lib/i18n";
+import { direction, useI18n } from "@/lib/i18n";
 import { Assignment } from "./Assignment";
 import { PackageFrame } from "./PackageFrame";
+import { Lesson } from "./Lesson";
 import { LiveSession } from "./LiveSession";
 import { Quiz } from "./Quiz";
 import { useCourse, useLearnChange, useLearnKeys, type Content, type CourseDetail, type StepPath } from "./parts";
 
 // The player is large, and most steps have no video.
 const VideoStep = lazy(() => import("./VideoPlayer").then((m) => ({ default: m.VideoStep })));
-
-function Lesson({ parts, language }: { parts: Schemas["LessonPart"][]; language: string }) {
-  const words = (text: string) => <Isolated text={text} language={language} />;
-  return (
-    <div lang={language} dir={direction(language)} className="grid max-w-prose gap-4">
-      {parts.map((p, i) => {
-        if (p.type === "heading") return <h2 key={i}>{words(p.text)}</h2>;
-        if (p.type === "list") {
-          return (
-            <div key={i}>
-              {p.text && <p>{words(p.text)}</p>}
-              <ul className="ms-6 list-disc">
-                {p.items.map((x, j) => (
-                  <li key={j}>{words(x)}</li>
-                ))}
-              </ul>
-            </div>
-          );
-        }
-        if (p.type === "warning") {
-          return (
-            <HazardCard key={i} kind="warning" language={isLanguage(language) ? language : "en"} textLanguage={language}>
-              <p>{words(p.text)}</p>
-            </HazardCard>
-          );
-        }
-        if (p.type === "image" && p.image) return <img key={i} src={p.image} alt={p.text} className="h-auto max-w-full rounded-md" />;
-        return (
-          <p key={i} className={p.type === "note" ? "border-s-4 border-control ps-3" : undefined}>
-            {words(p.text)}
-          </p>
-        );
-      })}
-    </div>
-  );
-}
 
 function Confirm({ path, label }: { path: StepPath; label: string }) {
   const done = useLearnChange<unknown>();
@@ -160,6 +126,8 @@ function StepView({ courseId, stepId }: { courseId: string; stepId: string }) {
   });
   const step = course.data?.content.find((s) => s.id === stepId);
   const error = content.error ?? course.error;
+  const { copy } = useCopy();
+  const away = isAway(error) && copy?.lessons.some((x) => x.step_id === stepId);
   return (
     <Page
       title={content.data?.title ?? t("nav.learn")}
@@ -170,7 +138,8 @@ function StepView({ courseId, stepId }: { courseId: string; stepId: string }) {
         </Link>
       }
     >
-      {error && (
+      {away && <OfflineLesson stepId={stepId} />}
+      {error && !away && (
         <ErrorNotice
           error={error}
           onRetry={() => {

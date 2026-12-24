@@ -10,7 +10,7 @@ export default ts.config(
   { ignores: ["dist", "src/lib/schema.d.ts", "playwright-report", "test-results"] },
   ...ts.configs.strictTypeChecked,
   {
-    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    languageOptions: { parserOptions: { projectService: { allowDefaultProject: ["src/sw.js"] }, tsconfigRootDir: import.meta.dirname } },
   },
   a11y.flatConfigs.strict,
   hooks.configs.flat.recommended,
@@ -31,5 +31,5 @@ export default ts.config(
       ],
     },
   },
-  { files: ["eslint.config.js"], ...ts.configs.disableTypeChecked },
+  { files: ["eslint.config.js", "src/sw.js"], ...ts.configs.disableTypeChecked },
 );

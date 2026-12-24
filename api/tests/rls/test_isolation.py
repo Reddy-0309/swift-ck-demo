@@ -300,6 +300,9 @@ ROWS: dict[str, str] = {
     " (gen_random_uuid(), :t, :grievance, 'reply', '', 't', now())",
     "grievance_officers": "(tenant_id, name, email, row_version) VALUES"
     " (:t, 'x', 'x@example.com', 1)",
+    "offline_phones": "(id, tenant_id, user_id, language, synced_at) VALUES"
+    " (gen_random_uuid(), :t, :u, 'en', now())",
+    "offline_copies": "(tenant_id, phone_id, version_id) VALUES (:t, :phone, :version)",
     "usage_limits": "(tenant_id, meter, included, row_version) VALUES (:t, 'seats', 5, 1)",
     "usage_alerts": "(tenant_id, month, meter, level, at) VALUES"
     " (:t, '2026-01-01', 'seats', 80, now())",
@@ -348,6 +351,7 @@ GLOBAL_KEYS: set[tuple[str, ...]] = {
 PARENTS: dict[str, tuple[str, str]] = {
     "source": ("sources", ROWS["sources"]),
     "grievance": ("grievances", ROWS["grievances"].replace(":t, 9", ":t, 8")),
+    "phone": ("offline_phones", ROWS["offline_phones"]),
     "guide": ("guides", ROWS["guides"]),
     "guide2": ("guides", ROWS["guides"]),
     "guide3": ("guides", ROWS["guides"]),

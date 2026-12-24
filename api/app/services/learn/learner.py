@@ -318,9 +318,47 @@ def _part(db: TenantSession, block: dict[str, object]) -> s.LessonPart:
     return s.LessonPart.model_validate({**block, "image": image})
 
 
-def confirm(db: TenantSession, who: Principal, course_id: uuid.UUID, step_id: uuid.UUID) -> None:
+def readable_lessons(
+    db: TenantSession, who: Principal
+) -> list[tuple[CourseVersion, CourseStep, bool]]:
+    """Lessons of started courses that are open, or open after reading the lessons before them."""
+    me, out = _mine(db, who), []
+    for course_id, e in me.enrolments.items():
+        version = me.version(course_id)
+        if e.removed_at or not e.started_at or course_id not in me.courses or version is None:
+            continue
+        steps = me.steps.get(version.id, [])
+        done = progress.done_keys(me.done.get(e.id, {}))
+        reached = set(done)
+        while True:
+            locked = progress.locked_steps(version, steps, reached)
+            more = {x.key for x in steps if x.kind == "lesson" and x.key not in locked}
+            if more <= reached:
+                break
+            reached |= more
+        out += [
+            (version, x, x.key in done) for x in steps if x.kind == "lesson" and x.key in reached
+        ]
+    return out
+
+
+def words_only(step: CourseStep) -> list[s.LessonPart]:
+    """A picture keeps its description. Its address would stop working within minutes."""
+    return [s.LessonPart.model_validate({**b, "image": None}) for b in step.body["blocks"]]
+
+
+def confirm(
+    db: TenantSession,
+    who: Principal,
+    course_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    lesson_only: bool = False,
+) -> None:
     """The learner says that they have read a lesson or opened a link."""
-    here = open_step(db, who, course_id, step_id, "lesson", "link")
+    here = open_step(
+        db, who, course_id, step_id, *(("lesson",) if lesson_only else ("lesson", "link"))
+    )
     if not here.done:
         progress.finish(db, here.enrolment, _open_attempt(db, here), passed=None)
 

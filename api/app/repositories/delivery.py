@@ -18,6 +18,7 @@ from app.models import (
     HostClaim,
     HostDeployment,
     HostKey,
+    KnowledgeEvent,
     KnowledgeNeed,
     Package,
     PackageItem,
@@ -307,3 +308,10 @@ def remember_signing_key(db: TenantSession, key_id: str, public_key: str, now: d
         .values(key_id=key_id, public_key=public_key, first_used_at=now)
         .on_conflict_do_nothing()
     )
+
+
+def event_exists(db: TenantSession, event_id: uuid.UUID) -> bool:
+    q = select(KnowledgeEvent.id).where(
+        KnowledgeEvent.tenant_id == db.tenant_id, KnowledgeEvent.id == event_id
+    )
+    return db.scalar(q) is not None

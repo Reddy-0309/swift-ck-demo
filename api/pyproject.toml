@@ -78,7 +78,7 @@ source_modules = [
     "app.services.knowledge.delivery", "app.services.knowledge.resolve", "app.services.knowledge.search",
     "app.services.knowledge.events", "app.services.knowledge.hosts", "app.services.knowledge.packages",
     "app.api.routes.hosts", "app.api.routes.knowledge", "app.content_main", "app.services.learn", "app.api.routes.learn",
-    "app.services.practice", "app.api.routes.practice",
+    "app.services.practice", "app.api.routes.practice", "app.services.field", "app.api.routes.field",
     "app.services.impact", "app.api.routes.impact",
 ]
 forbidden_modules = ["app.adapters.llm", "app.services.knowledge.extraction", "app.services.studio.drafting", "app.jobs.tasks"]
