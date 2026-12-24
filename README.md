@@ -57,7 +57,7 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `swift` | `media` | Add a rights record, then slides or a diagram for a published guide |
 | `retail` | `client.admin` | The same people screen, limited to one client |
 | `logistics` | `worker.kn` | Find guidance: choose English, "Keep on this phone", then switch the network off and reload |
-| `logistics` | `worker.hi` | Practice: a scenario with consequences, and help from an approved guide on the way |
+| `logistics` | `worker.kn` | Practice: a scenario with consequences, and help from an approved guide on the way |
 | `logistics` | `client.admin` | Impact: 90 days of training, use of guides and business figures, and a report as PDF or CSV |
 | `logistics` | `manager` | My team, with who is ready for which task |
 | `logistics` | `client.admin` | Privacy: requests, consent of parents, holds and how long data is kept |
