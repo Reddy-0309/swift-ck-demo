@@ -1,6 +1,6 @@
 # Swift Platform v2: security and privacy design
 
-Status: **draft for approval** (Phase 0). This is a design, not evidence that controls exist. Each control becomes
+Status: **approved**, with §11 open before go-live. This is a design, not evidence that controls exist. Each control becomes
 real when its slice in [BACKLOG.md](BACKLOG.md) passes its tests.
 
 Legal references need review by Indian, EU, US and Gulf counsel. The text of the DPDP Rules 2025 and Swift's

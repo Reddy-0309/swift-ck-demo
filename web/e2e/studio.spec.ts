@@ -354,3 +354,60 @@ test("a document becomes proposals, and texts are translated with four eyes", as
     await expectGoodScreen(media);
   });
 });
+
+test("a task goes to its reviewer and is approved by them", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const demo = /^Open Navdhara/;
+  const [pm, media, designer] = await Promise.all([person(browser, "pm", demo), person(browser, "media", demo), person(browser, "designer", demo)]);
+  const title = `Check the captions ${String(Date.now())}`;
+
+  await link(pm, "Projects").click();
+  await pm.getByRole("link", { name: "Damaged parcels: see it, show it, say it" }).click();
+  await expect(pm.getByText(/^Progress: \d+% of the estimated hours$/)).toBeVisible();
+  await pm.getByRole("link", { name: "Three short units" }).click();
+  await button(pm, "Add task").click();
+  const form = pm.getByRole("dialog");
+  await form.getByLabel("Task").fill(title);
+  await form.getByLabel("Owner").selectOption({ label: "Leela Media (demo)" });
+  await form.getByLabel(/^Reviewer/).selectOption({ label: "Asha Designer (demo)" });
+  await form.getByLabel("Estimated hours").fill("2");
+  await expectGoodScreen(pm);
+  await button(form, "Add task").click();
+  await expect(form).toBeHidden();
+  await expect(button(pm, `Update ${title}`)).toBeVisible();
+  // Only the reviewer can finish it, so there is nothing to tick.
+  await expect(pm.getByRole("checkbox", { name: title })).toHaveCount(0);
+  await expectGoodScreen(pm);
+
+  const step = async (page: Page, name: string, note = "") => {
+    await link(page, "Tasks").click();
+    await button(page, `Update ${title}`).click();
+    const open = page.getByRole("dialog");
+    if (note) await open.getByLabel(/^Note/).fill(note);
+    await button(open, name).click();
+    await expect(open).toBeHidden();
+  };
+  const row = (page: Page) => page.getByRole("row").filter({ hasText: title });
+  await step(media, "Send for review");
+  await expect(row(media)).toContainText("In review");
+  await expectGoodScreen(media);
+  await step(designer, "Send back", "The second line is too long.");
+  // It is not theirs any more until it comes back.
+  await expect(row(designer)).toHaveCount(0);
+  await media.reload();
+  await expect(row(media)).toContainText("In rework");
+  await step(media, "Send for review");
+  await designer.reload();
+  await step(designer, "Approve");
+  await media.reload();
+  await expect(media.getByRole("heading", { name: "My tasks" })).toBeVisible();
+  await expect(row(media)).toHaveCount(0);
+
+  await link(pm, "Tasks").click();
+  await pm.getByRole("link", { name: "All open tasks" }).click();
+  for (const status of ["Overdue", "At risk", "In review", "In progress", "Not started"]) await expect(pm.getByRole("table")).toContainText(status);
+  await expectGoodScreen(pm);
+  await pm.getByRole("link", { name: "Workload" }).click();
+  await expect(pm.getByRole("table")).toContainText("Leela Media (demo)");
+  await expectGoodScreen(pm);
+});

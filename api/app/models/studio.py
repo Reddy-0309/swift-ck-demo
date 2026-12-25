@@ -36,6 +36,9 @@ PIN_STATES = ("open", "resolved", "verified")
 PIN_CATEGORIES = ("content", "design", "language", "technical", "accessibility")
 CHANGE_STATES = ("asked", "estimated", "approved", "declined", "started", "done")
 BILLING = ("in_scope", "billable", "retainer")
+#: Where the work stands. A finished task has ``done_at``, whatever its state was before.
+TASK_STATES = ("todo", "doing", "held", "review", "rework")
+PRIORITIES = ("low", "normal", "high", "urgent")
 CHECK_STATES = ("pass", "fail", "not_applicable")
 
 
@@ -148,6 +151,22 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
         _to("deliverables", "deliverable_id", ondelete="CASCADE"),
         _to("project_stages", "stage_id"),
         CheckConstraint("(done_at IS NULL) = (done_by_ref IS NULL)", name="done"),
+        CheckConstraint(_in("state", TASK_STATES), name="state"),
+        CheckConstraint(_in("priority", PRIORITIES), name="priority"),
+        CheckConstraint("hours BETWEEN 0 AND 1000", name="hours"),
+        CheckConstraint("progress BETWEEN 0 AND 100", name="progress"),
+        CheckConstraint("starts_on <= due_on", name="dates"),
+        CheckConstraint(
+            "reviewer_ref IS NULL OR (owner_ref IS NOT NULL AND owner_ref <> reviewer_ref)",
+            name="second_person",
+        ),
+        CheckConstraint(
+            "done_by_ref IS NULL OR reviewer_ref IS NULL OR done_by_ref = reviewer_ref",
+            name="reviewer_approved",
+        ),
+        CheckConstraint(
+            "state NOT IN ('review', 'rework') OR reviewer_ref IS NOT NULL", name="has_reviewer"
+        ),
         Index("ix_project_tasks_deliverable", "tenant_id", "deliverable_id", "stage_id"),
         Index("ix_project_tasks_owner", "tenant_id", "owner_ref"),
     )
@@ -158,7 +177,17 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
     #: The deliverable cannot leave the stage before this is done.
     required: Mapped[bool] = mapped_column(default=True)
     owner_ref: Mapped[str | None] = mapped_column(REF)
+    #: If set, only this person can finish the task.
+    reviewer_ref: Mapped[str | None] = mapped_column(REF)
+    priority: Mapped[str] = mapped_column(String(8), default="normal", server_default="normal")
+    state: Mapped[str] = mapped_column(String(8), default="todo", server_default="todo")
+    progress: Mapped[int] = mapped_column(default=0, server_default="0")
+    #: Estimated. Null when nobody estimated it.
+    hours: Mapped[float | None] = mapped_column(Numeric(6, 2, asdecimal=False))
+    starts_on: Mapped[date | None]
     due_on: Mapped[date | None]
+    #: What was mailed about the due date: 0 nothing, 1 due soon, 2 overdue.
+    alerted: Mapped[int] = mapped_column(default=0, server_default="0")
     done_at: Mapped[datetime | None]
     done_by_ref: Mapped[str | None] = mapped_column(REF)
 

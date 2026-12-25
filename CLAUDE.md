@@ -4,12 +4,14 @@ Multi-tenant e-learning operating system for Swift Solution Pvt Ltd: **Studio** 
 **Learn** (LMS), **Knowledge** (approved guidance at work), **Impact** (analytics), **Trust & Ops**.
 
 Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs/SECURITY.md`
-(threats and controls), `docs/BACKLOG.md` (slices and acceptance criteria).
+(threats and controls), `docs/BACKLOG.md` (slices and acceptance criteria), `docs/CLIENT_LIFECYCLE.md` (phase 7 on).
 
 ## Current state
 
 **All six phases are approved: 1 (foundation), 2 (Knowledge core), 3 (delivery and hosts), 4 (Learn), 5 (Studio) and 6 (Impact, Trust & Ops,
 offline and release quality).** Still open: the offline app on a real low-cost Android phone (P6.7), and `docs/SECURITY.md` §11 before go-live.
+Phase 7 has begun: P7.1 (task tracking) is built and waits for review. P7.2 to P8.4 are proposals in `docs/CLIENT_LIFECYCLE.md`;
+do not build them before D-14 to D-19 are approved.
 Phase 1 has identity, sessions, MFA, capabilities, forced RLS, the audit chain, storage, the worker, the CLI and the web
 shell. Phase 2 has documents, drafting with citations, review, translation, withdrawal and media.
 Phase 3 has search, benchmarks, `/field`, signed packages, the host API and two demo hosts.

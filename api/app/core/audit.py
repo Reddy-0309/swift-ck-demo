@@ -175,6 +175,7 @@ ACTIONS: dict[str, frozenset[str]] = {
     "project.stages_changed": frozenset({"stages", "gates"}),
     "deliverable.linked": frozenset({"course_id", "guide_id"}),
     "deliverable.moved": frozenset({"project", "position", "back"}),
+    "task.approved": frozenset({"project"}),
     "build.added": frozenset({"kind", "number", "sha256"}),
     "build.failed": frozenset({"reason"}),
     "build.shared": frozenset({"number", "sha256"}),

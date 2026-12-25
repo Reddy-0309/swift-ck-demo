@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -28,7 +28,7 @@ from app.schemas import studio as s
 from app.schemas.knowledge import fields
 from app.services.knowledge import guides, people
 from app.services.learn import courses
-from app.services.studio import gate, templates
+from app.services.studio import gate, templates, tracking
 from app.services.studio.calendar import Calendar
 
 
@@ -65,7 +65,7 @@ def deliverable(db: TenantSession, deliverable_id: uuid.UUID, *, lock: bool = Fa
     return row
 
 
-def _fresh(row: Any, row_version: int) -> None:
+def fresh(row: Any, row_version: int) -> None:
     if row.row_version != row_version:
         raise Conflict("Someone else changed this. Reload and try again.", code="stale")
 
@@ -171,7 +171,7 @@ def start_brief(db: TenantSession, who: Principal) -> uuid.UUID:
 
 def save_brief(db: TenantSession, brief_id: uuid.UUID, body: s.BriefSave) -> s.BriefOut:
     row = _brief(db, brief_id, lock=True)
-    _fresh(row, body.row_version)
+    fresh(row, body.row_version)
     row.answers = body.answers.model_dump(mode="json")
     row.updated_at = utcnow()
     db.flush()
@@ -185,7 +185,7 @@ def drop_brief(db: TenantSession, brief_id: uuid.UUID) -> None:
 def create(db: TenantSession, who: Principal, brief_id: uuid.UUID, row_version: int) -> uuid.UUID:
     """The form becomes a project with its code, scope, stages and tasks."""
     form = _brief(db, brief_id, lock=True)
-    _fresh(form, row_version)
+    fresh(form, row_version)
     a = s.Answers.model_validate(form.answers)
     if missing := _missing(a):
         raise Invalid(f"Still missing: {', '.join(missing)}", code="brief_incomplete")
@@ -281,14 +281,14 @@ def _overdue(project: Project, item: Deliverable, now: datetime) -> bool:
     return project.state == "active" and item.finished_at is None and item.due_at < now
 
 
-def shown(db: TenantSession, project_id: uuid.UUID) -> s.ProjectOut:
+def shown(db: TenantSession, who: Principal, project_id: uuid.UUID) -> s.ProjectOut:
     project = get(db, project_id)
     stages = store.stages(db, [project.id])
     items = store.deliverables(db, [project.id])
     known = gate.facts(db, stages, items)
     cal, now = calendar(project), utcnow()
     refs = {project.manager_ref} | {
-        r for ts in known.tasks.values() for t in ts for r in (t.owner_ref, t.done_by_ref) if r
+        r for ts in known.tasks.values() for t in ts for r in tracking.refs(t)
     }
     names = people.names(db, refs)
     where = {x.id: i for i, x in enumerate(stages)}
@@ -311,14 +311,18 @@ def shown(db: TenantSession, project_id: uuid.UUID) -> s.ProjectOut:
                     "open_comments": known.open_pins.get(d.id, 0),
                     "build_id": newest.id if newest else None,
                     "tasks": [
-                        _task_out(t, names, cal.day_of(now)) for t in known.tasks.get(d.id, [])
+                        tracking.shown(t, who, names, cal, cal.day_of(now))
+                        for t in known.tasks.get(d.id, [])
                     ],
                 }
             )
         )
+    progress, unestimated = tracking.progress([t for ts in known.tasks.values() for t in ts])
     return s.ProjectOut.model_validate(
         {
             **fields(s.ProjectOut, project),
+            "progress": progress,
+            "unestimated": unestimated,
             "code": code(db.tenant_id, project.number),
             "manager": names.get(project.manager_ref),
             "stages": [s.StageOut.model_validate(x) for x in stages],
@@ -326,18 +330,6 @@ def shown(db: TenantSession, project_id: uuid.UUID) -> s.ProjectOut:
             "crew": crew(db),
             "late": project.launch_on is not None
             and any(cal.day_of(d.planned_end) > project.launch_on for d in out),
-        }
-    )
-
-
-def _task_out(t: ProjectTask, names: dict[str, str], today: date) -> s.StudioTaskOut:
-    return s.StudioTaskOut.model_validate(
-        {
-            **fields(s.StudioTaskOut, t),
-            "owner": names.get(t.owner_ref or ""),
-            "done": t.done_at is not None,
-            "done_by": names.get(t.done_by_ref or ""),
-            "overdue": t.done_at is None and t.due_on is not None and t.due_on < today,
         }
     )
 
@@ -366,7 +358,7 @@ def history(
 
 def change(db: TenantSession, who: Principal, project_id: uuid.UUID, body: s.ProjectChange) -> None:
     project = get(db, project_id, lock=True)
-    _fresh(project, body.row_version)
+    fresh(project, body.row_version)
     check_crew(db, body.manager_ref, project.manager_ref)
     new = body.model_dump(exclude={"row_version"})
     changed = [k for k, v in new.items() if getattr(project, k) != v]
@@ -380,7 +372,7 @@ def change(db: TenantSession, who: Principal, project_id: uuid.UUID, body: s.Pro
 
 def set_stages(db: TenantSession, who: Principal, project_id: uuid.UUID, body: s.StagesIn) -> None:
     project = open_project(db, project_id)
-    _fresh(project, body.row_version)
+    fresh(project, body.row_version)
     old = {x.id: x for x in store.stages(db, [project.id])}
     holding = {d.stage_id for d in store.deliverables(db, [project.id])}
     kept = [x.id for x in body.stages if x.id]
@@ -456,7 +448,7 @@ def change_deliverable(
 ) -> None:
     project = open_project(db, deliverable(db, deliverable_id).project_id)
     row = deliverable(db, deliverable_id, lock=True)
-    _fresh(row, body.row_version)
+    fresh(row, body.row_version)
     if body.course_id and body.guide_id:
         raise Invalid("Choose a course or a guide", code="one_result")
     if body.course_id:
@@ -477,7 +469,7 @@ def change_deliverable(
 def move(db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.Move) -> None:
     project = open_project(db, deliverable(db, deliverable_id).project_id)
     row = deliverable(db, deliverable_id, lock=True)
-    _fresh(row, body.row_version)
+    fresh(row, body.row_version)
     stages = store.stages(db, [project.id])
     order = {x.id: i for i, x in enumerate(stages)}
     if body.stage_id not in order:
@@ -504,66 +496,3 @@ def move(db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.M
         db, "deliverable.moved", who, "deliverable", row.id, project=project.number,
         position=there, back=there < here,
     )  # fmt: skip
-
-
-# ---------------------------------------------------------------------------- tasks
-
-
-def _task(db: TenantSession, task_id: uuid.UUID) -> tuple[Project, Deliverable, ProjectTask]:
-    row = rows.one(db, ProjectTask, task_id)
-    if row is None:
-        raise NotFound("Task not found")
-    item = deliverable(db, row.deliverable_id)
-    project = open_project(db, item.project_id)
-    row = rows.one(db, ProjectTask, task_id, lock=True)
-    if row is None:
-        raise NotFound("Task not found")
-    return project, item, row
-
-
-def _check_task(
-    db: TenantSession, project: Project, body: s.TaskIn, already: str | None = None
-) -> None:
-    if body.stage_id not in {x.id for x in store.stages(db, [project.id])}:
-        raise NotFound("Stage not found")
-    check_crew(db, body.owner_ref, already)
-
-
-def add_task(
-    db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.TaskIn
-) -> uuid.UUID:
-    item = deliverable(db, deliverable_id)
-    project = open_project(db, item.project_id)
-    _check_task(db, project, body)
-    row = ProjectTask(
-        id=uuid.uuid4(), tenant_id=db.tenant_id, deliverable_id=item.id, **body.model_dump()
-    )
-    db.add(row)
-    note(db, who, project.id, "task_added", item=item.id, task=body.title)
-    return row.id
-
-
-def change_task(db: TenantSession, who: Principal, task_id: uuid.UUID, body: s.TaskChange) -> None:
-    project, item, row = _task(db, task_id)
-    _fresh(row, body.row_version)
-    _check_task(db, project, body, row.owner_ref)
-    if row.required and not body.required:
-        note(db, who, project.id, "task_optional", item=item.id, task=row.title)
-    for k, v in body.model_dump(exclude={"row_version"}).items():
-        setattr(row, k, v)
-
-
-def finish_task(db: TenantSession, who: Principal, task_id: uuid.UUID, done: bool) -> None:
-    project, item, row = _task(db, task_id)
-    if (row.done_at is not None) == done:
-        return
-    row.done_at, row.done_by_ref = (utcnow(), who.actor_ref) if done else (None, None)
-    note(
-        db, who, project.id, "task_done" if done else "task_reopened", item=item.id, task=row.title
-    )
-
-
-def drop_task(db: TenantSession, who: Principal, task_id: uuid.UUID) -> None:
-    project, item, row = _task(db, task_id)
-    note(db, who, project.id, "task_removed", item=item.id, task=row.title)
-    db.delete(row)

@@ -33,7 +33,7 @@ from app.services.impact import document, publishing
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
 from app.services.privacy import copying, requests, retention
-from app.services.studio import builds, drafting, rights, workbench
+from app.services.studio import builds, drafting, rights, tasks, workbench
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -377,6 +377,8 @@ def learning(timestamp: int) -> None:
                 enrolment.renew_due(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 rights.remind(db)
+            with session_scope(tenant_id, worker_engine()) as db:
+                tasks.remind(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 publishing.make_due(db)
         except Exception:

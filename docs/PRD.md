@@ -1,6 +1,6 @@
 # Swift Platform v2: product requirements
 
-Status: **draft for approval** (Phase 0) · Owner: Swift Solution Pvt Ltd · Decisions needed: [§13](#13-decisions-to-approve)
+Status: **approved**; additions since phase 6 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) · Owner: Swift Solution Pvt Ltd · Decisions needed: [§13](#13-decisions-to-approve)
 
 ## 1. Purpose
 
@@ -142,6 +142,8 @@ Acceptance criteria for each item are in [BACKLOG.md](BACKLOG.md).
 - **Production board:** Discovery 48 h → Content strategy → Storyboard → Prototype 3–5 d → Alpha → Beta client
   review → QA/WCAG audit → Gold → Published. Stages are configurable per template. Tracks rounds, due dates,
   in-scope and billable change requests, and versioned sign-off.
+- **Task tracking:** owner, reviewer, priority, dates, hours and progress, one status label, my tasks, workload and
+  alerts ([rules](CLIENT_LIFECYCLE.md#3-p71-task-tracking-built)).
 - **Client review portal:** comments pinned to a slide, screen or video time; category; owner;
   `open → resolved → verified`; milestone sign-off tied to the exact build reviewed.
 - **Conversion workbench:** PPTX, DOCX, PDF, scans and transcripts become draft objectives, gaps, modules,

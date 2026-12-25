@@ -19,6 +19,8 @@ Tool = Literal[
 Device = Literal["phone", "tablet", "laptop", "kiosk", "classroom"]
 Gate = Literal["none", "client", "release"]
 Kind = Literal["course", "guide", "video", "document"]
+#: start also takes a task back from review; approve and return are the reviewer's.
+TaskStep = Literal["start", "hold", "send", "return", "approve", "finish", "reopen"]
 Category = Literal["content", "design", "language", "technical", "accessibility"]
 
 
@@ -160,11 +162,50 @@ class StudioTaskOut(Out):
     required: bool
     owner_ref: str | None
     owner: str | None
+    reviewer_ref: str | None
+    reviewer: str | None
+    priority: str
+    state: str
+    progress: int
+    hours: float | None
+    starts_on: date | None
     due_on: date | None
+    #: The one label that people see: done, overdue, review, rework, risk, doing or todo.
+    status: str
+    #: What the reader may do with it now.
+    steps: list[TaskStep]
     overdue: bool
     done: bool
     done_by: str | None
     row_version: int
+
+
+class TaskListed(StudioTaskOut):
+    project_id: uuid.UUID
+    project: str
+    project_code: str
+    deliverable_id: uuid.UUID
+    deliverable: str
+    stage: str
+    #: The reader owns it, or has to review it now.
+    mine: bool
+
+
+class Workload(Out):
+    #: Null for tasks that nobody owns.
+    name: str | None
+    open: int
+    overdue: int
+    risk: int
+    #: Estimated hours still to do.
+    hours: float
+    unestimated: int
+
+
+class TasksOut(Out):
+    tasks: list[TaskListed]
+    #: Only for project managers.
+    people: list[Workload]
 
 
 class TaskIn(In):
@@ -172,7 +213,28 @@ class TaskIn(In):
     stage_id: uuid.UUID
     required: bool = True
     owner_ref: Ref | None = None
+    reviewer_ref: Ref | None = None
+    priority: Literal["low", "normal", "high", "urgent"] = "normal"
+    hours: Annotated[float, Field(ge=0, le=1000)] | None = None
+    starts_on: date | None = None
     due_on: date | None = None
+
+    @model_validator(mode="after")
+    def _possible(self) -> Self:
+        if self.starts_on and self.due_on and self.starts_on > self.due_on:
+            raise ValueError("The task starts after its due date")
+        if self.reviewer_ref and self.reviewer_ref == self.owner_ref:
+            raise ValueError("The reviewer is a different person from the owner")
+        if self.reviewer_ref and not self.owner_ref:
+            raise ValueError("A task with a reviewer needs an owner")
+        return self
+
+
+class TaskMove(In):
+    step: TaskStep
+    progress: Annotated[int, Field(ge=0, le=100)] | None = None
+    note: Note = ""
+    row_version: RowVersion
 
 
 class TaskChange(TaskIn):
@@ -215,6 +277,10 @@ class ProjectOut(Out):
     languages: list[str]
     tool: str
     format: str
+    #: Finished hours of all estimated hours, in percent. Null without an estimate.
+    progress: int | None
+    #: Tasks without an estimate, which the percentage leaves out.
+    unestimated: int
     launch_on: date | None
     state: str
     manager_ref: str

@@ -13,6 +13,24 @@ import { upload } from "@/lib/upload";
 import { MoveDialog } from "./Board";
 import { useBuilds, useProject, type Deliverable, type Project, type Task } from "./data";
 import { Blockers, Facts } from "./parts";
+import { TaskNumbers, TaskStatus, TaskUpdate } from "./task";
+
+const PRIORITIES = ["low", "normal", "high", "urgent"] as const;
+
+function CrewField({ name, label, hint, crew, now, nowName }: { name: string; label: string; hint?: string; crew: Project["crew"]; now: string | null | undefined; nowName: string | null | undefined }) {
+  const { t } = useI18n();
+  return (
+    <SelectField name={name} label={label} {...(hint ? { hint } : {})} defaultValue={now ?? ""}>
+      <option value="">{t("studio.none")}</option>
+      {now && !crew.some((c) => c.ref === now) && <option value={now}>{nowName}</option>}
+      {crew.map((c) => (
+        <option key={c.ref} value={c.ref}>
+          {c.name}
+        </option>
+      ))}
+    </SelectField>
+  );
+}
 
 function TaskDialog({ project, item, task, onClose }: { project: Project; item: Deliverable; task?: Task; onClose: () => void }) {
   const { t } = useI18n();
@@ -22,6 +40,8 @@ function TaskDialog({ project, item, task, onClose }: { project: Project; item: 
     const v = formValues(e.currentTarget);
     const body = {
       title: v["title"] ?? "", stage_id: v["stage"] ?? item.stage_id, owner_ref: v["owner"] || null, due_on: v["due"] || null,
+      reviewer_ref: v["reviewer"] || null, starts_on: v["starts"] || null, hours: v["hours"] ? Number(v["hours"]) : null,
+      priority: PRIORITIES.find((p) => p === v["priority"]) ?? "normal",
       required: ticked(e.currentTarget, "required").length > 0,
     };
     if (save.isPending) return;
@@ -43,16 +63,18 @@ function TaskDialog({ project, item, task, onClose }: { project: Project; item: 
             </option>
           ))}
         </SelectField>
-        <SelectField name="owner" label={t("tasks.owner")} defaultValue={task?.owner_ref ?? ""}>
-          <option value="">{t("studio.none")}</option>
-          {task?.owner_ref && !project.crew.some((c) => c.ref === task.owner_ref) && <option value={task.owner_ref}>{task.owner}</option>}
-          {project.crew.map((c) => (
-            <option key={c.ref} value={c.ref}>
-              {c.name}
+        <CrewField name="owner" label={t("tasks.owner")} crew={project.crew} now={task?.owner_ref} nowName={task?.owner} />
+        <CrewField name="reviewer" label={t("tasks.reviewer")} hint={t("tasks.reviewerHint")} crew={project.crew} now={task?.reviewer_ref} nowName={task?.reviewer} />
+        <SelectField name="priority" label={t("tasks.priority")} defaultValue={task?.priority ?? "normal"}>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {named(t, "priority", p)}
             </option>
           ))}
         </SelectField>
+        <TextField name="starts" type="date" label={t("tasks.starts")} defaultValue={task?.starts_on ?? ""} />
         <TextField name="due" type="date" label={t("tasks.due")} defaultValue={task?.due_on ?? ""} />
+        <TextField name="hours" type="number" inputMode="decimal" min={0} max={1000} step={0.25} label={t("tasks.hours")} defaultValue={task?.hours ?? ""} />
         <Check name="required" label={t("tasks.required")} hint={t("tasks.requiredHint")} defaultChecked={task?.required ?? true} />
         <div>
           <Button type="submit" kind="primary" busy={save.isPending}>
@@ -85,38 +107,49 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
               {tasks.map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1">
                   <div className="min-w-0">
-                    <Check
-                      label={x.title}
-                      checked={x.done}
-                      disabled={!going || change.isPending}
-                      onChange={(e) => {
-                        const done = e.target.checked;
-                        change.mutate(() => unwrap(client.PUT("/api/project-tasks/{task_id}/done", { params: { path: { task_id: x.id } }, body: { done } })));
-                      }}
-                    />
+                    {x.reviewer_ref ? (
+                      <p className="py-2 ps-8 font-semibold">{x.title}</p>
+                    ) : (
+                      <Check
+                        label={x.title}
+                        checked={x.done}
+                        disabled={!going || change.isPending}
+                        onChange={(e) => {
+                          const done = e.target.checked;
+                          change.mutate(() => unwrap(client.PUT("/api/project-tasks/{task_id}/done", { params: { path: { task_id: x.id } }, body: { done } })));
+                        }}
+                      />
+                    )}
                     <p className="ms-8 flex flex-wrap gap-x-3 text-sm text-muted">
+                      <TaskStatus task={x} />
                       {x.owner && <span>{x.owner}</span>}
+                      {x.reviewer && !x.done && <span>{t("tasks.reviewedBy", { by: x.reviewer })}</span>}
+                      <TaskNumbers task={x} />
                       {x.due_on && <span>{t("projects.dueOn", { day: day(x.due_on, "en") })}</span>}
                       {!x.required && <span>{t("tasks.optional")}</span>}
                       {x.done_by && <span>{t("tasks.doneBy", { by: x.done_by })}</span>}
-                      {x.overdue && <Tag kind="bad">{t("projects.overdue")}</Tag>}
                     </p>
                   </div>
-                  {manage && going && (
-                    <div className="flex gap-2">
-                      <Button aria-label={t("tasks.changeNamed", { name: x.title })} onClick={() => setOpen(x)}>
-                        {t("tasks.change")}
-                      </Button>
-                      <Button
-                        aria-label={t("courses.remove", { name: x.title })}
-                        onClick={() => {
-                          if (confirm(t("tasks.removeSure", { name: x.title }))) {
-                            change.mutate(() => unwrap(client.DELETE("/api/project-tasks/{task_id}", { params: { path: { task_id: x.id } } })));
-                          }
-                        }}
-                      >
-                        {t("assets.remove")}
-                      </Button>
+                  {going && (
+                    <div className="flex flex-wrap gap-2">
+                      <TaskUpdate task={x} />
+                      {manage && (
+                        <>
+                          <Button aria-label={t("tasks.changeNamed", { name: x.title })} onClick={() => setOpen(x)}>
+                            {t("tasks.change")}
+                          </Button>
+                          <Button
+                            aria-label={t("courses.remove", { name: x.title })}
+                            onClick={() => {
+                              if (confirm(t("tasks.removeSure", { name: x.title }))) {
+                                change.mutate(() => unwrap(client.DELETE("/api/project-tasks/{task_id}", { params: { path: { task_id: x.id } } })));
+                              }
+                            }}
+                          >
+                            {t("assets.remove")}
+                          </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </li>

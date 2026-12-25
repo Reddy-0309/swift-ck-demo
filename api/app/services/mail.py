@@ -107,6 +107,15 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nWe estimated the change {change} for the project {project}. "
         "Work starts after you accept it.\n\nOpen {link}\n\n{org}\n",
     ),
+    "tasks_soon": (
+        "Due soon: {count} of your tasks",
+        "Hello {name},\n\nThese tasks are due soon: {tasks}\n\nOpen {link}\n\n{org}\n",
+    ),
+    "tasks_late": (
+        "Overdue: {count} tasks",
+        "Hello {name},\n\nThese tasks are past their due date: {tasks}\n\nYou own them, or you "
+        "manage their project.\n\nOpen {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

@@ -3887,6 +3887,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/project-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open Tasks */
+        get: operations["open_tasks_api_project_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/project-tasks/{task_id}": {
         parameters: {
             query?: never;
@@ -3916,6 +3933,23 @@ export interface paths {
         /** Finish Task */
         put: operations["finish_task_api_project_tasks__task_id__done_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-tasks/{task_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step Task */
+        post: operations["step_task_api_project_tasks__task_id__steps_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10758,6 +10792,8 @@ export interface components {
             manager: string | null;
             /** Manager Ref */
             manager_ref: string;
+            /** Progress */
+            progress: number | null;
             /** Retainer Hours */
             retainer_hours: number;
             /** Row Version */
@@ -10772,6 +10808,8 @@ export interface components {
             title: string;
             /** Tool */
             tool: string;
+            /** Unestimated */
+            unestimated: number;
             /** Workdays */
             workdays: number[];
         };
@@ -12916,6 +12954,8 @@ export interface components {
             done_by: string | null;
             /** Due On */
             due_on: string | null;
+            /** Hours */
+            hours: number | null;
             /**
              * Id
              * Format: uuid
@@ -12927,8 +12967,16 @@ export interface components {
             owner: string | null;
             /** Owner Ref */
             owner_ref: string | null;
+            /** Priority */
+            priority: string;
+            /** Progress */
+            progress: number;
             /** Required */
             required: boolean;
+            /** Reviewer */
+            reviewer: string | null;
+            /** Reviewer Ref */
+            reviewer_ref: string | null;
             /** Row Version */
             row_version: number;
             /**
@@ -12936,6 +12984,14 @@ export interface components {
              * Format: uuid
              */
             stage_id: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** State */
+            state: string;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: ("start" | "hold" | "send" | "return" | "approve" | "finish" | "reopen")[];
             /** Title */
             title: string;
         };
@@ -13139,13 +13195,23 @@ export interface components {
         TaskChange: {
             /** Due On */
             due_on?: string | null;
+            /** Hours */
+            hours?: number | null;
             /** Owner Ref */
             owner_ref?: string | null;
+            /**
+             * Priority
+             * @default normal
+             * @enum {string}
+             */
+            priority?: "low" | "normal" | "high" | "urgent";
             /**
              * Required
              * @default true
              */
             required?: boolean;
+            /** Reviewer Ref */
+            reviewer_ref?: string | null;
             /** Row Version */
             row_version: number;
             /**
@@ -13153,6 +13219,8 @@ export interface components {
              * Format: uuid
              */
             stage_id: string;
+            /** Starts On */
+            starts_on?: string | null;
             /** Title */
             title: string;
         };
@@ -13160,20 +13228,118 @@ export interface components {
         TaskIn: {
             /** Due On */
             due_on?: string | null;
+            /** Hours */
+            hours?: number | null;
             /** Owner Ref */
             owner_ref?: string | null;
+            /**
+             * Priority
+             * @default normal
+             * @enum {string}
+             */
+            priority?: "low" | "normal" | "high" | "urgent";
             /**
              * Required
              * @default true
              */
             required?: boolean;
+            /** Reviewer Ref */
+            reviewer_ref?: string | null;
             /**
              * Stage Id
              * Format: uuid
              */
             stage_id: string;
+            /** Starts On */
+            starts_on?: string | null;
             /** Title */
             title: string;
+        };
+        /** TaskListed */
+        TaskListed: {
+            /** Deliverable */
+            deliverable: string;
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
+            /** Done */
+            done: boolean;
+            /** Done By */
+            done_by: string | null;
+            /** Due On */
+            due_on: string | null;
+            /** Hours */
+            hours: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Overdue */
+            overdue: boolean;
+            /** Owner */
+            owner: string | null;
+            /** Owner Ref */
+            owner_ref: string | null;
+            /** Priority */
+            priority: string;
+            /** Progress */
+            progress: number;
+            /** Project */
+            project: string;
+            /** Project Code */
+            project_code: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Required */
+            required: boolean;
+            /** Reviewer */
+            reviewer: string | null;
+            /** Reviewer Ref */
+            reviewer_ref: string | null;
+            /** Row Version */
+            row_version: number;
+            /** Stage */
+            stage: string;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** State */
+            state: string;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: ("start" | "hold" | "send" | "return" | "approve" | "finish" | "reopen")[];
+            /** Title */
+            title: string;
+        };
+        /** TaskMove */
+        TaskMove: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Progress */
+            progress?: number | null;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "start" | "hold" | "send" | "return" | "approve" | "finish" | "reopen";
         };
         /** TaskOut */
         TaskOut: {
@@ -13201,6 +13367,13 @@ export interface components {
              * Format: uuid
              */
             version_id: string;
+        };
+        /** TasksOut */
+        TasksOut: {
+            /** People */
+            people: components["schemas"]["Workload"][];
+            /** Tasks */
+            tasks: components["schemas"]["TaskListed"][];
         };
         /** Team */
         Team: {
@@ -14135,6 +14308,21 @@ export interface components {
             submitted_at: string;
             /** Text */
             text: string;
+        };
+        /** Workload */
+        Workload: {
+            /** Hours */
+            hours: number;
+            /** Name */
+            name: string | null;
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Risk */
+            risk: number;
+            /** Unestimated */
+            unestimated: number;
         };
     };
     responses: never;
@@ -22850,6 +23038,35 @@ export interface operations {
             };
         };
     };
+    open_tasks_api_project_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TasksOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     change_task_api_project_tasks__task_id__put: {
         parameters: {
             query?: never;
@@ -22924,6 +23141,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Done"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    step_task_api_project_tasks__task_id__steps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskMove"];
             };
         };
         responses: {

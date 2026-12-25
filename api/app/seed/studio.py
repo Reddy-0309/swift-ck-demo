@@ -21,7 +21,7 @@ from app.schemas import localisation as z
 from app.schemas import studio as s
 from app.seed.knowledge import person
 from app.services.knowledge import media
-from app.services.studio import builds, changes, library, localisation, projects
+from app.services.studio import builds, changes, library, localisation, projects, tasks
 from app.services.studio import workbench as bench
 
 ANSWERS: dict[str, Any] = {
@@ -82,6 +82,7 @@ def load(db: TenantSession) -> int:
     pm, designer = person(db, "pm"), person(db, "designer")
     project_id = _project(db, pm)
     _review(db, pm, designer, project_id)
+    _tasks(db, pm, designer, project_id)
     _change(db, pm, project_id)
     _strings(db, designer)
     _assets(db)
@@ -108,11 +109,11 @@ def _project(db: TenantSession, pm: Principal) -> uuid.UUID:
 
 
 def _review(db: TenantSession, pm: Principal, designer: Principal, project_id: uuid.UUID) -> None:
-    now = projects.shown(db, project_id)
+    now = projects.shown(db, pm, project_id)
     item, story = now.deliverables[0], now.stages[1]
     for task in item.tasks:
         if task.stage_id in (item.stage_id, story.id):
-            projects.finish_task(db, designer, task.id, True)
+            tasks.tick(db, designer, task.id, True)
     db.flush()
     move = s.Move(stage_id=story.id, row_version=item.row_version)
     projects.move(db, pm, item.id, move)
@@ -150,6 +151,31 @@ def _change(db: TenantSession, pm: Principal, project_id: uuid.UUID) -> None:
         note="One A3 poster in three languages, ready to print.",
     )  # fmt: skip
     changes.estimate(db, pm, change, cost)
+
+
+def _tasks(db: TenantSession, pm: Principal, designer: Principal, project_id: uuid.UUID) -> None:
+    """One open task for every status."""
+    media, today = person(db, "media"), utcnow().date()
+    now = projects.shown(db, pm, project_id)
+    item = now.deliverables[0]
+    for title, owner, reviewer, days, hours, priority, steps in (
+        ("Draw the three photo examples", media, designer, 9, 8, "normal", ("start",)),
+        ("Write the hub supervisor's page", designer, pm, 12, 6, "normal", ("start", "send")),
+        ("Shorten the narration of scene 2", designer, pm, 1, 2, "high", ("start",)),
+        ("Record the test voice-over", media, pm, -2, 3, "urgent", ()),
+        ("Order the A3 poster paper", pm, None, 20, 1, "low", ()),
+    ):
+        body = s.TaskIn(
+            title=title, stage_id=item.stage_id, required=False, owner_ref=owner.actor_ref,
+            reviewer_ref=reviewer.actor_ref if reviewer else None, hours=hours,
+            due_on=today + timedelta(days=days), priority=priority,
+        )  # fmt: skip
+        task = tasks.add(db, pm, item.id, body)
+        for version, step in enumerate(steps, start=1):
+            db.flush()
+            move = s.TaskMove.model_validate({"step": step, "progress": 60, "row_version": version})
+            tasks.step(db, owner, task, move)
+    db.flush()
 
 
 def _strings(db: TenantSession, designer: Principal) -> None:

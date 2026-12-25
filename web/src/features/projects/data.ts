@@ -16,6 +16,11 @@ export function useProjects() {
   return useQuery({ queryKey: key("projects"), queryFn: ({ signal }) => unwrap(client.GET("/api/projects", { signal })) });
 }
 
+export function useOpenTasks() {
+  const key = useKeys();
+  return useQuery({ queryKey: key("projects", "tasks"), queryFn: ({ signal }) => unwrap(client.GET("/api/project-tasks", { signal })) });
+}
+
 export function useProject(id: string) {
   const key = useKeys();
   return useQuery({

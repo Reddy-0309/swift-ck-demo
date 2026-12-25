@@ -12,7 +12,7 @@ from app.core.capabilities import Cap
 from app.schemas import studio as s
 from app.schemas.knowledge import RowVersion
 from app.schemas.learn import LaunchOut, Made, PlayOut
-from app.services.studio import builds, changes, clients, projects, release
+from app.services.studio import builds, changes, clients, projects, release, tasks
 
 router = APIRouter(prefix="/api", tags=["studio"])
 #: Roles with these exist only in Swift (``core.capabilities``).
@@ -83,8 +83,8 @@ def listing(db: DB) -> list[s.ProjectListed]:
 
 
 @router.get("/projects/{project_id}", dependencies=TEAM)
-def project(project_id: uuid.UUID, db: DB) -> s.ProjectOut:
-    return projects.shown(db, project_id)
+def project(project_id: uuid.UUID, who: CurrentUser, db: DB) -> s.ProjectOut:
+    return projects.shown(db, who, project_id)
 
 
 @router.put("/projects/{project_id}", status_code=204, dependencies=MANAGE)
@@ -121,22 +121,32 @@ def move(deliverable_id: uuid.UUID, body: s.Move, who: CurrentUser, db: DB) -> N
 
 @router.post("/deliverables/{deliverable_id}/tasks", status_code=201, dependencies=MANAGE)
 def add_task(deliverable_id: uuid.UUID, body: s.TaskIn, who: CurrentUser, db: DB) -> Made:
-    return Made(id=projects.add_task(db, who, deliverable_id, body))
+    return Made(id=tasks.add(db, who, deliverable_id, body))
 
 
 @router.put("/project-tasks/{task_id}", status_code=204, dependencies=MANAGE)
 def change_task(task_id: uuid.UUID, body: s.TaskChange, who: CurrentUser, db: DB) -> None:
-    projects.change_task(db, who, task_id, body)
+    tasks.change(db, who, task_id, body)
 
 
 @router.put("/project-tasks/{task_id}/done", status_code=204, dependencies=TEAM)
 def finish_task(task_id: uuid.UUID, body: s.Done, who: CurrentUser, db: DB) -> None:
-    projects.finish_task(db, who, task_id, body.done)
+    tasks.tick(db, who, task_id, body.done)
+
+
+@router.post("/project-tasks/{task_id}/steps", status_code=204, dependencies=TEAM)
+def step_task(task_id: uuid.UUID, body: s.TaskMove, who: CurrentUser, db: DB) -> None:
+    tasks.step(db, who, task_id, body)
+
+
+@router.get("/project-tasks", dependencies=TEAM)
+def open_tasks(who: CurrentUser, db: DB) -> s.TasksOut:
+    return tasks.listing(db, who)
 
 
 @router.delete("/project-tasks/{task_id}", status_code=204, dependencies=MANAGE)
 def drop_task(task_id: uuid.UUID, who: CurrentUser, db: DB) -> None:
-    projects.drop_task(db, who, task_id)
+    tasks.drop(db, who, task_id)
 
 
 # ---------------------------------------------------------------------------- builds

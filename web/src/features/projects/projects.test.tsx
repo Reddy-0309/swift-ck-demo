@@ -181,6 +181,57 @@ it("offers no release before every check is done, and none to the producer", asy
   expect(screen.queryByRole("button", { name: "Release this build" })).not.toBeInTheDocument();
 });
 
+const TASK = {
+  id: "t1", title: "Draw the vests", stage_id: "s0", required: true, owner_ref: "r1", owner: "Asha", reviewer_ref: "r2", reviewer: "Arjun", priority: "high", state: "review",
+  progress: 90, hours: 6, starts_on: null, due_on: "2030-01-04", status: "review", steps: ["approve", "return"], overdue: false, done: false, done_by: null, row_version: 4,
+  project_id: "p1", project: "Forklift safety", project_code: "BANK-0001", deliverable_id: "d1", deliverable: "Module 1", stage: "Storyboard", mine: true,
+} satisfies Schemas["TaskListed"];
+
+it("lets the reviewer send a task back only with a reason", async () => {
+  const sent: unknown[] = [];
+  serve({
+    ...staff("storyboard.edit"),
+    "GET /api/project-tasks": () => [200, { tasks: [TASK, { ...TASK, id: "t2", title: "Not mine", status: "overdue", mine: false }], people: [] }],
+    "POST /api/project-tasks/t1/steps": async (r) => {
+      sent.push(await r.json());
+      return [204, null];
+    },
+  });
+  const user = open("/tasks");
+  // The status is in words, not only in a colour.
+  expect(await screen.findByText("In review")).toBeInTheDocument();
+  expect(screen.queryByText("Not mine")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Workload" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Update Draw the vests" }));
+  const form = within(screen.getByRole("dialog"));
+  expect(form.getByRole("button", { name: "Send back" })).toBeDisabled();
+  await user.type(form.getByLabelText(/^Note/), "The colour is wrong");
+  await user.click(form.getByRole("button", { name: "Send back" }));
+  await waitFor(() => expect(sent).toEqual([{ step: "return", progress: 90, note: "The colour is wrong", row_version: 4 }]));
+});
+
+it("shows project managers who has how much to do", async () => {
+  const people = [{ name: "Asha", open: 3, overdue: 1, risk: 1, hours: 7.5, unestimated: 2 }, { name: null, open: 1, overdue: 0, risk: 0, hours: 0, unestimated: 1 }];
+  serve({ ...staff("project.manage"), "GET /api/project-tasks": () => [200, { tasks: [], people }] });
+  open("/tasks?view=people");
+  expect(await screen.findByText("7.5, and 2 tasks without an estimate")).toBeInTheDocument();
+  expect(screen.getByText("Nobody")).toBeInTheDocument();
+});
+
+it("offers no tick for a task that a reviewer has to approve", async () => {
+  const task = { ...TASK, steps: ["start"] };
+  const plain = { ...TASK, id: "t3", title: "Order paper", reviewer_ref: null, reviewer: null, status: "todo", state: "todo" };
+  serve({
+    ...staff("storyboard.edit"),
+    "GET /api/projects/p1": () => [200, { ...PROJECT, deliverables: [{ ...ITEM, tasks: [task, plain] }] }],
+    "GET /api/deliverables/d1/builds": () => [200, []],
+  });
+  open("/projects/p1/items/d1");
+  expect(await screen.findByRole("checkbox", { name: "Order paper" })).toBeInTheDocument();
+  expect(screen.queryByRole("checkbox", { name: "Draw the vests" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Update Draw the vests" })).toBeInTheDocument();
+});
+
 it("shows the service's reason when a change was made elsewhere first", async () => {
   serve({
     ...staff("project.manage", "milestone.manage"),

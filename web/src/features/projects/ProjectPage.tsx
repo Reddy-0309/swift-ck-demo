@@ -252,6 +252,8 @@ export function Component() {
         <span>{project.languages.map((l) => CONTENT_LANGUAGES[l] ?? l).join(", ")}</span>
         {project.state !== "active" && <Tag kind="strong">{named(t, "projectState", project.state)}</Tag>}
         {project.late && <Tag kind="bad">{t("projects.late")}</Tag>}
+        {project.progress !== null && <span>{t("tasks.projectProgress", { n: project.progress })}</span>}
+        {project.progress !== null && project.unestimated > 0 && <span className="text-muted">{t("tasks.unestimated", { n: project.unestimated })}</span>}
       </p>
       <Views
         label={t("projects.parts")}

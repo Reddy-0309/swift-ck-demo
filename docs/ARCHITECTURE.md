@@ -1,6 +1,6 @@
 # Swift Platform v2: architecture
 
-Status: **draft for approval** (Phase 0). Requirements: [PRD.md](PRD.md). Controls: [SECURITY.md](SECURITY.md).
+Status: **approved**. Requirements: [PRD.md](PRD.md). Controls: [SECURITY.md](SECURITY.md).
 Decision IDs (D-xx) refer to [PRD §13](PRD.md#13-decisions-to-approve).
 
 ## 1. Shape

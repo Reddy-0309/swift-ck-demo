@@ -1,6 +1,6 @@
 # Swift Platform v2: delivery backlog
 
-Status: **draft for approval** (Phase 0). Work stops for review at the end of every phase.
+Status: **phases 1 to 6 approved**, phase 7 begun. Work stops for review at the end of every phase.
 
 Each slice goes from database to screen where it has a screen. **Accept** lists what must be true.
 **Test** lists the main proof. Slices are in build order.
@@ -283,6 +283,18 @@ Remove the browser demo (D-09) and create the layout in ARCHITECTURE §3.
 - **Test:** full CI, the go-live list in SECURITY §11, and a clean install by following the guide.
 
 **Phase result:** Swift can show a client what training changed, meet its privacy duties and operate the service.
+
+---
+
+## Phase 7: Client lifecycle
+
+From Swift's KMS blueprint. The comparison, the rules and the open decisions are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md).
+
+### P7.1 Task tracking
+- **Accept:** reviewer, priority, start, hours, progress and state; one status label by fixed order; my tasks and workload; alerts to owner and manager.
+- **Test:** the owner cannot approve; the constraint refuses it too; label at each boundary, weekend and holiday; alerts go out once.
+
+P7.2 to P8.4 are proposals and wait for decisions D-14 to D-19.
 
 ---
 
