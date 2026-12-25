@@ -81,7 +81,8 @@ an existing demo, only that person gets the newly printed password.
 | `swift` | `media` | In the same client: Assets, and where rights that end soon are used |
 | `swift` | `qa` | The release check of a build. Nobody who worked on the build can release it |
 | `swift` | `qa` | In Navdhara Logistics: Projects, Parcel report app, Tests and defects: a defect that waits for its retest on the newest version |
-| `logistics` | `reviewer` | Work to review: comments on a shared build, and the decision about a change |
+| `swift` | `pm`, `designer` | In the same client: Projects, then Messages, Meetings, Timeline, Hours and Lessons of the running project; and Past work |
+| `logistics` | `reviewer` | Work to review: comments on a shared build, the decision about a change, messages and shared meeting notes |
 | `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.

@@ -67,6 +67,7 @@ Without `SCK_PORTFOLIO_DATABASE_URL` the console is off.
 | T24 | Somebody changes the bank account on invoices, or an issued invoice, to redirect money | Settings approved by a second person with a recent sign-in, copied into each invoice; triggers keep invoices and payments fixed | Own approval, old sign-in, direct SQL |
 | T25 | Swift bills work that the plan includes, orders maintenance in the client's name, shows internal notes to the client, or a lapsed contract silences a report of danger | The plan decides by rule and nobody can overrule it; the client orders and accepts; the client's answers have no field for notes; a danger is always accepted; checks and triggers in the database | Wrong-role, stale-screen, direct-SQL and no-cover tests |
 | T26 | A build with a serious defect is released, because somebody hides it, makes it smaller, closes their own fix or tests their own work. Or a test address carries a password or token to everybody who can read the build | Only QA closes a defect or makes it smaller, never the person who fixed it or worked on the newest build; a retest needs a newer build; triggers keep finished runs and closed defects; the release reads the defects again at sign-off, when moving on and when publishing; an address is https without user name, question mark or `#`, and the server never opens it | Own-work, old-build, direct-SQL, late-defect and address tests |
+| T27 | A remark for the team reaches the client, a mail shows what was written, somebody changes the hours of another person or of a closed month, or a lesson or a search shows one client's work to another | A message is for the team or for the client from the start and never changes; the client has routes of its own; mails say only that there is a message; hours of others look as if they were not there, and a trigger keeps closed ones; a second person confirms a lesson, the platform refuses the client's name, project title and number, and the copy names no source; the search reads one client and Swift's own collection | Wrong-role, other-client, direct-SQL and mail-content tests |
 
 `api/tests/security/threats.py` names the tests for each line, and `pytest -m security` runs them. A line without a test fails the build.
 
@@ -123,6 +124,8 @@ to another secret. It never derives one secret from another.
 | SSO start and callback | 240 per IP per min, for the same reason |
 | Resolve | 60 per user per min; 600 per host per min |
 | Imports and uploads | 10 per user per hour; 60 pictures of defects per user per hour |
+| Messages in projects | 60 per user per hour |
+| Search in past work | 60 per user per min |
 | Public certificate check, grievance form | 20 per IP per min |
 | LTI launch | 240 per IP per min, because a whole school shares one address |
 | SCIM | 1,200 per tenant per min |

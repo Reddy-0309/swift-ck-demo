@@ -830,6 +830,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/client/projects/{project_id}/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client Meetings */
+        get: operations["client_meetings_api_client_projects__project_id__meetings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/projects/{project_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client Messages */
+        get: operations["client_messages_api_client_projects__project_id__messages_get"];
+        put?: never;
+        /** Write Client Message */
+        post: operations["write_client_message_api_client_projects__project_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/client/tickets/{ticket_id}": {
         parameters: {
             query?: never;
@@ -2354,6 +2389,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/hours/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Hours */
+        put: operations["change_hours_api_hours__entry_id__put"];
+        post?: never;
+        /** Drop Hours */
+        delete: operations["drop_hours_api_hours__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/impact": {
         parameters: {
             query?: never;
@@ -3158,6 +3211,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Lesson */
+        put: operations["change_lesson_api_lessons__lesson_id__put"];
+        post?: never;
+        /** Drop Lesson */
+        delete: operations["drop_lesson_api_lessons__lesson_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share Lesson */
+        post: operations["share_lesson_api_lessons__lesson_id__share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lti": {
         parameters: {
             query?: never;
@@ -3608,6 +3696,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/meetings/{meeting_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Meeting */
+        put: operations["change_meeting_api_meetings__meeting_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meetings/{meeting_id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share Meeting */
+        post: operations["share_meeting_api_meetings__meeting_id__share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meetings/{meeting_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Task From Meeting */
+        post: operations["task_from_meeting_api_meetings__meeting_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/nda-templates": {
         parameters: {
             query?: never;
@@ -3931,6 +4070,26 @@ export interface paths {
         put?: never;
         /** Download Package */
         post: operations["download_package_api_packages__package_id__download_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/past-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Past Work
+         * @description POST, so that what people look for is not in the address and the logs.
+         */
+        post: operations["past_work_api_past_work_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4642,6 +4801,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/project-tasks/{task_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Task Files */
+        get: operations["task_files_api_project_tasks__task_id__files_get"];
+        put?: never;
+        /** Add Task File */
+        post: operations["add_task_file_api_project_tasks__task_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-tasks/{task_id}/needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Needs */
+        put: operations["set_needs_api_project_tasks__task_id__needs_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/project-tasks/{task_id}/steps": {
         parameters: {
             query?: never;
@@ -4740,6 +4934,112 @@ export interface paths {
         get: operations["history_api_projects__project_id__history_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Hours */
+        get: operations["project_hours_api_projects__project_id__hours_get"];
+        put?: never;
+        /** Add Hours */
+        post: operations["add_hours_api_projects__project_id__hours_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/hours/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Hours */
+        post: operations["close_hours_api_projects__project_id__hours_close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/hours/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Hours */
+        post: operations["export_hours_api_projects__project_id__hours_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Lessons */
+        get: operations["project_lessons_api_projects__project_id__lessons_get"];
+        put?: never;
+        /** Add Lesson */
+        post: operations["add_lesson_api_projects__project_id__lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Meetings */
+        get: operations["project_meetings_api_projects__project_id__meetings_get"];
+        put?: never;
+        /** Add Meeting */
+        post: operations["add_meeting_api_projects__project_id__meetings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Messages */
+        get: operations["project_messages_api_projects__project_id__messages_get"];
+        put?: never;
+        /** Write Message */
+        post: operations["write_message_api_projects__project_id__messages_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5489,6 +5789,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shared-lessons/{shared_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Lesson */
+        post: operations["withdraw_lesson_api_shared_lessons__shared_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/skill-matrix": {
         parameters: {
             query?: never;
@@ -6113,6 +6430,24 @@ export interface paths {
         /** Solve Ticket */
         post: operations["solve_ticket_api_support_tickets__ticket_id__solve_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/task-files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Task File */
+        get: operations["task_file_api_task_files__file_id__get"];
+        put?: never;
+        post?: never;
+        /** Drop Task File */
+        delete: operations["drop_task_file_api_task_files__file_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8440,6 +8775,32 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ClientMeeting */
+        ClientMeeting: {
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Notes */
+            notes: string;
+            /** Present */
+            present: string;
+            /** Shared At */
+            shared_at: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ClientMessageIn */
+        ClientMessageIn: {
+            /** Text */
+            text: string;
+        };
         /**
          * ClientProject
          * @description A client's view of a project: progress and dates, no tasks and no notes.
@@ -8530,6 +8891,13 @@ export interface components {
             name: string;
             /** Tenant Id */
             tenant_id: string;
+        };
+        /** CloseHours */
+        CloseHours: {
+            /** Day */
+            day: string | null;
+            /** Row Version */
+            row_version: number;
         };
         /** CodeOut */
         CodeOut: {
@@ -10457,6 +10825,71 @@ export interface components {
             claim_secret: string;
             host: components["schemas"]["HostOut"];
         };
+        /** HoursChange */
+        HoursChange: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Hours */
+            hours: number;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+            /** Task Id */
+            task_id?: string | null;
+        };
+        /** HoursIn */
+        HoursIn: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Hours */
+            hours: number;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Task Id */
+            task_id?: string | null;
+        };
+        /** HoursOut */
+        HoursOut: {
+            /** By */
+            by: string | null;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Deliverable */
+            deliverable: string | null;
+            /** Hours */
+            hours: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Change */
+            may_change: boolean;
+            /** Note */
+            note: string;
+            /** Row Version */
+            row_version: number;
+            /** Task */
+            task: string | null;
+            /** Task Id */
+            task_id: string | null;
+        };
         /** IdentityOut */
         IdentityOut: {
             /**
@@ -11267,6 +11700,55 @@ export interface components {
              */
             kind: "lesson";
         };
+        /** LessonChange */
+        LessonChange: {
+            /** Advice */
+            advice: string;
+            /** Happened */
+            happened: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** LessonIn */
+        LessonIn: {
+            /** Advice */
+            advice: string;
+            /** Happened */
+            happened: string;
+            /** Title */
+            title: string;
+        };
+        /** LessonOut */
+        LessonOut: {
+            /** Advice */
+            advice: string;
+            /** By */
+            by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Happened */
+            happened: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Change */
+            may_change: boolean;
+            /** May Share */
+            may_share: boolean;
+            /** Row Version */
+            row_version: number;
+            /** Shared At */
+            shared_at: string | null;
+            /** Title */
+            title: string;
+        };
         /** LessonPart */
         LessonPart: {
             /** Image */
@@ -11277,6 +11759,16 @@ export interface components {
             text: string;
             /** Type */
             type: string;
+        };
+        /** LessonShare */
+        LessonShare: {
+            /**
+             * Nothing Of The Client
+             * @constant
+             */
+            nothing_of_the_client: true;
+            /** Row Version */
+            row_version: number;
         };
         /** LessonsIn */
         LessonsIn: {
@@ -11549,6 +12041,119 @@ export interface components {
              */
             version_id: string;
         };
+        /** MeetingChange */
+        MeetingChange: {
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Notes */
+            notes: string;
+            /**
+             * Present
+             * @default
+             */
+            present?: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** MeetingIn */
+        MeetingIn: {
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Notes */
+            notes: string;
+            /**
+             * Present
+             * @default
+             */
+            present?: string;
+            /** Title */
+            title: string;
+        };
+        /** MeetingOut */
+        MeetingOut: {
+            /** By */
+            by: string | null;
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Change */
+            may_change: boolean;
+            /** Notes */
+            notes: string;
+            /** Present */
+            present: string;
+            /** Row Version */
+            row_version: number;
+            /** Shared At */
+            shared_at: string | null;
+            /** Tasks */
+            tasks: components["schemas"]["TaskFromMeeting"][];
+            /** Title */
+            title: string;
+        };
+        /** MeetingTask */
+        MeetingTask: {
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Hours */
+            hours?: number | null;
+            /** Owner Ref */
+            owner_ref?: string | null;
+            /**
+             * Priority
+             * @default normal
+             * @enum {string}
+             */
+            priority?: "low" | "normal" | "high" | "urgent";
+            /**
+             * Required
+             * @default true
+             */
+            required?: boolean;
+            /** Reviewer Ref */
+            reviewer_ref?: string | null;
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** MessageIn */
+        MessageIn: {
+            /**
+             * Audience
+             * @enum {string}
+             */
+            audience: "team" | "client";
+            /** Tell */
+            tell?: string[];
+            /** Text */
+            text: string;
+        };
         /** MinorOut */
         MinorOut: {
             /** Given At */
@@ -11588,6 +12193,11 @@ export interface components {
              * @enum {string}
              */
             state: "shown" | "hidden";
+        };
+        /** MonthAsk */
+        MonthAsk: {
+            /** Month */
+            month: string;
         };
         /** Move */
         Move: {
@@ -11839,6 +12449,13 @@ export interface components {
             reason: string;
             /** Reason Detail */
             reason_detail: string | null;
+        };
+        /** NeedsIn */
+        NeedsIn: {
+            /** Needs */
+            needs: string[];
+            /** Row Version */
+            row_version: number;
         };
         /** NewSource */
         NewSource: {
@@ -12398,6 +13015,54 @@ export interface components {
              * Format: password
              */
             new: string;
+        };
+        /**
+         * PastWork
+         * @description The newest first.
+         */
+        PastWork: {
+            /** Hits */
+            hits: components["schemas"]["PastWorkHit"][];
+            /** May Withdraw */
+            may_withdraw: boolean;
+            /** More */
+            more: boolean;
+        };
+        /** PastWorkAsk */
+        PastWorkAsk: {
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+        };
+        /** PastWorkHit */
+        PastWorkHit: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Deliverable Id */
+            deliverable_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "deliverable" | "storyboard" | "build" | "defect" | "meeting" | "lesson" | "collection";
+            /** Project */
+            project: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Snippet */
+            snippet: string;
+            /** Title */
+            title: string;
         };
         /** PathIn */
         PathIn: {
@@ -12998,6 +13663,39 @@ export interface components {
             state: string;
             /** Title */
             title: string;
+        };
+        /** ProjectMessageOut */
+        ProjectMessageOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /** From Client */
+            from_client: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Text */
+            text: string;
+            /** Told */
+            told: string[];
+        };
+        /**
+         * ProjectMessages
+         * @description The newest first.
+         */
+        ProjectMessages: {
+            /** Messages */
+            messages: components["schemas"]["ProjectMessageOut"][];
+            /** More */
+            more: boolean;
         };
         /** ProjectOut */
         ProjectOut: {
@@ -15150,6 +15848,24 @@ export interface components {
             /** Span Start */
             span_start: number;
         };
+        /** SpentOnTask */
+        SpentOnTask: {
+            /** Deliverable */
+            deliverable: string;
+            /** Done */
+            done: boolean;
+            /** Estimated */
+            estimated: number | null;
+            /** Spent */
+            spent: number;
+            /** Task */
+            task: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+        };
         /** SsoIn */
         SsoIn: {
             /** Client Id */
@@ -15787,6 +16503,8 @@ export interface components {
             done_by: string | null;
             /** Due On */
             due_on: string | null;
+            /** Files */
+            files: number;
             /** Hours */
             hours: number | null;
             /**
@@ -15794,6 +16512,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Needs */
+            needs: string[];
             /** Overdue */
             overdue: boolean;
             /** Owner */
@@ -15827,6 +16547,10 @@ export interface components {
             steps: ("start" | "hold" | "send" | "return" | "approve" | "finish" | "reopen")[];
             /** Title */
             title: string;
+            /** Too Early */
+            too_early: boolean;
+            /** Waits For */
+            waits_for: string[];
         };
         /** SubmissionOut */
         SubmissionOut: {
@@ -16057,6 +16781,51 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** TaskFileIn */
+        TaskFileIn: {
+            /**
+             * Upload Id
+             * Format: uuid
+             */
+            upload_id: string;
+        };
+        /** TaskFileOut */
+        TaskFileOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Remove */
+            may_remove: boolean;
+            /** Name */
+            name: string;
+            /** Size */
+            size: number;
+        };
+        /** TaskFromMeeting */
+        TaskFromMeeting: {
+            /** Done */
+            done: boolean;
+            /** Due On */
+            due_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner */
+            owner: string | null;
+            /** Title */
+            title: string;
+        };
         /** TaskIn */
         TaskIn: {
             /** Due On */
@@ -16103,6 +16872,8 @@ export interface components {
             done_by: string | null;
             /** Due On */
             due_on: string | null;
+            /** Files */
+            files: number;
             /** Hours */
             hours: number | null;
             /**
@@ -16112,6 +16883,8 @@ export interface components {
             id: string;
             /** Mine */
             mine: boolean;
+            /** Needs */
+            needs: string[];
             /** Overdue */
             overdue: boolean;
             /** Owner */
@@ -16156,6 +16929,10 @@ export interface components {
             steps: ("start" | "hold" | "send" | "return" | "approve" | "finish" | "reopen")[];
             /** Title */
             title: string;
+            /** Too Early */
+            too_early: boolean;
+            /** Waits For */
+            waits_for: string[];
         };
         /** TaskMove */
         TaskMove: {
@@ -16449,6 +17226,27 @@ export interface components {
             row_version: number;
             /** Text */
             text: string;
+        };
+        /** TimesheetOut */
+        TimesheetOut: {
+            /** Closed On */
+            closed_on: string | null;
+            /**
+             * Earliest
+             * Format: date
+             */
+            earliest: string;
+            /** Entries */
+            entries: components["schemas"]["HoursOut"][];
+            /** Other */
+            other: number | null;
+            /** Tasks */
+            tasks: components["schemas"]["SpentOnTask"][] | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /** ToAnswer */
         ToAnswer: {
@@ -19169,6 +19967,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangesOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_meetings_api_client_projects__project_id__meetings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientMeeting"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_messages_api_client_projects__project_id__messages_get: {
+        parameters: {
+            query?: {
+                before?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMessages"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    write_client_message_api_client_projects__project_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
                 };
             };
             /** @description Default Response */
@@ -22707,6 +23604,70 @@ export interface operations {
             };
         };
     };
+    change_hours_api_hours__entry_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoursChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_hours_api_hours__entry_id__delete: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     overview_api_impact_get: {
         parameters: {
             query?: {
@@ -24381,6 +25342,103 @@ export interface operations {
             };
         };
     };
+    change_lesson_api_lessons__lesson_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_lesson_api_lessons__lesson_id__delete: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    share_lesson_api_lessons__lesson_id__share_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonShare"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     lti_setup_api_lti_get: {
         parameters: {
             query?: never;
@@ -25447,6 +26505,105 @@ export interface operations {
             };
         };
     };
+    change_meeting_api_meetings__meeting_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    share_meeting_api_meetings__meeting_id__share_post: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    task_from_meeting_api_meetings__meeting_id__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingTask"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_nda_templates_api_nda_templates_get: {
         parameters: {
             query?: never;
@@ -26207,6 +27364,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PackageLink"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    past_work_api_past_work_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PastWorkAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastWork"];
                 };
             };
             /** @description Default Response */
@@ -27671,6 +28861,105 @@ export interface operations {
             };
         };
     };
+    task_files_api_project_tasks__task_id__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskFileOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_task_file_api_project_tasks__task_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskFileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_needs_api_project_tasks__task_id__needs_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NeedsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     step_task_api_project_tasks__task_id__steps_post: {
         parameters: {
             query?: never;
@@ -27916,6 +29205,341 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    project_hours_api_projects__project_id__hours_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_hours_api_projects__project_id__hours_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoursIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    close_hours_api_projects__project_id__hours_close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseHours"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    export_hours_api_projects__project_id__hours_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    project_lessons_api_projects__project_id__lessons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_lesson_api_projects__project_id__lessons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    project_meetings_api_projects__project_id__meetings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_meeting_api_projects__project_id__meetings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    project_messages_api_projects__project_id__messages_get: {
+        parameters: {
+            query?: {
+                audience?: "team" | "client";
+                before?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMessages"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    write_message_api_projects__project_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
                 };
             };
             /** @description Default Response */
@@ -29842,6 +31466,35 @@ export interface operations {
             };
         };
     };
+    withdraw_lesson_api_shared_lessons__shared_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shared_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     matrix_api_skill_matrix_get: {
         parameters: {
             query?: {
@@ -31249,6 +32902,66 @@ export interface operations {
                 "application/json": components["schemas"]["TicketSolve"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    task_file_api_task_files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_task_file_api_task_files__file_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {

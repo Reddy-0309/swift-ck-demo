@@ -44,6 +44,8 @@ HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)
 #: Small pictures. Somebody who tests all day adds many.
 PICTURES = Limit("picture", 60, 3600)
+MESSAGES = Limit("message", 60, 3600)
+PAST_WORK = Limit("past-work", 60, 60)
 IMPORTS = Limit("import", 10, 3600)
 LAUNCHES = Limit("launch", 60, 3600)
 SSO_IP = Limit("sso-ip", 240, 60)

@@ -103,6 +103,8 @@ class Project(Keyed, TimeMixin, VersionMixin, Base):
     waived_by_ref: Mapped[str | None] = mapped_column(REF)
     waived_at: Mapped[datetime | None]
     waived_reason: Mapped[str] = mapped_column(String(2000), default="", server_default="")
+    #: Hours up to and including this day never change.
+    hours_closed_on: Mapped[date | None]
 
 
 class ProjectStage(Keyed, Base):
@@ -164,6 +166,7 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
         UniqueConstraint("tenant_id", "id"),
         _to("deliverables", "deliverable_id", ondelete="CASCADE"),
         _to("project_stages", "stage_id"),
+        _to("project_meetings", "meeting_id", ondelete="SET NULL (meeting_id)"),
         CheckConstraint("(done_at IS NULL) = (done_by_ref IS NULL)", name="done"),
         CheckConstraint(_in("state", TASK_STATES), name="state"),
         CheckConstraint(_in("priority", PRIORITIES), name="priority"),
@@ -183,6 +186,7 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
         ),
         Index("ix_project_tasks_deliverable", "tenant_id", "deliverable_id", "stage_id"),
         Index("ix_project_tasks_owner", "tenant_id", "owner_ref"),
+        Index("ix_project_tasks_meeting", "tenant_id", "meeting_id"),
     )
 
     deliverable_id: Mapped[uuid.UUID]
@@ -202,6 +206,8 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
     due_on: Mapped[date | None]
     #: What was mailed about the due date: 0 nothing, 1 due soon, 2 overdue.
     alerted: Mapped[int] = mapped_column(default=0, server_default="0")
+    #: The meeting in which it was agreed.
+    meeting_id: Mapped[uuid.UUID | None]
     done_at: Mapped[datetime | None]
     done_by_ref: Mapped[str | None] = mapped_column(REF)
 

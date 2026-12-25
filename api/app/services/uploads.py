@@ -93,6 +93,21 @@ KINDS = {
         {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
         limits.PICTURES,
     ),
+    #: What belongs to a task: a brief, a script, a picture. Only the team sees it.
+    "task": Kind(
+        (Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.MEDIA_PRODUCE, Cap.QA_SIGNOFF),
+        50 * MB,
+        {
+            ".pdf": "application/pdf",
+            ".docx": f"{OFFICE}.wordprocessingml.document",
+            ".pptx": f"{OFFICE}.presentationml.presentation",
+            ".xlsx": f"{OFFICE}.spreadsheetml.sheet",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+        },
+    ),
     "order": Kind(
         (Cap.ORDER_PLACE,),
         20 * MB,

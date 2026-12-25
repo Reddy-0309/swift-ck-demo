@@ -400,6 +400,19 @@ These fill gaps the PRD leaves open.
 - Triggers keep finished runs, their results and the text of a defect, and refuse a run on an old build or by one of its makers.
 - Every route needs a capability that only Swift's roles have. Clients see the address and the version of a build, never tests or defects.
 
+### Rules for working together added in phase 8
+
+- `project_messages` have an audience that is part of the row, and the application's database role has no right to change or delete one. Clients
+  read messages and notes through their own routes, with answers that have no field for the team's side.
+- `task_links` hold dependencies. The service looks for circles while it holds the project's lock, and a trigger looks again.
+  `services/studio/tracking.py` decides which steps a waiting task has, so the board, the lists and the API agree.
+- `time_entries` are written under the project's lock, and a lock per person and day keeps the limit of 24 hours across projects.
+  `projects.hours_closed_on` closes hours; a trigger refuses any change on or before that day.
+- `lessons` belong to a client. `shared_lessons` belong to the Swift organisation and are written in the same transaction, as a copy of the words
+  without any pointer back. Only the audit trail of the client knows that a lesson was copied.
+- The past-work search is plain substring search with the tenant's own RLS, plus one read inside the Swift organisation. It returns at most 50 hits.
+- The timeline is drawn in the browser from the tasks. Nothing about it is stored.
+
 ### Numbered records
 
 Certificates, tickets, projects, agreements, quotations, invoices and credit notes take their number from a counter row locked with `SELECT ... FOR UPDATE` in

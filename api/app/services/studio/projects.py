@@ -22,7 +22,7 @@ from app.models import (
     ProjectStage,
     ProjectTask,
 )
-from app.repositories import identity, ops, rows
+from app.repositories import identity, ops, rows, together
 from app.repositories import studio as store
 from app.schemas import studio as s
 from app.schemas.knowledge import fields
@@ -292,6 +292,8 @@ def shown(db: TenantSession, who: Principal, project_id: uuid.UUID) -> s.Project
         r for ts in known.tasks.values() for t in ts for r in tracking.refs(t)
     }
     names = people.names(db, refs)
+    ids = [t.id for ts in known.tasks.values() for t in ts]
+    needed, files = together.needed(db, ids), together.file_counts(db, ids)
     where = {x.id: i for i, x in enumerate(stages)}
     out = []
     for d in items:
@@ -312,7 +314,15 @@ def shown(db: TenantSession, who: Principal, project_id: uuid.UUID) -> s.Project
                     "open_comments": known.open_pins.get(d.id, 0),
                     "build_id": newest.id if newest else None,
                     "tasks": [
-                        tracking.shown(t, who, names, cal, cal.day_of(now))
+                        tracking.shown(
+                            t,
+                            who,
+                            names,
+                            cal,
+                            cal.day_of(now),
+                            needed.get(t.id, []),
+                            files.get(t.id, 0),
+                        )
                         for t in known.tasks.get(d.id, [])
                     ],
                 }

@@ -13,25 +13,29 @@ from app.core.capabilities import capabilities
 from app.core.db import TenantSession
 from app.core.principal import Principal
 from app.core.security import utcnow
-from app.models import Project, TestCase
+from app.models import Project, ProjectMessage, TestCase
 from app.repositories import identity, rows
 from app.repositories import knowledge as sources
 from app.schemas import assets, knowledge, quality, workbench
 from app.schemas import localisation as z
 from app.schemas import studio as s
+from app.schemas import together as t
 from app.seed.knowledge import person
 from app.services.knowledge import media
 from app.services.studio import (
     builds,
     changes,
     defects,
+    lessons,
     library,
     localisation,
+    messages,
     projects,
     start,
     tasks,
     testing,
 )
+from app.services.studio import hours as timesheets
 from app.services.studio import workbench as bench
 
 ANSWERS: dict[str, Any] = {
@@ -91,16 +95,21 @@ def load(db: TenantSession) -> int:
         return 0
     pm, designer = person(db, "pm"), person(db, "designer")
     if found := rows.every(db, Project, 200):
-        # Demo data from before test runs existed gets them here.
+        # Demo data from before test runs, or messages, existed gets them here.
         ours = [x for x in found if x.title == ANSWERS["title"] and x.state == "active"]
-        if not ours or rows.every(db, TestCase, 1):
-            return 0
-        _application(db, pm, designer, ours[0].id)
-        return 1
+        new = 0
+        if ours and not rows.every(db, TestCase, 1):
+            _application(db, pm, designer, ours[0].id)
+            new = 1
+        if ours and not rows.every(db, ProjectMessage, 1):
+            _together(db, pm, designer, ours[0].id)
+            new = 1
+        return new
     project_id = _project(db, pm)
     _review(db, pm, designer, project_id)
     _tasks(db, pm, designer, project_id)
     _application(db, pm, designer, project_id)
+    _together(db, pm, designer, project_id)
     _change(db, pm, project_id)
     _strings(db, designer)
     _assets(db)
@@ -260,6 +269,72 @@ def _application(
     defects.step(db, designer, major.id, fixed)
     db.flush()
     version("1.1.0", "Reports wait on the phone until there is a connection.")
+
+
+def _together(db: TenantSession, pm: Principal, designer: Principal, project_id: uuid.UUID) -> None:
+    """Messages, notes of a meeting, a task that waits, hours, and a lesson to check."""
+    media, qa, today = person(db, "media"), person(db, "qa"), utcnow().date()
+    item = projects.shown(db, pm, project_id).deliverables[0]
+    tell = [designer.actor_ref]
+    for who, audience, text, told in (
+        (pm, "team", "The client wants the photo rule first. Please move it in scene 1.", tell),
+        (designer, "team", "Done. The narration of scene 1 is shorter now.", []),
+        (pm, "client", "The storyboard is ready. Please comment on it by Friday.", []),
+    ):
+        body = t.MessageIn.model_validate({"audience": audience, "text": text, "tell": told})
+        messages.write(db, who, project_id, body)
+    messages.write_as_client(
+        db, _client(db, "reviewer"), project_id, "Thank you. The hub supervisors will read it too."
+    )
+    first = t.MeetingIn(
+        title="Kick-off", held_on=today - timedelta(days=12),
+        present="Hub operations, project manager, designer",
+        notes="The three rules come first.\nThe course has to work on a small phone."
+        "\nThe client sends photos of a real dock.",
+    )  # fmt: skip
+    note = messages.add_meeting(db, pm, project_id, first)
+    review = t.MeetingIn(
+        title="Voice-over", held_on=today - timedelta(days=2), present="Designer, media",
+        notes="One voice for all three languages.\nWe record scene 2 again when the text is final.",
+    )  # fmt: skip
+    messages.add_meeting(db, designer, project_id, review)
+    db.flush()
+    messages.share_meeting(db, pm, note, 1)
+
+    ask = t.MeetingTask(
+        title="Put the dock photos into scene 1", stage_id=item.stage_id, required=False,
+        owner_ref=media.actor_ref, starts_on=today + timedelta(days=1),
+        due_on=today + timedelta(days=6), hours=5, deliverable_id=item.id,
+    )  # fmt: skip
+    messages.add_task(db, pm, note, ask)
+    db.flush()
+    known = {x.title: x for x in projects.shown(db, pm, project_id).deliverables[0].tasks}
+    voice, scene = known["Record the test voice-over"], known["Shorten the narration of scene 2"]
+    needs = t.NeedsIn(needs=[scene.id], row_version=voice.row_version)
+    tasks.set_needs(db, pm, voice.id, needs)
+    for who, back, count, task, said in (
+        (designer, 1, 1.5, scene.id, "First version"),
+        (designer, 2, 3, known["Write the hub supervisor's page"].id, ""),
+        (media, 1, 4, known["Draw the three photo examples"].id, "Two of three"),
+        (media, 2, 0.75, None, "Meeting about the voice"),
+    ):
+        entry = t.HoursIn(day=today - timedelta(days=back), hours=count, task_id=task, note=said)
+        timesheets.add(db, who, project_id, entry)
+    lesson = t.LessonIn(
+        title="Ask for photos of the real place first",
+        happened="We drew the dock from a description, and three pictures had to be drawn again.",
+        advice="Ask for photos of the real place before the storyboard starts.",
+    )
+    lessons.add(db, designer, project_id, lesson)
+    shown = t.LessonIn(
+        title="Read the narration aloud before recording",
+        happened="Two sentences were too long to say in one breath, so we recorded them twice.",
+        advice="Read every scene aloud once. Split a sentence that needs a second breath.",
+    )
+    copy = lessons.add(db, designer, project_id, shown)
+    db.flush()
+    checked = t.LessonShare(nothing_of_the_client=True, row_version=1)
+    lessons.share(db, qa, copy, checked)
 
 
 def _strings(db: TenantSession, designer: Principal) -> None:

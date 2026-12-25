@@ -5,7 +5,7 @@ Swift. It covers client work from the first enquiry to yearly maintenance (AMC).
 and says what to take from it.
 
 **Status:** D-14 to D-19 were approved as proposed on 25 December 2026. Phase 7 (P7.1 to P7.4) was approved on the same
-day. P8.1 to P8.3 are built; P8.4 follows. A lawyer still has to confirm D-16, and a chartered accountant D-17.
+day. P8.1 to P8.4 are built and wait for review. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
 
@@ -17,7 +17,7 @@ day. P8.1 to P8.3 are built; P8.4 follows. A lawyer still has to confirm D-16, a
 | SCORM, video, quizzes, certificates, bulk upload, reminders, reports | Built, with xAPI, cmi5, SSO, SCIM, assignments and surveys, which the blueprint plans for later | Keep |
 | Project templates, stages, client review, sign-off, change requests | Built | Keep |
 | Tasks: reviewer, priority, start, hours, progress, status, colours, alerts, my tasks, workload | Tasks had an owner, a due date and a tick | **P7.1, built** |
-| Task timeline (Gantt), dependencies, timesheets, task attachments | Missing. Builds hold a deliverable's files | P8.4 |
+| Task timeline (Gantt), dependencies, timesheets, task attachments | Missing before. Builds hold a deliverable's files | **P8.4, built** |
 | Enquiry, new client, NDA | Missing before | **P7.2, built** |
 | Quotation, purchase order | Missing before | **P7.3, built** |
 | The rule that no project starts without them | Missing before | **P7.4, built** |
@@ -25,8 +25,8 @@ day. P8.1 to P8.3 are built; P8.4 follows. A lawyer still has to confirm D-16, a
 | Maintenance contract, renewals, support tickets | Missing before | **P8.2, built** |
 | Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | **P8.3, built** |
 | Test address of an application, not only a course | Missing before | **P8.3, built** |
-| Project messages, meeting notes | Missing. Comments and change requests exist | P8.4 |
-| Internal knowledge base: storyboards, code notes, lessons learned | Partly: guides and the asset registry. No search across finished work | P8.4 |
+| Project messages, meeting notes | Missing before. Comments and change requests existed | **P8.4, built** |
+| Internal knowledge base: storyboards, code notes, lessons learned | Partly: guides and the asset registry. No search across finished work | **P8.4, built** |
 
 ## 2. What not to take
 
@@ -229,11 +229,44 @@ serious defect that is found after the sign-off stops the deliverable from movin
 
 **Not covered:** automatic tests, load tests, a client's view of defects, defects without a build, and proof of what runs at a test address.
 
-## 10. Next: P8.4
+## 10. P8.4 Working together (built)
 
-| Slice | Accept |
-|---|---|
-| **P8.4 Working together** | Project messages, meeting notes, timeline, dependencies, timesheets, attachments, search across finished work and lessons learned |
+Everything here belongs to one project of one client. The project team sees it. The client sees only what is said to be for the client.
+
+**Messages.** Every message is for the team or for the client. That is chosen before writing, shown in words, and never changes. A message cannot be
+changed or removed. The writer can name up to ten people of the team who get a mail; the client's reviewers get one about a message for them, and the
+project manager about a message from the client. The mail says that there is a message, never what it says. A closed project can still be written about.
+
+**Meeting notes** have a title, a day, the people who were there and what was decided. The writer or the project manager can change them, and can
+share them with the client. After that they stay as they are, and a correction is a new note. The project manager turns a decision into a task
+from the note. The note lists its tasks, and the client does not see them.
+
+**Dependencies.** A task can wait for other tasks of the same project. While one of them is open, it cannot be started, sent for review or finished; it
+can only be put on hold. A circle is refused. Opening an earlier task again does not open the later ones. The project manager sets the dependencies, and
+each change is in the project's history.
+
+**Timeline.** Bars from start to due date for every task with a due date, grouped by deliverable, with today as a line. A task without a start date is a point.
+Tasks that are planned to start before the task they wait for is due are marked in words. The same facts are in a table below, so nobody needs the
+picture. Tasks without a due date are listed.
+
+**Files on tasks.** PDF, Office files and pictures up to 50 MB, through the checked upload (SECURITY §6). They are always downloaded and never opened inside
+the platform. Whoever added a file, or the project manager, can take it off the task. The client never sees them.
+
+**Hours.** Everybody in the team writes their own hours, on a task or on the project, for today or up to 31 days back, with at most 24 hours a day. Nobody writes
+or changes the hours of somebody else, not even the project manager. The project manager sees everybody's hours beside the estimates, closes the hours up
+to a day, and downloads them as CSV. Closed hours never change; the day can be moved back, and both are in the audit trail. Hours serve planning. They
+are not pay, not an invoice, and not a measure of a person.
+
+**Lessons learned.** Anybody in the team writes what happened and what to do next time. Only the writer changes it, until it was copied. A lesson stays with its client,
+because the NDA covers it. Another person with `project.manage` or `qa.signoff` can copy it into Swift's own collection after confirming that nothing in it
+points to the client. The platform refuses a text with the client's name, the project's title or its number. The copy does not say where it comes from. It
+can be withdrawn there.
+
+**Past work.** One search over the finished deliverables of this client (titles, storyboards, notes on builds, closed defects), its meeting notes and its
+lessons, and over Swift's own collection. It finds parts of words, in every language, and every word must occur. The work of other clients is never searched.
+
+**Not covered:** chat in real time, read receipts, messages by e-mail, moving bars with the mouse, a critical path, hours of one person across clients in one
+view, pay or billing from hours, files on messages, search inside uploaded files, and ranking by relevance.
 
 `sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, and since P8.1 invoices and payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.

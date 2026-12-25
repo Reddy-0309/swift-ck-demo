@@ -40,10 +40,28 @@ def status(t: ProjectTask, cal: Calendar, today: date) -> str:
     return "doing" if t.state == "doing" else "todo"
 
 
-def steps(t: ProjectTask, who: Principal) -> list[s.TaskStep]:
+def waits_for(needed: Iterable[ProjectTask]) -> list[ProjectTask]:
+    return [x for x in needed if x.done_at is None]
+
+
+def too_early(t: ProjectTask, needed: Iterable[ProjectTask]) -> bool:
+    """Planned to start before something it waits for is due."""
+    begins = t.starts_on or t.due_on
+    return (
+        t.done_at is None
+        and begins is not None
+        and any(x.due_on and x.due_on > begins for x in waits_for(needed))
+    )
+
+
+def steps(t: ProjectTask, who: Principal, needed: Iterable[ProjectTask] = ()) -> list[s.TaskStep]:
     reviewer = t.reviewer_ref == who.actor_ref
     if t.done_at:
         return ["reopen"]
+    if waits_for(needed):
+        if t.state == "review":
+            return ["return"] if reviewer else []
+        return [] if t.state == "held" else ["hold"]
     if t.state == "review":
         return ["approve", "return"] if reviewer else ["start"]
     out: list[s.TaskStep] = ["start"]
@@ -57,8 +75,9 @@ def steps(t: ProjectTask, who: Principal) -> list[s.TaskStep]:
 
 
 def shown(
-    t: ProjectTask, who: Principal, names: dict[str, str], cal: Calendar, today: date
-) -> s.StudioTaskOut:
+    t: ProjectTask, who: Principal, names: dict[str, str], cal: Calendar, today: date,
+    needed: Sequence[ProjectTask] = (), files: int = 0,
+) -> s.StudioTaskOut:  # fmt: skip
     return s.StudioTaskOut.model_validate(
         {
             **fields(s.StudioTaskOut, t),
@@ -66,7 +85,11 @@ def shown(
             "reviewer": names.get(t.reviewer_ref or ""),
             "progress": 100 if t.done_at else t.progress,
             "status": status(t, cal, today),
-            "steps": steps(t, who),
+            "steps": steps(t, who, needed),
+            "needs": [x.id for x in needed],
+            "waits_for": [x.title for x in waits_for(needed)],
+            "too_early": too_early(t, needed),
+            "files": files,
             "done": t.done_at is not None,
             "done_by": names.get(t.done_by_ref or ""),
             "overdue": late(t, today),

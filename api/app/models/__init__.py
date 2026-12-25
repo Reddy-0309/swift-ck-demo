@@ -171,6 +171,15 @@ from app.models.studio import (
     SignOff,
 )
 from app.models.support import CareContract, CareYear, Ticket, TicketEntry
+from app.models.together import (
+    Lesson,
+    ProjectMeeting,
+    ProjectMessage,
+    SharedLesson,
+    TaskFile,
+    TaskLink,
+    TimeEntry,
+)
 from app.models.training import SessionBooking, TrainingSession
 from app.models.usage import UsageAlert, UsageLimit
 from app.models.workbench import Conversion, ConversionItem
@@ -245,6 +254,7 @@ __all__ = [
     "LeaderboardMember",
     "LearningPath",
     "LegalHold",
+    "Lesson",
     "LoginThrottle",
     "LtiGrade",
     "LtiPlatform",
@@ -273,6 +283,8 @@ __all__ = [
     "Project",
     "ProjectBrief",
     "ProjectEvent",
+    "ProjectMeeting",
+    "ProjectMessage",
     "ProjectStage",
     "ProjectTask",
     "PurchaseOrder",
@@ -301,6 +313,7 @@ __all__ = [
     "SearchTerm",
     "SearchText",
     "SessionBooking",
+    "SharedLesson",
     "SignInAttempt",
     "SignOff",
     "SigningKey",
@@ -321,11 +334,14 @@ __all__ = [
     "SurveyAnswer",
     "SurveyReceipt",
     "TableOutput",
+    "TaskFile",
+    "TaskLink",
     "TestCase",
     "TestResult",
     "TestRun",
     "Ticket",
     "TicketEntry",
+    "TimeEntry",
     "TotpDevice",
     "TrainingSession",
     "Translation",

@@ -192,6 +192,19 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThere is news about the ticket {code}. The page shows it.\n\n"
         "Open {link}\n\n{org}\n",
     ),
+    "message_team": (
+        "A message for you in {work}",
+        "Hello {name},\n\n{by} wrote a message for you in {work}, a project for {client}.\n\n"
+        "Read it at {link}\n\n{org}\n",
+    ),
+    "message_client": (
+        "A message about {work}",
+        "Hello {name},\n\nThe team wrote a message about {work}.\n\nRead it at {link}\n\n{org}\n",
+    ),
+    "message_from_client": (
+        "{client} wrote about {work}",
+        "Hello {name},\n\n{client} wrote a message about {work}.\n\nRead it at {link}\n\n{org}\n",
+    ),
     "defect_serious": (
         "{severity} defect {code} in {work}",
         "Hello {name},\n\nThe {severity} defect {code} was found in {work} for {client}. The work "

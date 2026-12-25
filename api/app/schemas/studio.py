@@ -196,6 +196,13 @@ class StudioTaskOut(Out):
     overdue: bool
     done: bool
     done_by: str | None
+    #: The tasks that have to be finished first.
+    needs: list[uuid.UUID]
+    #: Titles of those that are still open. Until then the task can only be put on hold.
+    waits_for: list[str]
+    #: Planned to start before one of them is due.
+    too_early: bool
+    files: int
     row_version: int
 
 

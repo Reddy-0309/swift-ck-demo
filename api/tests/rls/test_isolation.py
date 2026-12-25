@@ -368,6 +368,20 @@ ROWS: dict[str, str] = {
     " (gen_random_uuid(), :t, :defect, :upload)",
     "defect_entries": "(id, tenant_id, defect_id, kind, text, build_id, by_ref, at) VALUES"
     " (gen_random_uuid(), :t, :defect, 'note', 'x', :build, 'r', now())",
+    "project_messages": "(id, tenant_id, project_id, audience, from_client, text, told_refs,"
+    " by_ref, at) VALUES (gen_random_uuid(), :t, :project, 'team', false, 'x', '{}', 'r', now())",
+    "project_meetings": "(id, tenant_id, project_id, title, held_on, present, notes, by_ref) VALUES"
+    " (gen_random_uuid(), :t, :project, 'x', '2026-01-01', '', 'x', 'r')",
+    "task_links": "(id, tenant_id, task_id, needs_id) VALUES"
+    " (gen_random_uuid(), :t, :task, :task2)",
+    "task_files": "(id, tenant_id, task_id, upload_id, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :task, :upload, 'r', now())",
+    "time_entries": "(id, tenant_id, project_id, task_id, by_ref, day, hours, note) VALUES"
+    " (gen_random_uuid(), :t, :project, :task, 'r', '2026-01-01', 1, '')",
+    "lessons": "(id, tenant_id, project_id, title, happened, advice, by_ref) VALUES"
+    " (gen_random_uuid(), :t, :project, 'x', 'x', 'x', 'r')",
+    "shared_lessons": "(id, tenant_id, title, happened, advice, written_by_ref, checked_by_ref, at)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'x', 'x', 'r', 's', now())",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -476,6 +490,8 @@ PARENTS: dict[str, tuple[str, str]] = {
     "stage": ("project_stages", ROWS["project_stages"]),
     "deliverable": ("deliverables", ROWS["deliverables"]),
     "build": ("builds", ROWS["builds"]),
+    "task": ("project_tasks", ROWS["project_tasks"]),
+    "task2": ("project_tasks", ROWS["project_tasks"]),
     "case": ("test_cases", ROWS["test_cases"]),
     "run": ("test_runs", ROWS["test_runs"]),
     "defect": ("defects", ROWS["defects"]),

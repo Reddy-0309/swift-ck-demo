@@ -334,7 +334,12 @@ afterwards; a failure brings a defect with a severity and pictures; a defect bec
 person who fixed it or worked on that build; no build is released, moved on or published with a critical or major defect that is not closed;
 an application is reviewed at a test address that carries no password or token; clients never see tests or defects.
 
-P8.4 is in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §10.
+### P8.4 Working together
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §10. Accept: a message for the team never reaches the client, and its mail never contains
+the text; meeting notes stay as the client read them; a task waits for the tasks before it, and never in a circle; the timeline also exists as a
+table; files on tasks are only downloaded; people write only their own hours, and closed hours never change; a second person checks a lesson before
+it leaves the client, and the platform refuses one that names the client; the search never reads the work of another client.
 
 ---
 

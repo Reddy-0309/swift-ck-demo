@@ -12,10 +12,11 @@ from app.core.db import TenantSession, tenant_scope
 from app.core.errors import Conflict, Invalid, NotFound
 from app.core.principal import Principal
 from app.core.security import utcnow
-from app.models import Deliverable, Project, ProjectTask
-from app.repositories import identity, rows
+from app.models import Deliverable, Project, ProjectTask, TaskLink
+from app.repositories import identity, rows, together
 from app.repositories import studio as store
 from app.schemas import studio as s
+from app.schemas.together import NeedsIn
 from app.services import mail
 from app.services.knowledge import people
 from app.services.studio import projects, tracking
@@ -42,13 +43,22 @@ def _check(
     projects.check_crew(db, body.reviewer_ref, before.reviewer_ref if before else None)
 
 
-def add(db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.TaskIn) -> uuid.UUID:
+def _ready(db: TenantSession, row: ProjectTask) -> None:
+    if tracking.waits_for(together.needed(db, [row.id]).get(row.id, [])):
+        raise Conflict("Another task has to be finished first", code="waits_for_task")
+
+
+def add(
+    db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.TaskIn, *,
+    meeting_id: uuid.UUID | None = None,
+) -> uuid.UUID:  # fmt: skip
     item = projects.deliverable(db, deliverable_id)
     project = projects.open_project(db, item.project_id)
     _check(db, project, body)
     row = ProjectTask(
-        id=uuid.uuid4(), tenant_id=db.tenant_id, deliverable_id=item.id, **body.model_dump()
-    )
+        id=uuid.uuid4(), tenant_id=db.tenant_id, deliverable_id=item.id, meeting_id=meeting_id,
+        **body.model_dump(),
+    )  # fmt: skip
     db.add(row)
     projects.note(db, who, project.id, "task_added", item=item.id, task=body.title)
     return row.id
@@ -77,6 +87,8 @@ def change(db: TenantSession, who: Principal, task_id: uuid.UUID, body: s.TaskCh
 def step(db: TenantSession, who: Principal, task_id: uuid.UUID, body: s.TaskMove) -> None:
     project, item, row = _task(db, task_id)
     projects.fresh(row, body.row_version)
+    if body.step in ("start", "send", "finish", "approve") and not row.done_at:
+        _ready(db, row)
     if body.step not in tracking.steps(row, who):
         if body.step in ("approve", "return") and row.state == "review":
             raise Conflict("Only the reviewer decides this", code="not_the_reviewer")
@@ -126,11 +138,61 @@ def tick(db: TenantSession, who: Principal, task_id: uuid.UUID, done: bool) -> N
     elif row.reviewer_ref:
         raise Conflict("The reviewer finishes this task", code="needs_review")
     else:
+        _ready(db, row)
         _finish(db, who, project, item, row)
+
+
+def set_needs(db: TenantSession, who: Principal, task_id: uuid.UUID, body: NeedsIn) -> None:
+    """Which tasks of the same project have to be finished first."""
+    project, item, row = _task(db, task_id)
+    projects.fresh(row, body.row_version)
+    if row.done_at:
+        raise Conflict("The task is finished", code="task_is_done")
+    items = [d.id for d in store.deliverables(db, [project.id])]
+    titles, wanted = {t.id: t.title for t in store.tasks(db, items)}, set(body.needs)
+    if not wanted <= titles.keys():
+        raise NotFound("Task not found")
+    links = together.links(db, project.id)
+    after: dict[uuid.UUID, set[uuid.UUID]] = {row.id: wanted}
+    for x in links:
+        if x.task_id != row.id:
+            after.setdefault(x.task_id, set()).add(x.needs_id)
+    if _reaches(after, wanted, row.id):
+        raise Conflict("These tasks would wait for each other", code="tasks_in_a_circle")
+    now = {x.needs_id: x for x in links if x.task_id == row.id}
+    if now.keys() == wanted:
+        return
+    for gone in now.keys() - wanted:
+        db.delete(now[gone])
+    db.add_all(
+        TaskLink(id=uuid.uuid4(), tenant_id=db.tenant_id, task_id=row.id, needs_id=x)
+        for x in wanted - now.keys()
+    )
+    row.updated_at = utcnow()  # so that a second change from an old screen is refused
+    projects.note(
+        db, who, project.id, "task_needs", item=item.id, task=row.title,
+        waits_for=sorted(titles[x] for x in wanted),
+    )  # fmt: skip
+
+
+def _reaches(
+    after: dict[uuid.UUID, set[uuid.UUID]], start: set[uuid.UUID], goal: uuid.UUID
+) -> bool:
+    todo, seen = list(start), set[uuid.UUID]()
+    while todo:
+        x = todo.pop()
+        if x == goal:
+            return True
+        if x not in seen:
+            seen.add(x)
+            todo += after.get(x, ())
+    return False
 
 
 def drop(db: TenantSession, who: Principal, task_id: uuid.UUID) -> None:
     project, item, row = _task(db, task_id)
+    if together.has_hours(db, row.id):
+        raise Conflict("Somebody wrote hours on this task", code="task_has_hours")
     projects.note(db, who, project.id, "task_removed", item=item.id, task=row.title)
     db.delete(row)
 
@@ -141,12 +203,16 @@ def drop(db: TenantSession, who: Principal, task_id: uuid.UUID) -> None:
 def listing(db: TenantSession, who: Principal) -> s.TasksOut:
     """Open work in the client that is open, across its running projects."""
     found, now = store.open_tasks(db), utcnow()
+    ids = [t.id for t, _, _ in found]
+    needed, files = together.needed(db, ids), together.file_counts(db, ids)
     names = people.names(db, {r for t, _, _ in found for r in tracking.refs(t)})
     stages = {x.id: x.title for x in store.stages(db, {p.id for _, _, p in found})}
     out, by_owner = [], dict[str | None, list[tuple[ProjectTask, str]]]()
     for t, d, p in found:
         cal = projects.calendar(p)
-        row = tracking.shown(t, who, names, cal, cal.day_of(now))
+        row = tracking.shown(
+            t, who, names, cal, cal.day_of(now), needed.get(t.id, []), files.get(t.id, 0)
+        )
         by_owner.setdefault(t.owner_ref, []).append((t, row.status))
         out.append(
             s.TaskListed(

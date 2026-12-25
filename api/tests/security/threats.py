@@ -158,6 +158,15 @@ THREATS: dict[str, list[str]] = {
         f"{INT}quality.py::whoever_made_the_application_cannot_check_it",
         f"{INT}quality.py::an_address_that_could_let_somebody_in_is_refused",
     ],
+    "T27": [
+        f"{INT}together.py::what_the_team_says_never_reaches_the_client",
+        f"{INT}together.py::who_gets_a_mail_and_that_it_says_nothing",
+        f"{INT}together.py::everybody_writes_only_their_own_hours",
+        f"{INT}together.py::closed_hours_never_change",
+        f"{INT}together.py::a_second_person_copies_a_lesson_without_the_client",
+        f"{INT}together.py::a_lesson_that_points_to_the_client_stays",
+        f"{INT}together.py::clients_and_other_clients_get_nothing",
+    ],
 }
 
 
