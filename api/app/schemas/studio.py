@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import date, datetime, time
 from typing import Annotated, Any, Literal, Self
+from urllib.parse import urlsplit
 from zoneinfo import available_timezones
 
 from pydantic import AfterValidator, Field, StringConstraints, field_validator, model_validator
@@ -11,14 +13,16 @@ from app.core.config import SUPPORTED_LANGUAGES
 from app.schemas.identity import In, Out
 from app.schemas.knowledge import RowVersion
 
-Format = Literal["course", "microlearning", "game", "video", "guide", "ilt_kit", "localisation"]
+Format = Literal[
+    "course", "microlearning", "game", "video", "guide", "ilt_kit", "localisation", "application"
+]
 Tool = Literal[
     "storyline", "rise", "captivate", "ispring", "platform", "custom", "camera", "animation",
-    "screen_recording", "powerpoint",
+    "screen_recording", "powerpoint", "web_app",
 ]  # fmt: skip
 Device = Literal["phone", "tablet", "laptop", "kiosk", "classroom"]
 Gate = Literal["none", "client", "release"]
-Kind = Literal["course", "guide", "video", "document"]
+Kind = Literal["course", "guide", "video", "document", "application"]
 #: start also takes a task back from review; approve and return are the reviewer's.
 TaskStep = Literal["start", "hold", "send", "return", "approve", "finish", "reopen"]
 Category = Literal["content", "design", "language", "technical", "accessibility"]
@@ -51,6 +55,21 @@ def _workdays(values: list[int]) -> list[int]:
     if any(not 1 <= v <= 7 for v in values):
         raise ValueError("Unknown day")
     return sorted(set(values))
+
+
+def _test_address(value: str) -> str:
+    """Everybody who reviews the build reads it, so nothing in it may let somebody in."""
+    parts = urlsplit(value)
+    if (
+        not value.startswith("https://")
+        or not parts.hostname
+        or "@" in parts.netloc
+        or "?" in value
+        or "#" in value
+        or re.search(r"[\s\\\x00-\x1f\x7f]", value)
+    ):
+        raise ValueError("Use an https address without sign-in data, a question mark or an anchor")
+    return value
 
 
 Zone = Annotated[str, AfterValidator(_zone)]
@@ -400,15 +419,25 @@ class SceneIn(In):
 
 
 class BuildNew(In):
-    kind: Literal["storyboard", "pdf", "video", "live", "course", "guide"]
+    kind: Literal["storyboard", "pdf", "video", "live", "course", "guide", "app"]
     note: Note = ""
     internal_note: Note = ""
     #: The upload, video, package, course version or guide version. None for a storyboard.
     target_id: uuid.UUID | None = None
     scenes: Annotated[list[SceneIn], Field(max_length=300)] = Field(default=[])
+    #: Of an application: where it can be tried, what runs there, and who else made it.
+    address: Annotated[str, _words(500, 1), AfterValidator(_test_address)] | None = None
+    version: Annotated[str, _words(60, 1)] | None = None
+    made_with: Annotated[list[Ref], Field(max_length=50)] = Field(default=[])
 
     @model_validator(mode="after")
     def _has_content(self) -> Self:
+        if self.kind == "app":
+            if not self.address or not self.version or self.scenes or self.target_id:
+                raise ValueError("Give the address and the version")
+            return self
+        if self.address or self.version or self.made_with:
+            raise ValueError("Only an application has an address")
         if self.kind == "storyboard":
             if not self.scenes or self.target_id:
                 raise ValueError("Write at least one scene")
@@ -528,6 +557,9 @@ class ClientBuild(Out):
     #: A newer build is ready. A decision about this one no longer counts.
     superseded: bool
     may_sign: bool
+    #: Of an application. It opens outside this platform.
+    address: str | None
+    version: str | None
     pages: list[BuildPage]
     scenes: list[SceneOut]
     sign_offs: list[SignOffOut]
@@ -615,6 +647,8 @@ class CheckOut(Out):
 
 class ReleaseOut(Out):
     build_id: uuid.UUID
+    project_id: uuid.UUID
+    deliverable_id: uuid.UUID
     number: int
     fingerprint: str
     newest: bool

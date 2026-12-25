@@ -52,6 +52,16 @@ def crew(db: TenantSession) -> list[tuple[str, str, list[str]]]:
         return [(str(u.actor_ref), u.display_name, u.roles) for u in identity.crew(db, client)]
 
 
+def reach(db: TenantSession, ref: str) -> tuple[str, str] | None:
+    """Name and address of somebody whom Swift assigned to this organisation."""
+    client = db.tenant_id
+    with tenant_scope(db, SWIFT_TENANT):
+        for u in identity.crew(db, client):
+            if str(u.actor_ref) == ref and u.email:
+                return u.display_name, u.email
+    return None
+
+
 def holders(db: TenantSession, *caps: Cap) -> list[tuple[str, str]]:
     """Name and address of everybody with one of these: in this organisation, or assigned to it
     by Swift."""

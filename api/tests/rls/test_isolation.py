@@ -354,6 +354,20 @@ ROWS: dict[str, str] = {
     " 'fault', 'new', 'r', '2031-02-02', NULL, NULL, NULL, NULL, NULL, NULL, 0)",
     "ticket_entries": "(id, tenant_id, ticket_id, kind, text, by_ref, at) VALUES"
     " (gen_random_uuid(), :t, :ticket, 'message', 'x', 'r', now())",
+    "test_cases": "(id, tenant_id, deliverable_id, number, title, steps, expected, revision)"
+    " VALUES (gen_random_uuid(), :t, :deliverable, (random() * 1e9)::int + 1, 'x', 'x', 'x', 1)",
+    "test_runs": "(id, tenant_id, build_id, device, by_ref, started_at) VALUES"
+    " (gen_random_uuid(), :t, :build, 'x', gen_random_uuid()::text, now())",
+    "defects": "(id, tenant_id, number, deliverable_id, build_id, seen_build_id, title, body,"
+    " severity, state, reported_by_ref) VALUES (gen_random_uuid(), :t, (random() * 1e9)::int,"
+    " :deliverable, :build, :build, 'x', 'x', 'minor', 'open', 'r')",
+    "test_results": "(id, tenant_id, run_id, case_id, revision, title, steps, expected, outcome,"
+    " note, defect_id, at) VALUES (gen_random_uuid(), :t, :run, :case, 1, 'x', 'x', 'x', 'failed',"
+    " 'x', :defect, now())",
+    "defect_pictures": "(id, tenant_id, defect_id, upload_id) VALUES"
+    " (gen_random_uuid(), :t, :defect, :upload)",
+    "defect_entries": "(id, tenant_id, defect_id, kind, text, build_id, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :defect, 'note', 'x', :build, 'r', now())",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -462,6 +476,9 @@ PARENTS: dict[str, tuple[str, str]] = {
     "stage": ("project_stages", ROWS["project_stages"]),
     "deliverable": ("deliverables", ROWS["deliverables"]),
     "build": ("builds", ROWS["builds"]),
+    "case": ("test_cases", ROWS["test_cases"]),
+    "run": ("test_runs", ROWS["test_runs"]),
+    "defect": ("defects", ROWS["defects"]),
     "pin": ("review_pins", ROWS["review_pins"]),
     "conversion": ("conversions", ROWS["conversions"]),
     "asset": ("assets", ROWS["assets"]),

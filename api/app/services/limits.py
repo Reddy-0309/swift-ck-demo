@@ -42,6 +42,8 @@ FIELD = Limit("field", 120, 60)
 RESOLVE_HOST = Limit("host", 600, 60)
 HOST_IP = Limit("host-ip", 60, 60)  # only requests with a wrong key count
 UPLOADS = Limit("upload", 10, 3600)
+#: Small pictures. Somebody who tests all day adds many.
+PICTURES = Limit("picture", 60, 3600)
 IMPORTS = Limit("import", 10, 3600)
 LAUNCHES = Limit("launch", 60, 3600)
 SSO_IP = Limit("sso-ip", 240, 60)

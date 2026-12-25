@@ -31,8 +31,8 @@ REFS = ARRAY(Text)
 
 PROJECT_STATES = ("active", "on_hold", "closed")
 GATES = ("none", "client", "release")
-DELIVERABLE_KINDS = ("course", "guide", "video", "document")
-BUILD_KINDS = ("storyboard", "pdf", "video", "live", "course", "guide")
+DELIVERABLE_KINDS = ("course", "guide", "video", "document", "application")
+BUILD_KINDS = ("storyboard", "pdf", "video", "live", "course", "guide", "app")
 PIN_STATES = ("open", "resolved", "verified")
 PIN_CATEGORIES = ("content", "design", "language", "technical", "accessibility")
 CHANGE_STATES = ("asked", "estimated", "approved", "declined", "started", "done")
@@ -253,6 +253,13 @@ class Build(Keyed, Base):
         CheckConstraint(_in("status", ("processing", "ready", "failed")), name="status"),
         CheckConstraint("shared_at IS NULL OR status = 'ready'", name="shared_is_ready"),
         CheckConstraint("cardinality(maker_refs) > 0", name="makers"),
+        CheckConstraint(
+            "(kind = 'app') = (address IS NOT NULL) AND (kind = 'app') = (version IS NOT NULL)",
+            name="app",
+        ),
+        CheckConstraint("address LIKE 'https://%'", name="address"),
+        # Otherwise a defect could be "retested" on what was there before.
+        UniqueConstraint("tenant_id", "deliverable_id", "version"),
     )
 
     deliverable_id: Mapped[uuid.UUID]
@@ -274,6 +281,9 @@ class Build(Keyed, Base):
     courseware_id: Mapped[uuid.UUID | None]
     course_version_id: Mapped[uuid.UUID | None]
     guide_version_id: Mapped[uuid.UUID | None]
+    #: Where an application can be tried, and which version runs there. Never opened by the server.
+    address: Mapped[str | None] = mapped_column(String(500))
+    version: Mapped[str | None] = mapped_column(String(60))
     maker_refs: Mapped[list[str]] = mapped_column(REFS)
     created_by_ref: Mapped[str] = mapped_column(REF)
     created_at: Mapped[datetime]

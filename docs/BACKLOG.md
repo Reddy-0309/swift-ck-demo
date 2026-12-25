@@ -327,7 +327,14 @@ it; reminders at 60, 30 and 7 days, once each; the platform compares a ticket wi
 people estimate at once; work outside the plan becomes a billable change request, work inside it cannot; without cover a danger can still be
 reported and guides go on working; notes never reach the client.
 
-P8.3 and P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §9.
+### P8.3 Test runs and defects
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §9. Accept: a run covers every test case on the newest build and never changes
+afterwards; a failure brings a defect with a severity and pictures; a defect becomes a task; only QA closes it, on a newer build, and never the
+person who fixed it or worked on that build; no build is released, moved on or published with a critical or major defect that is not closed;
+an application is reviewed at a test address that carries no password or token; clients never see tests or defects.
+
+P8.4 is in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §10.
 
 ---
 

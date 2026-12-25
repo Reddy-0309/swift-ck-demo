@@ -19,6 +19,8 @@ from app.models import (
     Course,
     CourseQuestion,
     CourseVersion,
+    Defect,
+    DefectEntry,
     Enquiry,
     Enrolment,
     ExternalIdentity,
@@ -60,6 +62,7 @@ from app.models import (
     StepAttempt,
     Submission,
     SurveyReceipt,
+    TestRun,
     Ticket,
     TicketEntry,
     TotpDevice,
@@ -569,6 +572,21 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
                 TicketEntry.tenant_id == tid,
                 TicketEntry.by_ref == ref,
                 TicketEntry.kind.in_(("message", "reopened")),
+            )
+        ),
+        "Defects reported": rows(
+            select(Defect.title, Defect.body, Defect.severity, Defect.created_at).where(
+                Defect.tenant_id == tid, Defect.reported_by_ref == ref
+            )
+        ),
+        "Written about defects": rows(
+            select(DefectEntry.kind, DefectEntry.text, DefectEntry.at).where(
+                DefectEntry.tenant_id == tid, DefectEntry.by_ref == ref, DefectEntry.text != ""
+            )
+        ),
+        "Test runs": rows(
+            select(TestRun.device, TestRun.started_at, TestRun.finished_at).where(
+                TestRun.tenant_id == tid, TestRun.by_ref == ref
             )
         ),
         "Requests about your data": rows(

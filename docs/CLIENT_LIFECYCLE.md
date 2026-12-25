@@ -5,7 +5,7 @@ Swift. It covers client work from the first enquiry to yearly maintenance (AMC).
 and says what to take from it.
 
 **Status:** D-14 to D-19 were approved as proposed on 25 December 2026. Phase 7 (P7.1 to P7.4) was approved on the same
-day. P8.1 and P8.2 are built; P8.3 and P8.4 follow, one slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
+day. P8.1 to P8.3 are built; P8.4 follows. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
 
@@ -23,8 +23,8 @@ day. P8.1 and P8.2 are built; P8.3 and P8.4 follow, one slice at a time. A lawye
 | The rule that no project starts without them | Missing before | **P7.4, built** |
 | GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | **P8.1, built** |
 | Maintenance contract, renewals, support tickets | Missing before | **P8.2, built** |
-| Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3 |
-| Test address of an application, not only a course | Missing: a build is a storyboard, PDF, video, package, course or guide | P8.3 |
+| Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | **P8.3, built** |
+| Test address of an application, not only a course | Missing before | **P8.3, built** |
 | Project messages, meeting notes | Missing. Comments and change requests exist | P8.4 |
 | Internal knowledge base: storyboards, code notes, lessons learned | Partly: guides and the asset registry. No search across finished work | P8.4 |
 
@@ -192,17 +192,53 @@ after delivery on 1 March end on 30 May. The day can be corrected until the clie
 **Not covered:** promised response times, pictures and files on a ticket (P8.3 brings pictures for defects), tickets by e-mail, prices for the hours outside the plan
 (a quotation has them), and giving back money for a year that ends early.
 
-## 9. Next: P8.3 and P8.4
+## 9. P8.3 Test runs and defects (built)
+
+Only Swift sees this. The client goes on writing comments on shared builds.
+
+**Test address of an application.** A deliverable can be an application. Its build is a test address and a version number. The address starts with
+`https://` and holds no sign-in data, no question mark and no anchor, because everybody who reviews the build reads it. The platform shows the link and
+never opens it itself. The fingerprint covers the address and the version, not what runs there: Swift promises to keep that version at that address.
+Whoever adds the build names the others who made it, so that none of them can check their own work.
+
+**Test cases** belong to a deliverable: title, steps, expected result. QA writes them. A result keeps the words that were tested. If a case is
+changed later, its old results no longer count.
+
+**Test runs.** QA starts a run on the newest build and says on which device and browser. Every case gets a result: passed, failed or blocked. Failed and
+blocked need a note, and failed needs a defect, new or known. A finished run never changes. Nobody runs tests on a build that they made.
+
+**Defects.** Everybody in the project team can report one on a build, with a severity and up to five pictures.
+
+| Severity | Meaning | At release |
+|---|---|---|
+| Critical | Somebody could be hurt, data could be lost, or it cannot be used at all | Blocks |
+| Major | An important part does not work and there is no way around it | Blocks |
+| Minor | It works, with a detour or a flaw | Is listed |
+| Trivial | Looks or wording | Is listed |
+
+- Open, fixed, closed. Somebody from the team marks it as fixed. QA tests it again on a build that is newer than the one where it was last seen: it is
+  closed, or open again. The person who fixed it, and those who made that build, cannot close it.
+- QA can also say with a reason that it is not a defect. Lowering a severity needs QA and a reason too, and in both cases nobody who made the newest
+  build. Everybody in the team can raise a severity or open a defect again.
+- The project manager can turn a defect into a task in the current stage, with an owner and a date.
+- The project manager gets a mail about a critical or major defect, and whoever reported a defect when it is fixed.
+
+**Release.** The checklist has two more lines that the system fills in itself. *Defects*: no critical or major defect is open or waits for its
+retest. *Tests*: every case has a result on this build, and none is blocked. An application needs test cases; for everything else they are optional. A
+serious defect that is found after the sign-off stops the deliverable from moving on and its course or guide from being published.
+
+**Not covered:** automatic tests, load tests, a client's view of defects, defects without a build, and proof of what runs at a test address.
+
+## 10. Next: P8.4
 
 | Slice | Accept |
 |---|---|
-| **P8.3 Test runs and defects** | Checklist by build, defect with severity and picture, linked to a task, retested on a new build; no open critical or major defect at release; test address for an application |
 | **P8.4 Working together** | Project messages, meeting notes, timeline, dependencies, timesheets, attachments, search across finished work and lessons learned |
 
 `sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, and since P8.1 invoices and payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.
 
-## 10. Decisions, approved as proposed
+## 11. Decisions, approved as proposed
 
 | ID | Question | Answer |
 |---|---|---|

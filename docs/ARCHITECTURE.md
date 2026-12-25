@@ -390,6 +390,16 @@ These fill gaps the PRD leaves open.
 - `/api/support/tickets/{id}` is for Swift. The client reads `/api/client/tickets/{id}`, whose schema has no notes and no hours left.
 - The worker looks at every cover each hour and remembers which reminder went out, so each one is sent once.
 
+### Rules for test runs and defects added in phase 8
+
+- `test_cases` belong to a deliverable, `test_runs` and `defects` to a build. `test_results` keep the words and the revision that were tested, so
+  a case that changes needs a new result. `defect_entries` is the history, and `defect_pictures` point at checked uploads in private storage.
+- A build of the kind `app` has a test address and a version instead of a file. Its fingerprint covers both. The server never opens the address.
+- `services/studio/defects.py` decides who may close a defect or make it smaller. `release.py` reads defects and tests as automatic checks, and
+  `gate.py` reads the defects again when a deliverable moves on or is published, so one that is found after the sign-off still counts.
+- Triggers keep finished runs, their results and the text of a defect, and refuse a run on an old build or by one of its makers.
+- Every route needs a capability that only Swift's roles have. Clients see the address and the version of a build, never tests or defects.
+
 ### Numbered records
 
 Certificates, tickets, projects, agreements, quotations, invoices and credit notes take their number from a counter row locked with `SELECT ... FOR UPDATE` in

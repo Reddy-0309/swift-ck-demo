@@ -150,6 +150,14 @@ THREATS: dict[str, list[str]] = {
         f"{INT}support.py::only_the_client_orders_and_only_what_the_screen_showed",
         f"{INT}support.py::without_cover_only_a_danger_can_be_raised",
     ],
+    "T26": [
+        f"{INT}quality.py::a_serious_defect_stops_the_release_until_it_is_retested",
+        f"{INT}quality.py::a_defect_is_closed_by_somebody_else_on_a_newer_build",
+        f"{INT}quality.py::only_qa_makes_a_defect_smaller",
+        f"{INT}quality.py::the_database_refuses_a_shortcut",
+        f"{INT}quality.py::whoever_made_the_application_cannot_check_it",
+        f"{INT}quality.py::an_address_that_could_let_somebody_in_is_refused",
+    ],
 }
 
 

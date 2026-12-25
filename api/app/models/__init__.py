@@ -148,6 +148,14 @@ from app.models.privacy import (
     Purge,
     RetentionSetting,
 )
+from app.models.quality import (
+    Defect,
+    DefectEntry,
+    DefectPicture,
+    TestCase,
+    TestResult,
+    TestRun,
+)
 from app.models.studio import (
     Build,
     ChangeRequest,
@@ -201,6 +209,9 @@ __all__ = [
     "Courseware",
     "CoursewareFile",
     "CultureCheck",
+    "Defect",
+    "DefectEntry",
+    "DefectPicture",
     "Deliverable",
     "EngagementSettings",
     "Enquiry",
@@ -310,6 +321,9 @@ __all__ = [
     "SurveyAnswer",
     "SurveyReceipt",
     "TableOutput",
+    "TestCase",
+    "TestResult",
+    "TestRun",
     "Ticket",
     "TicketEntry",
     "TotpDevice",

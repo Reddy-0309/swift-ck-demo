@@ -13,15 +13,25 @@ from app.core.capabilities import capabilities
 from app.core.db import TenantSession
 from app.core.principal import Principal
 from app.core.security import utcnow
-from app.models import Project
+from app.models import Project, TestCase
 from app.repositories import identity, rows
 from app.repositories import knowledge as sources
-from app.schemas import assets, knowledge, workbench
+from app.schemas import assets, knowledge, quality, workbench
 from app.schemas import localisation as z
 from app.schemas import studio as s
 from app.seed.knowledge import person
 from app.services.knowledge import media
-from app.services.studio import builds, changes, library, localisation, projects, start, tasks
+from app.services.studio import (
+    builds,
+    changes,
+    defects,
+    library,
+    localisation,
+    projects,
+    start,
+    tasks,
+    testing,
+)
 from app.services.studio import workbench as bench
 
 ANSWERS: dict[str, Any] = {
@@ -77,12 +87,20 @@ def _client(db: TenantSession, login: str) -> Principal:
 
 def load(db: TenantSession) -> int:
     """Add the project, unless this organisation has one already."""
-    if db.tenant_id != "logistics" or rows.every(db, Project, 1):
+    if db.tenant_id != "logistics":
         return 0
     pm, designer = person(db, "pm"), person(db, "designer")
+    if found := rows.every(db, Project, 200):
+        # Demo data from before test runs existed gets them here.
+        ours = [x for x in found if x.title == ANSWERS["title"] and x.state == "active"]
+        if not ours or rows.every(db, TestCase, 1):
+            return 0
+        _application(db, pm, designer, ours[0].id)
+        return 1
     project_id = _project(db, pm)
     _review(db, pm, designer, project_id)
     _tasks(db, pm, designer, project_id)
+    _application(db, pm, designer, project_id)
     _change(db, pm, project_id)
     _strings(db, designer)
     _assets(db)
@@ -182,6 +200,66 @@ def _tasks(db: TenantSession, pm: Principal, designer: Principal, project_id: uu
             move = s.TaskMove.model_validate({"step": step, "progress": 60, "row_version": version})
             tasks.step(db, owner, task, move)
     db.flush()
+
+
+def _application(
+    db: TenantSession, pm: Principal, designer: Principal, project_id: uuid.UUID
+) -> None:
+    """Version 1.0.0 failed one test. The fix is in 1.1.0, which nobody has tested yet."""
+    qa = person(db, "qa")
+    new = s.DeliverableIn(title="Parcel report app", kind="application")
+    item = projects.add_deliverable(db, pm, project_id, new)
+    db.flush()
+
+    def version(number: str, note: str) -> uuid.UUID:
+        body = {
+            "kind": "app", "address": "https://parcels.example.com/test", "version": number,
+            "note": note,
+        }  # fmt: skip
+        build = builds.add(db, designer, item, s.BuildNew.model_validate(body))
+        db.flush()
+        return build
+
+    first = version("1.0.0", "All three steps of the report work.")
+    cases = [
+        testing.add_case(db, qa, item, quality.CaseIn(title=title, steps=steps, expected=then))
+        for title, steps, then in (
+            ("Send a report with three photos", "1. Open the form\n2. Take three photos\n3. Send",
+             "The app shows the number of the report."),
+            ("Send a report without a connection", "1. Switch the connection off\n2. Send a report",
+             "The app keeps the report and sends it later."),
+            ("Use the app with a screen reader", "Fill in the form with TalkBack only.",
+             "Every field and every button says what it is for."),
+        )
+    ]  # fmt: skip
+    db.flush()
+    run = testing.start(db, qa, first, quality.RunIn(device="Low-cost Android phone, Chrome"))
+    db.flush()
+    lost = quality.DefectNew(
+        title="A report is lost without a connection", severity="major",
+        body="Send a report while the connection is off. It is not in the list afterwards."
+        " It should stay there and go out later.",
+    )  # fmt: skip
+    for case in (cases[0], cases[2]):
+        testing.record(db, qa, run, case, quality.ResultIn(outcome="passed"))
+    failed = quality.ResultIn(outcome="failed", note="The report is gone.", defect=lost)
+    testing.record(db, qa, run, cases[1], failed)
+    db.flush()
+    testing.finish(db, qa, run)
+    small = quality.DefectNew(
+        title="“Send” wraps onto two lines in Kannada", severity="trivial",
+        body="On a screen of 320 px the button needs two lines.",
+    )  # fmt: skip
+    defects.report(db, qa, first, small)
+    db.flush()
+    [major] = [x for x in testing.overview(db, qa, item).defects if x.severity == "major"]
+    fixed = quality.DefectStep(
+        step="fixed", note="The report now waits on the phone.",
+        row_version=defects.shown(db, designer, major.id).row_version,
+    )  # fmt: skip
+    defects.step(db, designer, major.id, fixed)
+    db.flush()
+    version("1.1.0", "Reports wait on the phone until there is a connection.")
 
 
 def _strings(db: TenantSession, designer: Principal) -> None:

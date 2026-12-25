@@ -192,6 +192,16 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThere is news about the ticket {code}. The page shows it.\n\n"
         "Open {link}\n\n{org}\n",
     ),
+    "defect_serious": (
+        "{severity} defect {code} in {work}",
+        "Hello {name},\n\nThe {severity} defect {code} was found in {work} for {client}. The work "
+        "cannot be released before it is fixed and tested again.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "defect_fixed": (
+        "Defect {code} is fixed",
+        "Hello {name},\n\nSomebody marked the defect {code} in {work} as fixed. QA tests it again "
+        "on the next build.\n\nOpen {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

@@ -80,6 +80,7 @@ an existing demo, only that person gets the newly printed password.
 | `swift` | `designer` | In Navdhara Logistics: Conversion (a document as proposals) and Translation (texts, files, glossary) |
 | `swift` | `media` | In the same client: Assets, and where rights that end soon are used |
 | `swift` | `qa` | The release check of a build. Nobody who worked on the build can release it |
+| `swift` | `qa` | In Navdhara Logistics: Projects, Parcel report app, Tests and defects: a defect that waits for its retest on the newest version |
 | `logistics` | `reviewer` | Work to review: comments on a shared build, and the decision about a change |
 | `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
