@@ -260,6 +260,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/ageing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ageing */
+        get: operations["ageing_api_billing_ageing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Billing Profile */
+        get: operations["billing_profile_api_billing_profile_get"];
+        /** Set Billing Profile */
+        put: operations["set_billing_profile_api_billing_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accounting File */
+        post: operations["accounting_file_api_billing_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Billing Settings */
+        get: operations["billing_settings_api_billing_settings_get"];
+        /** Write Billing Settings */
+        put: operations["write_billing_settings_api_billing_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/settings/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Billing Settings */
+        post: operations["approve_billing_settings_api_billing_settings_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** States */
+        get: operations["states_api_billing_states_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/branding": {
         parameters: {
             query?: never;
@@ -2167,6 +2271,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Invoices */
+        get: operations["list_invoices_api_invoices_get"];
+        put?: never;
+        /** Issue Invoice */
+        post: operations["issue_invoice_api_invoices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Billable */
+        get: operations["list_billable_api_invoices_open_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Invoice */
+        post: operations["preview_invoice_api_invoices_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Invoice */
+        get: operations["get_invoice_api_invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Credit Invoice */
+        post: operations["credit_invoice_api_invoices__invoice_id__credit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice File */
+        get: operations["invoice_file_api_invoices__invoice_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invoices/{invoice_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Payment */
+        post: operations["record_payment_api_invoices__invoice_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/knowledge/guides": {
         parameters: {
             query?: never;
@@ -3572,6 +3796,23 @@ export interface paths {
         put?: never;
         /** Add To Path */
         post: operations["add_to_path_api_paths__path_id__people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{payment_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Strike Payment */
+        post: operations["strike_payment_api_payments__payment_id__void_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6309,6 +6550,24 @@ export interface components {
             title: string;
         };
         /**
+         * Ageing
+         * @description What is still to come, by days after the last day to pay.
+         */
+        Ageing: {
+            /** Not Due */
+            not_due: number;
+            /** Over 90 */
+            over_90: number;
+            /** To 30 */
+            to_30: number;
+            /** To 60 */
+            to_60: number;
+            /** To 90 */
+            to_90: number;
+            /** Total */
+            total: number;
+        };
+        /**
          * Anchor
          * @description Fractions of the page or picture, so a pin stays in place at every size.
          */
@@ -6692,6 +6951,17 @@ export interface components {
             /** Next Before */
             next_before: number | null;
         };
+        /** Bank */
+        Bank: {
+            /** Account */
+            account: string;
+            /** Holder */
+            holder: string;
+            /** Ifsc */
+            ifsc: string;
+            /** Name */
+            name: string;
+        };
         /** BankIn */
         BankIn: {
             /** Language */
@@ -6766,6 +7036,43 @@ export interface components {
             done: boolean;
             /** Watched Percent */
             watched_percent: number;
+        };
+        /** Billable */
+        Billable: {
+            /** Amount */
+            amount: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "milestone" | "amc";
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Period Start */
+            period_start: string | null;
+            /** Step */
+            step: number;
+            /** Title */
+            title: string;
+        };
+        /** BillableOrder */
+        BillableOrder: {
+            /** Open */
+            open: components["schemas"]["Billable"][];
+            /** Quotation */
+            quotation: string;
+            /** Reference */
+            reference: string;
+            /** Title */
+            title: string;
+        };
+        /** BillingSettingsOut */
+        BillingSettingsOut: {
+            current: components["schemas"]["SettingsOut"] | null;
+            waiting: components["schemas"]["SettingsOut"] | null;
         };
         /** BlockChoice */
         BlockChoice: {
@@ -6968,6 +7275,17 @@ export interface components {
             url: string;
             /** Width */
             width: number;
+        };
+        /** Buyer */
+        Buyer: {
+            /** Address */
+            address: string;
+            /** Gstin */
+            gstin: string | null;
+            /** Legal Name */
+            legal_name: string;
+            /** State */
+            state: string;
         };
         /**
          * C1ContextRequest
@@ -7528,6 +7846,25 @@ export interface components {
             page: number;
             /** Start */
             start: number;
+        };
+        /** ClientAgeing */
+        ClientAgeing: {
+            /** Client */
+            client: string;
+            /** Name */
+            name: string;
+            /** Not Due */
+            not_due: number;
+            /** Over 90 */
+            over_90: number;
+            /** To 30 */
+            to_30: number;
+            /** To 60 */
+            to_60: number;
+            /** To 90 */
+            to_90: number;
+            /** Total */
+            total: number;
         };
         /**
          * ClientBuild
@@ -8198,6 +8535,13 @@ export interface components {
             title: string;
             /** Warnings */
             warnings: string[];
+        };
+        /** CreditIn */
+        CreditIn: {
+            /** Reason */
+            reason: string;
+            /** Row Version */
+            row_version: number;
         };
         /** Crew */
         Crew: {
@@ -9406,6 +9750,191 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** InvoiceAsk */
+        InvoiceAsk: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "milestone" | "amc";
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Period Start */
+            period_start?: string | null;
+            /** Step */
+            step: number;
+        };
+        /** InvoiceIn */
+        InvoiceIn: {
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "milestone" | "amc";
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Period Start */
+            period_start?: string | null;
+            /** Step */
+            step: number;
+        };
+        /** InvoiceListed */
+        InvoiceListed: {
+            /** Code */
+            code: string;
+            /** Days Late */
+            days_late: number;
+            /** Description */
+            description: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Outstanding */
+            outstanding: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "paid" | "credited";
+            /** Total */
+            total: number;
+        };
+        /** InvoiceOut */
+        InvoiceOut: {
+            buyer: components["schemas"]["Buyer"];
+            /** Cgst */
+            cgst: number;
+            /** Code */
+            code: string;
+            /** Credit Code */
+            credit_code: string | null;
+            /** Credit Reason */
+            credit_reason: string;
+            /** Credited On */
+            credited_on: string | null;
+            /** Days Late */
+            days_late: number;
+            /** Description */
+            description: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Has Credit File */
+            has_credit_file: boolean;
+            /** Has File */
+            has_file: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Igst */
+            igst: number;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** May Change */
+            may_change: boolean;
+            /** Order Reference */
+            order_reference: string;
+            /** Outstanding */
+            outstanding: number;
+            /** Payments */
+            payments: components["schemas"]["PaymentOut"][];
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Place Of Supply */
+            place_of_supply: string;
+            /** Quotation */
+            quotation: string;
+            /** Rate */
+            rate: number;
+            /** Row Version */
+            row_version: number;
+            /** Sac */
+            sac: string;
+            seller: components["schemas"]["Seller"];
+            /** Seller State */
+            seller_state: string;
+            /** Sgst */
+            sgst: number;
+            /** State Tax */
+            state_tax: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "paid" | "credited";
+            /** Taxable */
+            taxable: number;
+            /** Total */
+            total: number;
+        };
+        /** InvoicePreview */
+        InvoicePreview: {
+            buyer: components["schemas"]["Buyer"];
+            /** Cgst */
+            cgst: number;
+            /** Description */
+            description: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Igst */
+            igst: number;
+            /** Order Reference */
+            order_reference: string;
+            /** Payment Days */
+            payment_days: number;
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Place Of Supply */
+            place_of_supply: string;
+            /** Quotation */
+            quotation: string;
+            /** Rate */
+            rate: number;
+            /** Sac */
+            sac: string;
+            seller: components["schemas"]["Seller"];
+            /** Seller State */
+            seller_state: string;
+            /** Sgst */
+            sgst: number;
+            /** State Tax */
+            state_tax: string;
+            /** Taxable */
+            taxable: number;
+            /** Total */
+            total: number;
         };
         /** ItemChange */
         ItemChange: {
@@ -11056,6 +11585,53 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PaymentIn */
+        PaymentIn: {
+            /** Amount */
+            amount: number;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference?: string;
+            /** Tds */
+            tds: number;
+        };
+        /** PaymentOut */
+        PaymentOut: {
+            /** Amount */
+            amount: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Reference */
+            reference: string;
+            /** Row Version */
+            row_version: number;
+            /** Tds */
+            tds: number;
+            /** Void Reason */
+            void_reason: string;
+        };
+        /** PaymentVoid */
+        PaymentVoid: {
+            /** Reason */
+            reason: string;
+            /** Row Version */
+            row_version: number;
+        };
         /** PeriodIn */
         PeriodIn: {
             /** Row Version */
@@ -11466,6 +12042,35 @@ export interface components {
             code: string;
             /** Missing */
             missing: string[];
+        };
+        /** ProfileIn */
+        ProfileIn: {
+            /** Address */
+            address: string;
+            /** Gstin */
+            gstin?: string | null;
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * Row Version
+             * @default 0
+             */
+            row_version?: number;
+            /** State */
+            state: string;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Address */
+            address: string;
+            /** Gstin */
+            gstin: string | null;
+            /** Legal Name */
+            legal_name: string;
+            /** Row Version */
+            row_version: number;
+            /** State */
+            state: string;
         };
         /** ProjectChange */
         ProjectChange: {
@@ -12107,6 +12712,17 @@ export interface components {
              */
             password: string;
         };
+        /** Receivables */
+        Receivables: {
+            /** Clients */
+            clients: components["schemas"]["ClientAgeing"][];
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            sum: components["schemas"]["Ageing"];
+        };
         /** Recording */
         Recording: {
             /**
@@ -12137,6 +12753,11 @@ export interface components {
             changed: number;
             /** Removed */
             removed: number;
+        };
+        /** RegisterAsk */
+        RegisterAsk: {
+            /** Month */
+            month: string;
         };
         /** ReleaseCheckIn */
         ReleaseCheckIn: {
@@ -12938,6 +13559,20 @@ export interface components {
             /** Waiting */
             waiting: number;
         };
+        /** Seller */
+        Seller: {
+            /** Address */
+            address: string;
+            bank: components["schemas"]["Bank"];
+            /** Gstin */
+            gstin: string;
+            /** Legal Name */
+            legal_name: string;
+            /** Signatory */
+            signatory: string;
+            /** State */
+            state: string;
+        };
         /**
          * SessionBody
          * @description Done by attending a session, in a room or online. Staff plan the dates separately.
@@ -13219,6 +13854,78 @@ export interface components {
              * Format: uuid
              */
             step_key: string;
+        };
+        /** SettingsApproval */
+        SettingsApproval: {
+            /** Row Version */
+            row_version: number;
+        };
+        /** SettingsChange */
+        SettingsChange: {
+            /** Address */
+            address: string;
+            /** Amc Rate */
+            amc_rate: number;
+            /** Amc Sac */
+            amc_sac: string;
+            bank: components["schemas"]["Bank"];
+            /** Gstin */
+            gstin: string;
+            /** Legal Name */
+            legal_name: string;
+            /** Prefix */
+            prefix: string;
+            /** Row Version */
+            row_version: number;
+            /** Signatory */
+            signatory: string;
+            /** Work Rate */
+            work_rate: number;
+            /** Work Sac */
+            work_sac: string;
+        };
+        /** SettingsIn */
+        SettingsIn: {
+            /** Address */
+            address: string;
+            /** Amc Rate */
+            amc_rate: number;
+            /** Amc Sac */
+            amc_sac: string;
+            bank: components["schemas"]["Bank"];
+            /** Gstin */
+            gstin: string;
+            /** Legal Name */
+            legal_name: string;
+            /** Prefix */
+            prefix: string;
+            /** Signatory */
+            signatory: string;
+            /** Work Rate */
+            work_rate: number;
+            /** Work Sac */
+            work_sac: string;
+        };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Author */
+            author: string | null;
+            data: components["schemas"]["SettingsIn"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Approve */
+            may_approve: boolean;
+            /** Number */
+            number: number;
+            /** Row Version */
+            row_version: number;
         };
         /** SignIn */
         SignIn: {
@@ -13722,6 +14429,13 @@ export interface components {
             reason: string;
             /** Row Version */
             row_version: number;
+        };
+        /** StateOut */
+        StateOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
         };
         /** Statement */
         Statement: {
@@ -14519,6 +15233,13 @@ export interface components {
             state: string;
             /** Text */
             text: string;
+        };
+        /** ToInvoice */
+        ToInvoice: {
+            /** Missing */
+            missing: string[];
+            /** Orders */
+            orders: components["schemas"]["BillableOrder"][];
         };
         /** TokenOut */
         TokenOut: {
@@ -15844,6 +16565,246 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ageing_api_billing_ageing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receivables"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_profile_api_billing_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"] | null;
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_billing_profile_api_billing_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accounting_file_api_billing_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_settings_api_billing_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingSettingsOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    write_billing_settings_api_billing_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approve_billing_settings_api_billing_settings_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    states_api_billing_states_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateOut"][];
                 };
             };
             /** @description Default Response */
@@ -20358,6 +21319,262 @@ export interface operations {
             };
         };
     };
+    list_invoices_api_invoices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    issue_invoice_api_invoices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_billable_api_invoices_open_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToInvoice"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preview_invoice_api_invoices_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePreview"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_invoice_api_invoices__invoice_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    credit_invoice_api_invoices__invoice_id__credit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    invoice_file_api_invoices__invoice_id__file_get: {
+        parameters: {
+            query?: {
+                credit_note?: boolean;
+            };
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_payment_api_invoices__invoice_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     library_api_knowledge_guides_get: {
         parameters: {
             query: {
@@ -23485,6 +24702,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EnrolledOut"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    strike_payment_api_payments__payment_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentVoid"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {

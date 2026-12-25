@@ -211,7 +211,7 @@ export const lifecycle = {
   "error.not_accepted": "The quotation has to be accepted first.",
   "error.order_exists": "There is already an order for this quotation.",
   "error.reference_used": "You already used this order number for another quotation.",
-  "error.date_ahead": "The date of the order is in the future.",
+  "error.date_ahead": "This date is in the future.",
   "error.second_person": "Somebody who did not write or send the quotation has to check its order.",
   "error.order_differs": "The amount differs from the quotation. Send the order back.",
   "error.blank_missing": "The text must name the client with the blank {{client}}.",

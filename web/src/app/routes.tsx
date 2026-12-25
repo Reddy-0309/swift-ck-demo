@@ -148,6 +148,17 @@ export const routes: RouteObject[] = [
               { path: "/agreements/:ndaId", lazy: () => import("@/features/lifecycle/AgreementPage") },
             ],
           },
+          {
+            element: <InClient any={["invoice.manage", "invoice.view"]} title="nav.invoices" />,
+            children: [
+              { path: "/invoices", lazy: () => import("@/features/billing/Invoices") },
+              { path: "/invoices/:invoiceId", lazy: () => import("@/features/billing/InvoicePage") },
+            ],
+          },
+          {
+            element: <Can any={["invoice.manage", "billing.approve"]} />,
+            children: [{ path: "/billing", lazy: () => import("@/features/billing/Billing") }],
+          },
           { path: "/portfolio", lazy: () => import("@/features/portfolio/Portfolio") },
           { path: "/usage", lazy: () => import("@/features/portfolio/Usage") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },
