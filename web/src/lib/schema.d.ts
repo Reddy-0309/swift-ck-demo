@@ -3335,6 +3335,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/{order_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Order */
+        post: operations["check_order_api_orders__order_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{order_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Order File */
+        get: operations["order_file_api_orders__order_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/org": {
         parameters: {
             query?: never;
@@ -4314,6 +4348,128 @@ export interface paths {
         /** Save Bank */
         put: operations["save_bank_api_question_banks__bank_id__put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Quotations */
+        get: operations["list_quotations_api_quotations_get"];
+        put?: never;
+        /** Write Quotation */
+        post: operations["write_quotation_api_quotations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations/{quotation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show Quotation */
+        get: operations["show_quotation_api_quotations__quotation_id__get"];
+        /** Rewrite Quotation */
+        put: operations["rewrite_quotation_api_quotations__quotation_id__put"];
+        post?: never;
+        /** Drop Quotation */
+        delete: operations["drop_quotation_api_quotations__quotation_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations/{quotation_id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy Quotation */
+        post: operations["copy_quotation_api_quotations__quotation_id__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations/{quotation_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Quotation */
+        post: operations["decide_quotation_api_quotations__quotation_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations/{quotation_id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place Order */
+        post: operations["place_order_api_quotations__quotation_id__orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations/{quotation_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Quotation */
+        post: operations["send_quotation_api_quotations__quotation_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quotations/{quotation_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Quotation */
+        post: operations["withdraw_quotation_api_quotations__quotation_id__withdraw_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8609,6 +8765,11 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** FileLink */
+        FileLink: {
+            /** Url */
+            url: string;
+        };
         /** FileNew */
         FileNew: {
             /** Title */
@@ -10447,6 +10608,66 @@ export interface components {
              */
             text?: string;
         };
+        /** OrderCheck */
+        OrderCheck: {
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
+            /** Row Version */
+            row_version: number;
+            /** Verified */
+            verified: boolean;
+        };
+        /** OrderIn */
+        OrderIn: {
+            /** Amount */
+            amount: number;
+            /**
+             * Ordered On
+             * Format: date
+             */
+            ordered_on: string;
+            /** Reference */
+            reference: string;
+            /** Upload Id */
+            upload_id?: string | null;
+        };
+        /** OrderOut */
+        OrderOut: {
+            /** Amount */
+            amount: number;
+            /** Checked At */
+            checked_at: string | null;
+            /** Has File */
+            has_file: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Check */
+            may_check: boolean;
+            /**
+             * Ordered On
+             * Format: date
+             */
+            ordered_on: string;
+            /** Placed By */
+            placed_by: string | null;
+            /** Reason */
+            reason: string;
+            /** Reference */
+            reference: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "placed" | "verified" | "returned";
+        };
         /** OrgChange */
         OrgChange: {
             /**
@@ -11553,6 +11774,202 @@ export interface components {
             pass_percent: number;
             /** Questions */
             questions: number;
+        };
+        /** QuotationChange */
+        QuotationChange: {
+            /** Amc Rate */
+            amc_rate?: number | null;
+            /** Lines */
+            lines: components["schemas"]["QuoteLineIn"][];
+            /** Milestones */
+            milestones: components["schemas"]["QuoteStepIn"][];
+            /** Payment Days */
+            payment_days: number;
+            /** Row Version */
+            row_version: number;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+            /** Warranty Days */
+            warranty_days: number;
+        };
+        /** QuotationDecision */
+        QuotationDecision: {
+            /** Accept */
+            accept: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** QuotationIn */
+        QuotationIn: {
+            /** Amc Rate */
+            amc_rate?: number | null;
+            /** Lines */
+            lines: components["schemas"]["QuoteLineIn"][];
+            /** Milestones */
+            milestones: components["schemas"]["QuoteStepIn"][];
+            /** Payment Days */
+            payment_days: number;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+            /** Warranty Days */
+            warranty_days: number;
+        };
+        /** QuotationListed */
+        QuotationListed: {
+            /** Code */
+            code: string | null;
+            /** Expired */
+            expired: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Order State */
+            order_state: ("placed" | "verified" | "returned") | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "sent" | "accepted" | "declined" | "withdrawn";
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+        };
+        /** QuotationOut */
+        QuotationOut: {
+            /** Amc Amount */
+            amc_amount: number | null;
+            /** Amc Rate */
+            amc_rate: number | null;
+            /** Code */
+            code: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By Name */
+            decided_by_name: string;
+            /** Expired */
+            expired: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lines */
+            lines: components["schemas"]["QuoteLine"][];
+            /** May Decide */
+            may_decide: boolean;
+            /** May Order */
+            may_order: boolean;
+            /** Milestones */
+            milestones: components["schemas"]["QuoteStep"][];
+            /** Order State */
+            order_state: ("placed" | "verified" | "returned") | null;
+            /** Orders */
+            orders: components["schemas"]["OrderOut"][];
+            /** Payment Days */
+            payment_days: number;
+            /** Reason */
+            reason: string;
+            /** Row Version */
+            row_version: number;
+            /** Scope */
+            scope: string;
+            /** Sent At */
+            sent_at: string | null;
+            /** Sha256 */
+            sha256: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "sent" | "accepted" | "declined" | "withdrawn";
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+            /** Warranty Days */
+            warranty_days: number;
+        };
+        /** QuotationSend */
+        QuotationSend: {
+            /** Row Version */
+            row_version: number;
+        };
+        /** QuotationWithdraw */
+        QuotationWithdraw: {
+            /** Reason */
+            reason: string;
+        };
+        /** QuoteLine */
+        QuoteLine: {
+            /** Amount */
+            amount: number;
+            /** Price */
+            price: number;
+            /** Quantity */
+            quantity: string;
+            /** Text */
+            text: string;
+            /** Unit */
+            unit: string;
+        };
+        /** QuoteLineIn */
+        QuoteLineIn: {
+            /** Price */
+            price: number;
+            /** Quantity */
+            quantity: number | string;
+            /** Text */
+            text: string;
+            /** Unit */
+            unit: string;
+        };
+        /** QuoteStep */
+        QuoteStep: {
+            /** Amount */
+            amount: number;
+            /** Percent */
+            percent: number;
+            /** Title */
+            title: string;
+        };
+        /** QuoteStepIn */
+        QuoteStepIn: {
+            /** Percent */
+            percent: number;
+            /** Title */
+            title: string;
         };
         /** Rank */
         Rank: {
@@ -22390,6 +22807,70 @@ export interface operations {
             };
         };
     };
+    check_order_api_orders__order_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    order_file_api_orders__order_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     current_org_api_org_get: {
         parameters: {
             query?: never;
@@ -24579,6 +25060,328 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BankOut"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_quotations_api_quotations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    write_quotation_api_quotations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    show_quotation_api_quotations__quotation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rewrite_quotation_api_quotations__quotation_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    drop_quotation_api_quotations__quotation_id__delete: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    copy_quotation_api_quotations__quotation_id__copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_quotation_api_quotations__quotation_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    place_order_api_quotations__quotation_id__orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    send_quotation_api_quotations__quotation_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationSend"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    withdraw_quotation_api_quotations__quotation_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationWithdraw"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {

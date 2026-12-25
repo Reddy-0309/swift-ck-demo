@@ -49,6 +49,7 @@ function useItems(): Item[] {
     { to: "/engagement", label: "nav.engagement", show: knowledge && (can("course.manage") || can("assignment.grade")) },
     { to: "/awards", label: "nav.awards", show: knowledge && (can("enrolment.manage") || can("analytics.view") || can("course.manage")) },
     { to: "/agreements", label: "nav.agreements", show: knowledge && (can("nda.manage") || can("nda.sign")) },
+    { to: "/quotations", label: "nav.quotations", show: knowledge && (can("quote.manage") || can("quote.accept") || can("order.verify")) },
     { to: "/enquiries", label: "nav.enquiries", show: !away && (can("enquiry.manage") || can("org.manage")) },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/portfolio", label: "nav.portfolio", show: !away && can("portfolio.view") },

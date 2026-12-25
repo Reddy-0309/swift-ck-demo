@@ -41,3 +41,19 @@ export function useAgreement(id: string) {
     queryFn: ({ signal }) => unwrap(client.GET("/api/ndas/{nda_id}", { params: { path: { nda_id: id } }, signal })),
   });
 }
+
+export type Quotation = Schemas["QuotationOut"];
+export type Order = Schemas["OrderOut"];
+
+export function useQuotations() {
+  const key = useKeys();
+  return useQuery({ queryKey: key("quotations"), queryFn: ({ signal }) => unwrap(client.GET("/api/quotations", { signal })) });
+}
+
+export function useQuotation(id: string) {
+  const key = useKeys();
+  return useQuery({
+    queryKey: key("quotations", id),
+    queryFn: ({ signal }) => unwrap(client.GET("/api/quotations/{quotation_id}", { params: { path: { quotation_id: id } }, signal })),
+  });
+}

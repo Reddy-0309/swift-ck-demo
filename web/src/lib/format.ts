@@ -107,3 +107,13 @@ export function ago(milliseconds: number, language: Language): string {
   if (minutes < 60) return format.format(-minutes, "minute");
   return minutes < 48 * 60 ? format.format(-Math.round(minutes / 60), "hour") : format.format(-Math.round(minutes / 1440), "day");
 }
+
+/** Money travels as whole paise, so that no sum is ever rounded by a browser. */
+export function money(paise: number): string {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
+}
+
+/** Rupees as typed, in paise. */
+export function paise(typed: string): number {
+  return Math.round(Number(typed) * 100);
+}

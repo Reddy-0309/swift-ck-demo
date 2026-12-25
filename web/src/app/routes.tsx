@@ -135,6 +135,13 @@ export const routes: RouteObject[] = [
             children: [{ path: "/enquiries", lazy: () => import("@/features/lifecycle/Enquiries") }],
           },
           {
+            element: <InClient any={["quote.manage", "quote.accept", "order.verify"]} title="nav.quotations" />,
+            children: [
+              { path: "/quotations", lazy: () => import("@/features/lifecycle/Quotations") },
+              { path: "/quotations/:quotationId", lazy: () => import("@/features/lifecycle/QuotationPage") },
+            ],
+          },
+          {
             element: <InClient any={["nda.manage", "nda.sign"]} title="nav.agreements" />,
             children: [
               { path: "/agreements", lazy: () => import("@/features/lifecycle/Agreements") },
