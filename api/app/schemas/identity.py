@@ -123,6 +123,8 @@ class MeOut(Out):
     is_swift: bool
     mfa_enrolled: bool
     mfa_required: bool
+    #: Until when this person can still sign in without an authenticator.
+    mfa_due_at: datetime | None
     #: False for somebody who signs in only at their organisation.
     has_password: bool
     org: OrgOut

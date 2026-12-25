@@ -14,7 +14,18 @@ from app.core.db import TenantSession, session_scope, tenant_scope
 from app.core.security import hash_password, new_totp_secret, seal, utcnow
 from app.models import StaffAssignment, TotpDevice, User, UserStatus
 from app.repositories import identity as repo
-from app.seed import grievance, history, hosts, knowledge, learn, practice, privacy, studio, usage
+from app.seed import (
+    grievance,
+    history,
+    hosts,
+    knowledge,
+    learn,
+    lifecycle,
+    practice,
+    privacy,
+    studio,
+    usage,
+)
 from app.services import orgs, users
 
 
@@ -39,6 +50,7 @@ ORGS: dict[str, tuple[str, str]] = {
 
 SWIFT_STAFF = (
     Person("admin", "Priya Admin (demo)", ("admin",)),
+    Person("sales", "Devika Sales (demo)", ("sales",)),
     Person("pm", "Arjun Project Manager (demo)", ("project_manager",)),
     Person("designer", "Asha Designer (demo)", ("instructional_designer",)),
     Person("qa", "Farhan QA (demo)", ("qa_reviewer",)),
@@ -148,6 +160,7 @@ def run(password: str | None = None) -> Result:
                     )
                 )
                 secrets_shown[p.login] = secret
+        lifecycle.load(db)
         known = {o.id for o in repo.org_directory(db, list(ORGS))}
         for org_id, (name, colour) in ORGS.items():
             if org_id not in known:
@@ -184,6 +197,7 @@ def run(password: str | None = None) -> Result:
                 privacy.load(db)
                 grievance.load(db)
                 usage.load(db)
+                lifecycle.agree(db)
     return Result(created, added, courses, projects, password if created else None, secrets_shown)
 
 

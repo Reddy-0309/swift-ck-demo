@@ -109,6 +109,7 @@ from app.models.learn import (
     Video,
     VideoCaption,
 )
+from app.models.lifecycle import Enquiry, Nda, NdaSignature, NdaTemplate
 from app.models.localisation import (
     CultureCheck,
     GlossaryTerm,
@@ -189,6 +190,7 @@ __all__ = [
     "CultureCheck",
     "Deliverable",
     "EngagementSettings",
+    "Enquiry",
     "Enrolment",
     "EnrolmentRule",
     "ExternalIdentity",
@@ -224,6 +226,9 @@ __all__ = [
     "LtiRoster",
     "MailMessage",
     "MediaAsset",
+    "Nda",
+    "NdaSignature",
+    "NdaTemplate",
     "Nudge",
     "Observation",
     "OfflineCopy",

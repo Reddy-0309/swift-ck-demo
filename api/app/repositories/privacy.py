@@ -19,6 +19,7 @@ from app.models import (
     Course,
     CourseQuestion,
     CourseVersion,
+    Enquiry,
     Enrolment,
     ExternalIdentity,
     FeedSeen,
@@ -33,6 +34,8 @@ from app.models import (
     LegalHold,
     LtiGrade,
     MailMessage,
+    Nda,
+    NdaSignature,
     Nudge,
     Observation,
     OfflinePhone,
@@ -212,6 +215,7 @@ OLD: dict[str, tuple[Old, ...]] = {
     ),
     "usage": ((UsageDay, UsageDay.day, None),),
     "complaints": ((Grievance, Grievance.resolved_at, Grievance.user_id),),
+    "enquiries": ((Enquiry, Enquiry.closed_at, None),),
 }
 
 
@@ -541,6 +545,11 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
                 KnowledgeEvent.object_id,
                 KnowledgeEvent.language,
             ).where(KnowledgeEvent.tenant_id == tid, KnowledgeEvent.actor == ref)
+        ),
+        "Agreements signed": rows(
+            select(Nda.title, NdaSignature.name, NdaSignature.job_title, NdaSignature.at)
+            .join(Nda, (Nda.tenant_id == tid) & (Nda.id == NdaSignature.nda_id))
+            .where(NdaSignature.tenant_id == tid, NdaSignature.by_ref == ref)
         ),
         "Requests about your data": rows(
             select(

@@ -21,6 +21,7 @@ class Principal:
     caps: frozenset[Cap]
     authenticated_at: datetime
     synthetic: bool = False
+    mfa: bool = False  # this session was opened with a second factor
     working_in: str | None = None  # the client this session has open, if any
 
     @property

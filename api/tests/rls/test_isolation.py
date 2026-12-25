@@ -316,6 +316,15 @@ ROWS: dict[str, str] = {
     " answer_by, reason) VALUES"
     " (gen_random_uuid(), :t, :u, 's', 'erasure', 'open', '', 'r', now(), '')",
     "retention_settings": "(tenant_id, category, years) VALUES (:t, 'events', 1)",
+    "enquiries": "(id, tenant_id, number, company, contact_name, contact_phone, need, source,"
+    " state, owner_ref) VALUES (gen_random_uuid(), :t, 1, 'x', 'x', '', 'x', 'call', 'open', 'r')",
+    "nda_templates": "(id, tenant_id, number, title, body, author_ref) VALUES"
+    " (gen_random_uuid(), :t, 1, 'x', 'x', 'r')",
+    "ndas": "(id, tenant_id, number, template_number, legal_name, title, body, sha256, state,"
+    " sent_by_ref, cancelled_by_ref) VALUES (gen_random_uuid(), :t, 9, 1, 'x', 'x', 'x', 'h',"
+    " 'cancelled', 'r', 'r')",
+    "nda_signatures": "(id, tenant_id, nda_id, side, by_ref, name, job_title, sha256, at) VALUES"
+    " (gen_random_uuid(), :t, :nda, 'client', 'c', 'x', 'x', 'h', now())",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -351,6 +360,12 @@ GLOBAL_KEYS: set[tuple[str, ...]] = {
 PARENTS: dict[str, tuple[str, str]] = {
     "source": ("sources", ROWS["sources"]),
     "grievance": ("grievances", ROWS["grievances"].replace(":t, 9", ":t, 8")),
+    "nda": (
+        "ndas",
+        ROWS["ndas"]
+        .replace(":t, 9", ":t, 8")
+        .replace("'cancelled', 'r', 'r'", "'sent', 'r', NULL"),
+    ),
     "phone": ("offline_phones", ROWS["offline_phones"]),
     "guide": ("guides", ROWS["guides"]),
     "guide2": ("guides", ROWS["guides"]),

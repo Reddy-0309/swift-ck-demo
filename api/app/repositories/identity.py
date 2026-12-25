@@ -90,6 +90,27 @@ def names_by_ref(db: TenantSession, refs: set[str]) -> dict[str, str]:
     return {str(ref): name for ref, name in rows}
 
 
+def active_by_ref(db: TenantSession, ref: str) -> User | None:
+    return db.scalars(
+        select(User).where(
+            User.tenant_id == db.tenant_id,
+            User.actor_ref == uuid.UUID(ref),
+            User.status == UserStatus.ACTIVE.value,
+        )
+    ).one_or_none()
+
+
+def start_mfa_notice(db: TenantSession, user: User, due: datetime) -> None:
+    """Without a new ``row_version``: a sign-in must not make an administrator's open form stale."""
+    db.execute(
+        update(User)
+        .where(User.tenant_id == db.tenant_id, User.id == user.id, User.mfa_due_at.is_(None))
+        .values(mfa_due_at=due, updated_at=User.updated_at)
+        .execution_options(synchronize_session=False)
+    )
+    db.refresh(user, ["mfa_due_at"])
+
+
 def other_active_admins(db: TenantSession, role: str, except_id: uuid.UUID) -> int:
     return (
         db.scalar(

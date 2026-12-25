@@ -28,6 +28,7 @@ PERIODS = {
     "usage": (7, 7, 10),
     "people": (7, 1, 10),
     "complaints": (3, 1, 7),
+    "enquiries": (3, 1, 3),
 }
 REPEAT = timedelta(days=30)
 

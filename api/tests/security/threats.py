@@ -27,6 +27,9 @@ THREATS: dict[str, list[str]] = {
         f"{INT}translations.py::a_translator_never_approves_their_own_words",
         f"{INT}practice.py::an_author_with_both_roles_cannot_approve_own_work",
         f"{INT}privacy.py::an_erasure_needs_a_second_person",
+        f"{INT}lifecycle.py::nobody_approves_the_client_they_proposed",
+        f"{INT}lifecycle.py::who_sent_it_does_not_sign_it",
+        f"{INT}lifecycle.py::the_tables_refuse_what_the_service_refuses",
     ],
     "T4": [
         f"{INT}auth.py::refresh_rotates_and_reuse_ends_the_session",

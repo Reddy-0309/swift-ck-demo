@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import quote
 
 from app.core import audit
-from app.core.capabilities import MFA_ALWAYS, capabilities
+from app.core.capabilities import MFA_AFTER_NOTICE, MFA_ALWAYS, capabilities
 from app.core.config import SUPPORTED_LANGUAGES, SWIFT_TENANT, get_settings
 from app.core.db import TenantSession, session_scope
 from app.core.errors import Conflict, Forbidden, Invalid, NotFound, Unauthenticated
@@ -53,6 +53,8 @@ from app.services import limits, mail
 REFRESH_GRACE = timedelta(seconds=10)
 ROTATION = 16
 RECENT = timedelta(minutes=10)
+#: How long somebody may go on without an authenticator after the first sign-in that asks (D-19).
+MFA_NOTICE = timedelta(days=14)
 
 
 @dataclass
@@ -87,6 +89,22 @@ def _audit(db: TenantSession, action: str, user: User | None, **details: Any) ->
 
 def mfa_required(user: User, org: Organisation) -> bool:
     return bool(set(user.roles) & (MFA_ALWAYS | set(org.mfa_roles)))
+
+
+def mfa_expected(user: User, org: Organisation) -> bool:
+    """Decision D-19. Demo accounts are shared, so nobody may lock the others out of them."""
+    if org.synthetic and not get_settings().is_production:
+        return False
+    return bool(set(user.roles) & MFA_AFTER_NOTICE[org.kind])
+
+
+def _notice_over(db: TenantSession, user: User, org: Organisation) -> bool:
+    if not mfa_expected(user, org):
+        return False
+    if user.mfa_due_at is None:
+        repo.start_mfa_notice(db, user, utcnow() + MFA_NOTICE)
+        return False
+    return user.mfa_due_at <= utcnow()
 
 
 # --------------------------------------------------------------------------- sign-in
@@ -131,7 +149,7 @@ def _next(
     device = repo.totp(db, user.id)
     if device and device.confirmed_at:
         return NextStep("mfa", issue_challenge("verify", str(user.id), db.tenant_id))
-    if mfa_required(user, org):
+    if mfa_required(user, org) or _notice_over(db, user, org):
         return NextStep("mfa_enrol", issue_challenge("enrol", str(user.id), db.tenant_id))
     return _start_session(db, user, org, mfa=False, user_agent=user_agent, proved_at=proved_at)
 
@@ -279,6 +297,7 @@ def authenticate(claims: AccessClaims, requested_org: str | None) -> Principal:
             caps=capabilities(user.roles),
             authenticated_at=row.authenticated_at,
             synthetic=org.synthetic,
+            mfa=row.mfa,
             working_in=row.active_org,
         )
 
@@ -412,7 +431,7 @@ def start_own_enrolment(principal: Principal) -> str:
 def remove_own_mfa(db: TenantSession, principal: Principal) -> None:
     require_recent(principal)
     user, org = _challenged(db, principal.user_id)
-    if mfa_required(user, org):
+    if mfa_required(user, org) or mfa_expected(user, org):
         raise Forbidden("Your role needs an authenticator", code="mfa_required")
     repo.clear_mfa(db, user.id)
     _audit(db, "auth.mfa_removed", user, by_self=True)
@@ -538,12 +557,16 @@ class Profile:
     home: Organisation
     mfa_enrolled: bool
     mfa_required: bool
+    mfa_due_at: datetime | None
 
 
 def profile(db: TenantSession, principal: Principal) -> Profile:
     user, org = _challenged(db, principal.user_id)
     device = repo.totp(db, user.id)
-    return Profile(user, org, bool(device and device.confirmed_at), mfa_required(user, org))
+    enrolled = bool(device and device.confirmed_at)
+    needed, expected = mfa_required(user, org), mfa_expected(user, org)
+    due = user.mfa_due_at if expected and not needed and not enrolled else None
+    return Profile(user, org, enrolled, needed or expected, due)
 
 
 def sessions(db: TenantSession, principal: Principal) -> list[UserSession]:

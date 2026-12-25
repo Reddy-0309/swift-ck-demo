@@ -116,6 +116,21 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThese tasks are past their due date: {tasks}\n\nYou own them, or you "
         "manage their project.\n\nOpen {link}\n\n{org}\n",
     ),
+    "client_proposed": (
+        "New client to approve: {company}",
+        "Hello {name},\n\n{company} is proposed as a new client. Please approve it, or send it "
+        "back.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "nda_sent": (
+        "For your signature: confidentiality agreement",
+        "Hello {name},\n\nA confidentiality agreement for {client} is ready. Read it and sign it "
+        "in the platform. You need an authenticator app for that.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "nda_countersign": (
+        "Signed by {client}: confidentiality agreement",
+        "Hello {name},\n\n{client} has signed the confidentiality agreement. Open the client and "
+        "sign it for Swift.\n\nOpen {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

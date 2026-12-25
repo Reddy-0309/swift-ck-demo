@@ -1,0 +1,97 @@
+"""A demo of what comes before a project: enquiries, a wording, and two agreements.
+
+The companies and people are fictional. The wording is a sample that no lawyer has read.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from app.core.config import SWIFT_TENANT
+from app.core.db import TenantSession, tenant_scope
+from app.core.principal import Principal
+from app.repositories import identity
+from app.repositories import lifecycle as repo
+from app.schemas import lifecycle as s
+from app.seed.knowledge import as_principal
+from app.services.lifecycle import enquiries, ndas
+
+WORDING = """SAMPLE TEXT FOR THE DEMO. A lawyer has not read it. Do not use it for a real contract.
+
+This agreement is made on {{date}} between Swift Solution Pvt Ltd ("Swift") and {{client}}, {{address}} ("the Client").
+
+1. Purpose
+Swift and the Client want to talk about training and guidance for the Client's staff. For this, each side may see information that belongs to the other.
+
+2. What is confidential
+Documents, recordings, plans, prices and personal data that one side gives to the other, in any form. Information that is already public is not confidential.
+
+3. What each side promises
+Each side uses the information only for the purpose above, shows it only to people who need it for their work, and protects it as well as its own.
+
+4. How long
+These promises last for three years after the last information was given.
+
+5. Return
+When the other side asks, each side returns or deletes the information, except for copies that the law makes it keep."""  # noqa: E501
+
+ENQUIRIES = (
+    ("Malnad Coffee Exports (demo)", "Rohan Gowda (demo)", "rohan@malnad.example",
+     "Food safety training in Kannada for 120 people in two processing units.", "referral"),
+    ("Konkan Ferry Services (demo)", "Teresa Lobo (demo)", "teresa@konkan.example",
+     "Boarding and life-jacket guidance on phones, usable without a connection.", "website"),
+    ("Deccan Tile Works (demo)", "Salim Pasha (demo)", "salim@deccan.example",
+     "Converting five old slide decks about kiln safety.", "event"),
+)  # fmt: skip
+
+
+def _person(db: TenantSession, home: str, login: str) -> Principal:
+    client = db.tenant_id
+    with tenant_scope(db, home):
+        user = identity.user_by_login(db, login)
+    assert user is not None
+    return replace(as_principal(user, home, client), mfa=True)
+
+
+def load(db: TenantSession) -> None:
+    """In Swift's own organisation."""
+    if repo.templates(db):
+        return
+    sales, admin = (_person(db, SWIFT_TENANT, x) for x in ("sales", "admin"))
+    title = "Confidentiality agreement (sample)"
+    made = ndas.write(db, sales, s.NdaTemplateIn(title=title, body=WORDING))
+    ndas.approve(db, admin, made, s.NdaTemplateApproval(row_version=1))
+    ids = [
+        enquiries.register(
+            db, sales,
+            s.EnquiryIn(company=c, contact_name=n, contact_email=e, need=need, source=source),
+        )
+        for c, n, e, need, source in ENQUIRIES
+    ]  # fmt: skip
+    enquiries.propose(db, sales, ids[1], s.ClientProposal(code="konkan-ferry", row_version=1))
+    enquiries.lose(db, sales, ids[2], s.EnquiryLost(reason="timing", row_version=1))
+
+
+ADDRESSES = {
+    "logistics": "14 Hub Road, Hubballi, Karnataka",
+    "manufacturing": "Plot 7, Industrial Area, Hosapete, Karnataka",
+}
+
+
+def agree(db: TenantSession) -> None:
+    """In a client: one agreement signed by both sides, one that waits."""
+    address = ADDRESSES.get(db.tenant_id)
+    if address is None or repo.ndas(db):
+        return
+    org = identity.organisation(db)
+    assert org is not None
+    sales = _person(db, SWIFT_TENANT, "sales")
+    made = ndas.send(db, sales, s.NdaIn(legal_name=org.name, address=address))
+    if db.tenant_id != "logistics":
+        return
+    sha = ndas.shown(db, sales, made).sha256
+    for home, login, job in (
+        (db.tenant_id, "client.admin", "Head of HR"), (SWIFT_TENANT, "admin", "Director"),
+    ):  # fmt: skip
+        signed = s.NdaSign(sha256=sha, job_title=job, agree=True)
+        ndas.sign(db, _person(db, home, login), made, signed)
