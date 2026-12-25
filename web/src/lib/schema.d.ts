@@ -470,6 +470,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/builds/{build_id}/defects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report */
+        post: operations["report_api_builds__build_id__defects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/builds/{build_id}/launch": {
         parameters: {
             query?: never;
@@ -550,6 +567,23 @@ export interface paths {
         put?: never;
         /** Share */
         post: operations["share_api_builds__build_id__share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/builds/{build_id}/test-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Run */
+        post: operations["start_run_api_builds__build_id__test_runs_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1358,6 +1392,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/defects/{defect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Defect */
+        get: operations["defect_api_defects__defect_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/defects/{defect_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Note */
+        post: operations["note_api_defects__defect_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/defects/{defect_id}/severity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Severity */
+        put: operations["set_severity_api_defects__defect_id__severity_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/defects/{defect_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step */
+        post: operations["step_api_defects__defect_id__steps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/defects/{defect_id}/task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan */
+        post: operations["plan_api_defects__defect_id__task_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/deliverables/{deliverable_id}": {
         parameters: {
             query?: never;
@@ -1410,6 +1529,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/deliverables/{deliverable_id}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_deliverables__deliverable_id__quality_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/deliverables/{deliverable_id}/tasks": {
         parameters: {
             query?: never;
@@ -1421,6 +1557,23 @@ export interface paths {
         put?: never;
         /** Add Task */
         post: operations["add_task_api_deliverables__deliverable_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliverables/{deliverable_id}/test-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Case */
+        post: operations["add_case_api_deliverables__deliverable_id__test_cases_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6033,6 +6186,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/test-cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Case */
+        put: operations["change_case_api_test_cases__case_id__put"];
+        post?: never;
+        /** Retire Case */
+        delete: operations["retire_case_api_test_cases__case_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/test-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run */
+        get: operations["run_api_test_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/test-runs/{run_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish Run */
+        post: operations["finish_run_api_test_runs__run_id__finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/test-runs/{run_id}/results/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record */
+        put: operations["record_api_test_runs__run_id__results__case_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/translations/{translation_id}": {
         parameters: {
             query?: never;
@@ -6851,7 +7073,7 @@ export interface components {
              */
             devices?: ("phone" | "tablet" | "laptop" | "kiosk" | "classroom")[];
             /** Format */
-            format?: ("course" | "microlearning" | "game" | "video" | "guide" | "ilt_kit" | "localisation") | null;
+            format?: ("course" | "microlearning" | "game" | "video" | "guide" | "ilt_kit" | "localisation" | "application") | null;
             /**
              * Goal
              * @default
@@ -6877,7 +7099,7 @@ export interface components {
              */
             title?: string;
             /** Tool */
-            tool?: ("storyline" | "rise" | "captivate" | "ispring" | "platform" | "custom" | "camera" | "animation" | "screen_recording" | "powerpoint") | null;
+            tool?: ("storyline" | "rise" | "captivate" | "ispring" | "platform" | "custom" | "camera" | "animation" | "screen_recording" | "powerpoint" | "web_app") | null;
             /**
              * Workdays
              * @default [
@@ -7458,6 +7680,8 @@ export interface components {
         };
         /** BuildNew */
         BuildNew: {
+            /** Address */
+            address?: string | null;
             /**
              * Internal Note
              * @default
@@ -7467,7 +7691,12 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "storyboard" | "pdf" | "video" | "live" | "course" | "guide";
+            kind: "storyboard" | "pdf" | "video" | "live" | "course" | "guide" | "app";
+            /**
+             * Made With
+             * @default []
+             */
+            made_with?: string[];
             /**
              * Note
              * @default
@@ -7480,6 +7709,8 @@ export interface components {
             scenes?: components["schemas"]["SceneIn"][];
             /** Target Id */
             target_id?: string | null;
+            /** Version */
+            version?: string | null;
         };
         /** BuildPage */
         BuildPage: {
@@ -7745,6 +7976,45 @@ export interface components {
             question: components["schemas"]["Asked"] | null;
             /** Text */
             text: string;
+            /** Title */
+            title: string;
+        };
+        /** CaseChange */
+        CaseChange: {
+            /** Expected */
+            expected: string;
+            /** Row Version */
+            row_version: number;
+            /** Steps */
+            steps: string;
+            /** Title */
+            title: string;
+        };
+        /** CaseIn */
+        CaseIn: {
+            /** Expected */
+            expected: string;
+            /** Steps */
+            steps: string;
+            /** Title */
+            title: string;
+        };
+        /** CaseOut */
+        CaseOut: {
+            /** Expected */
+            expected: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            last: components["schemas"]["LastResult"] | null;
+            /** Number */
+            number: number;
+            /** Row Version */
+            row_version: number;
+            /** Steps */
+            steps: string;
             /** Title */
             title: string;
         };
@@ -8099,6 +8369,8 @@ export interface components {
          * @description Everything a client gets about one build. It has no field for anything internal.
          */
         ClientBuild: {
+            /** Address */
+            address: string | null;
             /** Deliverable */
             deliverable: string;
             /** Fingerprint */
@@ -8134,6 +8406,8 @@ export interface components {
             stage: string;
             /** Superseded */
             superseded: boolean;
+            /** Version */
+            version: string | null;
         };
         /** ClientDecision */
         ClientDecision: {
@@ -8980,6 +9254,179 @@ export interface components {
             /** Video Id */
             video_id?: string | null;
         };
+        /** DefectEntryOut */
+        DefectEntryOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Build */
+            build: number | null;
+            /** By */
+            by: string | null;
+            /** Kind */
+            kind: string;
+            /** Severity */
+            severity: ("critical" | "major" | "minor" | "trivial") | null;
+            /** Text */
+            text: string;
+        };
+        /** DefectListed */
+        DefectListed: {
+            /** Build */
+            build: number;
+            /** Closed As */
+            closed_as: string | null;
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Seen Build */
+            seen_build: number;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "major" | "minor" | "trivial";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "fixed" | "closed";
+            /** Title */
+            title: string;
+        };
+        /** DefectNew */
+        DefectNew: {
+            /** Body */
+            body: string;
+            /**
+             * Picture Ids
+             * @default []
+             */
+            picture_ids?: string[];
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "major" | "minor" | "trivial";
+            /** Title */
+            title: string;
+        };
+        /** DefectNote */
+        DefectNote: {
+            /** Text */
+            text: string;
+        };
+        /** DefectOut */
+        DefectOut: {
+            /** Body */
+            body: string;
+            /** Build */
+            build: number;
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** Closed As */
+            closed_as: string | null;
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Crew */
+            crew: components["schemas"]["Crew"][];
+            /** Deliverable */
+            deliverable: string;
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
+            /** Entries */
+            entries: components["schemas"]["DefectEntryOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Edit */
+            may_edit: boolean;
+            /** May Lower */
+            may_lower: boolean;
+            /** May Plan */
+            may_plan: boolean;
+            newest: components["schemas"]["NewestBuild"] | null;
+            /** Pictures */
+            pictures: string[];
+            /** Project */
+            project: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Reported By */
+            reported_by: string | null;
+            /** Retest Blocked */
+            retest_blocked: string | null;
+            /** Row Version */
+            row_version: number;
+            /** Seen Build */
+            seen_build: number;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "major" | "minor" | "trivial";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "fixed" | "closed";
+            /** Steps */
+            steps: ("fixed" | "retested" | "not_a_defect" | "reopened")[];
+            task: components["schemas"]["LinkedTask"] | null;
+            /** Title */
+            title: string;
+        };
+        /** DefectStep */
+        DefectStep: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "fixed" | "retested" | "not_a_defect" | "reopened";
+        };
+        /** DefectTask */
+        DefectTask: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner Ref */
+            owner_ref?: string | null;
+            /** Row Version */
+            row_version: number;
+        };
         /** DeliverableChange */
         DeliverableChange: {
             /** Course Id */
@@ -8997,7 +9444,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "course" | "guide" | "video" | "document";
+            kind: "course" | "guide" | "video" | "document" | "application";
             /** Title */
             title: string;
         };
@@ -10608,6 +11055,19 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** LastResult */
+        LastResult: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "blocked";
+        };
         /** LaunchBeat */
         LaunchBeat: {
             /** Done */
@@ -10895,6 +11355,17 @@ export interface components {
         LinkOut: {
             /** Url */
             url: string;
+        };
+        /** LinkedTask */
+        LinkedTask: {
+            /** Done */
+            done: boolean;
+            /** Due On */
+            due_on: string | null;
+            /** Owner */
+            owner: string | null;
+            /** Title */
+            title: string;
         };
         /** Listen */
         Listen: {
@@ -11373,6 +11844,22 @@ export interface components {
         NewSource: {
             /** Csv */
             csv: string;
+        };
+        /** NewestBuild */
+        NewestBuild: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Number */
+            number: number;
+            /** Ready */
+            ready: boolean;
+            /** Version */
+            version: string | null;
         };
         /** NextYear */
         NextYear: {
@@ -12685,6 +13172,34 @@ export interface components {
             /** Years */
             years: number;
         };
+        /** QualityOut */
+        QualityOut: {
+            /** Cases */
+            cases: components["schemas"]["CaseOut"][];
+            /** Defects */
+            defects: components["schemas"]["DefectListed"][];
+            /** Deliverable */
+            deliverable: string;
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
+            /** May Write */
+            may_write: boolean;
+            newest: components["schemas"]["NewestBuild"] | null;
+            /** Project */
+            project: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Run Blocked */
+            run_blocked: string | null;
+            /** Runs */
+            runs: components["schemas"]["RunListed"][];
+        };
         /** QuestionIn */
         QuestionIn: {
             /** Answer */
@@ -13168,6 +13683,11 @@ export interface components {
             build_id: string;
             /** Checks */
             checks: components["schemas"]["CheckOut"][];
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
             /** Fingerprint */
             fingerprint: string;
             /** May Sign */
@@ -13176,6 +13696,11 @@ export interface components {
             newest: boolean;
             /** Number */
             number: number;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
             /** Ready */
             ready: boolean;
             /** Sign Offs */
@@ -13261,6 +13786,36 @@ export interface components {
              * @default false
              */
             clear_mfa?: boolean;
+        };
+        /** ResultIn */
+        ResultIn: {
+            defect?: components["schemas"]["DefectNew"] | null;
+            /** Defect Id */
+            defect_id?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "blocked";
+        };
+        /** ResultOut */
+        ResultOut: {
+            /** Defect */
+            defect: string | null;
+            /** Defect Id */
+            defect_id: string | null;
+            /** Note */
+            note: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "blocked";
         };
         /** RetainerOut */
         RetainerOut: {
@@ -13564,6 +14119,57 @@ export interface components {
             state: "met" | "broken" | "missed";
             /** Text */
             text: string;
+        };
+        /** RunCase */
+        RunCase: {
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /** Expected */
+            expected: string;
+            /** Number */
+            number: number;
+            result: components["schemas"]["ResultOut"] | null;
+            /** Steps */
+            steps: string;
+            /** Title */
+            title: string;
+        };
+        /** RunIn */
+        RunIn: {
+            /** Device */
+            device: string;
+        };
+        /** RunListed */
+        RunListed: {
+            /** Blocked */
+            blocked: number;
+            /** Build */
+            build: number;
+            /** By */
+            by: string | null;
+            /** Device */
+            device: string;
+            /** Failed */
+            failed: number;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Passed */
+            passed: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
         };
         /** RunNew */
         RunNew: {
@@ -13899,7 +14505,7 @@ export interface components {
         /** Scope */
         Scope: {
             /** Kind */
-            kind?: ("course" | "guide" | "video" | "document") | null;
+            kind?: ("course" | "guide" | "video" | "document" | "application") | null;
             /** Title */
             title: string;
         };
@@ -14315,6 +14921,21 @@ export interface components {
             /** Row Version */
             row_version: number;
         };
+        /** SeverityIn */
+        SeverityIn: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "major" | "minor" | "trivial";
+        };
         /** SignIn */
         SignIn: {
             /** Login */
@@ -14590,6 +15211,8 @@ export interface components {
         };
         /** StaffBuild */
         StaffBuild: {
+            /** Address */
+            address: string | null;
             /** Crew */
             crew: components["schemas"]["Crew"][];
             /** Deliverable */
@@ -14645,6 +15268,8 @@ export interface components {
             status: string;
             /** Superseded */
             superseded: boolean;
+            /** Version */
+            version: string | null;
         };
         /** StaffEntry */
         StaffEntry: {
@@ -15686,6 +16311,58 @@ export interface components {
             term: string;
             /** Translation */
             translation: string;
+        };
+        /** TestRunOut */
+        TestRunOut: {
+            /** Address */
+            address: string | null;
+            /** Build */
+            build: number;
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** By */
+            by: string | null;
+            /** Cases */
+            cases: components["schemas"]["RunCase"][];
+            /** Deliverable */
+            deliverable: string;
+            /**
+             * Deliverable Id
+             * Format: uuid
+             */
+            deliverable_id: string;
+            /** Device */
+            device: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Known */
+            known: components["schemas"]["DefectListed"][];
+            /** May Edit */
+            may_edit: boolean;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Superseded */
+            superseded: boolean;
+            /** Version */
+            version: string | null;
         };
         /** TicketCheck */
         TicketCheck: {
@@ -17730,6 +18407,41 @@ export interface operations {
             };
         };
     };
+    report_api_builds__build_id__defects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectNew"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     launch_api_builds__build_id__launch_post: {
         parameters: {
             query?: {
@@ -17911,6 +18623,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_run_api_builds__build_id__test_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
             };
             /** @description Default Response */
             default: {
@@ -19738,6 +20485,169 @@ export interface operations {
             };
         };
     };
+    defect_api_defects__defect_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    note_api_defects__defect_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectNote"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_severity_api_defects__defect_id__severity_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeverityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    step_api_defects__defect_id__steps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    plan_api_defects__defect_id__task_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectTask"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     change_deliverable_api_deliverables__deliverable_id__put: {
         parameters: {
             query?: never;
@@ -19870,6 +20780,37 @@ export interface operations {
             };
         };
     };
+    overview_api_deliverables__deliverable_id__quality_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     add_task_api_deliverables__deliverable_id__tasks_post: {
         parameters: {
             query?: never;
@@ -19882,6 +20823,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TaskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_case_api_deliverables__deliverable_id__test_cases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliverable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseIn"];
             };
         };
         responses: {
@@ -30402,6 +31378,164 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ObservationOut"][];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_case_api_test_cases__case_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    retire_case_api_test_cases__case_id__delete: {
+        parameters: {
+            query: {
+                row_version: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    run_api_test_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestRunOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    finish_run_api_test_runs__run_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_api_test_runs__run_id__results__case_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {

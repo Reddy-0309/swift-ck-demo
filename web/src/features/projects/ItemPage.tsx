@@ -249,12 +249,13 @@ function GuideVersions({ id }: { id: string }) {
 
 type BuildKind = Schemas["BuildNew"]["kind"];
 
-function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | null; onClose: () => void }) {
+function NewBuild({ item, crew, last, onClose }: { item: Deliverable; crew: Project["crew"]; last: string | null; onClose: () => void }) {
   const { t } = useI18n();
   const { can } = useMe();
   const navigate = useNavigate();
   const kinds: BuildKind[] = ["storyboard", "pdf"];
-  if (["course.manage", "media.produce", "project.manage"].some(can)) kinds.push("video", "live");
+  if (item.kind === "application") kinds.unshift("app");
+  else if (["course.manage", "media.produce", "project.manage"].some(can)) kinds.push("video", "live");
   if (item.course_id && can("course.manage")) kinds.unshift("course");
   if (item.guide_id && can("knowledge.read")) kinds.unshift("guide");
   const [kind, setKind] = useState<BuildKind>(kinds[0] ?? "storyboard");
@@ -268,11 +269,12 @@ function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | n
     e.preventDefault();
     const v = formValues(e.currentTarget);
     const file = new FormData(e.currentTarget).get("file");
+    const app = kind === "app" ? { address: v["address"] ?? "", version: v["version"] ?? "", made_with: ticked(e.currentTarget, "made_with") } : {};
     if (add.isPending) return;
     add.mutate(async () => {
       const target_id = kind === "pdf" && file instanceof File ? await upload("review", file) : (v["target"] ?? null);
       const body = {
-        kind, note: v["note"] ?? "", internal_note: v["internal"] ?? "", target_id: kind === "storyboard" ? null : target_id,
+        kind, note: v["note"] ?? "", internal_note: v["internal"] ?? "", target_id: kind === "storyboard" || kind === "app" ? null : target_id, ...app,
         scenes: kind === "storyboard" ? scenes.map(({ title, screen, visual, narration }) => ({ title, screen, visual, narration })) : [],
       };
       return unwrap(client.POST("/api/deliverables/{deliverable_id}/builds", { params: { path: { deliverable_id: item.id } }, body }));
@@ -302,6 +304,19 @@ function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | n
           </>
         )}
         {kind === "pdf" && <TextField name="file" type="file" accept=".pdf" label={t("studio.file")} hint={t("builds.pdfHint")} required />}
+        {kind === "app" && (
+          <>
+            <TextField name="address" type="url" pattern="https://[^\s@?#]+" label={t("app.address")} hint={t("app.addressHint")} required maxLength={500} />
+            <TextField name="version" label={t("app.version")} hint={t("app.versionHint")} required maxLength={60} />
+            <fieldset>
+              <legend className="font-semibold">{t("app.madeWith")}</legend>
+              <p className="text-sm text-muted">{t("app.madeWithHelp")}</p>
+              {crew.map((c) => (
+                <Check key={c.ref} name="made_with" value={c.ref} label={c.name} />
+              ))}
+            </fieldset>
+          </>
+        )}
         {kind === "video" && <Films />}
         {kind === "live" && <Lives />}
         {kind === "course" && item.course_id && <CourseVersions id={item.course_id} />}
@@ -319,7 +334,7 @@ function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | n
   );
 }
 
-function Builds({ item, going }: { item: Deliverable; going: boolean }) {
+function Builds({ item, crew, going }: { item: Deliverable; crew: Project["crew"]; going: boolean }) {
   const { t } = useI18n();
   const list = useBuilds(item.id);
   const [adding, setAdding] = useState(false);
@@ -368,7 +383,7 @@ function Builds({ item, going }: { item: Deliverable; going: boolean }) {
           ]}
         />
       )}
-      {adding && <NewBuild item={item} last={list.data?.find((b) => b.kind === "storyboard")?.id ?? null} onClose={() => setAdding(false)} />}
+      {adding && <NewBuild item={item} crew={crew} last={list.data?.find((b) => b.kind === "storyboard")?.id ?? null} onClose={() => setAdding(false)} />}
     </Panel>
   );
 }
@@ -470,6 +485,9 @@ export function Component() {
                 {t("board.move")}
               </Button>
             )}
+            <Link className="btn" to={`/projects/${project.id}/items/${item.id}/tests`}>
+              {t("quality.title")}
+            </Link>
             {(manage || can("storyboard.edit")) && <Button onClick={() => setOpen("details")}>{t("items.details")}</Button>}
           </div>
         )
@@ -491,7 +509,7 @@ export function Component() {
         </p>
       )}
       <Tasks project={project} item={item} manage={manage} />
-      <Builds item={item} going={going} />
+      <Builds item={item} crew={project.crew} going={going} />
       {open === "move" && <MoveDialog project={project} item={item} onClose={() => setOpen(null)} />}
       {open === "details" && <Details item={item} onClose={() => setOpen(null)} />}
     </Page>

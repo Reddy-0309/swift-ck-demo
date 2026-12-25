@@ -79,6 +79,7 @@ export function Component() {
     <Page title={t("release.title")}>
       <p className="flex flex-wrap gap-4">
         <Link to={`/builds/${r.build_id}`}>{t("builds.number", { n: r.number })}</Link>
+        <Link to={`/projects/${r.project_id}/items/${r.deliverable_id}/tests`}>{t("quality.title")}</Link>
         <span>
           {t("builds.fingerprint")} <bdi className="font-semibold">{r.fingerprint}</bdi>
         </span>

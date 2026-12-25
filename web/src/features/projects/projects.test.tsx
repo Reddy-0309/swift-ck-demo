@@ -40,7 +40,7 @@ const PIN = {
   may_verify: true, created_at: "2030-01-01T00:00:00Z", replies: [], row_version: 1,
 };
 const BUILD: Schemas["ClientBuild"] = {
-  id: "x1", number: 2, kind: "pdf", note: "Please look", shared_at: "2030-01-01T00:00:00Z", project: "Forklift safety", deliverable: "Module 1", stage: "Storyboard",
+  address: null, version: null, id: "x1", number: 2, kind: "pdf", note: "Please look", shared_at: "2030-01-01T00:00:00Z", project: "Forklift safety", deliverable: "Module 1", stage: "Storyboard",
   language: "en", fingerprint: "ab12cd34", superseded: false, may_sign: true, pages: [{ number: 1, width: 640, height: 360, url: "/p1.jpg" }], scenes: [], sign_offs: [],
   pins: [PIN],
 };
