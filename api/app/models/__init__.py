@@ -1,6 +1,7 @@
 from app.models.assets import Asset, AssetUse
 from app.models.awards import Certificate, CertificateRule, CourseSkill, RoleSkill, Skill
 from app.models.base import Base
+from app.models.billing import BillingProfile, BillingSettings, Invoice, Payment
 from app.models.branding import Branding
 from app.models.delivery import (
     HostApp,
@@ -174,6 +175,8 @@ __all__ = [
     "AuditEntry",
     "AuditHead",
     "Base",
+    "BillingProfile",
+    "BillingSettings",
     "Branding",
     "Build",
     "Certificate",
@@ -219,6 +222,7 @@ __all__ = [
     "HostClaim",
     "HostDeployment",
     "HostKey",
+    "Invoice",
     "KnowledgeEvent",
     "KnowledgeNeed",
     "Kpi",
@@ -248,6 +252,7 @@ __all__ = [
     "PackageState",
     "PathCourse",
     "PathMember",
+    "Payment",
     "PlaySession",
     "PointEntry",
     "PrivacyRequest",

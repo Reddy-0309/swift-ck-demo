@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 from app.adapters.storage import private_storage
@@ -11,7 +12,7 @@ from app.core.db import TenantSession
 from app.core.errors import Conflict, Forbidden, Invalid, NotFound
 from app.core.principal import Principal
 from app.core.security import utcnow
-from app.models import PurchaseOrder
+from app.models import PurchaseOrder, Quotation
 from app.repositories import lifecycle as repo
 from app.repositories import ops, rows
 from app.schemas import lifecycle as s
@@ -80,12 +81,30 @@ def check(db: TenantSession, who: Principal, order_id: uuid.UUID, body: s.OrderC
     _event(db, who, row, row.state, quotation=quotation.number)
 
 
+@dataclass(frozen=True)
+class Deal:
+    """A checked order with its quotation, for the invoices."""
+
+    order: PurchaseOrder
+    quotation: Quotation
+    code: str
+
+
+def deals(db: TenantSession) -> list[Deal]:
+    return [Deal(o, q, quotations.code(db.tenant_id, q.number or 0)) for o, q in repo.agreed(db)]
+
+
+def deal(db: TenantSession, order_id: uuid.UUID, *, lock: bool) -> Deal:
+    _get(db, order_id, lock=lock)
+    found = next((d for d in deals(db) if d.order.id == order_id), None)
+    if found is None:
+        raise Conflict("Finance has not checked this order", code="order_not_checked")
+    return found
+
+
 def verified(db: TenantSession) -> list[tuple[PurchaseOrder, str, str]]:
     """Every checked order, with the number and title of its quotation."""
-    return [
-        (order, quotations.code(db.tenant_id, number), title)
-        for order, number, title in repo.verified_orders(db)
-    ]
+    return [(d.order, d.code, d.quotation.title) for d in deals(db)]
 
 
 def file_link(db: TenantSession, order_id: uuid.UUID) -> s.FileLink:

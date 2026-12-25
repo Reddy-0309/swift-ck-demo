@@ -37,6 +37,8 @@ TASKS = {
     "webhook.send": "default",
     "build.render": "documents",
     "report.make": "reports",
+    "invoice.print": "reports",
+    "invoice.print_credit": "reports",
     "conversion.draft": "documents",
     "privacy.copy": "reports",
     "privacy.erase": "retention",

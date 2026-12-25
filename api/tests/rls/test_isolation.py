@@ -332,6 +332,17 @@ ROWS: dict[str, str] = {
     "purchase_orders": "(id, tenant_id, quotation_id, reference, ordered_on, amount, state,"
     " placed_by_ref) VALUES (gen_random_uuid(), :t, :quotation, 'x', '2030-01-01', 1, 'placed',"
     " 'r')",
+    "billing_settings": "(id, tenant_id, number, data, author_ref) VALUES"
+    " (gen_random_uuid(), :t, 1, '{}', 'r')",
+    "billing_profiles": "(id, tenant_id, legal_name, address, state) VALUES"
+    " (gen_random_uuid(), :t, 'x', 'x', '29')",
+    "invoices": "(id, tenant_id, code, order_id, kind, step, description, quotation,"
+    " order_reference, seller, buyer, sac, rate, taxable, cgst, sgst, igst, total, issued_on,"
+    " due_on, issued_by_ref) VALUES (gen_random_uuid(), :t, left(md5(random()::text), 16),"
+    " :order, 'milestone', 9, 'x', 'x', 'x', '{}', '{}', '998314', 0, 1, 0, 0, 0, 1,"
+    " '2030-01-01', '2030-01-01', 'r')",
+    "payments": "(id, tenant_id, invoice_id, received_on, amount, tds, reference, recorded_by_ref)"
+    " VALUES (gen_random_uuid(), :t, :invoice, '2030-01-01', 1, 0, 'x', 'r')",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -357,6 +368,8 @@ def engine_for(table: str) -> Engine:
 GLOBAL_KEYS: set[tuple[str, ...]] = {
     ("core.organisations", "id"),  # here the id is the tenant
     ("core.courseware", "label"),  # a random name in a web address
+    ("core.invoices", "code"),  # one series for all clients, as the law wants
+    ("core.invoices", "credit_code"),  # the same
     ("core.signing_keys", "key_id"),  # the platform's own keys
     ("core.worker_heartbeats", "name"),  # the platform's own processes
     ("core.login_throttles", "key"),  # a digest, used before the tenant is known
@@ -378,6 +391,16 @@ PARENTS: dict[str, tuple[str, str]] = {
         ROWS["quotations"]
         .replace("'draft', 'r',", "'accepted', 'r',")
         .replace("NULL, NULL, NULL, NULL", "1, 'h', 'r', now()"),
+    ),
+    "quotation2": (
+        "quotations",
+        ROWS["quotations"]
+        .replace("'draft', 'r',", "'accepted', 'r',")
+        .replace("NULL, NULL, NULL, NULL", "2, 'h', 'r', now()"),
+    ),
+    "order": (
+        "purchase_orders",
+        ROWS["purchase_orders"].replace(":quotation, 'x'", ":quotation2, 'y'"),
     ),
     "phone": ("offline_phones", ROWS["offline_phones"]),
     "guide": ("guides", ROWS["guides"]),
@@ -425,7 +448,14 @@ PARENTS: dict[str, tuple[str, str]] = {
         ROWS["scenario_versions"].replace(":scenario2", ":scenario"),
     ),
     "string": ("string_translations", ROWS["string_translations"]),
+    "invoice": ("invoices", ROWS["invoices"].replace("'milestone', 9", "'milestone', 8")),
 }
+
+
+CHECKED = (
+    "UPDATE core.purchase_orders SET state = 'verified', checked_by_ref = 'f', checked_at = now()"
+    " WHERE id = :order"
+)
 
 
 def parents(tenant: str) -> dict[str, object]:
@@ -435,6 +465,9 @@ def parents(tenant: str) -> dict[str, object]:
             ids[name] = uuid.uuid4()
             own = f"INSERT INTO core.{table} {sql}".replace("gen_random_uuid()", ":own", 1)
             db.execute(text(own), {**ids, "own": ids[name]})
+            if name == "order":
+                # Invoices need a checked order, and an order always starts unchecked.
+                db.execute(text(CHECKED), ids)
         # Shares its id with the translation it belongs to, as every indexed text does.
         ids["indexed"] = ids["translation"]
         db.execute(

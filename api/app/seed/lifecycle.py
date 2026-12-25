@@ -9,13 +9,17 @@ from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 
+from app.core import gst
 from app.core.config import SWIFT_TENANT
 from app.core.db import TenantSession, tenant_scope
 from app.core.principal import Principal
+from app.repositories import billing as billing_repo
 from app.repositories import identity
 from app.repositories import lifecycle as repo
+from app.schemas import billing
 from app.schemas import lifecycle as s
 from app.seed.knowledge import as_principal
+from app.services.billing import invoices, settings
 from app.services.lifecycle import enquiries, ndas, orders, quotations
 
 WORDING = """SAMPLE TEXT FOR THE DEMO. A lawyer has not read it. Do not use it for a real contract.
@@ -37,6 +41,18 @@ These promises last for three years after the last information was given.
 5. Return
 When the other side asks, each side returns or deletes the information, except for copies that the law makes it keep."""  # noqa: E501
 
+#: Invented. The numbers are well formed, and belong to nobody that we know of.
+BILLING = billing.SettingsChange(
+    legal_name="Swift Solution Pvt Ltd (demo)", address="1 Sample Street, Bengaluru, Karnataka",
+    gstin="29ABCDE1234F1Z" + gst.check_digit("29ABCDE1234F1Z"), prefix="DMO",
+    work_sac="998314", work_rate=1800, amc_sac="998319", amc_rate=1800,
+    bank=billing.Bank(
+        holder="Swift Solution Pvt Ltd (demo)", name="Sample Bank", account="000000000000",
+        ifsc="DEMO0000000",
+    ),
+    signatory="Demo Signatory", row_version=0,
+)  # fmt: skip
+
 ENQUIRIES = (
     ("Malnad Coffee Exports (demo)", "Rohan Gowda (demo)", "rohan@malnad.example",
      "Food safety training in Kannada for 120 people in two processing units.", "referral"),
@@ -57,9 +73,12 @@ def _person(db: TenantSession, home: str, login: str) -> Principal:
 
 def load(db: TenantSession) -> None:
     """In Swift's own organisation."""
+    sales, admin = (_person(db, SWIFT_TENANT, x) for x in ("sales", "admin"))
+    if not any(billing_repo.settings(db, approved=x) for x in (True, False)):
+        settings.write(db, _person(db, SWIFT_TENANT, "finance"), BILLING)
+        settings.approve(db, admin, billing.SettingsApproval(row_version=1))
     if repo.templates(db):
         return
-    sales, admin = (_person(db, SWIFT_TENANT, x) for x in ("sales", "admin"))
     title = "Confidentiality agreement (sample)"
     made = ndas.write(db, sales, s.NdaTemplateIn(title=title, body=WORDING))
     ndas.approve(db, admin, made, s.NdaTemplateApproval(row_version=1))
@@ -135,3 +154,26 @@ def order(db: TenantSession) -> None:
     paper = s.OrderIn(reference="NL/PO/2041", ordered_on=quotations.today(db), amount=shown.total)
     placed = orders.place(db, buyer, made, paper)
     orders.check(db, finance, placed, s.OrderCheck(verified=True, row_version=1))
+
+
+def invoice(db: TenantSession) -> None:
+    """In a client: the first payment step is invoiced, and part of the money arrived."""
+    if db.tenant_id != "logistics" or billing_repo.profile(db):
+        return
+    finance = _person(db, SWIFT_TENANT, "finance")
+    org = identity.organisation(db)
+    assert org is not None
+    address = ADDRESSES[db.tenant_id]
+    settings.set_profile(
+        db, finance, billing.ProfileIn(legal_name=org.name, address=address, state="29")
+    )
+    found = orders.deals(db)
+    if not found or settings.current(db) is None:
+        return
+    ask = billing.InvoiceAsk(order_id=found[0].order.id, kind="milestone", step=1)
+    seen = invoices.preview(db, ask).fingerprint
+    made = invoices.issue(db, finance, billing.InvoiceIn(**ask.model_dump(), fingerprint=seen))
+    part = billing.PaymentIn(
+        received_on=quotations.today(db), amount=2_000_000, tds=0, reference="UTR-DEMO-1"
+    )
+    invoices.pay(db, finance, made, part)

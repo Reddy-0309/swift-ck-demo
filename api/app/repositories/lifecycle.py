@@ -84,9 +84,10 @@ def reference_used(db: TenantSession, reference: str) -> bool:
     return db.scalars(q.limit(1)).first() is not None
 
 
-def verified_orders(db: TenantSession) -> Sequence[tuple[PurchaseOrder, int, str]]:
+def agreed(db: TenantSession) -> Sequence[tuple[PurchaseOrder, Quotation]]:
+    """Checked orders, newest first."""
     found = db.execute(
-        select(PurchaseOrder, Quotation.number, Quotation.title)
+        select(PurchaseOrder, Quotation)
         .join(
             Quotation,
             (Quotation.tenant_id == PurchaseOrder.tenant_id)
@@ -95,7 +96,7 @@ def verified_orders(db: TenantSession) -> Sequence[tuple[PurchaseOrder, int, str
         .where(PurchaseOrder.tenant_id == db.tenant_id, PurchaseOrder.state == "verified")
         .order_by(PurchaseOrder.created_at.desc())
     )
-    return [(order, number or 0, title) for order, number, title in found]
+    return [(order, quotation) for order, quotation in found]
 
 
 def signed_nda(db: TenantSession) -> bool:

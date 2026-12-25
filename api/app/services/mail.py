@@ -146,6 +146,16 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\n{client} declined the quotation {code}. The reason is on its page."
         "\n\nOpen {link}\n\n{org}\n",
     ),
+    "invoice_issued": (
+        "Invoice {code}",
+        "Hello {name},\n\nThe invoice {code} is ready. The platform shows it with the last day to "
+        "pay and the bank account.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "invoice_credited": (
+        "Credit note {code} for invoice {invoice}",
+        "Hello {name},\n\nThe credit note {code} cancels the invoice {invoice}. Do not pay that "
+        "invoice.\n\nOpen {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

@@ -29,6 +29,7 @@ from app.services import (
     usage,
     webhooks,
 )
+from app.services.billing import paper
 from app.services.impact import document, publishing
 from app.services.knowledge import events, extraction, media, review, search, sources
 from app.services.learn import courseware, enrolment, progress, training, videos
@@ -170,6 +171,27 @@ def make_report(tenant_id: str, report_id: str) -> None:
     pdf = document.render(found)
     with session_scope(tenant_id, worker_engine()) as db:
         publishing.finish(db, uuid.UUID(report_id), pdf)
+
+
+def _print(tenant_id: str, invoice_id: str, *, credit: bool) -> None:
+    row_id = uuid.UUID(invoice_id)
+    with session_scope(tenant_id, worker_engine()) as db:
+        found = paper.begin(db, row_id, credit=credit)
+    if found is None:
+        return
+    pdf = paper.render(found)
+    with session_scope(tenant_id, worker_engine()) as db:
+        paper.finish(db, row_id, pdf, credit=credit)
+
+
+@task("invoice.print")
+def print_invoice(tenant_id: str, invoice_id: str) -> None:
+    _print(tenant_id, invoice_id, credit=False)
+
+
+@task("invoice.print_credit")
+def print_credit_note(tenant_id: str, invoice_id: str) -> None:
+    _print(tenant_id, invoice_id, credit=True)
 
 
 @task("privacy.copy")

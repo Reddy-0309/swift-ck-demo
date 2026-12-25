@@ -194,6 +194,7 @@ def run(password: str | None = None) -> Result:
                 courses += learn.load(db)
                 lifecycle.agree(db)
                 lifecycle.order(db)
+                lifecycle.invoice(db)
                 projects += studio.load(db)
                 practice.load(db)
                 history.load(db)

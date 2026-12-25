@@ -139,6 +139,11 @@ THREATS: dict[str, list[str]] = {
         f"{INT}telemetry.py::an_unknown_part_of_a_report_is_left_out",
         f"{INT}telemetry.py::lines_of_libraries_are_cleaned",
     ],
+    "T24": [
+        f"{INT}invoices.py::a_second_person_approves_a_changed_bank_account",
+        f"{INT}invoices.py::an_issued_invoice_never_changes",
+        f"{INT}invoices.py::what_was_not_on_the_screen_is_not_issued",
+    ],
 }
 
 
