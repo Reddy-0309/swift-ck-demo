@@ -255,6 +255,7 @@ export const impact = {
   "checklist.items": "Items: {n}",
   "checklist.add": "Add an item",
   "checklist.archive": "Stop using",
+  "checklist.archiveOf": "Stop using: {name}",
   "checklist.sure": "Managers can no longer use this checklist. Results stay.",
 
   "team.help": "Your team is the people in the groups that you lead. The learning lead sets the groups.",
@@ -399,7 +400,7 @@ export const impact = {
   "retention.deleted": "Deleted",
   "retention.automatic": "Repeated automatically",
   "retention.approve": "Delete these",
-  "retention.approveName": "Delete: {name}",
+  "retention.approveName": "Delete these: {name}",
   "nav.grievances": "Complaints",
   "desk.help": "Give a first answer within 72 hours and a decision within 30 days. Both clocks start when a complaint arrives and never stop, also while you wait for the person.",
   "desk.none": "No complaints.",

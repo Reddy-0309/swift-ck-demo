@@ -26,7 +26,7 @@ export const support = {
   "care.recordOf": "Record the delivery: {title}",
   "care.recordHelp": "The warranty runs from this day. It can be corrected until the client orders maintenance.",
   "care.correct": "Correct the date",
-  "care.correctOf": "Correct the delivery date: {title}",
+  "care.correctOf": "Correct the date of delivery: {title}",
   "care.notOffered": "The quotation offers no maintenance. Ask Swift for a new quotation.",
   "care.next": "Another year can be ordered: {start} to {end}, with {hours} hours of small changes.",
   "care.orderYear": "Order a year",

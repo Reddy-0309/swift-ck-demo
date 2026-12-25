@@ -137,7 +137,7 @@ export function Measuring({ courseId, language }: { courseId: string; language: 
                   {t("impact.edit")}
                 </Button>
                 <Button
-                  aria-label={t("courses.remove", { name: c.title })}
+                  aria-label={t("checklist.archiveOf", { name: c.title })}
                   busy={change.isPending}
                   onClick={() => {
                     if (confirm(t("checklist.sure"))) change.mutate(() => unwrap(client.DELETE("/api/checklists/{checklist_id}", { params: { path: { checklist_id: c.id } } })));
