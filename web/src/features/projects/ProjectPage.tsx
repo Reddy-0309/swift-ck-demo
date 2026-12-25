@@ -14,8 +14,13 @@ import { Board, MoveDialog } from "./Board";
 import { Changes } from "./Changes";
 import { KINDS, useProject, type Deliverable, type Project } from "./data";
 import { Calendar } from "./Intake";
+import { Hours } from "./Hours";
+import { Lessons } from "./Lessons";
+import { Meetings } from "./Meetings";
+import { Messages } from "./Messages";
 import { Facts } from "./parts";
 import { Start } from "./Start";
+import { Timeline } from "./Timeline";
 
 function DeliverableList({ project, onMove }: { project: Project; onMove: ((item: Deliverable) => void) | undefined }) {
   const { t } = useI18n();
@@ -222,7 +227,7 @@ function History({ project }: { project: Project }) {
   );
 }
 
-const VIEWS = ["board", "list", "changes", "plan", "history"] as const;
+const VIEWS = ["board", "list", "timeline", "messages", "meetings", "hours", "lessons", "changes", "plan", "history"] as const;
 
 export function Component() {
   const { t } = useI18n();
@@ -263,7 +268,7 @@ export function Component() {
         <Views
           label={t("projects.parts")}
           now={view}
-          views={[["board", "projects.board"], ["list", "projects.list"], ["changes", "projects.changes"], ...(manage ? ([["plan", "projects.plan"]] as const) : []), ["history", "projects.history"]]}
+          views={[["board", "projects.board"], ["list", "projects.list"], ["timeline", "projects.timeline"], ["messages", "projects.messages"], ["meetings", "projects.meetings"], ["hours", "projects.hours"], ["lessons", "projects.lessons"], ["changes", "projects.changes"], ...(manage ? ([["plan", "projects.plan"]] as const) : []), ["history", "projects.history"]]}
         />
       )}
       {team && view === "board" && <Board project={project} onMove={move} />}
@@ -272,6 +277,11 @@ export function Component() {
           <DeliverableList project={project} onMove={move} />
         </Panel>
       )}
+      {team && view === "timeline" && <Timeline project={project} />}
+      {team && view === "messages" && <Messages project={project} />}
+      {team && view === "meetings" && <Meetings project={project} manage={manage} />}
+      {team && view === "hours" && <Hours project={project} />}
+      {team && view === "lessons" && <Lessons projectId={project.id} />}
       {team && view === "changes" && <Changes projectId={project.id} deliverables={project.deliverables} side="staff" />}
       {view === "plan" && manage && (
         <>

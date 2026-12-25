@@ -175,6 +175,10 @@ export const routes: RouteObject[] = [
             children: [{ path: "/tasks", lazy: () => import("@/features/projects/Tasks") }],
           },
           {
+            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.pastWork" />,
+            children: [{ path: "/past-work", lazy: () => import("@/features/projects/PastWork") }],
+          },
+          {
             element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce", "start.waive"]} title="nav.projects" />,
             children: [
               { path: "/projects", lazy: () => import("@/features/projects/Projects") },

@@ -6,6 +6,7 @@ import type { Schemas } from "@/lib/api";
 import { day } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useOpenTasks } from "./data";
+import { TaskFiles } from "./TaskFiles";
 import { TaskNumbers, TaskStatus, TaskUpdate } from "./task";
 
 function List({ title, empty, tasks }: { title: string; empty: string; tasks: Schemas["TaskListed"][] }) {
@@ -45,7 +46,13 @@ function List({ title, empty, tasks }: { title: string; empty: string; tasks: Sc
                 </>
               ),
             },
-            { label: t("tasks.update"), cell: (x) => <TaskUpdate task={x} /> },
+            { label: t("tasks.update"), cell: (x) => (
+                <span className="flex flex-wrap gap-2">
+                  <TaskUpdate task={x} />
+                  <TaskFiles task={x} active />
+                </span>
+              ),
+            },
           ]}
         />
       )}

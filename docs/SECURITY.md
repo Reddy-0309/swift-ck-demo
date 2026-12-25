@@ -141,6 +141,7 @@ Counters live in PostgreSQL. Lockout is temporary, so an attacker cannot lock so
 |---|---|
 | Course package | 500 MB compressed, 2 GB unpacked, 10,000 files, 100:1 ratio |
 | Document | 50 MB, 1,000 pages |
+| File of a project task | 50 MB, 20 for each task. PDF, Word, PowerPoint, Excel or a picture |
 | Video | 5 GB, 4 h |
 | Image | 20 MB, 50 megapixels |
 

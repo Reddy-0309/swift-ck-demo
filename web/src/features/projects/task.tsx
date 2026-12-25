@@ -37,6 +37,8 @@ export function TaskNumbers({ task }: { task: Task }) {
     <>
       {["high", "urgent"].includes(task.priority) && !task.done && <Tag kind="strong">{named(t, "priority", task.priority)}</Tag>}
       {task.hours !== null && <span>{t("tasks.hoursN", { n: task.hours })}</span>}
+      {!task.done && task.waits_for.length > 0 && <span>{t("needs.waits", { tasks: task.waits_for.join(", ") })}</span>}
+      {task.too_early && <Tag kind="bad">{t("needs.early")}</Tag>}
       {task.progress > 0 && !task.done && <span>{t("tasks.progressN", { n: task.progress })}</span>}
     </>
   );

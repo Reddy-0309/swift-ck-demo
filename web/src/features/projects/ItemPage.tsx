@@ -12,25 +12,12 @@ import { useI18n } from "@/lib/i18n";
 import { upload } from "@/lib/upload";
 import { MoveDialog } from "./Board";
 import { useBuilds, useProject, type Deliverable, type Project, type Task } from "./data";
-import { Blockers, Facts } from "./parts";
+import { NeedsDialog } from "./Needs";
+import { Blockers, CrewField, Facts } from "./parts";
+import { TaskFiles } from "./TaskFiles";
 import { TaskNumbers, TaskStatus, TaskUpdate } from "./task";
 
 const PRIORITIES = ["low", "normal", "high", "urgent"] as const;
-
-function CrewField({ name, label, hint, crew, now, nowName }: { name: string; label: string; hint?: string; crew: Project["crew"]; now: string | null | undefined; nowName: string | null | undefined }) {
-  const { t } = useI18n();
-  return (
-    <SelectField name={name} label={label} {...(hint ? { hint } : {})} defaultValue={now ?? ""}>
-      <option value="">{t("studio.none")}</option>
-      {now && !crew.some((c) => c.ref === now) && <option value={now}>{nowName}</option>}
-      {crew.map((c) => (
-        <option key={c.ref} value={c.ref}>
-          {c.name}
-        </option>
-      ))}
-    </SelectField>
-  );
-}
 
 function TaskDialog({ project, item, task, onClose }: { project: Project; item: Deliverable; task?: Task; onClose: () => void }) {
   const { t } = useI18n();
@@ -89,6 +76,7 @@ function TaskDialog({ project, item, task, onClose }: { project: Project; item: 
 function Tasks({ project, item, manage }: { project: Project; item: Deliverable; manage: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<Task | "add" | null>(null);
+  const [order, setOrder] = useState<Task | null>(null);
   const change = useChange<unknown>();
   const going = project.state === "active";
   const here = project.stages.findIndex((s) => s.id === item.stage_id);
@@ -113,7 +101,7 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
                       <Check
                         label={x.title}
                         checked={x.done}
-                        disabled={!going || change.isPending}
+                        disabled={!going || change.isPending || (!x.done && x.waits_for.length > 0)}
                         onChange={(e) => {
                           const done = e.target.checked;
                           change.mutate(() => unwrap(client.PUT("/api/project-tasks/{task_id}/done", { params: { path: { task_id: x.id } }, body: { done } })));
@@ -130,11 +118,16 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
                       {x.done_by && <span>{t("tasks.doneBy", { by: x.done_by })}</span>}
                     </p>
                   </div>
-                  {going && (
-                    <div className="flex flex-wrap gap-2">
-                      <TaskUpdate task={x} />
-                      {manage && (
+                  <div className="flex flex-wrap gap-2">
+                    <TaskFiles task={x} active={going} />
+                    {going && <TaskUpdate task={x} />}
+                    {going && manage && (
                         <>
+                          {!x.done && (
+                            <Button aria-label={t("needs.setNamed", { name: x.title })} onClick={() => setOrder(x)}>
+                              {t("needs.set")}
+                            </Button>
+                          )}
                           <Button aria-label={t("tasks.changeNamed", { name: x.title })} onClick={() => setOpen(x)}>
                             {t("tasks.change")}
                           </Button>
@@ -149,9 +142,8 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
                             {t("assets.remove")}
                           </Button>
                         </>
-                      )}
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -164,6 +156,7 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
           <Button onClick={() => setOpen("add")}>{t("tasks.add")}</Button>
         </div>
       )}
+      {order && <NeedsDialog project={project} task={order} onClose={() => setOrder(null)} />}
       {open && <TaskDialog project={project} item={item} {...(open === "add" ? {} : { task: open })} onClose={() => setOpen(null)} />}
     </Panel>
   );

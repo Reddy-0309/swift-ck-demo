@@ -184,7 +184,7 @@ it("offers no release before every check is done, and none to the producer", asy
 
 const TASK = {
   id: "t1", title: "Draw the vests", stage_id: "s0", required: true, owner_ref: "r1", owner: "Asha", reviewer_ref: "r2", reviewer: "Arjun", priority: "high", state: "review",
-  progress: 90, hours: 6, starts_on: null, due_on: "2030-01-04", status: "review", steps: ["approve", "return"], overdue: false, done: false, done_by: null, row_version: 4,
+  needs: [], waits_for: [], too_early: false, files: 0, progress: 90, hours: 6, starts_on: null, due_on: "2030-01-04", status: "review", steps: ["approve", "return"], overdue: false, done: false, done_by: null, row_version: 4,
   project_id: "p1", project: "Forklift safety", project_code: "BANK-0001", deliverable_id: "d1", deliverable: "Module 1", stage: "Storyboard", mine: true,
 } satisfies Schemas["TaskListed"];
 

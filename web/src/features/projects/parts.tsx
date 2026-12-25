@@ -1,7 +1,7 @@
-import { Tag } from "@/design/ui";
+import { SelectField, Tag } from "@/design/ui";
 import { named } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
-import type { Deliverable } from "./data";
+import type { Deliverable, Project } from "./data";
 
 /** What is true about a deliverable now, always in words. */
 export function Facts({ item }: { item: Deliverable }) {
@@ -32,5 +32,21 @@ export function Blockers({ item }: { item: Deliverable }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Somebody of the team. A person who left the team stays while they are chosen. */
+export function CrewField({ name, label, hint, crew, now, nowName }: { name: string; label: string; hint?: string; crew: Project["crew"]; now: string | null | undefined; nowName: string | null | undefined }) {
+  const { t } = useI18n();
+  return (
+    <SelectField name={name} label={label} {...(hint ? { hint } : {})} defaultValue={now ?? ""}>
+      <option value="">{t("studio.none")}</option>
+      {now && !crew.some((c) => c.ref === now) && <option value={now}>{nowName}</option>}
+      {crew.map((c) => (
+        <option key={c.ref} value={c.ref}>
+          {c.name}
+        </option>
+      ))}
+    </SelectField>
   );
 }
