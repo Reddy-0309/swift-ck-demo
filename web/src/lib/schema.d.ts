@@ -4145,6 +4145,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/project-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Orders */
+        get: operations["project_orders_api_project_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/project-tasks": {
         parameters: {
             query?: never;
@@ -4301,6 +4318,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link Order */
+        put: operations["link_order_api_projects__project_id__order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/stages": {
         parameters: {
             query?: never;
@@ -4312,6 +4346,23 @@ export interface paths {
         /** Set Stages */
         put: operations["set_stages_api_projects__project_id__stages_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/waive-start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Waive Start */
+        post: operations["waive_start_api_projects__project_id__waive_start_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10634,6 +10685,16 @@ export interface components {
             /** Upload Id */
             upload_id?: string | null;
         };
+        /** OrderLink */
+        OrderLink: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Row Version */
+            row_version: number;
+        };
         /** OrderOut */
         OrderOut: {
             /** Amount */
@@ -11521,6 +11582,7 @@ export interface components {
             row_version: number;
             /** Stages */
             stages: components["schemas"]["StageOut"][];
+            start: components["schemas"]["StartOut"];
             /** State */
             state: string;
             /** Timezone */
@@ -13621,6 +13683,45 @@ export interface components {
             row_version: number;
             /** Stages */
             stages: components["schemas"]["StageIn"][];
+        };
+        /** StartOrder */
+        StartOrder: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Quotation */
+            quotation: string;
+            /** Reference */
+            reference: string;
+            /** Title */
+            title: string;
+        };
+        /** StartOut */
+        StartOut: {
+            /** May Waive */
+            may_waive: boolean;
+            /** Missing */
+            missing: string[];
+            /** Nda Signed */
+            nda_signed: boolean;
+            /** Needed */
+            needed: boolean;
+            order: components["schemas"]["StartOrder"] | null;
+            /** Waived At */
+            waived_at: string | null;
+            /** Waived By */
+            waived_by: string | null;
+            /** Waived Reason */
+            waived_reason: string;
+        };
+        /** StartWaive */
+        StartWaive: {
+            /** Reason */
+            reason: string;
+            /** Row Version */
+            row_version: number;
         };
         /** Statement */
         Statement: {
@@ -24529,6 +24630,35 @@ export interface operations {
             };
         };
     };
+    project_orders_api_project_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartOrder"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     open_tasks_api_project_tasks_get: {
         parameters: {
             query?: never;
@@ -24911,6 +25041,39 @@ export interface operations {
             };
         };
     };
+    link_order_api_projects__project_id__order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     set_stages_api_projects__project_id__stages_put: {
         parameters: {
             query?: never;
@@ -24923,6 +25086,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StagesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    waive_start_api_projects__project_id__waive_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartWaive"];
             };
         };
         responses: {

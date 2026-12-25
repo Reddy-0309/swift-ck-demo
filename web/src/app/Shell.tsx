@@ -27,7 +27,7 @@ function useItems(): Item[] {
     { to: "/practice", label: "nav.practice", show: !away && can("practice.attempt") },
     { to: "/team", label: "nav.team", show: !away && can("team.view") },
     { to: "/reviews/builds", label: "nav.clientReview", show: can("review.comment") },
-    { to: "/projects", label: "nav.projects", show: knowledge && ["project.manage", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
+    { to: "/projects", label: "nav.projects", show: knowledge && ["project.manage", "start.waive", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
     { to: "/tasks", label: "nav.tasks", show: knowledge && ["project.manage", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
     { to: "/workbench", label: "nav.workbench", show: knowledge && can("storyboard.edit") },
     { to: "/reviews", label: "nav.reviews", show: knowledge && can("knowledge.read") },

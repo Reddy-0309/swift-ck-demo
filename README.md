@@ -134,9 +134,9 @@ the two values that `seed-demo` printed:
 cd web && E2E_PASSWORD='...' E2E_ADMIN_SECRET='...' npm run e2e -- --trace off
 ```
 
-An authenticator code works once, so wait 30 seconds before you run them again. Automated accessibility checks find only part
-of the problems. Before a release, also check by hand with a screen reader (NVDA and TalkBack), at 200 % text size, and with a
-native reader of each language.
+A person may upload ten files an hour, so a third full run within an hour can stop with "Too many attempts". Automated
+accessibility checks find only part of the problems. Before a release, also check by hand with a screen reader (NVDA and
+TalkBack), at 200 % text size, and with a native reader of each language.
 
 ## Put it in production
 

@@ -33,6 +33,7 @@ const PROJECT = {
   id: "p1", code: "BANK-0001", title: "Forklift safety", state: "active", stages: STAGES, deliverables: [ITEM], timezone: "Asia/Kolkata", workdays: [1, 2, 3, 4, 5],
   day_starts: "09:00:00", day_ends: "18:00:00", holidays: [], crew: [], launch_on: null, languages: ["en"], goal: "", audience: "", devices: [], retainer_hours: 0,
   row_version: 1, format: "course", tool: "rise", manager: "Arjun", late: false,
+  start: { needed: false, missing: [] as string[], nda_signed: false, order: null, waived_by: null, waived_at: null, waived_reason: "", may_waive: false },
 };
 const PIN = {
   id: "c1", build_id: "x1", build: 1, category: "design", anchor: { page: 1, x: 0.25, y: 0.75 }, body: "Too small", state: "open", by: "Harish", by_client: true,
@@ -242,4 +243,45 @@ it("shows the service's reason when a change was made elsewhere first", async ()
   await user.click(await screen.findByRole("button", { name: "Move Module 1" }));
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move" }));
   expect(await within(screen.getByRole("dialog")).findByRole("alert")).toBeInTheDocument();
+});
+
+const HELD = { needed: true, missing: ["nda_missing", "order_missing"], nda_signed: false, order: null, waived_by: null, waived_at: null, waived_reason: "", may_waive: false };
+const ORDER = { id: "o1", reference: "PO/7", quotation: "BANK-Q0001", title: "Forklift course" };
+
+it("shows what holds the start, and links a checked order", async () => {
+  const sent: unknown[] = [];
+  serve({
+    ...staff("project.manage", "milestone.manage"),
+    "GET /api/projects/p1": () => [200, { ...PROJECT, start: sent.length ? { ...HELD, missing: [], nda_signed: true, order: ORDER } : HELD }],
+    "GET /api/project-orders": () => [200, [ORDER]],
+    "PUT /api/projects/p1/order": async (r) => {
+      sent.push(await r.json());
+      return [204, null];
+    },
+  });
+  const user = open("/projects/p1");
+  expect(await screen.findByText("Work stays in the first stage until both papers are there.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Let work go on" })).not.toBeInTheDocument();
+  await user.click(await screen.findByRole("button", { name: "Link this order" }));
+  expect(await screen.findByText("Agreement signed. Purchase order PO/7 for BANK-Q0001.")).toBeInTheDocument();
+  expect(sent).toEqual([{ order_id: "o1", row_version: 1 }]);
+});
+
+it("lets an administrator decide without opening the work", async () => {
+  const sent: unknown[] = [];
+  serve({
+    ...staff("start.waive"),
+    "GET /api/projects/p1": () => [200, { ...PROJECT, start: { ...HELD, may_waive: true } }],
+    "GET /api/projects/p1/history": () => [200, []],
+    "POST /api/projects/p1/waive-start": async (r) => {
+      sent.push(await r.json());
+      return [204, null];
+    },
+  });
+  const user = open("/projects/p1");
+  await user.type(await screen.findByLabelText(/Why it may start without them/), "Order promised for Monday");
+  expect(screen.queryByRole("link", { name: "Board" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Link this order" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Let work go on" }));
+  await waitFor(() => expect(sent).toEqual([{ reason: "Order promised for Monday", row_version: 1 }]));
 });

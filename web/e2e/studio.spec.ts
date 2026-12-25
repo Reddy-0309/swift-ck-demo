@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
-import { expectGoodScreen, signIn } from "./support";
+import { enterCode, expectGoodScreen, signIn } from "./support";
 
 const button = (at: Page | Locator, name: string) => at.getByRole("button", { name, exact: true });
 const link = (page: Page, name: string) => page.getByRole("navigation").first().getByRole("link", { name, exact: true });
@@ -103,6 +103,23 @@ test("a client project goes from the first form to gold", async ({ browser }) =>
     await pm.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await pm.getByRole("link", { name: "Closing card" }).click();
     await finishTasks("Discovery");
+    // The bank signed no agreement and ordered nothing. Only an administrator can let this go on.
+    await expect(pm.getByText("Link a purchase order that finance has checked").first()).toBeVisible();
+    const admin = await (await browser.newContext()).newPage();
+    await signIn(admin, "swift", "admin");
+    await enterCode(admin);
+    await link(admin, "Clients").click();
+    await admin.getByRole("button", { name: bank }).click();
+    await expect(admin.getByText("Working in a client")).toBeVisible();
+    await link(admin, "Projects").click();
+    await admin.getByRole("link", { name: title }).click();
+    await expectGoodScreen(admin);
+    await admin.getByLabel("Why it may start without them").fill("The order is promised for Monday.");
+    await button(admin, "Let work go on").click();
+    await expect(admin.getByText(/let work go on without all papers.*promised for Monday/)).toBeVisible();
+    await expectGoodScreen(admin);
+    await admin.context().close();
+    await pm.reload();
     await moveTo("Draft");
     await finishTasks("Draft");
     await moveTo("Client review");

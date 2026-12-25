@@ -15,6 +15,7 @@ import { Changes } from "./Changes";
 import { KINDS, useProject, type Deliverable, type Project } from "./data";
 import { Calendar } from "./Intake";
 import { Facts } from "./parts";
+import { Start } from "./Start";
 
 function DeliverableList({ project, onMove }: { project: Project; onMove: ((item: Deliverable) => void) | undefined }) {
   const { t } = useI18n();
@@ -240,6 +241,8 @@ export function Component() {
     );
   }
   const manage = can("project.manage");
+  // An administrator comes only to decide about the start. The work itself belongs to the team.
+  const team = manage || (["storyboard.edit", "qa.signoff", "media.produce"] as const).some(can);
   const move = can("milestone.manage") && project.state === "active" ? setMoving : undefined;
   return (
     <Page title={project.title} actions={manage && project.state === "active" && <Button onClick={() => setAdding(true)}>{t("projects.addDeliverable")}</Button>}>
@@ -255,18 +258,21 @@ export function Component() {
         {project.progress !== null && <span>{t("tasks.projectProgress", { n: project.progress })}</span>}
         {project.progress !== null && project.unestimated > 0 && <span className="text-muted">{t("tasks.unestimated", { n: project.unestimated })}</span>}
       </p>
-      <Views
-        label={t("projects.parts")}
-        now={view}
-        views={[["board", "projects.board"], ["list", "projects.list"], ["changes", "projects.changes"], ...(manage ? ([["plan", "projects.plan"]] as const) : []), ["history", "projects.history"]]}
-      />
-      {view === "board" && <Board project={project} onMove={move} />}
-      {view === "list" && (
+      <Start key={project.row_version} project={project} />
+      {team && (
+        <Views
+          label={t("projects.parts")}
+          now={view}
+          views={[["board", "projects.board"], ["list", "projects.list"], ["changes", "projects.changes"], ...(manage ? ([["plan", "projects.plan"]] as const) : []), ["history", "projects.history"]]}
+        />
+      )}
+      {team && view === "board" && <Board project={project} onMove={move} />}
+      {team && view === "list" && (
         <Panel title={t("projects.deliverables")}>
           <DeliverableList project={project} onMove={move} />
         </Panel>
       )}
-      {view === "changes" && <Changes projectId={project.id} deliverables={project.deliverables} side="staff" />}
+      {team && view === "changes" && <Changes projectId={project.id} deliverables={project.deliverables} side="staff" />}
       {view === "plan" && manage && (
         <>
           <Panel title={t("projects.stages")}>
@@ -277,7 +283,7 @@ export function Component() {
           </Panel>
         </>
       )}
-      {view === "history" && (
+      {(!team || view === "history") && (
         <Panel title={t("projects.history")}>
           <History project={project} />
         </Panel>
