@@ -1,6 +1,6 @@
 # Swift Platform v2: delivery backlog
 
-Status: **phases 1 to 7 approved**, phase 8 begun. Work stops for review at the end of every phase.
+Status: **phases 1 to 8 approved**. Work stops for review at the end of every phase.
 
 Each slice goes from database to screen where it has a screen. **Accept** lists what must be true.
 **Test** lists the main proof. Slices are in build order.
