@@ -12,7 +12,12 @@ import { useI18n } from "@/lib/i18n";
 import { upload } from "@/lib/upload";
 import { MoveDialog } from "./Board";
 import { useBuilds, useProject, type Deliverable, type Project, type Task } from "./data";
-import { Blockers, Facts } from "./parts";
+import { NeedsDialog } from "./Needs";
+import { Blockers, CrewField, Facts } from "./parts";
+import { TaskFiles } from "./TaskFiles";
+import { TaskNumbers, TaskStatus, TaskUpdate } from "./task";
+
+const PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 
 function TaskDialog({ project, item, task, onClose }: { project: Project; item: Deliverable; task?: Task; onClose: () => void }) {
   const { t } = useI18n();
@@ -22,6 +27,8 @@ function TaskDialog({ project, item, task, onClose }: { project: Project; item: 
     const v = formValues(e.currentTarget);
     const body = {
       title: v["title"] ?? "", stage_id: v["stage"] ?? item.stage_id, owner_ref: v["owner"] || null, due_on: v["due"] || null,
+      reviewer_ref: v["reviewer"] || null, starts_on: v["starts"] || null, hours: v["hours"] ? Number(v["hours"]) : null,
+      priority: PRIORITIES.find((p) => p === v["priority"]) ?? "normal",
       required: ticked(e.currentTarget, "required").length > 0,
     };
     if (save.isPending) return;
@@ -43,16 +50,18 @@ function TaskDialog({ project, item, task, onClose }: { project: Project; item: 
             </option>
           ))}
         </SelectField>
-        <SelectField name="owner" label={t("tasks.owner")} defaultValue={task?.owner_ref ?? ""}>
-          <option value="">{t("studio.none")}</option>
-          {task?.owner_ref && !project.crew.some((c) => c.ref === task.owner_ref) && <option value={task.owner_ref}>{task.owner}</option>}
-          {project.crew.map((c) => (
-            <option key={c.ref} value={c.ref}>
-              {c.name}
+        <CrewField name="owner" label={t("tasks.owner")} crew={project.crew} now={task?.owner_ref} nowName={task?.owner} />
+        <CrewField name="reviewer" label={t("tasks.reviewer")} hint={t("tasks.reviewerHint")} crew={project.crew} now={task?.reviewer_ref} nowName={task?.reviewer} />
+        <SelectField name="priority" label={t("tasks.priority")} defaultValue={task?.priority ?? "normal"}>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {named(t, "priority", p)}
             </option>
           ))}
         </SelectField>
+        <TextField name="starts" type="date" label={t("tasks.starts")} defaultValue={task?.starts_on ?? ""} />
         <TextField name="due" type="date" label={t("tasks.due")} defaultValue={task?.due_on ?? ""} />
+        <TextField name="hours" type="number" inputMode="decimal" min={0} max={1000} step={0.25} label={t("tasks.hours")} defaultValue={task?.hours ?? ""} />
         <Check name="required" label={t("tasks.required")} hint={t("tasks.requiredHint")} defaultChecked={task?.required ?? true} />
         <div>
           <Button type="submit" kind="primary" busy={save.isPending}>
@@ -67,6 +76,7 @@ function TaskDialog({ project, item, task, onClose }: { project: Project; item: 
 function Tasks({ project, item, manage }: { project: Project; item: Deliverable; manage: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<Task | "add" | null>(null);
+  const [order, setOrder] = useState<Task | null>(null);
   const change = useChange<unknown>();
   const going = project.state === "active";
   const here = project.stages.findIndex((s) => s.id === item.stage_id);
@@ -85,40 +95,55 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
               {tasks.map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1">
                   <div className="min-w-0">
-                    <Check
-                      label={x.title}
-                      checked={x.done}
-                      disabled={!going || change.isPending}
-                      onChange={(e) => {
-                        const done = e.target.checked;
-                        change.mutate(() => unwrap(client.PUT("/api/project-tasks/{task_id}/done", { params: { path: { task_id: x.id } }, body: { done } })));
-                      }}
-                    />
+                    {x.reviewer_ref ? (
+                      <p className="py-2 ps-8 font-semibold">{x.title}</p>
+                    ) : (
+                      <Check
+                        label={x.title}
+                        checked={x.done}
+                        disabled={!going || change.isPending || (!x.done && x.waits_for.length > 0)}
+                        onChange={(e) => {
+                          const done = e.target.checked;
+                          change.mutate(() => unwrap(client.PUT("/api/project-tasks/{task_id}/done", { params: { path: { task_id: x.id } }, body: { done } })));
+                        }}
+                      />
+                    )}
                     <p className="ms-8 flex flex-wrap gap-x-3 text-sm text-muted">
+                      <TaskStatus task={x} />
                       {x.owner && <span>{x.owner}</span>}
+                      {x.reviewer && !x.done && <span>{t("tasks.reviewedBy", { by: x.reviewer })}</span>}
+                      <TaskNumbers task={x} />
                       {x.due_on && <span>{t("projects.dueOn", { day: day(x.due_on, "en") })}</span>}
                       {!x.required && <span>{t("tasks.optional")}</span>}
                       {x.done_by && <span>{t("tasks.doneBy", { by: x.done_by })}</span>}
-                      {x.overdue && <Tag kind="bad">{t("projects.overdue")}</Tag>}
                     </p>
                   </div>
-                  {manage && going && (
-                    <div className="flex gap-2">
-                      <Button aria-label={t("tasks.changeNamed", { name: x.title })} onClick={() => setOpen(x)}>
-                        {t("tasks.change")}
-                      </Button>
-                      <Button
-                        aria-label={t("courses.remove", { name: x.title })}
-                        onClick={() => {
-                          if (confirm(t("tasks.removeSure", { name: x.title }))) {
-                            change.mutate(() => unwrap(client.DELETE("/api/project-tasks/{task_id}", { params: { path: { task_id: x.id } } })));
-                          }
-                        }}
-                      >
-                        {t("assets.remove")}
-                      </Button>
-                    </div>
-                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <TaskFiles task={x} active={going} />
+                    {going && <TaskUpdate task={x} />}
+                    {going && manage && (
+                        <>
+                          {!x.done && (
+                            <Button aria-label={t("needs.setNamed", { name: x.title })} onClick={() => setOrder(x)}>
+                              {t("needs.set")}
+                            </Button>
+                          )}
+                          <Button aria-label={t("tasks.changeNamed", { name: x.title })} onClick={() => setOpen(x)}>
+                            {t("tasks.change")}
+                          </Button>
+                          <Button
+                            aria-label={t("courses.remove", { name: x.title })}
+                            onClick={() => {
+                              if (confirm(t("tasks.removeSure", { name: x.title }))) {
+                                change.mutate(() => unwrap(client.DELETE("/api/project-tasks/{task_id}", { params: { path: { task_id: x.id } } })));
+                              }
+                            }}
+                          >
+                            {t("assets.remove")}
+                          </Button>
+                        </>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -131,6 +156,7 @@ function Tasks({ project, item, manage }: { project: Project; item: Deliverable;
           <Button onClick={() => setOpen("add")}>{t("tasks.add")}</Button>
         </div>
       )}
+      {order && <NeedsDialog project={project} task={order} onClose={() => setOrder(null)} />}
       {open && <TaskDialog project={project} item={item} {...(open === "add" ? {} : { task: open })} onClose={() => setOpen(null)} />}
     </Panel>
   );
@@ -216,12 +242,13 @@ function GuideVersions({ id }: { id: string }) {
 
 type BuildKind = Schemas["BuildNew"]["kind"];
 
-function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | null; onClose: () => void }) {
+function NewBuild({ item, crew, last, onClose }: { item: Deliverable; crew: Project["crew"]; last: string | null; onClose: () => void }) {
   const { t } = useI18n();
   const { can } = useMe();
   const navigate = useNavigate();
   const kinds: BuildKind[] = ["storyboard", "pdf"];
-  if (["course.manage", "media.produce", "project.manage"].some(can)) kinds.push("video", "live");
+  if (item.kind === "application") kinds.unshift("app");
+  else if (["course.manage", "media.produce", "project.manage"].some(can)) kinds.push("video", "live");
   if (item.course_id && can("course.manage")) kinds.unshift("course");
   if (item.guide_id && can("knowledge.read")) kinds.unshift("guide");
   const [kind, setKind] = useState<BuildKind>(kinds[0] ?? "storyboard");
@@ -235,11 +262,12 @@ function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | n
     e.preventDefault();
     const v = formValues(e.currentTarget);
     const file = new FormData(e.currentTarget).get("file");
+    const app = kind === "app" ? { address: v["address"] ?? "", version: v["version"] ?? "", made_with: ticked(e.currentTarget, "made_with") } : {};
     if (add.isPending) return;
     add.mutate(async () => {
       const target_id = kind === "pdf" && file instanceof File ? await upload("review", file) : (v["target"] ?? null);
       const body = {
-        kind, note: v["note"] ?? "", internal_note: v["internal"] ?? "", target_id: kind === "storyboard" ? null : target_id,
+        kind, note: v["note"] ?? "", internal_note: v["internal"] ?? "", target_id: kind === "storyboard" || kind === "app" ? null : target_id, ...app,
         scenes: kind === "storyboard" ? scenes.map(({ title, screen, visual, narration }) => ({ title, screen, visual, narration })) : [],
       };
       return unwrap(client.POST("/api/deliverables/{deliverable_id}/builds", { params: { path: { deliverable_id: item.id } }, body }));
@@ -269,6 +297,19 @@ function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | n
           </>
         )}
         {kind === "pdf" && <TextField name="file" type="file" accept=".pdf" label={t("studio.file")} hint={t("builds.pdfHint")} required />}
+        {kind === "app" && (
+          <>
+            <TextField name="address" type="url" pattern="https://[^\s@?#]+" label={t("app.address")} hint={t("app.addressHint")} required maxLength={500} />
+            <TextField name="version" label={t("app.version")} hint={t("app.versionHint")} required maxLength={60} />
+            <fieldset>
+              <legend className="font-semibold">{t("app.madeWith")}</legend>
+              <p className="text-sm text-muted">{t("app.madeWithHelp")}</p>
+              {crew.map((c) => (
+                <Check key={c.ref} name="made_with" value={c.ref} label={c.name} />
+              ))}
+            </fieldset>
+          </>
+        )}
         {kind === "video" && <Films />}
         {kind === "live" && <Lives />}
         {kind === "course" && item.course_id && <CourseVersions id={item.course_id} />}
@@ -286,7 +327,7 @@ function NewBuild({ item, last, onClose }: { item: Deliverable; last: string | n
   );
 }
 
-function Builds({ item, going }: { item: Deliverable; going: boolean }) {
+function Builds({ item, crew, going }: { item: Deliverable; crew: Project["crew"]; going: boolean }) {
   const { t } = useI18n();
   const list = useBuilds(item.id);
   const [adding, setAdding] = useState(false);
@@ -335,7 +376,7 @@ function Builds({ item, going }: { item: Deliverable; going: boolean }) {
           ]}
         />
       )}
-      {adding && <NewBuild item={item} last={list.data?.find((b) => b.kind === "storyboard")?.id ?? null} onClose={() => setAdding(false)} />}
+      {adding && <NewBuild item={item} crew={crew} last={list.data?.find((b) => b.kind === "storyboard")?.id ?? null} onClose={() => setAdding(false)} />}
     </Panel>
   );
 }
@@ -437,6 +478,9 @@ export function Component() {
                 {t("board.move")}
               </Button>
             )}
+            <Link className="btn" to={`/projects/${project.id}/items/${item.id}/tests`}>
+              {t("quality.title")}
+            </Link>
             {(manage || can("storyboard.edit")) && <Button onClick={() => setOpen("details")}>{t("items.details")}</Button>}
           </div>
         )
@@ -458,7 +502,7 @@ export function Component() {
         </p>
       )}
       <Tasks project={project} item={item} manage={manage} />
-      <Builds item={item} going={going} />
+      <Builds item={item} crew={project.crew} going={going} />
       {open === "move" && <MoveDialog project={project} item={item} onClose={() => setOpen(null)} />}
       {open === "details" && <Details item={item} onClose={() => setOpen(null)} />}
     </Page>

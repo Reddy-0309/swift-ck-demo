@@ -4,12 +4,14 @@ Multi-tenant e-learning operating system for Swift Solution Pvt Ltd: **Studio** 
 **Learn** (LMS), **Knowledge** (approved guidance at work), **Impact** (analytics), **Trust & Ops**.
 
 Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs/SECURITY.md`
-(threats and controls), `docs/BACKLOG.md` (slices and acceptance criteria).
+(threats and controls), `docs/BACKLOG.md` (slices and acceptance criteria), `docs/CLIENT_LIFECYCLE.md` (phase 7 on).
 
 ## Current state
 
-**All six phases are approved: 1 (foundation), 2 (Knowledge core), 3 (delivery and hosts), 4 (Learn), 5 (Studio) and 6 (Impact, Trust & Ops,
-offline and release quality).** Still open: the offline app on a real low-cost Android phone (P6.7), and `docs/SECURITY.md` §11 before go-live.
+**Phases 1 to 8 are approved: 1 (foundation), 2 (Knowledge core), 3 (delivery and hosts), 4 (Learn), 5 (Studio), 6 (Impact, Trust & Ops,
+offline and release quality), 7 (client lifecycle up to the order) and 8 (invoices, maintenance, defects and working together).** Still open: the offline app on a real low-cost Android phone (P6.7),
+and `docs/SECURITY.md` §11 before go-live.
+Phase 8 has invoices, maintenance and tickets, test runs and defects, and working together. D-14 to D-19 are approved.
 Phase 1 has identity, sessions, MFA, capabilities, forced RLS, the audit chain, storage, the worker, the CLI and the web
 shell. Phase 2 has documents, drafting with citations, review, translation, withdrawal and media.
 Phase 3 has search, benchmarks, `/field`, signed packages, the host API and two demo hosts.
@@ -18,7 +20,8 @@ engagement, SSO, SCIM, LTI, webhooks and client branding.
 Phase 5 has project intake, boards, client review, change requests, the conversion workbench, localisation, assets and rights, and
 the release gate.
 Phase 6 has practice, analytics, reports, the privacy centre, grievances, portfolio and usage, the offline field app, observability,
-the load test, rehearsals of restore and key change, and `docs/DEPLOYMENT.md`. The second prototype is at commit `c4220a8` (branch
+the load test, rehearsals of restore and key change, and `docs/DEPLOYMENT.md`.
+Phase 7 has task tracking, enquiries, new clients, NDAs, quotations, purchase orders and the start gate. The second prototype is at commit `c4220a8` (branch
 `platform`). Use it as reference for domain concepts and synthetic fixtures only; never copy its
 storage, auth, seeding or schema code.
 Update this section when a phase is approved.

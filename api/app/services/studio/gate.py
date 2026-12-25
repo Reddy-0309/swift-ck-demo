@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from app.core.db import TenantSession
 from app.core.errors import Conflict
 from app.models import Build, Deliverable, ProjectStage, ProjectTask, SignOff
+from app.repositories import quality
 from app.repositories import studio as store
 
 
@@ -25,6 +26,8 @@ class Facts:
     builds: dict[uuid.UUID, list[Build]] = field(default_factory=dict)
     sign_offs: dict[uuid.UUID, list[SignOff]] = field(default_factory=dict)
     open_pins: dict[uuid.UUID, int] = field(default_factory=dict)
+    #: Critical and major ones that are not closed, also those that wait for their retest.
+    serious: dict[uuid.UUID, int] = field(default_factory=dict)
 
     def decision(self, build: Build, kind: str) -> SignOff | None:
         """The last word counts."""
@@ -54,7 +57,7 @@ class Facts:
 
 def facts(db: TenantSession, stages: Sequence[ProjectStage], items: Iterable[Deliverable]) -> Facts:
     ids = [d.id for d in items]
-    out = Facts(list(stages), open_pins=store.open_pins(db, ids))
+    out = Facts(list(stages), open_pins=store.open_pins(db, ids), serious=quality.serious(db, ids))
     for t in store.tasks(db, ids):
         out.tasks.setdefault(t.deliverable_id, []).append(t)
     builds = store.builds(db, ids)
@@ -86,6 +89,9 @@ def blockers(known: Facts, item: Deliverable) -> list[str]:
         known.newest(item), "release"
     ):
         out.append("release_signoff_missing")
+    # Also one that was found after the sign-off.
+    if any(s.gate == "release" for s in passed) and known.serious.get(item.id):
+        out.append("defects_open")
     return out
 
 
@@ -106,3 +112,5 @@ def check_publish(
                 " off before you publish it.",
                 code="release_signoff_missing",
             )
+        if known.serious.get(item.id):
+            raise Conflict("A critical or major defect is not closed yet", code="defects_open")

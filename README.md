@@ -36,7 +36,8 @@ docker compose run --rm api python -m app.cli seed-demo
 ```
 
 The second command prints the demo password and the authenticator secret of the Swift administrator. They are shown only
-once. Add the secret to an authenticator app to sign in as `admin`.
+once. Add the secret to an authenticator app to sign in as `admin`. If a later version adds a demo person to
+an existing demo, only that person gets the newly printed password.
 
 | Address | What |
 |---|---|
@@ -71,10 +72,17 @@ once. Add the secret to an authenticator app to sign in as `admin`.
 | `logistics` | `lead` | Live sessions with a check-in code, certificates, skills, motivation and questions |
 | `logistics` | `client.admin` | Settings: look, sign-in, learning systems and webhooks |
 | `swift` | `pm` | Open Navdhara Logistics: Projects, a brief to finish, a board, a shared build and a change that waits for the client |
-| `swift` | `designer` | In the same client: Conversion (a document as proposals) and Translation (texts, files, glossary) |
+| `swift` | `sales` | Enquiries; in Tungabhadra Engineering: Agreements and Quotations |
+| `manufacturing` | `client.admin` | Quotations: accept the offer and place a purchase order |
+| `swift` | `finance` | In that client: compare the order with the quotation, then Invoices. In Swift: Billing, with sample settings |
+| `logistics` | `client.admin`, `lead` | Support: a warranty that ends in a week, a year to order (administrator only) and three tickets |
+| `swift` | `pm` | In Navdhara Logistics: Support, with a ticket that nobody compared with the plan yet and one outside it |
+| `swift` | `designer` | In Navdhara Logistics: Conversion (a document as proposals) and Translation (texts, files, glossary) |
 | `swift` | `media` | In the same client: Assets, and where rights that end soon are used |
 | `swift` | `qa` | The release check of a build. Nobody who worked on the build can release it |
-| `logistics` | `reviewer` | Work to review: comments on a shared build, and the decision about a change |
+| `swift` | `qa` | In Navdhara Logistics: Projects, Parcel report app, Tests and defects: a defect that waits for its retest on the newest version |
+| `swift` | `pm`, `designer` | In the same client: Projects, then Messages, Meetings, Timeline, Hours and Lessons of the running project; and Past work |
+| `logistics` | `reviewer` | Work to review: comments on a shared build, the decision about a change, messages and shared meeting notes |
 | `retail` | `worker.kn` | Find guidance on a phone, with the interface in Kannada |
 
 Other clients: `logistics`, `bank`, `manufacturing`, `healthcare`, `egov`.
@@ -130,9 +138,9 @@ the two values that `seed-demo` printed:
 cd web && E2E_PASSWORD='...' E2E_ADMIN_SECRET='...' npm run e2e -- --trace off
 ```
 
-An authenticator code works once, so wait 30 seconds before you run them again. Automated accessibility checks find only part
-of the problems. Before a release, also check by hand with a screen reader (NVDA and TalkBack), at 200 % text size, and with a
-native reader of each language.
+A person may upload ten files an hour, so a third full run within an hour can stop with "Too many attempts". Automated
+accessibility checks find only part of the problems. Before a release, also check by hand with a screen reader (NVDA and
+TalkBack), at 200 % text size, and with a native reader of each language.
 
 ## Put it in production
 

@@ -11,6 +11,8 @@ import { useI18n } from "@/lib/i18n";
 import { BuildFacts } from "./BuildPage";
 import { BuildView, SignOffs } from "./BuildView";
 import { Changes } from "./Changes";
+import { ClientMeetings } from "./Meetings";
+import { ClientMessages } from "./Messages";
 import type { ClientBuild } from "./data";
 
 function useClientProjects() {
@@ -198,6 +200,8 @@ export function ReviewProject() {
           ))}
         </ul>
       </Panel>
+      <ClientMessages projectId={p.id} />
+      <ClientMeetings projectId={p.id} />
       <Changes projectId={p.id} deliverables={p.deliverables} side="client" />
     </Page>
   );

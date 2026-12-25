@@ -13,21 +13,22 @@ from app.core.errors import Conflict, Forbidden, Invalid, NotFound
 from app.core.principal import Principal
 from app.core.security import utcnow
 from app.models import Build, ReleaseCheck
-from app.repositories import ops, rows
+from app.models.quality import SERIOUS
+from app.repositories import ops, quality, rows
 from app.repositories import studio as store
 from app.schemas import studio as s
 from app.services import uploads
 from app.services.knowledge import people
 from app.services.learn import courseware, videos
-from app.services.studio import builds, gate, projects, rights
+from app.services.studio import builds, defects, gate, projects, rights, testing
 
 RTL = frozenset({"ar"})
 _ACCESS = ("keyboard", "screen_reader", "contrast", "alt_text")
 #: What is checked, by the kind of deliverable. The first ones the system looks at itself.
+_ALWAYS = ("comments", "defects", "tests", "rights")
 CHECKS: dict[str, tuple[str, ...]] = {
     "course": (
-        "comments",
-        "rights",
+        *_ALWAYS,
         "tracking",
         "captions",
         "rtl",
@@ -36,9 +37,10 @@ CHECKS: dict[str, tuple[str, ...]] = {
         "alt_text",
         "text",
     ),
-    "video": ("comments", "rights", "captions", "contrast", "flashing", "sound", "text"),
-    "guide": ("comments", "rights", "rtl", "responsive", "text"),
-    "document": ("comments", "rights", "rtl", "headings", "contrast", "alt_text", "text"),
+    "video": (*_ALWAYS, "captions", "contrast", "flashing", "sound", "text"),
+    "guide": (*_ALWAYS, "rtl", "responsive", "text"),
+    "document": (*_ALWAYS, "rtl", "headings", "contrast", "alt_text", "text"),
+    "application": (*_ALWAYS, "rtl", "responsive", *_ACCESS, "text"),
 }
 
 
@@ -58,6 +60,41 @@ def _comments(db: TenantSession, build: Build, at: builds.Place) -> Seen:
     if left:
         return Seen("fail", f"{left} comments are not verified yet")
     return Seen("pass", "Every comment on every build is verified")
+
+
+def _defects(db: TenantSession, build: Build, at: builds.Place) -> Seen:
+    left = [d for d in quality.defects(db, at.item.id) if d.state != "closed"]
+    serious = [d for d in left if d.severity in SERIOUS]
+    if serious:
+        codes = ", ".join(defects.code(db.tenant_id, d.number) for d in serious)
+        return Seen("fail", f"Critical or major, and not closed: {codes}"[:2000])
+    if left:
+        codes = ", ".join(f"{defects.code(db.tenant_id, d.number)} ({d.severity})" for d in left)
+        return Seen("pass", f"No critical or major defect. Still open: {codes}"[:2000])
+    return Seen("pass", "Every defect is closed")
+
+
+def _tests(db: TenantSession, build: Build, at: builds.Place) -> Seen:
+    app = at.item.kind == "application"
+    if app and build.kind != "app":
+        return Seen("fail", "Only a build with a test address can be released")
+    cases = quality.cases(db, at.item.id)
+    if not cases:
+        return (
+            Seen("fail", "There are no test cases yet")
+            if app
+            else Seen("not_applicable", "No test cases for this deliverable")
+        )
+    found = testing.standing(db, build.id, cases)
+    missing = [c.number for c in cases if c.id not in found]
+    blocked = [c.number for c in cases if c.id in found and found[c.id].outcome == "blocked"]
+    if missing or blocked:
+        parts = [("Not tested on this build", missing), ("Blocked", blocked)]
+        return Seen(
+            "fail", ". ".join(f"{t}: {', '.join(map(str, n))}" for t, n in parts if n)[:2000]
+        )
+    failed = sum(r.outcome == "failed" for r in found.values())
+    return Seen("pass", f"{len(cases) - failed} of {len(cases)} test cases passed on this build")
 
 
 def _parts(build: Build, name: str) -> list[uuid.UUID]:
@@ -104,6 +141,8 @@ def _rights(db: TenantSession, build: Build, at: builds.Place) -> Seen | None:
     )
     if build.upload_id:
         files.uploads.add(build.upload_id)
+    if not files and build.kind == "app":
+        return None  # what is inside an application, only a person can say
     if not files:
         return Seen("not_applicable", "No files in this build")
     found = rights.standing(db, files)
@@ -118,6 +157,8 @@ def _rights(db: TenantSession, build: Build, at: builds.Place) -> Seen | None:
 
 LOOKS: dict[str, Look] = {
     "comments": _comments,
+    "defects": _defects,
+    "tests": _tests,
     "rights": _rights,
     "tracking": _tracking,
     "captions": _captions,
@@ -162,7 +203,8 @@ def shown(db: TenantSession, who: Principal, build_id: uuid.UUID) -> s.ReleaseOu
     is_newest = newest is not None and newest.id == build.id and build.status == "ready"
     ready = all(c.state in ("pass", "not_applicable") for c in checks)
     return s.ReleaseOut(
-        build_id=build.id, number=build.number, fingerprint=build.sha256[:12], newest=is_newest,
+        build_id=build.id, project_id=at.project.id, deliverable_id=at.item.id,
+        number=build.number, fingerprint=build.sha256[:12], newest=is_newest,
         ready=ready, checks=checks,
         may_sign=is_newest
         and at.project.state == "active"

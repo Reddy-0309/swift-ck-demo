@@ -17,6 +17,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -30,12 +31,15 @@ REFS = ARRAY(Text)
 
 PROJECT_STATES = ("active", "on_hold", "closed")
 GATES = ("none", "client", "release")
-DELIVERABLE_KINDS = ("course", "guide", "video", "document")
-BUILD_KINDS = ("storyboard", "pdf", "video", "live", "course", "guide")
+DELIVERABLE_KINDS = ("course", "guide", "video", "document", "application")
+BUILD_KINDS = ("storyboard", "pdf", "video", "live", "course", "guide", "app")
 PIN_STATES = ("open", "resolved", "verified")
 PIN_CATEGORIES = ("content", "design", "language", "technical", "accessibility")
 CHANGE_STATES = ("asked", "estimated", "approved", "declined", "started", "done")
 BILLING = ("in_scope", "billable", "retainer")
+#: Where the work stands. A finished task has ``done_at``, whatever its state was before.
+TASK_STATES = ("todo", "doing", "held", "review", "rework")
+PRIORITIES = ("low", "normal", "high", "urgent")
 CHECK_STATES = ("pass", "fail", "not_applicable")
 
 
@@ -65,6 +69,12 @@ class Project(Keyed, TimeMixin, VersionMixin, Base):
             name="workdays",
         ),
         CheckConstraint("retainer_hours BETWEEN 0 AND 10000", name="retainer"),
+        _to("purchase_orders", "order_id"),
+        CheckConstraint(
+            "(waived_at IS NULL) = (waived_by_ref IS NULL)"
+            " AND (waived_at IS NULL) = (waived_reason = '')",
+            name="waived",
+        ),
     )
 
     number: Mapped[int]
@@ -86,6 +96,15 @@ class Project(Keyed, TimeMixin, VersionMixin, Base):
     holidays: Mapped[list[date]] = mapped_column(ARRAY(Date), default=list)
     #: Hours each calendar month that change requests may use without a price.
     retainer_hours: Mapped[int] = mapped_column(default=0)
+    #: False only for projects that were there before the start gate.
+    gated: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
+    #: The checked purchase order that this work belongs to.
+    order_id: Mapped[uuid.UUID | None]
+    waived_by_ref: Mapped[str | None] = mapped_column(REF)
+    waived_at: Mapped[datetime | None]
+    waived_reason: Mapped[str] = mapped_column(String(2000), default="", server_default="")
+    #: Hours up to and including this day never change.
+    hours_closed_on: Mapped[date | None]
 
 
 class ProjectStage(Keyed, Base):
@@ -147,9 +166,27 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
         UniqueConstraint("tenant_id", "id"),
         _to("deliverables", "deliverable_id", ondelete="CASCADE"),
         _to("project_stages", "stage_id"),
+        _to("project_meetings", "meeting_id", ondelete="SET NULL (meeting_id)"),
         CheckConstraint("(done_at IS NULL) = (done_by_ref IS NULL)", name="done"),
+        CheckConstraint(_in("state", TASK_STATES), name="state"),
+        CheckConstraint(_in("priority", PRIORITIES), name="priority"),
+        CheckConstraint("hours BETWEEN 0 AND 1000", name="hours"),
+        CheckConstraint("progress BETWEEN 0 AND 100", name="progress"),
+        CheckConstraint("starts_on <= due_on", name="dates"),
+        CheckConstraint(
+            "reviewer_ref IS NULL OR (owner_ref IS NOT NULL AND owner_ref <> reviewer_ref)",
+            name="second_person",
+        ),
+        CheckConstraint(
+            "done_by_ref IS NULL OR reviewer_ref IS NULL OR done_by_ref = reviewer_ref",
+            name="reviewer_approved",
+        ),
+        CheckConstraint(
+            "state NOT IN ('review', 'rework') OR reviewer_ref IS NOT NULL", name="has_reviewer"
+        ),
         Index("ix_project_tasks_deliverable", "tenant_id", "deliverable_id", "stage_id"),
         Index("ix_project_tasks_owner", "tenant_id", "owner_ref"),
+        Index("ix_project_tasks_meeting", "tenant_id", "meeting_id"),
     )
 
     deliverable_id: Mapped[uuid.UUID]
@@ -158,7 +195,19 @@ class ProjectTask(Keyed, TimeMixin, VersionMixin, Base):
     #: The deliverable cannot leave the stage before this is done.
     required: Mapped[bool] = mapped_column(default=True)
     owner_ref: Mapped[str | None] = mapped_column(REF)
+    #: If set, only this person can finish the task.
+    reviewer_ref: Mapped[str | None] = mapped_column(REF)
+    priority: Mapped[str] = mapped_column(String(8), default="normal", server_default="normal")
+    state: Mapped[str] = mapped_column(String(8), default="todo", server_default="todo")
+    progress: Mapped[int] = mapped_column(default=0, server_default="0")
+    #: Estimated. Null when nobody estimated it.
+    hours: Mapped[float | None] = mapped_column(Numeric(6, 2, asdecimal=False))
+    starts_on: Mapped[date | None]
     due_on: Mapped[date | None]
+    #: What was mailed about the due date: 0 nothing, 1 due soon, 2 overdue.
+    alerted: Mapped[int] = mapped_column(default=0, server_default="0")
+    #: The meeting in which it was agreed.
+    meeting_id: Mapped[uuid.UUID | None]
     done_at: Mapped[datetime | None]
     done_by_ref: Mapped[str | None] = mapped_column(REF)
 
@@ -210,6 +259,13 @@ class Build(Keyed, Base):
         CheckConstraint(_in("status", ("processing", "ready", "failed")), name="status"),
         CheckConstraint("shared_at IS NULL OR status = 'ready'", name="shared_is_ready"),
         CheckConstraint("cardinality(maker_refs) > 0", name="makers"),
+        CheckConstraint(
+            "(kind = 'app') = (address IS NOT NULL) AND (kind = 'app') = (version IS NOT NULL)",
+            name="app",
+        ),
+        CheckConstraint("address LIKE 'https://%'", name="address"),
+        # Otherwise a defect could be "retested" on what was there before.
+        UniqueConstraint("tenant_id", "deliverable_id", "version"),
     )
 
     deliverable_id: Mapped[uuid.UUID]
@@ -231,6 +287,9 @@ class Build(Keyed, Base):
     courseware_id: Mapped[uuid.UUID | None]
     course_version_id: Mapped[uuid.UUID | None]
     guide_version_id: Mapped[uuid.UUID | None]
+    #: Where an application can be tried, and which version runs there. Never opened by the server.
+    address: Mapped[str | None] = mapped_column(String(500))
+    version: Mapped[str | None] = mapped_column(String(60))
     maker_refs: Mapped[list[str]] = mapped_column(REFS)
     created_by_ref: Mapped[str] = mapped_column(REF)
     created_at: Mapped[datetime]

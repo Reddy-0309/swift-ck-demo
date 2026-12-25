@@ -1,6 +1,6 @@
 # Swift Platform v2: delivery backlog
 
-Status: **draft for approval** (Phase 0). Work stops for review at the end of every phase.
+Status: **phases 1 to 8 approved**. Work stops for review at the end of every phase.
 
 Each slice goes from database to screen where it has a screen. **Accept** lists what must be true.
 **Test** lists the main proof. Slices are in build order.
@@ -283,6 +283,63 @@ Remove the browser demo (D-09) and create the layout in ARCHITECTURE §3.
 - **Test:** full CI, the go-live list in SECURITY §11, and a clean install by following the guide.
 
 **Phase result:** Swift can show a client what training changed, meet its privacy duties and operate the service.
+
+---
+
+## Phase 7: Client lifecycle
+
+From Swift's KMS blueprint. The comparison, the rules and the decisions are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md).
+
+### P7.1 Task tracking
+- **Accept:** reviewer, priority, start, hours, progress and state; one status label by fixed order; my tasks and workload; alerts to owner and manager.
+- **Test:** the owner cannot approve; the constraint refuses it too; label at each boundary, weekend and holiday; alerts go out once.
+
+### P7.2 Enquiry and NDA
+- **Accept:** sales registers an enquiry in Swift's own organisation; it becomes a client only when an admin approves it. NDA from a
+  versioned template, signed by one named person on each side with a second factor, kept with its hash. Second factor for all
+  Swift staff and client administrators after a notice period (D-19).
+- **Test:** no second person, no approval, in the service and in SQL; changed text, wrong hash, missing authenticator, old sign-in and
+  the sender are refused; the runtime role cannot change a signed text; nothing is visible to another client; the notice date does not move.
+
+### P7.3 Quotation and purchase order
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §5. Accept: sums exact to the paisa; numbered and immutable once sent, also for
+the database role; the client answers what it read; finance compares the order and never checks its own offer; no price leaves
+its client.
+
+### P7.4 Start gate
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §6. Accept: a new project stays in its first stage without a signed NDA and
+a checked order of the same client; an admin's exception needs a reason and is audited; older projects go on.
+
+## Phase 8: Invoices, maintenance, defects and working together
+
+### P8.1 Invoices
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §7. Accept: no invoice before finance filled in the settings and a second person
+approved them; tax by state, exact to the paisa; numbers without gaps across clients, under load, after a rollback and over 1 April;
+immutable for the database role too; payments and TDS never exceed the invoice; ageing at its edges; a client sees only its own.
+
+### P8.2 Maintenance and tickets
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §8. Accept: maintenance starts when the warranty ends, and only the client orders
+it; reminders at 60, 30 and 7 days, once each; the platform compares a ticket with the plan and nobody overrules it; hours stay exact when two
+people estimate at once; work outside the plan becomes a billable change request, work inside it cannot; without cover a danger can still be
+reported and guides go on working; notes never reach the client.
+
+### P8.3 Test runs and defects
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §9. Accept: a run covers every test case on the newest build and never changes
+afterwards; a failure brings a defect with a severity and pictures; a defect becomes a task; only QA closes it, on a newer build, and never the
+person who fixed it or worked on that build; no build is released, moved on or published with a critical or major defect that is not closed;
+an application is reviewed at a test address that carries no password or token; clients never see tests or defects.
+
+### P8.4 Working together
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §10. Accept: a message for the team never reaches the client, and its mail never contains
+the text; meeting notes stay as the client read them; a task waits for the tasks before it, and never in a circle; the timeline also exists as a
+table; files on tasks are only downloaded; people write only their own hours, and closed hours never change; a second person checks a lesson before
+it leaves the client, and the platform refuses one that names the client; the search never reads the work of another client.
 
 ---
 

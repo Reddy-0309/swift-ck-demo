@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { everyScreen, signIn } from "./support";
 
 const CLIENT = ["client.admin", "lead", "manager", "reviewer", "trainer", "worker.kn", "worker.ta"];
-const SWIFT = ["pm", "designer", "qa", "sme", "bilingual", "hazard", "media", "analyst"];
+const SWIFT = ["sales", "finance", "pm", "designer", "qa", "sme", "bilingual", "hazard", "media", "analyst"];
 
 for (const login of CLIENT) {
   test(`${login} can open every screen in the menu`, async ({ page }) => {

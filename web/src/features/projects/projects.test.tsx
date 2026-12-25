@@ -33,13 +33,14 @@ const PROJECT = {
   id: "p1", code: "BANK-0001", title: "Forklift safety", state: "active", stages: STAGES, deliverables: [ITEM], timezone: "Asia/Kolkata", workdays: [1, 2, 3, 4, 5],
   day_starts: "09:00:00", day_ends: "18:00:00", holidays: [], crew: [], launch_on: null, languages: ["en"], goal: "", audience: "", devices: [], retainer_hours: 0,
   row_version: 1, format: "course", tool: "rise", manager: "Arjun", late: false,
+  start: { needed: false, missing: [] as string[], nda_signed: false, order: null, waived_by: null, waived_at: null, waived_reason: "", may_waive: false },
 };
 const PIN = {
   id: "c1", build_id: "x1", build: 1, category: "design", anchor: { page: 1, x: 0.25, y: 0.75 }, body: "Too small", state: "open", by: "Harish", by_client: true,
   may_verify: true, created_at: "2030-01-01T00:00:00Z", replies: [], row_version: 1,
 };
 const BUILD: Schemas["ClientBuild"] = {
-  id: "x1", number: 2, kind: "pdf", note: "Please look", shared_at: "2030-01-01T00:00:00Z", project: "Forklift safety", deliverable: "Module 1", stage: "Storyboard",
+  address: null, version: null, id: "x1", number: 2, kind: "pdf", note: "Please look", shared_at: "2030-01-01T00:00:00Z", project: "Forklift safety", deliverable: "Module 1", stage: "Storyboard",
   language: "en", fingerprint: "ab12cd34", superseded: false, may_sign: true, pages: [{ number: 1, width: 640, height: 360, url: "/p1.jpg" }], scenes: [], sign_offs: [],
   pins: [PIN],
 };
@@ -181,6 +182,57 @@ it("offers no release before every check is done, and none to the producer", asy
   expect(screen.queryByRole("button", { name: "Release this build" })).not.toBeInTheDocument();
 });
 
+const TASK = {
+  id: "t1", title: "Draw the vests", stage_id: "s0", required: true, owner_ref: "r1", owner: "Asha", reviewer_ref: "r2", reviewer: "Arjun", priority: "high", state: "review",
+  needs: [], waits_for: [], too_early: false, files: 0, progress: 90, hours: 6, starts_on: null, due_on: "2030-01-04", status: "review", steps: ["approve", "return"], overdue: false, done: false, done_by: null, row_version: 4,
+  project_id: "p1", project: "Forklift safety", project_code: "BANK-0001", deliverable_id: "d1", deliverable: "Module 1", stage: "Storyboard", mine: true,
+} satisfies Schemas["TaskListed"];
+
+it("lets the reviewer send a task back only with a reason", async () => {
+  const sent: unknown[] = [];
+  serve({
+    ...staff("storyboard.edit"),
+    "GET /api/project-tasks": () => [200, { tasks: [TASK, { ...TASK, id: "t2", title: "Not mine", status: "overdue", mine: false }], people: [] }],
+    "POST /api/project-tasks/t1/steps": async (r) => {
+      sent.push(await r.json());
+      return [204, null];
+    },
+  });
+  const user = open("/tasks");
+  // The status is in words, not only in a colour.
+  expect(await screen.findByText("In review")).toBeInTheDocument();
+  expect(screen.queryByText("Not mine")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Workload" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Update Draw the vests" }));
+  const form = within(screen.getByRole("dialog"));
+  expect(form.getByRole("button", { name: "Send back" })).toBeDisabled();
+  await user.type(form.getByLabelText(/^Note/), "The colour is wrong");
+  await user.click(form.getByRole("button", { name: "Send back" }));
+  await waitFor(() => expect(sent).toEqual([{ step: "return", progress: 90, note: "The colour is wrong", row_version: 4 }]));
+});
+
+it("shows project managers who has how much to do", async () => {
+  const people = [{ name: "Asha", open: 3, overdue: 1, risk: 1, hours: 7.5, unestimated: 2 }, { name: null, open: 1, overdue: 0, risk: 0, hours: 0, unestimated: 1 }];
+  serve({ ...staff("project.manage"), "GET /api/project-tasks": () => [200, { tasks: [], people }] });
+  open("/tasks?view=people");
+  expect(await screen.findByText("7.5, and 2 tasks without an estimate")).toBeInTheDocument();
+  expect(screen.getByText("Nobody")).toBeInTheDocument();
+});
+
+it("offers no tick for a task that a reviewer has to approve", async () => {
+  const task = { ...TASK, steps: ["start"] };
+  const plain = { ...TASK, id: "t3", title: "Order paper", reviewer_ref: null, reviewer: null, status: "todo", state: "todo" };
+  serve({
+    ...staff("storyboard.edit"),
+    "GET /api/projects/p1": () => [200, { ...PROJECT, deliverables: [{ ...ITEM, tasks: [task, plain] }] }],
+    "GET /api/deliverables/d1/builds": () => [200, []],
+  });
+  open("/projects/p1/items/d1");
+  expect(await screen.findByRole("checkbox", { name: "Order paper" })).toBeInTheDocument();
+  expect(screen.queryByRole("checkbox", { name: "Draw the vests" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Update Draw the vests" })).toBeInTheDocument();
+});
+
 it("shows the service's reason when a change was made elsewhere first", async () => {
   serve({
     ...staff("project.manage", "milestone.manage"),
@@ -191,4 +243,45 @@ it("shows the service's reason when a change was made elsewhere first", async ()
   await user.click(await screen.findByRole("button", { name: "Move Module 1" }));
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move" }));
   expect(await within(screen.getByRole("dialog")).findByRole("alert")).toBeInTheDocument();
+});
+
+const HELD = { needed: true, missing: ["nda_missing", "order_missing"], nda_signed: false, order: null, waived_by: null, waived_at: null, waived_reason: "", may_waive: false };
+const ORDER = { id: "o1", reference: "PO/7", quotation: "BANK-Q0001", title: "Forklift course" };
+
+it("shows what holds the start, and links a checked order", async () => {
+  const sent: unknown[] = [];
+  serve({
+    ...staff("project.manage", "milestone.manage"),
+    "GET /api/projects/p1": () => [200, { ...PROJECT, start: sent.length ? { ...HELD, missing: [], nda_signed: true, order: ORDER } : HELD }],
+    "GET /api/project-orders": () => [200, [ORDER]],
+    "PUT /api/projects/p1/order": async (r) => {
+      sent.push(await r.json());
+      return [204, null];
+    },
+  });
+  const user = open("/projects/p1");
+  expect(await screen.findByText("Work stays in the first stage until both papers are there.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Let work go on" })).not.toBeInTheDocument();
+  await user.click(await screen.findByRole("button", { name: "Link this order" }));
+  expect(await screen.findByText("Agreement signed. Purchase order PO/7 for BANK-Q0001.")).toBeInTheDocument();
+  expect(sent).toEqual([{ order_id: "o1", row_version: 1 }]);
+});
+
+it("lets an administrator decide without opening the work", async () => {
+  const sent: unknown[] = [];
+  serve({
+    ...staff("start.waive"),
+    "GET /api/projects/p1": () => [200, { ...PROJECT, start: { ...HELD, may_waive: true } }],
+    "GET /api/projects/p1/history": () => [200, []],
+    "POST /api/projects/p1/waive-start": async (r) => {
+      sent.push(await r.json());
+      return [204, null];
+    },
+  });
+  const user = open("/projects/p1");
+  await user.type(await screen.findByLabelText(/Why it may start without them/), "Order promised for Monday");
+  expect(screen.queryByRole("link", { name: "Board" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Link this order" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Let work go on" }));
+  await waitFor(() => expect(sent).toEqual([{ reason: "Order promised for Monday", row_version: 1 }]));
 });

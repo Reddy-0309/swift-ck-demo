@@ -107,6 +107,114 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nWe estimated the change {change} for the project {project}. "
         "Work starts after you accept it.\n\nOpen {link}\n\n{org}\n",
     ),
+    "tasks_soon": (
+        "Due soon: {count} of your tasks",
+        "Hello {name},\n\nThese tasks are due soon: {tasks}\n\nOpen {link}\n\n{org}\n",
+    ),
+    "tasks_late": (
+        "Overdue: {count} tasks",
+        "Hello {name},\n\nThese tasks are past their due date: {tasks}\n\nYou own them, or you "
+        "manage their project.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "client_proposed": (
+        "New client to approve: {company}",
+        "Hello {name},\n\n{company} is proposed as a new client. Please approve it, or send it "
+        "back.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "nda_sent": (
+        "For your signature: confidentiality agreement",
+        "Hello {name},\n\nA confidentiality agreement for {client} is ready. Read it and sign it "
+        "in the platform. You need an authenticator app for that.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "nda_countersign": (
+        "Signed by {client}: confidentiality agreement",
+        "Hello {name},\n\n{client} has signed the confidentiality agreement. Open the client and "
+        "sign it for Swift.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "quotation_sent": (
+        "For your decision: quotation {code}",
+        "Hello {name},\n\nThe quotation {code} is ready. Read it, then accept or decline it in the "
+        "platform.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "quotation_accepted": (
+        "Accepted: quotation {code}",
+        "Hello {name},\n\n{client} accepted the quotation {code}. The purchase order comes next."
+        "\n\nOpen {link}\n\n{org}\n",
+    ),
+    "quotation_declined": (
+        "Declined: quotation {code}",
+        "Hello {name},\n\n{client} declined the quotation {code}. The reason is on its page."
+        "\n\nOpen {link}\n\n{org}\n",
+    ),
+    "invoice_issued": (
+        "Invoice {code}",
+        "Hello {name},\n\nThe invoice {code} is ready. The platform shows it with the last day to "
+        "pay and the bank account.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "invoice_credited": (
+        "Credit note {code} for invoice {invoice}",
+        "Hello {name},\n\nThe credit note {code} cancels the invoice {invoice}. Do not pay that "
+        "invoice.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "care_ordered": (
+        "{client} ordered a year of maintenance",
+        "Hello {name},\n\n{client} ordered maintenance for {work}, from {start} to {end}.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "care_ending": (
+        "Support for {work} ends on {when}",
+        "Hello {name},\n\nThe support that {client} has for {work} ends on {when}. After that day "
+        "no new tickets can be raised, except about a danger. Guides and courses go on working."
+        "\n\nThe page shows whether another year can be ordered.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "care_ended": (
+        "Support for {work} has ended",
+        "Hello {name},\n\nThe support that {client} has for {work} ended on {when}. New tickets "
+        "wait until another year is ordered, except about a danger. Open tickets, guides and "
+        "courses go on.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "ticket_new": (
+        "New ticket {code}",
+        "Hello {name},\n\n{client} raised the ticket {code}. Compare it with the plan.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "ticket_danger": (
+        "Danger reported: ticket {code}",
+        "Hello {name},\n\n{client} says that something in the guidance or training could hurt "
+        "somebody. Look at the ticket {code} now.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "ticket_replied": (
+        "New message in ticket {code}",
+        "Hello {name},\n\n{client} wrote in the ticket {code}.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "ticket_answer": (
+        "News about ticket {code}",
+        "Hello {name},\n\nThere is news about the ticket {code}. The page shows it.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "message_team": (
+        "A message for you in {work}",
+        "Hello {name},\n\n{by} wrote a message for you in {work}, a project for {client}.\n\n"
+        "Read it at {link}\n\n{org}\n",
+    ),
+    "message_client": (
+        "A message about {work}",
+        "Hello {name},\n\nThe team wrote a message about {work}.\n\nRead it at {link}\n\n{org}\n",
+    ),
+    "message_from_client": (
+        "{client} wrote about {work}",
+        "Hello {name},\n\n{client} wrote a message about {work}.\n\nRead it at {link}\n\n{org}\n",
+    ),
+    "defect_serious": (
+        "{severity} defect {code} in {work}",
+        "Hello {name},\n\nThe {severity} defect {code} was found in {work} for {client}. The work "
+        "cannot be released before it is fixed and tested again.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "defect_fixed": (
+        "Defect {code} is fixed",
+        "Hello {name},\n\nSomebody marked the defect {code} in {work} as fixed. QA tests it again "
+        "on the next build.\n\nOpen {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

@@ -49,13 +49,22 @@ class Studio(Team):
             return self.people[name]
         return super().__getattr__(name)
 
-    def project(self, **answers: Any) -> dict[str, Any]:
+    def project(self, *, held: bool = False, **answers: Any) -> dict[str, Any]:
+        """``held``: the start gate stays closed until the client signed and ordered."""
         brief = ok(self.pm("POST", "/api/briefs"), 201)["id"]
         body = {"answers": {**ANSWERS, **answers}, "row_version": 1}
         saved = ok(self.pm("PUT", f"/api/briefs/{brief}", json=body))
         assert saved["missing"] == []
         path = f"/api/briefs/{brief}/project?row_version={saved['row_version']}"
-        return self.look(ok(self.pm("POST", path), 201)["id"])
+        made = ok(self.pm("POST", path), 201)["id"]
+        if not held:
+            sql(
+                "UPDATE core.projects SET waived_at = now(),"
+                " waived_by_ref = gen_random_uuid()::text,"
+                " waived_reason = 'Not what this test is about' WHERE id = %s",
+                made,
+            )
+        return self.look(made)
 
     def look(self, project_id: str) -> dict[str, Any]:
         out: dict[str, Any] = ok(self.pm("GET", f"/api/projects/{project_id}"))

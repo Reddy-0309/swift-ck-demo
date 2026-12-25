@@ -7,6 +7,7 @@ import { VideoView, type Place } from "@/features/learn/VideoPlayer";
 import { client, unwrap } from "@/lib/api";
 import { named } from "@/lib/content";
 import { direction, useI18n } from "@/lib/i18n";
+import { AppLink } from "./AppLink";
 import { Comment, CommentForm, type Anchor } from "./Comments";
 import type { ClientBuild, Pin, StaffBuild } from "./data";
 import { Surface, type Spot } from "./Surface";
@@ -123,6 +124,7 @@ export function BuildView({ build, staff, may }: { build: Build; staff: boolean;
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="grid min-w-0 gap-5">
+        {build.address && build.version && <AppLink address={build.address} version={build.version} />}
         {build.kind === "pdf" &&
           build.pages.map((p) => (
             <figure key={p.number} id={`page-${p.number}`} className="grid gap-2">

@@ -24,7 +24,7 @@ REQUESTS = ("access", "correction", "erasure")
 REQUEST_STATES = ("open", "approved", "refused", "withdrawn", "done")
 #: How somebody checked that the person who agreed is a parent or guardian.
 METHODS = ("signed_form", "in_person", "video_call", "government_id")
-CATEGORIES = ("events", "security", "usage", "people", "complaints")
+CATEGORIES = ("events", "security", "usage", "people", "complaints", "enquiries")
 
 
 class PrivacyRequest(Keyed, TimeMixin, Base):

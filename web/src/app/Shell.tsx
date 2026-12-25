@@ -1,9 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LogOut, Menu } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Button, ErrorNotice, Notice } from "@/design/ui";
 import { client, unwrap } from "@/lib/api";
+import { day } from "@/lib/format";
 import { EnglishOnly, useI18n } from "@/lib/i18n";
 import type { Key } from "@/locales/en";
 import { useLook } from "./look";
@@ -26,7 +27,9 @@ function useItems(): Item[] {
     { to: "/practice", label: "nav.practice", show: !away && can("practice.attempt") },
     { to: "/team", label: "nav.team", show: !away && can("team.view") },
     { to: "/reviews/builds", label: "nav.clientReview", show: can("review.comment") },
-    { to: "/projects", label: "nav.projects", show: knowledge && ["project.manage", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
+    { to: "/projects", label: "nav.projects", show: knowledge && ["project.manage", "start.waive", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
+    { to: "/tasks", label: "nav.tasks", show: knowledge && ["project.manage", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
+    { to: "/past-work", label: "nav.pastWork", show: knowledge && ["project.manage", "storyboard.edit", "qa.signoff", "media.produce"].some(can) },
     { to: "/workbench", label: "nav.workbench", show: knowledge && can("storyboard.edit") },
     { to: "/reviews", label: "nav.reviews", show: knowledge && can("knowledge.read") },
     { to: "/guides", label: "nav.guides", show: knowledge && can("knowledge.read") },
@@ -46,8 +49,14 @@ function useItems(): Item[] {
     { to: "/grading", label: "nav.grading", show: knowledge && can("assignment.grade") },
     { to: "/engagement", label: "nav.engagement", show: knowledge && (can("course.manage") || can("assignment.grade")) },
     { to: "/awards", label: "nav.awards", show: knowledge && (can("enrolment.manage") || can("analytics.view") || can("course.manage")) },
+    { to: "/agreements", label: "nav.agreements", show: knowledge && (can("nda.manage") || can("nda.sign")) },
+    { to: "/quotations", label: "nav.quotations", show: knowledge && (can("quote.manage") || can("quote.accept") || can("order.verify")) },
+    { to: "/invoices", label: "nav.invoices", show: knowledge && (can("invoice.manage") || can("invoice.view")) },
+    { to: "/support", label: "nav.support", show: knowledge && ["ticket.manage", "ticket.raise", "quote.manage", "invoice.manage"].some(can) },
+    { to: "/enquiries", label: "nav.enquiries", show: !away && (can("enquiry.manage") || can("org.manage")) },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/portfolio", label: "nav.portfolio", show: !away && can("portfolio.view") },
+    { to: "/billing", label: "nav.billing", show: !away && (can("invoice.manage") || can("billing.approve")) },
     { to: "/usage", label: "nav.usage", show: !away && can("usage.view") },
     { to: "/people", label: "nav.people", show: can("user.manage") },
     { to: "/privacy", label: "nav.privacy", show: can("privacy.request") || can("privacy.manage") },
@@ -126,6 +135,21 @@ function MovedNotice() {
   );
 }
 
+/** Some roles get days, not a refusal, to set up a second factor. */
+function AuthenticatorNotice() {
+  const { t } = useI18n();
+  const { me } = useMe();
+  if (!me.mfa_due_at) return null;
+  return (
+    <EnglishOnly>
+      <Notice>
+        <p>{t("account.mfaDue", { date: day(me.mfa_due_at.slice(0, 10), "en") })}</p>
+        <Link to="/account">{t("account.mfaDueLink")}</Link>
+      </Notice>
+    </EnglishOnly>
+  );
+}
+
 export function Shell() {
   const { t } = useI18n();
   const { signOut } = useSession();
@@ -177,6 +201,7 @@ export function Shell() {
       <main id="main" className="mx-auto grid max-w-6xl gap-4 px-4 py-6">
         {!online && <Notice>{t("app.offline")}</Notice>}
         <MovedNotice />
+        <AuthenticatorNotice />
         <ErrorNotice error={out.error} />
         <Outlet />
       </main>

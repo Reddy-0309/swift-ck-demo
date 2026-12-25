@@ -1,6 +1,6 @@
 # Swift Platform v2: architecture
 
-Status: **draft for approval** (Phase 0). Requirements: [PRD.md](PRD.md). Controls: [SECURITY.md](SECURITY.md).
+Status: **approved**. Requirements: [PRD.md](PRD.md). Controls: [SECURITY.md](SECURITY.md).
 Decision IDs (D-xx) refer to [PRD §13](PRD.md#13-decisions-to-approve).
 
 ## 1. Shape
@@ -350,9 +350,72 @@ These fill gaps the PRD leaves open.
 - **A copy of somebody's data** is a ZIP made in the worker, listed column by column, so a new secret column is not exported by accident.
 - **Minors are filtered where events are written**, not where they are read.
 
+### Rules for enquiries and agreements added in phase 7
+
+- `enquiries` and `nda_templates` live in Swift's own organisation; `ndas` and `nda_signatures` in the client's.
+- The runtime role may update only the state columns of `ndas`, and only insert into `nda_signatures`. Triggers check that a
+  signature carries the hash of the text, comes from somebody other than the sender, and that both exist before `signed`.
+- An approved template never changes (trigger). Agreements keep their own copy of the text.
+- `users.mfa_due_at` is set at sign-in without a new `row_version`, so an administrator's open form does not go stale.
+
+### Rules for quotations and orders added in phase 7
+
+- Money is `BIGINT` paise. Items and payment steps are JSON with their amounts, fixed when the quotation is sent.
+- A trigger on `quotations` compares the whole row except the answer. The runtime role may update only the check columns of
+  `purchase_orders`; its trigger compares amount and people with the quotation again.
+- Two partial unique indexes ignore orders that were sent back.
+- `projects.gated` is false only for projects older than migration 0026. A trigger keeps it so, accepts only a checked order as
+  `order_id`, and never lets an exception (`waived_*`) change.
+
+### Rules for invoices added in phase 8
+
+- `billing_settings` lives in Swift's own organisation; `billing_profiles`, `invoices` and `payments` in the client's.
+- Triggers let an invoice take only its credit note and its files, a payment only its strike-out, and settings only their approval. They
+  also check that the order is `verified`, that payments stay within the total, and that a credited invoice has none.
+- The counter of invoices is Swift's, one for each financial year. Issuing switches to Swift's organisation inside the same transaction
+  (`tenant_scope`), takes the number, reads the date while the counter is locked, and goes back. `uq_invoices_code` is unique across
+  organisations, and not only within one, because the law asks for one series.
+- Ageing and the accounting file go through every client in turn, each under its own row-level security. `invoice.manage` in Swift's own
+  organisation is enough for that. Opening a client still needs an assignment.
+- The PDF is made once by the worker with Typst and kept in private storage under `{tenant_id}/invoices/`.
+
+### Rules for maintenance and tickets added in phase 8
+
+- `care_contracts` holds the delivery of one checked order and the end of its warranty, `care_years` the years that the client ordered.
+  `tickets` and `ticket_entries` hold the questions. A year is never changed; invoices for maintenance take their period and price from it.
+- `services/support/contracts.py` computes the cover of a day. `tickets.check` stores the result with the kind and the hours, while the year is
+  locked, so two estimates cannot use the same hours.
+- Triggers and constraints keep the delivery day once a year is ordered, the text of a ticket, and the change request that it became. They also refuse a year that
+  overlaps, and a change request for work that the plan includes.
+- `/api/support/tickets/{id}` is for Swift. The client reads `/api/client/tickets/{id}`, whose schema has no notes and no hours left.
+- The worker looks at every cover each hour and remembers which reminder went out, so each one is sent once.
+
+### Rules for test runs and defects added in phase 8
+
+- `test_cases` belong to a deliverable, `test_runs` and `defects` to a build. `test_results` keep the words and the revision that were tested, so
+  a case that changes needs a new result. `defect_entries` is the history, and `defect_pictures` point at checked uploads in private storage.
+- A build of the kind `app` has a test address and a version instead of a file. Its fingerprint covers both. The server never opens the address.
+- `services/studio/defects.py` decides who may close a defect or make it smaller. `release.py` reads defects and tests as automatic checks, and
+  `gate.py` reads the defects again when a deliverable moves on or is published, so one that is found after the sign-off still counts.
+- Triggers keep finished runs, their results and the text of a defect, and refuse a run on an old build or by one of its makers.
+- Every route needs a capability that only Swift's roles have. Clients see the address and the version of a build, never tests or defects.
+
+### Rules for working together added in phase 8
+
+- `project_messages` have an audience that is part of the row, and the application's database role has no right to change or delete one. Clients
+  read messages and notes through their own routes, with answers that have no field for the team's side.
+- `task_links` hold dependencies. The service looks for circles while it holds the project's lock, and a trigger looks again.
+  `services/studio/tracking.py` decides which steps a waiting task has, so the board, the lists and the API agree.
+- `time_entries` are written under the project's lock, and a lock per person and day keeps the limit of 24 hours across projects.
+  `projects.hours_closed_on` closes hours; a trigger refuses any change on or before that day.
+- `lessons` belong to a client. `shared_lessons` belong to the Swift organisation and are written in the same transaction, as a copy of the words
+  without any pointer back. Only the audit trail of the client knows that a lesson was copied.
+- The past-work search is plain substring search with the tenant's own RLS, plus one read inside the Swift organisation. It returns at most 50 hits.
+- The timeline is drawn in the browser from the tasks. Nothing about it is stored.
+
 ### Numbered records
 
-Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in
+Certificates, tickets, projects, agreements, quotations, invoices and credit notes take their number from a counter row locked with `SELECT ... FOR UPDATE` in
 the same transaction. Numbers have no gaps from rollbacks. The lock is held until commit, so it is taken last
 and bulk issue runs in the worker.
 

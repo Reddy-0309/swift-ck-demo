@@ -100,6 +100,8 @@ def _fill(
 ) -> set[str]:
     """What the build shows and its hash. Returns the other people who made it."""
     target = body.target_id
+    if body.kind == "app":
+        return _fill_app(db, item, row, body)
     if body.kind == "storyboard":
         row.scenes = [
             {
@@ -152,6 +154,19 @@ def _fill(
         {"key": str(b.key), "title": "", "lines": [[b.type, b.text]]} for b in blocks
     ]  # fmt: skip
     return set(guide.editor_refs)
+
+
+def _fill_app(db: TenantSession, item: Deliverable, row: Build, body: s.BuildNew) -> set[str]:
+    """The address is never opened from here. The hash covers what was said about it."""
+    if item.kind != "application":
+        raise Conflict("Only an application has a test address", code="not_an_application")
+    if any(b.version == body.version for b in store.builds(db, [item.id])):
+        raise Conflict("There is a build of this version already", code="version_used")
+    for ref in body.made_with:
+        projects.check_crew(db, ref)
+    row.address, row.version = body.address, body.version
+    row.sha256 = sha256_hex(json.dumps([body.address, body.version], ensure_ascii=False))
+    return set(body.made_with)
 
 
 def _fill_media(db: TenantSession, row: Build, target: uuid.UUID) -> set[str]:
@@ -469,7 +484,8 @@ def _check_anchor(db: TenantSession, build: Build, a: s.Anchor) -> None:
         (a.page is not None and a.page > len(build.pages))
         or (a.scene is not None and build.kind != "live" and a.scene not in keys)
         or (a.seconds is not None and video is not None and a.seconds > video.seconds + 1)
-        or (a.seconds is not None and build.kind in ("pdf", "storyboard", "guide", "live"))
+        or (a.seconds is not None and build.kind in ("pdf", "storyboard", "guide", "live", "app"))
+        or (a.x is not None and build.kind == "app")
         or (a.x is not None and build.kind == "pdf" and a.page is None)
     )
     if wrong:

@@ -19,6 +19,7 @@
   --ink: #17242e;
   --muted: #4b5b67;
   --line: #c6d0d6;
+  --review: #6a3d9a; /* waits for somebody's decision */
   --control: #6b7c88; /* 3:1 against white, for the edges of things people can operate */
 
   /* ISO 3864 safety colours. Client branding never changes these. */
@@ -51,6 +52,7 @@ html[data-outdoor] {
   --color-warning: var(--warning);
   --color-mandatory: var(--mandatory);
   --color-safe: var(--safe);
+  --color-review: var(--review);
   --font-sans:
     "Noto Sans Variable", "Noto Sans Kannada Variable", "Noto Sans Tamil Variable",
     "Noto Sans Telugu Variable", "Noto Sans Devanagari Variable", "Noto Sans Malayalam Variable",

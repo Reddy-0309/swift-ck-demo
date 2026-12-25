@@ -16,6 +16,11 @@ export function useProjects() {
   return useQuery({ queryKey: key("projects"), queryFn: ({ signal }) => unwrap(client.GET("/api/projects", { signal })) });
 }
 
+export function useOpenTasks() {
+  const key = useKeys();
+  return useQuery({ queryKey: key("projects", "tasks"), queryFn: ({ signal }) => unwrap(client.GET("/api/project-tasks", { signal })) });
+}
+
 export function useProject(id: string) {
   const key = useKeys();
   return useQuery({
@@ -44,7 +49,7 @@ export function useBuilds(deliverableId: string) {
   });
 }
 
-export const KINDS = ["course", "guide", "video", "document"] as const;
+export const KINDS = ["course", "guide", "video", "document", "application"] as const;
 export const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 /** "2030-01-26, 2030-08-15", however it was separated. */

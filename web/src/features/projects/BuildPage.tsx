@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useMe } from "@/app/session";
 import { Button, ErrorNotice, Loading, Notice, Page, Panel, Tag } from "@/design/ui";
@@ -9,6 +10,7 @@ import { dateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { BuildView, SignOffs } from "./BuildView";
 import type { ClientBuild } from "./data";
+import { ReportDefect } from "./quality";
 
 export function BuildFacts({ build }: { build: ClientBuild }) {
   const { t } = useI18n();
@@ -37,6 +39,7 @@ export function Component() {
     staleTime: 4 * 60_000, // the picture links work for a few minutes
   });
   const share = useChange<unknown>();
+  const [reporting, setReporting] = useState(false);
   const b = found.data;
   if (!b) {
     return (
@@ -59,6 +62,10 @@ export function Component() {
               {t("builds.share")}
             </Button>
           )}
+          {b.status === "ready" && <Button onClick={() => setReporting(true)}>{t("quality.report")}</Button>}
+          <Link className="btn" to={`/projects/${b.project_id}/items/${b.deliverable_id}/tests`}>
+            {t("quality.title")}
+          </Link>
           <Link className="btn" to={`/builds/${b.id}/release`}>
             {t("release.title")}
           </Link>
@@ -87,6 +94,7 @@ export function Component() {
       )}
       {b.made_by.length > 0 && <p className="text-sm text-muted">{t("builds.madeBy", { names: b.made_by.join(", ") })}</p>}
       {b.status === "ready" && <BuildView build={b} staff may />}
+      {reporting && <ReportDefect buildId={b.id} onClose={() => setReporting(false)} />}
     </Page>
   );
 }

@@ -117,6 +117,8 @@ class User(IdMixin, TenantMixin, TimeMixin, VersionMixin, Base):
     consent_id: Mapped[uuid.UUID | None]
     #: Since when the account is closed. The retention period counts from here.
     closed_at: Mapped[datetime | None]
+    #: From then on this person cannot sign in without an authenticator (decision D-19).
+    mfa_due_at: Mapped[datetime | None]
 
 
 class UserLanguage(TenantMixin, Base):

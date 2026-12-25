@@ -1,6 +1,7 @@
 from app.models.assets import Asset, AssetUse
 from app.models.awards import Certificate, CertificateRule, CourseSkill, RoleSkill, Skill
 from app.models.base import Base
+from app.models.billing import BillingProfile, BillingSettings, Invoice, Payment
 from app.models.branding import Branding
 from app.models.delivery import (
     HostApp,
@@ -109,6 +110,14 @@ from app.models.learn import (
     Video,
     VideoCaption,
 )
+from app.models.lifecycle import (
+    Enquiry,
+    Nda,
+    NdaSignature,
+    NdaTemplate,
+    PurchaseOrder,
+    Quotation,
+)
 from app.models.localisation import (
     CultureCheck,
     GlossaryTerm,
@@ -139,6 +148,14 @@ from app.models.privacy import (
     Purge,
     RetentionSetting,
 )
+from app.models.quality import (
+    Defect,
+    DefectEntry,
+    DefectPicture,
+    TestCase,
+    TestResult,
+    TestRun,
+)
 from app.models.studio import (
     Build,
     ChangeRequest,
@@ -153,6 +170,16 @@ from app.models.studio import (
     ReviewReply,
     SignOff,
 )
+from app.models.support import CareContract, CareYear, Ticket, TicketEntry
+from app.models.together import (
+    Lesson,
+    ProjectMeeting,
+    ProjectMessage,
+    SharedLesson,
+    TaskFile,
+    TaskLink,
+    TimeEntry,
+)
 from app.models.training import SessionBooking, TrainingSession
 from app.models.usage import UsageAlert, UsageLimit
 from app.models.workbench import Conversion, ConversionItem
@@ -166,8 +193,12 @@ __all__ = [
     "AuditEntry",
     "AuditHead",
     "Base",
+    "BillingProfile",
+    "BillingSettings",
     "Branding",
     "Build",
+    "CareContract",
+    "CareYear",
     "Certificate",
     "CertificateRule",
     "ChangeRequest",
@@ -187,8 +218,12 @@ __all__ = [
     "Courseware",
     "CoursewareFile",
     "CultureCheck",
+    "Defect",
+    "DefectEntry",
+    "DefectPicture",
     "Deliverable",
     "EngagementSettings",
+    "Enquiry",
     "Enrolment",
     "EnrolmentRule",
     "ExternalIdentity",
@@ -210,6 +245,7 @@ __all__ = [
     "HostClaim",
     "HostDeployment",
     "HostKey",
+    "Invoice",
     "KnowledgeEvent",
     "KnowledgeNeed",
     "Kpi",
@@ -218,12 +254,16 @@ __all__ = [
     "LeaderboardMember",
     "LearningPath",
     "LegalHold",
+    "Lesson",
     "LoginThrottle",
     "LtiGrade",
     "LtiPlatform",
     "LtiRoster",
     "MailMessage",
     "MediaAsset",
+    "Nda",
+    "NdaSignature",
+    "NdaTemplate",
     "Nudge",
     "Observation",
     "OfflineCopy",
@@ -236,17 +276,22 @@ __all__ = [
     "PackageState",
     "PathCourse",
     "PathMember",
+    "Payment",
     "PlaySession",
     "PointEntry",
     "PrivacyRequest",
     "Project",
     "ProjectBrief",
     "ProjectEvent",
+    "ProjectMeeting",
+    "ProjectMessage",
     "ProjectStage",
     "ProjectTask",
+    "PurchaseOrder",
     "Purge",
     "Question",
     "QuestionBank",
+    "Quotation",
     "RateLimitBucket",
     "RecoveryCode",
     "ReleaseCheck",
@@ -268,6 +313,7 @@ __all__ = [
     "SearchTerm",
     "SearchText",
     "SessionBooking",
+    "SharedLesson",
     "SignInAttempt",
     "SignOff",
     "SigningKey",
@@ -288,6 +334,14 @@ __all__ = [
     "SurveyAnswer",
     "SurveyReceipt",
     "TableOutput",
+    "TaskFile",
+    "TaskLink",
+    "TestCase",
+    "TestResult",
+    "TestRun",
+    "Ticket",
+    "TicketEntry",
+    "TimeEntry",
     "TotpDevice",
     "TrainingSession",
     "Translation",

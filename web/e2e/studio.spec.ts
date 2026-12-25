@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
-import { expectGoodScreen, signIn } from "./support";
+import { enterCode, expectGoodScreen, signIn } from "./support";
 
 const button = (at: Page | Locator, name: string) => at.getByRole("button", { name, exact: true });
 const link = (page: Page, name: string) => page.getByRole("navigation").first().getByRole("link", { name, exact: true });
@@ -103,6 +103,23 @@ test("a client project goes from the first form to gold", async ({ browser }) =>
     await pm.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await pm.getByRole("link", { name: "Closing card" }).click();
     await finishTasks("Discovery");
+    // The bank signed no agreement and ordered nothing. Only an administrator can let this go on.
+    await expect(pm.getByText("Link a purchase order that finance has checked").first()).toBeVisible();
+    const admin = await (await browser.newContext()).newPage();
+    await signIn(admin, "swift", "admin");
+    await enterCode(admin);
+    await link(admin, "Clients").click();
+    await admin.getByRole("button", { name: bank }).click();
+    await expect(admin.getByText("Working in a client")).toBeVisible();
+    await link(admin, "Projects").click();
+    await admin.getByRole("link", { name: title }).click();
+    await expectGoodScreen(admin);
+    await admin.getByLabel("Why it may start without them").fill("The order is promised for Monday.");
+    await button(admin, "Let work go on").click();
+    await expect(admin.getByText(/let work go on without all papers.*promised for Monday/)).toBeVisible();
+    await expectGoodScreen(admin);
+    await admin.context().close();
+    await pm.reload();
     await moveTo("Draft");
     await finishTasks("Draft");
     await moveTo("Client review");
@@ -353,4 +370,61 @@ test("a document becomes proposals, and texts are translated with four eyes", as
     await link(media, "Rights").click();
     await expectGoodScreen(media);
   });
+});
+
+test("a task goes to its reviewer and is approved by them", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const demo = /^Open Navdhara/;
+  const [pm, media, designer] = await Promise.all([person(browser, "pm", demo), person(browser, "media", demo), person(browser, "designer", demo)]);
+  const title = `Check the captions ${String(Date.now())}`;
+
+  await link(pm, "Projects").click();
+  await pm.getByRole("link", { name: "Damaged parcels: see it, show it, say it" }).click();
+  await expect(pm.getByText(/^Progress: \d+% of the estimated hours$/)).toBeVisible();
+  await pm.getByRole("link", { name: "Three short units" }).click();
+  await button(pm, "Add task").click();
+  const form = pm.getByRole("dialog");
+  await form.getByLabel("Task").fill(title);
+  await form.getByLabel("Owner").selectOption({ label: "Leela Media (demo)" });
+  await form.getByLabel(/^Reviewer/).selectOption({ label: "Asha Designer (demo)" });
+  await form.getByLabel("Estimated hours").fill("2");
+  await expectGoodScreen(pm);
+  await button(form, "Add task").click();
+  await expect(form).toBeHidden();
+  await expect(button(pm, `Update ${title}`)).toBeVisible();
+  // Only the reviewer can finish it, so there is nothing to tick.
+  await expect(pm.getByRole("checkbox", { name: title })).toHaveCount(0);
+  await expectGoodScreen(pm);
+
+  const step = async (page: Page, name: string, note = "") => {
+    await link(page, "Tasks").click();
+    await button(page, `Update ${title}`).click();
+    const open = page.getByRole("dialog");
+    if (note) await open.getByLabel(/^Note/).fill(note);
+    await button(open, name).click();
+    await expect(open).toBeHidden();
+  };
+  const row = (page: Page) => page.getByRole("row").filter({ hasText: title });
+  await step(media, "Send for review");
+  await expect(row(media)).toContainText("In review");
+  await expectGoodScreen(media);
+  await step(designer, "Send back", "The second line is too long.");
+  // It is not theirs any more until it comes back.
+  await expect(row(designer)).toHaveCount(0);
+  await media.reload();
+  await expect(row(media)).toContainText("In rework");
+  await step(media, "Send for review");
+  await designer.reload();
+  await step(designer, "Approve");
+  await media.reload();
+  await expect(media.getByRole("heading", { name: "My tasks" })).toBeVisible();
+  await expect(row(media)).toHaveCount(0);
+
+  await link(pm, "Tasks").click();
+  await pm.getByRole("link", { name: "All open tasks" }).click();
+  for (const status of ["Overdue", "At risk", "In review", "In progress", "Not started"]) await expect(pm.getByRole("table")).toContainText(status);
+  await expectGoodScreen(pm);
+  await pm.getByRole("link", { name: "Workload" }).click();
+  await expect(pm.getByRole("table")).toContainText("Leela Media (demo)");
+  await expectGoodScreen(pm);
 });

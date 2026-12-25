@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { adminCode, everyScreen, expectGoodScreen, signIn } from "./support";
+import { enterCode, everyScreen, expectGoodScreen, signIn } from "./support";
 
 // One journey, because an authenticator code works only once.
 test("a Swift administrator adds a worker to a client, who then signs in", async ({ page, browser }) => {
   test.setTimeout(60_000);
   await signIn(page, "swift", "admin");
-  await page.getByLabel("Code", { exact: true }).fill(adminCode());
+  await expect(page.getByLabel("Code", { exact: true })).toBeVisible();
   await expectGoodScreen(page);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await enterCode(page);
   await expect(page.getByRole("heading", { name: /Welcome/ })).toBeFocused();
 
   await test.step("shared parts are accessible, also for content in Arabic", async () => {

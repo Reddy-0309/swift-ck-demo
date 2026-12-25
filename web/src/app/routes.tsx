@@ -130,15 +130,68 @@ export const routes: RouteObject[] = [
         element: <AdminArea />,
         children: [
           { path: "/clients", lazy: () => import("@/features/admin/Clients") },
+          {
+            element: <Can any={["enquiry.manage", "org.manage"]} />,
+            children: [{ path: "/enquiries", lazy: () => import("@/features/lifecycle/Enquiries") }],
+          },
+          {
+            element: <InClient any={["quote.manage", "quote.accept", "order.verify"]} title="nav.quotations" />,
+            children: [
+              { path: "/quotations", lazy: () => import("@/features/lifecycle/Quotations") },
+              { path: "/quotations/:quotationId", lazy: () => import("@/features/lifecycle/QuotationPage") },
+            ],
+          },
+          {
+            element: <InClient any={["nda.manage", "nda.sign"]} title="nav.agreements" />,
+            children: [
+              { path: "/agreements", lazy: () => import("@/features/lifecycle/Agreements") },
+              { path: "/agreements/:ndaId", lazy: () => import("@/features/lifecycle/AgreementPage") },
+            ],
+          },
+          {
+            element: <InClient any={["invoice.manage", "invoice.view"]} title="nav.invoices" />,
+            children: [
+              { path: "/invoices", lazy: () => import("@/features/billing/Invoices") },
+              { path: "/invoices/:invoiceId", lazy: () => import("@/features/billing/InvoicePage") },
+            ],
+          },
+          {
+            element: <InClient any={["ticket.manage", "ticket.raise", "quote.manage", "invoice.manage"]} title="nav.support" />,
+            children: [{ path: "/support", lazy: () => import("@/features/support/Support") }],
+          },
+          {
+            element: <InClient any={["ticket.manage", "ticket.raise"]} title="nav.support" />,
+            children: [{ path: "/support/tickets/:ticketId", lazy: () => import("@/features/support/TicketPage") }],
+          },
+          {
+            element: <Can any={["invoice.manage", "billing.approve"]} />,
+            children: [{ path: "/billing", lazy: () => import("@/features/billing/Billing") }],
+          },
           { path: "/portfolio", lazy: () => import("@/features/portfolio/Portfolio") },
           { path: "/usage", lazy: () => import("@/features/portfolio/Usage") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },
           {
-            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.projects" />,
+            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.tasks" />,
+            children: [{ path: "/tasks", lazy: () => import("@/features/projects/Tasks") }],
+          },
+          {
+            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.pastWork" />,
+            children: [{ path: "/past-work", lazy: () => import("@/features/projects/PastWork") }],
+          },
+          {
+            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce", "start.waive"]} title="nav.projects" />,
             children: [
               { path: "/projects", lazy: () => import("@/features/projects/Projects") },
               { path: "/projects/:projectId", lazy: () => import("@/features/projects/ProjectPage") },
+            ],
+          },
+          {
+            element: <InClient any={["project.manage", "storyboard.edit", "qa.signoff", "media.produce"]} title="nav.projects" />,
+            children: [
               { path: "/projects/:projectId/items/:itemId", lazy: () => import("@/features/projects/ItemPage") },
+              { path: "/projects/:projectId/items/:itemId/tests", lazy: () => import("@/features/projects/QualityPage") },
+              { path: "/test-runs/:runId", lazy: () => import("@/features/projects/RunPage") },
+              { path: "/defects/:defectId", lazy: () => import("@/features/projects/DefectPage") },
               { path: "/builds/:buildId", lazy: () => import("@/features/projects/BuildPage") },
               { path: "/builds/:buildId/release", lazy: () => import("@/features/projects/ReleasePage") },
               {

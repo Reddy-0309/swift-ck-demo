@@ -54,6 +54,20 @@ class Cap(enum.StrEnum):
     TEAM_VIEW = "team.view"
     OBSERVATION_RECORD = "observation.record"
     LEARNER_NUDGE = "learner.nudge"
+    ENQUIRY_MANAGE = "enquiry.manage"
+    NDA_MANAGE = "nda.manage"
+    NDA_APPROVE = "nda.approve"
+    NDA_SIGN = "nda.sign"
+    QUOTE_MANAGE = "quote.manage"
+    QUOTE_ACCEPT = "quote.accept"
+    ORDER_PLACE = "order.place"
+    ORDER_VERIFY = "order.verify"
+    START_WAIVE = "start.waive"
+    INVOICE_MANAGE = "invoice.manage"
+    INVOICE_VIEW = "invoice.view"
+    BILLING_APPROVE = "billing.approve"
+    TICKET_MANAGE = "ticket.manage"
+    TICKET_RAISE = "ticket.raise"
 
 
 BASELINE = frozenset({Cap.KNOWLEDGE_QUERY, Cap.PRACTICE_ATTEMPT, Cap.COURSE_LEARN})
@@ -70,13 +84,20 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.RETENTION_MANAGE,
             Cap.USAGE_VIEW,
             Cap.PACKAGE_EXPORT,
+            Cap.NDA_APPROVE,
+            Cap.NDA_SIGN,
+            Cap.START_WAIVE,
+            Cap.BILLING_APPROVE,
         }
     ),
+    "sales": frozenset({Cap.ENQUIRY_MANAGE, Cap.NDA_MANAGE, Cap.QUOTE_MANAGE}),
+    "finance": frozenset({Cap.ORDER_VERIFY, Cap.INVOICE_MANAGE}),
     "project_manager": frozenset(
         {
             Cap.PROJECT_MANAGE,
             Cap.MILESTONE_MANAGE,
             Cap.CHANGE_REQUEST_MANAGE,
+            Cap.TICKET_MANAGE,
             Cap.REVIEW_MODERATE,
             Cap.USAGE_VIEW,
             Cap.PORTFOLIO_VIEW,
@@ -121,6 +142,11 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.AUDIT_VIEW,
             Cap.PACKAGE_DOWNLOAD,
             Cap.PRIVACY_REQUEST,
+            Cap.NDA_SIGN,
+            Cap.QUOTE_ACCEPT,
+            Cap.ORDER_PLACE,
+            Cap.INVOICE_VIEW,
+            Cap.TICKET_RAISE,
         }
     ),
     "learning_lead": frozenset(
@@ -130,6 +156,7 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.SESSION_MANAGE,
             Cap.ANALYTICS_VIEW,
             Cap.REPORT_EXPORT,
+            Cap.TICKET_RAISE,
         }
     ),
     "manager": frozenset(
@@ -150,6 +177,8 @@ ALLOWED_ROLES = {"swift": SWIFT_ROLES, "client": CLIENT_ROLES | GOVERNANCE_ROLES
 ADMIN_ROLE = {"swift": "admin", "client": "client_admin"}
 #: Always need a second factor, whatever the organisation's settings say.
 MFA_ALWAYS = frozenset({"admin"})
+#: D-19: these need one too, but get some days to set it up.
+MFA_AFTER_NOTICE = {"swift": SWIFT_ROLES, "client": frozenset({"client_admin"})}
 
 
 def capabilities(roles: list[str]) -> frozenset[Cap]:

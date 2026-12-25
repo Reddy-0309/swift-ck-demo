@@ -21,12 +21,16 @@ THREATS: dict[str, list[str]] = {
         f"{INT}auth.py::swift_admin_must_enrol_before_getting_a_session",
     ],
     "T3": [
+        f"{INT}quotations.py::who_wrote_the_offer_never_checks_its_order",
         f"{INT}review.py::no_one_approves_or_publishes_their_own_work",
         f"{INT}review.py::sql_refuses_what_the_service_refuses",
         f"{INT}review.py::one_person_cannot_hold_two_review_roles",
         f"{INT}translations.py::a_translator_never_approves_their_own_words",
         f"{INT}practice.py::an_author_with_both_roles_cannot_approve_own_work",
         f"{INT}privacy.py::an_erasure_needs_a_second_person",
+        f"{INT}lifecycle.py::nobody_approves_the_client_they_proposed",
+        f"{INT}lifecycle.py::who_sent_it_does_not_sign_it",
+        f"{INT}lifecycle.py::the_tables_refuse_what_the_service_refuses",
     ],
     "T4": [
         f"{INT}auth.py::refresh_rotates_and_reuse_ends_the_session",
@@ -134,6 +138,34 @@ THREATS: dict[str, list[str]] = {
         f"{INT}telemetry.py::a_failed_request_is_reported_without_its_content",
         f"{INT}telemetry.py::an_unknown_part_of_a_report_is_left_out",
         f"{INT}telemetry.py::lines_of_libraries_are_cleaned",
+    ],
+    "T24": [
+        f"{INT}invoices.py::a_second_person_approves_a_changed_bank_account",
+        f"{INT}invoices.py::an_issued_invoice_never_changes",
+        f"{INT}invoices.py::what_was_not_on_the_screen_is_not_issued",
+    ],
+    "T25": [
+        f"{INT}support.py::notes_never_reach_the_client",
+        f"{INT}support.py::included_work_never_becomes_a_bill",
+        f"{INT}support.py::only_the_client_orders_and_only_what_the_screen_showed",
+        f"{INT}support.py::without_cover_only_a_danger_can_be_raised",
+    ],
+    "T26": [
+        f"{INT}quality.py::a_serious_defect_stops_the_release_until_it_is_retested",
+        f"{INT}quality.py::a_defect_is_closed_by_somebody_else_on_a_newer_build",
+        f"{INT}quality.py::only_qa_makes_a_defect_smaller",
+        f"{INT}quality.py::the_database_refuses_a_shortcut",
+        f"{INT}quality.py::whoever_made_the_application_cannot_check_it",
+        f"{INT}quality.py::an_address_that_could_let_somebody_in_is_refused",
+    ],
+    "T27": [
+        f"{INT}together.py::what_the_team_says_never_reaches_the_client",
+        f"{INT}together.py::who_gets_a_mail_and_that_it_says_nothing",
+        f"{INT}together.py::everybody_writes_only_their_own_hours",
+        f"{INT}together.py::closed_hours_never_change",
+        f"{INT}together.py::a_second_person_copies_a_lesson_without_the_client",
+        f"{INT}together.py::a_lesson_that_points_to_the_client_stays",
+        f"{INT}together.py::clients_and_other_clients_get_nothing",
     ],
 }
 

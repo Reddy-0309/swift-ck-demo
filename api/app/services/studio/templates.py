@@ -131,6 +131,18 @@ FORMATS: dict[str, Format] = {
         ),
         "Build", _COURSE_TOOLS,
     ),
+    "application": Format(
+        "application",
+        (
+            _DISCOVERY,
+            Stage("Requirements", 3, "client", 1, ("Write down what it does and for whom",)),
+            Stage("Screens", 5, "client", 2, ("Draw the screens",)),
+            Stage("Development", 15, tasks=("Write the test cases", "Review the code")),
+            Stage("Beta", 5, "client", 2),
+            _QA, _GOLD, _PUBLISHED,
+        ),
+        "Development", ("web_app",),
+    ),
 }  # fmt: skip
 
 TOOLS: dict[str, tuple[str, ...]] = {
@@ -156,6 +168,7 @@ TOOLS: dict[str, tuple[str, ...]] = {
     ),
     "platform": ("Build the content on this platform",),
     "custom": ("Set up the code project", "Report progress through cmi5 or xAPI"),
+    "web_app": ("Set up the code project and its test address",),
     "camera": ("Plan the shoot, the location and safety on site",),
     "animation": ("Draw the style frames",),
     "screen_recording": ("Prepare demo data without personal details",),

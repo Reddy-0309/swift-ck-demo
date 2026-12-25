@@ -19,6 +19,9 @@ from app.models import (
     Course,
     CourseQuestion,
     CourseVersion,
+    Defect,
+    DefectEntry,
+    Enquiry,
     Enrolment,
     ExternalIdentity,
     FeedSeen,
@@ -31,8 +34,11 @@ from app.models import (
     LaunchSession,
     LeaderboardMember,
     LegalHold,
+    Lesson,
     LtiGrade,
     MailMessage,
+    Nda,
+    NdaSignature,
     Nudge,
     Observation,
     OfflinePhone,
@@ -42,7 +48,10 @@ from app.models import (
     PlaySession,
     PointEntry,
     PrivacyRequest,
+    ProjectMeeting,
+    ProjectMessage,
     Purge,
+    Quotation,
     RecoveryCode,
     Reminder,
     ReportReader,
@@ -51,11 +60,17 @@ from app.models import (
     ScenarioVersion,
     ScimUser,
     SessionBooking,
+    SharedLesson,
     SignInAttempt,
     StaffAssignment,
     StepAttempt,
     Submission,
     SurveyReceipt,
+    TaskFile,
+    TestRun,
+    Ticket,
+    TicketEntry,
+    TimeEntry,
     TotpDevice,
     TrainingSession,
     Upload,
@@ -212,6 +227,7 @@ OLD: dict[str, tuple[Old, ...]] = {
     ),
     "usage": ((UsageDay, UsageDay.day, None),),
     "complaints": ((Grievance, Grievance.resolved_at, Grievance.user_id),),
+    "enquiries": ((Enquiry, Enquiry.closed_at, None),),
 }
 
 
@@ -541,6 +557,73 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
                 KnowledgeEvent.object_id,
                 KnowledgeEvent.language,
             ).where(KnowledgeEvent.tenant_id == tid, KnowledgeEvent.actor == ref)
+        ),
+        "Agreements signed": rows(
+            select(Nda.title, NdaSignature.name, NdaSignature.job_title, NdaSignature.at)
+            .join(Nda, (Nda.tenant_id == tid) & (Nda.id == NdaSignature.nda_id))
+            .where(NdaSignature.tenant_id == tid, NdaSignature.by_ref == ref)
+        ),
+        "Quotations answered": rows(
+            select(
+                Quotation.title, Quotation.state, Quotation.decided_by_name, Quotation.decided_at
+            ).where(Quotation.tenant_id == tid, Quotation.decided_by_ref == ref)
+        ),
+        "Support tickets raised": rows(
+            select(Ticket.title, Ticket.body, Ticket.state, Ticket.raised_on).where(
+                Ticket.tenant_id == tid, Ticket.raised_by_ref == ref
+            )
+        ),
+        "Messages in support tickets": rows(
+            select(TicketEntry.text, TicketEntry.at).where(
+                TicketEntry.tenant_id == tid,
+                TicketEntry.by_ref == ref,
+                TicketEntry.kind.in_(("message", "reopened")),
+            )
+        ),
+        "Defects reported": rows(
+            select(Defect.title, Defect.body, Defect.severity, Defect.created_at).where(
+                Defect.tenant_id == tid, Defect.reported_by_ref == ref
+            )
+        ),
+        "Written about defects": rows(
+            select(DefectEntry.kind, DefectEntry.text, DefectEntry.at).where(
+                DefectEntry.tenant_id == tid, DefectEntry.by_ref == ref, DefectEntry.text != ""
+            )
+        ),
+        "Test runs": rows(
+            select(TestRun.device, TestRun.started_at, TestRun.finished_at).where(
+                TestRun.tenant_id == tid, TestRun.by_ref == ref
+            )
+        ),
+        "Messages in projects": rows(
+            select(ProjectMessage.audience, ProjectMessage.text, ProjectMessage.at).where(
+                ProjectMessage.tenant_id == tid, ProjectMessage.by_ref == ref
+            )
+        ),
+        "Notes of meetings": rows(
+            select(ProjectMeeting.title, ProjectMeeting.held_on, ProjectMeeting.notes).where(
+                ProjectMeeting.tenant_id == tid, ProjectMeeting.by_ref == ref
+            )
+        ),
+        "Hours": rows(
+            select(TimeEntry.day, TimeEntry.hours, TimeEntry.note).where(
+                TimeEntry.tenant_id == tid, TimeEntry.by_ref == ref
+            )
+        ),
+        "Files added to tasks": rows(
+            select(Upload.filename, TaskFile.at)
+            .join(Upload, (Upload.tenant_id == tid) & (Upload.id == TaskFile.upload_id))
+            .where(TaskFile.tenant_id == tid, TaskFile.by_ref == ref)
+        ),
+        "Lessons": rows(
+            select(Lesson.title, Lesson.happened, Lesson.advice, Lesson.created_at).where(
+                Lesson.tenant_id == tid, Lesson.by_ref == ref
+            )
+        ),
+        "Lessons in Swift's collection": rows(
+            select(
+                SharedLesson.title, SharedLesson.happened, SharedLesson.advice, SharedLesson.at
+            ).where(SharedLesson.tenant_id == tid, SharedLesson.written_by_ref == ref)
         ),
         "Requests about your data": rows(
             select(

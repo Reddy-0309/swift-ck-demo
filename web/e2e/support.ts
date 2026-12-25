@@ -9,7 +9,7 @@ function setting(name: string): string {
 }
 
 /** RFC 6238 with the usual 30 seconds and six digits. */
-export function adminCode(): string {
+function adminCode(): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   const bits = Array.from(setting("E2E_ADMIN_SECRET"), (c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
   const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
@@ -36,6 +36,18 @@ export async function signIn(page: Page, org: string, login: string, { atPortal 
     if ((await answer).status() !== 429) return;
     test.setTimeout(test.info().timeout + 15_000);
     await page.waitForTimeout(15_000);
+  }
+}
+
+/** The administrator's second step. A code works once, so a second sign-in in the same half minute waits for the next one. */
+export async function enterCode(page: Page) {
+  for (;;) {
+    await page.getByLabel("Code", { exact: true }).fill(adminCode());
+    const answer = page.waitForResponse((r) => r.url().endsWith("/api/auth/mfa/verify"));
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    if ((await answer).ok()) return;
+    test.setTimeout(test.info().timeout + 31_000);
+    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
   }
 }
 

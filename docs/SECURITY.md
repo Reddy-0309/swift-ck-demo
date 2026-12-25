@@ -1,6 +1,6 @@
 # Swift Platform v2: security and privacy design
 
-Status: **draft for approval** (Phase 0). This is a design, not evidence that controls exist. Each control becomes
+Status: **approved**, with §11 open before go-live. This is a design, not evidence that controls exist. Each control becomes
 real when its slice in [BACKLOG.md](BACKLOG.md) passes its tests.
 
 Legal references need review by Indian, EU, US and Gulf counsel. The text of the DPDP Rules 2025 and Swift's
@@ -64,6 +64,10 @@ Without `SCK_PORTFOLIO_DATABASE_URL` the console is off.
 | T21 | A translation file brings XXE, wrong values or an approval | `defusedxml`, size limit, codes and numbers compared, a file never sets a state above "in progress" | Hostile XLIFF, round trip |
 | T22 | The complaint form is used to find people, to flood an inbox or to read a stranger's case | Same answer for every address, a random code of 80 bits, 20 requests per IP per minute, 6 mails per address and hour, no text in mail | Same-answer, wrong-code, flooding and cross-tenant tests |
 | T23 | Logs, traces or error reports carry personal data, answers or keys to a monitoring service | Named fields only, reports built from an allowed list, library lines filtered, labels from the code | Planted data in requests, jobs and library lines |
+| T24 | Somebody changes the bank account on invoices, or an issued invoice, to redirect money | Settings approved by a second person with a recent sign-in, copied into each invoice; triggers keep invoices and payments fixed | Own approval, old sign-in, direct SQL |
+| T25 | Swift bills work that the plan includes, orders maintenance in the client's name, shows internal notes to the client, or a lapsed contract silences a report of danger | The plan decides by rule and nobody can overrule it; the client orders and accepts; the client's answers have no field for notes; a danger is always accepted; checks and triggers in the database | Wrong-role, stale-screen, direct-SQL and no-cover tests |
+| T26 | A build with a serious defect is released, because somebody hides it, makes it smaller, closes their own fix or tests their own work. Or a test address carries a password or token to everybody who can read the build | Only QA closes a defect or makes it smaller, never the person who fixed it or worked on the newest build; a retest needs a newer build; triggers keep finished runs and closed defects; the release reads the defects again at sign-off, when moving on and when publishing; an address is https without user name, question mark or `#`, and the server never opens it | Own-work, old-build, direct-SQL, late-defect and address tests |
+| T27 | A remark for the team reaches the client, a mail shows what was written, somebody changes the hours of another person or of a closed month, or a lesson or a search shows one client's work to another | A message is for the team or for the client from the start and never changes; the client has routes of its own; mails say only that there is a message; hours of others look as if they were not there, and a trigger keeps closed ones; a second person confirms a lesson, the platform refuses the client's name, project title and number, and the copy names no source; the search reads one client and Swift's own collection | Wrong-role, other-client, direct-SQL and mail-content tests |
 
 `api/tests/security/threats.py` names the tests for each line, and `pytest -m security` runs them. A line without a test fails the build.
 
@@ -97,8 +101,9 @@ to another secret. It never derives one secret from another.
   also accepted, and exchanged again, while nobody has used what the answer held. If the lost answer turns up elsewhere later, the
   sessions end.
 - **MFA:** TOTP with single-use recovery codes. Required for Swift `admin`; tenants can require it for `sme`,
-  `hazard_reviewer` and `client_admin`. A code cannot be used twice.
-- **Step-up:** key rotation, SSO changes, bulk export, erasure and lowering risk ask for a recent sign-in.
+  `hazard_reviewer` and `client_admin`. A code cannot be used twice. Since P7.2 all Swift staff and client administrators need it 14 days
+  after their first sign-in (D-19); demo organisations outside production are exempt.
+- **Step-up:** key rotation, SSO changes, bulk export, erasure, lowering risk, signing an agreement, accepting a quotation and letting a project start without its papers ask for a recent sign-in. Signing also needs an authenticator.
 - **SSO:** authorization code with PKCE, `state` and `nonce`; validate issuer, audience, signature and time with 60 s of
   tolerance. Accounts are matched by issuer and subject, never by email alone. New accounts need an allowed domain
   and a verified email, and always start as `worker`.
@@ -118,7 +123,9 @@ to another secret. It never derives one secret from another.
 | Session refresh | 1,200 per IP per min. The token is 256 random bits, so guessing is no concern |
 | SSO start and callback | 240 per IP per min, for the same reason |
 | Resolve | 60 per user per min; 600 per host per min |
-| Imports and uploads | 10 per user per hour |
+| Imports and uploads | 10 per user per hour; 60 pictures of defects per user per hour |
+| Messages in projects | 60 per user per hour |
+| Search in past work | 60 per user per min |
 | Public certificate check, grievance form | 20 per IP per min |
 | LTI launch | 240 per IP per min, because a whole school shares one address |
 | SCIM | 1,200 per tenant per min |
@@ -134,6 +141,7 @@ Counters live in PostgreSQL. Lockout is temporary, so an attacker cannot lock so
 |---|---|
 | Course package | 500 MB compressed, 2 GB unpacked, 10,000 files, 100:1 ratio |
 | Document | 50 MB, 1,000 pages |
+| File of a project task | 50 MB, 20 for each task. PDF, Word, PowerPoint, Excel or a picture |
 | Video | 5 GB, 4 h |
 | Image | 20 MB, 50 megapixels |
 
@@ -199,7 +207,7 @@ the client's admin, with Swift supporting and tracking it. Contracts must state 
 | Data | Default | Then |
 |---|---|---|
 | Client content and learner records | While active, plus 7 years | Delete or anonymise |
-| Prospects | 3 years from last contact | Delete |
+| Prospects (enquiries) | 3 years from the day the enquiry closed | Delete |
 | Financial and usage records | 7 years | Delete |
 | Analytics events | 2 years | Keep only aggregates |
 | Sessions and security logs | 1 year | Delete |
@@ -211,8 +219,8 @@ Tenants can change periods within approved limits. A purge starts with a dry run
 the first time, respects legal holds and leaves an audit record. After the first approved run it repeats every 30 days by itself, until the
 period changes.
 
-Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; closed complaints came with P6.5. **Not built:** removing audit entries after 7 years, prospects
-(the product holds none), and the expiry of backups, which the hosting account must be set to.
+Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; closed complaints came with P6.5 and enquiries with P7.2. **Not built:** removing audit entries after 7 years, reminding sales
+to close an enquiry that nobody touches, and the expiry of backups, which the hosting account must be set to.
 
 ### Requests and erasure
 
@@ -225,7 +233,7 @@ Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; 
 - Backups cannot be edited, so an erasure list is applied again after any restore. The list is a marker per person (organisation and user id, no
   name) in the audit bucket, outside the database backup. `python -m app.cli erase-again` applies it; see "After a restore" in ARCHITECTURE §15.
 - An erasure needs a second person: the one who recorded the request cannot approve it, and nobody approves their own.
-- **What stays:** results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
+- **What stays:** name and position of a person on an agreement they signed, name on a quotation they answered (**a lawyer must confirm**), results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
   People of a host app who were never linked to an account are known only by a digest, so a request cannot find them.
 
 ### People under 18

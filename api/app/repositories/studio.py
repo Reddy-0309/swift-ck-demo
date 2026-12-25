@@ -6,7 +6,7 @@ import uuid
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import defer
 
 from app.core.db import TenantSession
@@ -84,6 +84,41 @@ def tasks(db: TenantSession, deliverable_ids: Iterable[uuid.UUID]) -> Sequence[P
         )
         .order_by(ProjectTask.created_at, ProjectTask.id)
     ).all()
+
+
+def alerted(db: TenantSession, task_id: uuid.UUID, level: int) -> None:
+    """Not a change of the task, so its version stays."""
+    db.execute(
+        update(ProjectTask)
+        .where(ProjectTask.tenant_id == db.tenant_id, ProjectTask.id == task_id)
+        .values(alerted=level, row_version=ProjectTask.row_version)
+        .execution_options(synchronize_session=False)
+    )
+
+
+def open_tasks(db: TenantSession) -> Sequence[tuple[ProjectTask, Deliverable, Project]]:
+    """Unfinished tasks of running projects, the first due date first."""
+    rows = db.execute(
+        select(ProjectTask, Deliverable, Project)
+        .join(
+            Deliverable,
+            (Deliverable.tenant_id == ProjectTask.tenant_id)
+            & (Deliverable.id == ProjectTask.deliverable_id),
+        )
+        .join(
+            Project,
+            (Project.tenant_id == Deliverable.tenant_id) & (Project.id == Deliverable.project_id),
+        )
+        .where(
+            ProjectTask.tenant_id == db.tenant_id,
+            ProjectTask.done_at.is_(None),
+            Project.state == "active",
+        )
+        .order_by(
+            ProjectTask.due_on.nulls_last(), Project.number, Deliverable.position, ProjectTask.id
+        )
+    )
+    return [(t, d, p) for t, d, p in rows]
 
 
 def builds(db: TenantSession, deliverable_ids: Iterable[uuid.UUID]) -> Sequence[Build]:

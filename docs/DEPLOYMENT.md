@@ -178,8 +178,8 @@ Rules for it:
 - The site is the Vercel project `swift-ck-demo`. The parts run in `iad1`, near the database. Data of a real client may not be put there.
 - `STORAGE_ORIGIN` and `SCK_S3_PUBLIC_ENDPOINT` are the storage address. `swift-private` needs a CORS rule that allows `GET` and `PUT` from the
   app's address and shows the `ETag` header.
-- A push of this branch deploys nothing (`git.deploymentEnabled`). Someone starts each deployment. **Until this branch is merged, a push to
-  `main` puts the first prototype back at that address.**
+- A push deploys nothing (`git.deploymentEnabled`). Someone starts each deployment,
+  after running the migrations.
 - The demo password is given to people one by one and is not written in this repository.
 
 ## 9. Before the first client

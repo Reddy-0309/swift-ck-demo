@@ -316,6 +316,72 @@ ROWS: dict[str, str] = {
     " answer_by, reason) VALUES"
     " (gen_random_uuid(), :t, :u, 's', 'erasure', 'open', '', 'r', now(), '')",
     "retention_settings": "(tenant_id, category, years) VALUES (:t, 'events', 1)",
+    "enquiries": "(id, tenant_id, number, company, contact_name, contact_phone, need, source,"
+    " state, owner_ref) VALUES (gen_random_uuid(), :t, 1, 'x', 'x', '', 'x', 'call', 'open', 'r')",
+    "nda_templates": "(id, tenant_id, number, title, body, author_ref) VALUES"
+    " (gen_random_uuid(), :t, 1, 'x', 'x', 'r')",
+    "ndas": "(id, tenant_id, number, template_number, legal_name, title, body, sha256, state,"
+    " sent_by_ref, cancelled_by_ref) VALUES (gen_random_uuid(), :t, 9, 1, 'x', 'x', 'x', 'h',"
+    " 'cancelled', 'r', 'r')",
+    "nda_signatures": "(id, tenant_id, nda_id, side, by_ref, name, job_title, sha256, at) VALUES"
+    " (gen_random_uuid(), :t, :nda, 'client', 'c', 'x', 'x', 'h', now())",
+    "quotations": "(id, tenant_id, title, scope, lines, milestones, total, payment_days,"
+    " valid_until, warranty_days, state, author_ref, number, sha256, sent_by_ref, decided_at)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'x', '[]', '[]', 1, 0, '2030-01-01', 0, 'draft', 'r',"
+    " NULL, NULL, NULL, NULL)",
+    "purchase_orders": "(id, tenant_id, quotation_id, reference, ordered_on, amount, state,"
+    " placed_by_ref) VALUES (gen_random_uuid(), :t, :quotation, 'x', '2030-01-01', 1, 'placed',"
+    " 'r')",
+    "billing_settings": "(id, tenant_id, number, data, author_ref) VALUES"
+    " (gen_random_uuid(), :t, 1, '{}', 'r')",
+    "billing_profiles": "(id, tenant_id, legal_name, address, state) VALUES"
+    " (gen_random_uuid(), :t, 'x', 'x', '29')",
+    "invoices": "(id, tenant_id, code, order_id, kind, step, description, quotation,"
+    " order_reference, seller, buyer, sac, rate, taxable, cgst, sgst, igst, total, issued_on,"
+    " due_on, issued_by_ref) VALUES (gen_random_uuid(), :t, left(md5(random()::text), 16),"
+    " :order, 'milestone', 9, 'x', 'x', 'x', '{}', '{}', '998314', 0, 1, 0, 0, 0, 1,"
+    " '2030-01-01', '2030-01-01', 'r')",
+    "payments": "(id, tenant_id, invoice_id, received_on, amount, tds, reference, recorded_by_ref)"
+    " VALUES (gen_random_uuid(), :t, :invoice, '2030-01-01', 1, 0, 'x', 'r')",
+    "care_contracts": "(id, tenant_id, order_id, delivered_on, warranty_until, recorded_by_ref)"
+    " VALUES (gen_random_uuid(), :t, :order2, '2030-01-01', '2030-01-31', 'r')",
+    "care_years": "(id, tenant_id, contract_id, number, starts_on, ends_on, amount, hours,"
+    " ordered_by_ref, ordered_at) VALUES (gen_random_uuid(), :t, :contract, 2, '2032-02-01',"
+    " '2033-01-31', 1, 0, 'r', now())",
+    "tickets": "(id, tenant_id, number, contract_id, title, body, asked_kind, kind, state,"
+    " raised_by_ref, raised_on, cover, year_id, checked_by_ref, checked_at, solved_at, change_id,"
+    " hours) VALUES (gen_random_uuid(), :t, (random() * 1e9)::int, :contract, 'x', 'x', 'fault',"
+    " 'fault', 'new', 'r', '2031-02-02', NULL, NULL, NULL, NULL, NULL, NULL, 0)",
+    "ticket_entries": "(id, tenant_id, ticket_id, kind, text, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :ticket, 'message', 'x', 'r', now())",
+    "test_cases": "(id, tenant_id, deliverable_id, number, title, steps, expected, revision)"
+    " VALUES (gen_random_uuid(), :t, :deliverable, (random() * 1e9)::int + 1, 'x', 'x', 'x', 1)",
+    "test_runs": "(id, tenant_id, build_id, device, by_ref, started_at) VALUES"
+    " (gen_random_uuid(), :t, :build, 'x', gen_random_uuid()::text, now())",
+    "defects": "(id, tenant_id, number, deliverable_id, build_id, seen_build_id, title, body,"
+    " severity, state, reported_by_ref) VALUES (gen_random_uuid(), :t, (random() * 1e9)::int,"
+    " :deliverable, :build, :build, 'x', 'x', 'minor', 'open', 'r')",
+    "test_results": "(id, tenant_id, run_id, case_id, revision, title, steps, expected, outcome,"
+    " note, defect_id, at) VALUES (gen_random_uuid(), :t, :run, :case, 1, 'x', 'x', 'x', 'failed',"
+    " 'x', :defect, now())",
+    "defect_pictures": "(id, tenant_id, defect_id, upload_id) VALUES"
+    " (gen_random_uuid(), :t, :defect, :upload)",
+    "defect_entries": "(id, tenant_id, defect_id, kind, text, build_id, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :defect, 'note', 'x', :build, 'r', now())",
+    "project_messages": "(id, tenant_id, project_id, audience, from_client, text, told_refs,"
+    " by_ref, at) VALUES (gen_random_uuid(), :t, :project, 'team', false, 'x', '{}', 'r', now())",
+    "project_meetings": "(id, tenant_id, project_id, title, held_on, present, notes, by_ref) VALUES"
+    " (gen_random_uuid(), :t, :project, 'x', '2026-01-01', '', 'x', 'r')",
+    "task_links": "(id, tenant_id, task_id, needs_id) VALUES"
+    " (gen_random_uuid(), :t, :task, :task2)",
+    "task_files": "(id, tenant_id, task_id, upload_id, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :task, :upload, 'r', now())",
+    "time_entries": "(id, tenant_id, project_id, task_id, by_ref, day, hours, note) VALUES"
+    " (gen_random_uuid(), :t, :project, :task, 'r', '2026-01-01', 1, '')",
+    "lessons": "(id, tenant_id, project_id, title, happened, advice, by_ref) VALUES"
+    " (gen_random_uuid(), :t, :project, 'x', 'x', 'x', 'r')",
+    "shared_lessons": "(id, tenant_id, title, happened, advice, written_by_ref, checked_by_ref, at)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'x', 'x', 'r', 's', now())",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -341,6 +407,8 @@ def engine_for(table: str) -> Engine:
 GLOBAL_KEYS: set[tuple[str, ...]] = {
     ("core.organisations", "id"),  # here the id is the tenant
     ("core.courseware", "label"),  # a random name in a web address
+    ("core.invoices", "code"),  # one series for all clients, as the law wants
+    ("core.invoices", "credit_code"),  # the same
     ("core.signing_keys", "key_id"),  # the platform's own keys
     ("core.worker_heartbeats", "name"),  # the platform's own processes
     ("core.login_throttles", "key"),  # a digest, used before the tenant is known
@@ -351,6 +419,46 @@ GLOBAL_KEYS: set[tuple[str, ...]] = {
 PARENTS: dict[str, tuple[str, str]] = {
     "source": ("sources", ROWS["sources"]),
     "grievance": ("grievances", ROWS["grievances"].replace(":t, 9", ":t, 8")),
+    "nda": (
+        "ndas",
+        ROWS["ndas"]
+        .replace(":t, 9", ":t, 8")
+        .replace("'cancelled', 'r', 'r'", "'sent', 'r', NULL"),
+    ),
+    "quotation": (
+        "quotations",
+        ROWS["quotations"]
+        .replace("'draft', 'r',", "'accepted', 'r',")
+        .replace("NULL, NULL, NULL, NULL", "1, 'h', 'r', now()"),
+    ),
+    "quotation2": (
+        "quotations",
+        ROWS["quotations"]
+        .replace("'draft', 'r',", "'accepted', 'r',")
+        .replace("NULL, NULL, NULL, NULL", "2, 'h', 'r', now()"),
+    ),
+    "order": (
+        "purchase_orders",
+        ROWS["purchase_orders"].replace(":quotation, 'x'", ":quotation2, 'y'"),
+    ),
+    "quotation3": (
+        "quotations",
+        ROWS["quotations"]
+        .replace("'draft', 'r',", "'accepted', 'r',")
+        .replace("NULL, NULL, NULL, NULL", "3, 'h', 'r', now()"),
+    ),
+    "order2": (
+        "purchase_orders",
+        ROWS["purchase_orders"].replace(":quotation, 'x'", ":quotation3, 'z'"),
+    ),
+    "contract": ("care_contracts", ROWS["care_contracts"].replace(":order2", ":order")),
+    "year": (
+        "care_years",
+        ROWS["care_years"]
+        .replace("2, '2032-02-01'", "1, '2031-02-01'")
+        .replace("'2033-01-31'", "'2032-01-31'"),
+    ),
+    "ticket": ("tickets", ROWS["tickets"]),
     "phone": ("offline_phones", ROWS["offline_phones"]),
     "guide": ("guides", ROWS["guides"]),
     "guide2": ("guides", ROWS["guides"]),
@@ -382,6 +490,11 @@ PARENTS: dict[str, tuple[str, str]] = {
     "stage": ("project_stages", ROWS["project_stages"]),
     "deliverable": ("deliverables", ROWS["deliverables"]),
     "build": ("builds", ROWS["builds"]),
+    "task": ("project_tasks", ROWS["project_tasks"]),
+    "task2": ("project_tasks", ROWS["project_tasks"]),
+    "case": ("test_cases", ROWS["test_cases"]),
+    "run": ("test_runs", ROWS["test_runs"]),
+    "defect": ("defects", ROWS["defects"]),
     "pin": ("review_pins", ROWS["review_pins"]),
     "conversion": ("conversions", ROWS["conversions"]),
     "asset": ("assets", ROWS["assets"]),
@@ -397,7 +510,14 @@ PARENTS: dict[str, tuple[str, str]] = {
         ROWS["scenario_versions"].replace(":scenario2", ":scenario"),
     ),
     "string": ("string_translations", ROWS["string_translations"]),
+    "invoice": ("invoices", ROWS["invoices"].replace("'milestone', 9", "'milestone', 8")),
 }
+
+
+CHECKED = (
+    "UPDATE core.purchase_orders SET state = 'verified', checked_by_ref = 'f', checked_at = now()"
+    " WHERE id = :order"
+)
 
 
 def parents(tenant: str) -> dict[str, object]:
@@ -407,6 +527,9 @@ def parents(tenant: str) -> dict[str, object]:
             ids[name] = uuid.uuid4()
             own = f"INSERT INTO core.{table} {sql}".replace("gen_random_uuid()", ":own", 1)
             db.execute(text(own), {**ids, "own": ids[name]})
+            if name in ("order", "order2"):
+                # Invoices and contracts need a checked order, and an order starts unchecked.
+                db.execute(text(CHECKED), {"order": ids[name]})
         # Shares its id with the translation it belongs to, as every indexed text does.
         ids["indexed"] = ids["translation"]
         db.execute(

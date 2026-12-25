@@ -16,7 +16,7 @@ export const ORG = {
 };
 export const ME = {
   id: "u1", display_name: "Priya", login_id: "priya", language: "en", roles: ["admin"], is_swift: true,
-  capabilities: ["user.manage", "org.manage", "audit.view"], mfa_enrolled: true, mfa_required: true, has_password: true, org: ORG,
+  capabilities: ["user.manage", "org.manage", "audit.view"], mfa_enrolled: true, mfa_required: true, mfa_due_at: null as string | null, has_password: true, org: ORG,
   working_in: null as string | null,
 };
 /** The look of a client that has set nothing. */

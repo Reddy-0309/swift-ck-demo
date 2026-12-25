@@ -9,9 +9,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from app.core.capabilities import ROLE_CAPS, Cap
-from app.core.config import SWIFT_TENANT
-from app.core.db import TenantSession, tenant_scope
+from app.core.capabilities import Cap
+from app.core.db import TenantSession
 from app.core.errors import Conflict
 from app.core.security import utcnow
 from app.models import Asset, AssetUse, CourseStep, RightsRecord
@@ -20,6 +19,7 @@ from app.repositories import identity
 from app.repositories import knowledge as guides
 from app.schemas import assets as z
 from app.services import mail
+from app.services.knowledge import people
 
 WARN = timedelta(days=60)
 #: A message goes out as each of these is reached.
@@ -239,12 +239,12 @@ def remind(db: TenantSession, now: datetime | None = None) -> int:
     if not due:
         return 0
     found = uses(db, {r.id for r, _ in due})
-    people = _people(db)
+    to = people.holders(db, Cap.RIGHTS_MANAGE)
     for r, reached in due:
         store.alerted(db, r.id, reached)
         names = sorted({u.title for u in found.get(r.id, []) if u.kind != "strings"})
         listed = ", ".join(names[:20]) + (f" and {len(names) - 20} more" if len(names) > 20 else "")
-        for name, email in people:
+        for name, email in to:
             mail.queue(
                 db, to=email, template="rights_expired" if reached == 0 else "rights_expiring",
                 org=org, path="/assets", name=name, rights=r.title,
@@ -253,19 +253,3 @@ def remind(db: TenantSession, now: datetime | None = None) -> int:
                 used=listed or "nothing yet",
             )  # fmt: skip
     return len(due)
-
-
-def _people(db: TenantSession) -> list[tuple[str, str]]:
-    """Everybody who may renew a licence here: in this organisation, or assigned to it by Swift."""
-    client = db.tenant_id
-    roles = {r for r, caps in ROLE_CAPS.items() if Cap.RIGHTS_MANAGE in caps}
-    found = {u.id: u for r in roles for u in identity.with_role(db, r)}
-    out = [(u.display_name, u.email) for u in found.values() if u.email]
-    if client != SWIFT_TENANT:
-        with tenant_scope(db, SWIFT_TENANT):
-            out += [
-                (u.display_name, u.email)
-                for u in identity.crew(db, client)
-                if u.email and roles & set(u.roles)
-            ]
-    return sorted(set(out))

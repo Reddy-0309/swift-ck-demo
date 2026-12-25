@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import date, datetime, time
 from typing import Annotated, Any, Literal, Self
+from urllib.parse import urlsplit
 from zoneinfo import available_timezones
 
 from pydantic import AfterValidator, Field, StringConstraints, field_validator, model_validator
@@ -11,14 +13,18 @@ from app.core.config import SUPPORTED_LANGUAGES
 from app.schemas.identity import In, Out
 from app.schemas.knowledge import RowVersion
 
-Format = Literal["course", "microlearning", "game", "video", "guide", "ilt_kit", "localisation"]
+Format = Literal[
+    "course", "microlearning", "game", "video", "guide", "ilt_kit", "localisation", "application"
+]
 Tool = Literal[
     "storyline", "rise", "captivate", "ispring", "platform", "custom", "camera", "animation",
-    "screen_recording", "powerpoint",
+    "screen_recording", "powerpoint", "web_app",
 ]  # fmt: skip
 Device = Literal["phone", "tablet", "laptop", "kiosk", "classroom"]
 Gate = Literal["none", "client", "release"]
-Kind = Literal["course", "guide", "video", "document"]
+Kind = Literal["course", "guide", "video", "document", "application"]
+#: start also takes a task back from review; approve and return are the reviewer's.
+TaskStep = Literal["start", "hold", "send", "return", "approve", "finish", "reopen"]
 Category = Literal["content", "design", "language", "technical", "accessibility"]
 
 
@@ -49,6 +55,21 @@ def _workdays(values: list[int]) -> list[int]:
     if any(not 1 <= v <= 7 for v in values):
         raise ValueError("Unknown day")
     return sorted(set(values))
+
+
+def _test_address(value: str) -> str:
+    """Everybody who reviews the build reads it, so nothing in it may let somebody in."""
+    parts = urlsplit(value)
+    if (
+        not value.startswith("https://")
+        or not parts.hostname
+        or "@" in parts.netloc
+        or "?" in value
+        or "#" in value
+        or re.search(r"[\s\\\x00-\x1f\x7f]", value)
+    ):
+        raise ValueError("Use an https address without sign-in data, a question mark or an anchor")
+    return value
 
 
 Zone = Annotated[str, AfterValidator(_zone)]
@@ -160,11 +181,57 @@ class StudioTaskOut(Out):
     required: bool
     owner_ref: str | None
     owner: str | None
+    reviewer_ref: str | None
+    reviewer: str | None
+    priority: str
+    state: str
+    progress: int
+    hours: float | None
+    starts_on: date | None
     due_on: date | None
+    #: The one label that people see: done, overdue, review, rework, risk, doing or todo.
+    status: str
+    #: What the reader may do with it now.
+    steps: list[TaskStep]
     overdue: bool
     done: bool
     done_by: str | None
+    #: The tasks that have to be finished first.
+    needs: list[uuid.UUID]
+    #: Titles of those that are still open. Until then the task can only be put on hold.
+    waits_for: list[str]
+    #: Planned to start before one of them is due.
+    too_early: bool
+    files: int
     row_version: int
+
+
+class TaskListed(StudioTaskOut):
+    project_id: uuid.UUID
+    project: str
+    project_code: str
+    deliverable_id: uuid.UUID
+    deliverable: str
+    stage: str
+    #: The reader owns it, or has to review it now.
+    mine: bool
+
+
+class Workload(Out):
+    #: Null for tasks that nobody owns.
+    name: str | None
+    open: int
+    overdue: int
+    risk: int
+    #: Estimated hours still to do.
+    hours: float
+    unestimated: int
+
+
+class TasksOut(Out):
+    tasks: list[TaskListed]
+    #: Only for project managers.
+    people: list[Workload]
 
 
 class TaskIn(In):
@@ -172,7 +239,28 @@ class TaskIn(In):
     stage_id: uuid.UUID
     required: bool = True
     owner_ref: Ref | None = None
+    reviewer_ref: Ref | None = None
+    priority: Literal["low", "normal", "high", "urgent"] = "normal"
+    hours: Annotated[float, Field(ge=0, le=1000)] | None = None
+    starts_on: date | None = None
     due_on: date | None = None
+
+    @model_validator(mode="after")
+    def _possible(self) -> Self:
+        if self.starts_on and self.due_on and self.starts_on > self.due_on:
+            raise ValueError("The task starts after its due date")
+        if self.reviewer_ref and self.reviewer_ref == self.owner_ref:
+            raise ValueError("The reviewer is a different person from the owner")
+        if self.reviewer_ref and not self.owner_ref:
+            raise ValueError("A task with a reviewer needs an owner")
+        return self
+
+
+class TaskMove(In):
+    step: TaskStep
+    progress: Annotated[int, Field(ge=0, le=100)] | None = None
+    note: Note = ""
+    row_version: RowVersion
 
 
 class TaskChange(TaskIn):
@@ -205,6 +293,37 @@ class DeliverableOut(Out):
     row_version: int
 
 
+class StartOrder(Out):
+    id: uuid.UUID
+    reference: str
+    #: Its number, such as ACME-Q0001.
+    quotation: str
+    title: str
+
+
+class StartOut(Out):
+    #: False for projects from before this rule.
+    needed: bool
+    #: What still holds the project in its first stage.
+    missing: list[str]
+    nda_signed: bool
+    order: StartOrder | None
+    waived_by: str | None
+    waived_at: datetime | None
+    waived_reason: str
+    may_waive: bool
+
+
+class OrderLink(In):
+    order_id: uuid.UUID
+    row_version: RowVersion
+
+
+class StartWaive(In):
+    reason: Reason
+    row_version: RowVersion
+
+
 class ProjectOut(Out):
     id: uuid.UUID
     code: str
@@ -215,6 +334,10 @@ class ProjectOut(Out):
     languages: list[str]
     tool: str
     format: str
+    #: Finished hours of all estimated hours, in percent. Null without an estimate.
+    progress: int | None
+    #: Tasks without an estimate, which the percentage leaves out.
+    unestimated: int
     launch_on: date | None
     state: str
     manager_ref: str
@@ -231,6 +354,7 @@ class ProjectOut(Out):
     crew: list[Crew]
     #: The plan ends after the launch date.
     late: bool
+    start: StartOut
 
 
 class ProjectChange(In):
@@ -302,15 +426,25 @@ class SceneIn(In):
 
 
 class BuildNew(In):
-    kind: Literal["storyboard", "pdf", "video", "live", "course", "guide"]
+    kind: Literal["storyboard", "pdf", "video", "live", "course", "guide", "app"]
     note: Note = ""
     internal_note: Note = ""
     #: The upload, video, package, course version or guide version. None for a storyboard.
     target_id: uuid.UUID | None = None
     scenes: Annotated[list[SceneIn], Field(max_length=300)] = Field(default=[])
+    #: Of an application: where it can be tried, what runs there, and who else made it.
+    address: Annotated[str, _words(500, 1), AfterValidator(_test_address)] | None = None
+    version: Annotated[str, _words(60, 1)] | None = None
+    made_with: Annotated[list[Ref], Field(max_length=50)] = Field(default=[])
 
     @model_validator(mode="after")
     def _has_content(self) -> Self:
+        if self.kind == "app":
+            if not self.address or not self.version or self.scenes or self.target_id:
+                raise ValueError("Give the address and the version")
+            return self
+        if self.address or self.version or self.made_with:
+            raise ValueError("Only an application has an address")
         if self.kind == "storyboard":
             if not self.scenes or self.target_id:
                 raise ValueError("Write at least one scene")
@@ -430,6 +564,9 @@ class ClientBuild(Out):
     #: A newer build is ready. A decision about this one no longer counts.
     superseded: bool
     may_sign: bool
+    #: Of an application. It opens outside this platform.
+    address: str | None
+    version: str | None
     pages: list[BuildPage]
     scenes: list[SceneOut]
     sign_offs: list[SignOffOut]
@@ -517,6 +654,8 @@ class CheckOut(Out):
 
 class ReleaseOut(Out):
     build_id: uuid.UUID
+    project_id: uuid.UUID
+    deliverable_id: uuid.UUID
     number: int
     fingerprint: str
     newest: bool

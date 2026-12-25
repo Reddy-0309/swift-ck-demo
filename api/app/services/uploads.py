@@ -32,6 +32,7 @@ class Kind:
     caps: tuple[Cap, ...]
     max_bytes: int
     types: dict[str, str]  # file extension to media type
+    limit: limits.Limit = limits.UPLOADS
 
 
 KINDS = {
@@ -78,6 +79,38 @@ KINDS = {
     "review": Kind(
         (Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.MEDIA_PRODUCE, Cap.QA_SIGNOFF),
         100 * MB,
+        {
+            ".pdf": "application/pdf",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+        },
+    ),
+    #: What a tester saw.
+    "defect": Kind(
+        (Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.MEDIA_PRODUCE, Cap.QA_SIGNOFF),
+        10 * MB,
+        {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
+        limits.PICTURES,
+    ),
+    #: What belongs to a task: a brief, a script, a picture. Only the team sees it.
+    "task": Kind(
+        (Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.MEDIA_PRODUCE, Cap.QA_SIGNOFF),
+        50 * MB,
+        {
+            ".pdf": "application/pdf",
+            ".docx": f"{OFFICE}.wordprocessingml.document",
+            ".pptx": f"{OFFICE}.presentationml.presentation",
+            ".xlsx": f"{OFFICE}.spreadsheetml.sheet",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+        },
+    ),
+    "order": Kind(
+        (Cap.ORDER_PLACE,),
+        20 * MB,
         {
             ".pdf": "application/pdf",
             ".png": "image/png",
@@ -151,7 +184,7 @@ def start(
     if rule is None:
         raise Invalid("Unknown kind of file", code="invalid_kind")
     actor.require(*rule.caps)
-    limits.hit(limits.UPLOADS, str(actor.user_id))
+    limits.hit(rule.limit, str(actor.user_id))
     name = PurePosixPath(filename.replace("\\", "/")).name[:255]
     media_type = rule.types.get(PurePosixPath(name).suffix.lower())
     if media_type is None:

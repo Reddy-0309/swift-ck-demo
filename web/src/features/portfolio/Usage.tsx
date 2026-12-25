@@ -8,22 +8,10 @@ import { named } from "@/lib/content";
 import { month as monthName } from "@/lib/format";
 import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
+import { lastMonths, save } from "@/lib/save";
 
 type Line = Schemas["UsageLine"];
 type ClientUsage = Schemas["ClientUsage"];
-
-/** This month and the eleven before it, as "2026-12". */
-function lastMonths(): string[] {
-  const now = new Date();
-  return Array.from({ length: 12 }, (_, n) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - n, 1)).toISOString().slice(0, 7));
-}
-
-function save(name: string, blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 function LimitDialog({ of, line, onClose }: { of: ClientUsage; line: Line; onClose: () => void }) {
   const { t } = useI18n();
@@ -110,7 +98,7 @@ function ClientPanel({ of, month }: { of: ClientUsage; month: string }) {
 export function Component() {
   const { t, language } = useI18n();
   const key = useKeys();
-  const [months] = useState(lastMonths);
+  const [months] = useState(() => lastMonths());
   const [month, setMonth] = useState(months[0] ?? "");
   const query = useQuery({
     queryKey: key("usage-of-clients", month),
