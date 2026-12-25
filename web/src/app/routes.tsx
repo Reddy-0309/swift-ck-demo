@@ -130,6 +130,17 @@ export const routes: RouteObject[] = [
         element: <AdminArea />,
         children: [
           { path: "/clients", lazy: () => import("@/features/admin/Clients") },
+          {
+            element: <Can any={["enquiry.manage", "org.manage"]} />,
+            children: [{ path: "/enquiries", lazy: () => import("@/features/lifecycle/Enquiries") }],
+          },
+          {
+            element: <InClient any={["nda.manage", "nda.sign"]} title="nav.agreements" />,
+            children: [
+              { path: "/agreements", lazy: () => import("@/features/lifecycle/Agreements") },
+              { path: "/agreements/:ndaId", lazy: () => import("@/features/lifecycle/AgreementPage") },
+            ],
+          },
           { path: "/portfolio", lazy: () => import("@/features/portfolio/Portfolio") },
           { path: "/usage", lazy: () => import("@/features/portfolio/Usage") },
           { path: "/design", lazy: () => import("@/features/design/Gallery") },

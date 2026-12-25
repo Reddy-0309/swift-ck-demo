@@ -1,4 +1,5 @@
 import { impact } from "./en.impact";
+import { lifecycle } from "./en.lifecycle";
 import { projects } from "./en.projects";
 import { studio } from "./en.studio";
 
@@ -527,6 +528,6 @@ const admin = {
   "design.title": "Design reference",
 } as const;
 
-export const en = { ...worker, ...admin, ...studio, ...projects, ...impact };
+export const en = { ...worker, ...admin, ...studio, ...projects, ...impact, ...lifecycle };
 export type WorkerKey = keyof typeof worker;
 export type Key = keyof typeof en;

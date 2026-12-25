@@ -1324,6 +1324,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Enquiries */
+        get: operations["list_enquiries_api_enquiries_get"];
+        put?: never;
+        /** Register Enquiry */
+        post: operations["register_enquiry_api_enquiries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enquiries/{enquiry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Enquiry */
+        put: operations["change_enquiry_api_enquiries__enquiry_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enquiries/{enquiry_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Client */
+        post: operations["decide_client_api_enquiries__enquiry_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enquiries/{enquiry_id}/lose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lose Enquiry */
+        post: operations["lose_enquiry_api_enquiries__enquiry_id__lose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enquiries/{enquiry_id}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Client */
+        post: operations["propose_client_api_enquiries__enquiry_id__propose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/enrolment-rules": {
         parameters: {
             query?: never;
@@ -3105,6 +3191,144 @@ export interface paths {
         put?: never;
         /** Withdraw Media */
         post: operations["withdraw_media_api_media__media_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nda-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Nda Templates */
+        get: operations["list_nda_templates_api_nda_templates_get"];
+        put?: never;
+        /** Write Nda Template */
+        post: operations["write_nda_template_api_nda_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nda-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rewrite Nda Template */
+        put: operations["rewrite_nda_template_api_nda_templates__template_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nda-templates/{template_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Nda Template */
+        post: operations["approve_nda_template_api_nda_templates__template_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ndas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ndas */
+        get: operations["list_ndas_api_ndas_get"];
+        put?: never;
+        /** Send Nda */
+        post: operations["send_nda_api_ndas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ndas/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Nda */
+        post: operations["preview_nda_api_ndas_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ndas/{nda_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show Nda */
+        get: operations["show_nda_api_ndas__nda_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ndas/{nda_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Nda */
+        post: operations["cancel_nda_api_ndas__nda_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ndas/{nda_id}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign Nda */
+        post: operations["sign_nda_api_ndas__nda_id__sign_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7139,6 +7363,18 @@ export interface components {
             /** Superseded */
             superseded: boolean;
         };
+        /** ClientDecision */
+        ClientDecision: {
+            /** Agree */
+            agree: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Row Version */
+            row_version: number;
+        };
         /** ClientDeliverable */
         ClientDeliverable: {
             /**
@@ -7180,6 +7416,13 @@ export interface components {
             state: string;
             /** Title */
             title: string;
+        };
+        /** ClientProposal */
+        ClientProposal: {
+            /** Code */
+            code: string;
+            /** Row Version */
+            row_version: number;
         };
         /** ClientUsage */
         ClientUsage: {
@@ -8083,6 +8326,107 @@ export interface components {
         DueIn: {
             /** Due On */
             due_on: string | null;
+        };
+        /** EnquiryChange */
+        EnquiryChange: {
+            /** Company */
+            company: string;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /**
+             * Contact Phone
+             * @default
+             */
+            contact_phone?: string;
+            /** Need */
+            need: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "website" | "referral" | "event" | "call" | "tender" | "existing" | "other";
+        };
+        /** EnquiryIn */
+        EnquiryIn: {
+            /** Company */
+            company: string;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /**
+             * Contact Phone
+             * @default
+             */
+            contact_phone?: string;
+            /** Need */
+            need: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "website" | "referral" | "event" | "call" | "tender" | "existing" | "other";
+        };
+        /** EnquiryLost */
+        EnquiryLost: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "price" | "timing" | "competitor" | "no_answer" | "not_a_fit" | "duplicate" | "other";
+            /** Row Version */
+            row_version: number;
+        };
+        /** EnquiryOut */
+        EnquiryOut: {
+            /** Client Id */
+            client_id: string | null;
+            /** Company */
+            company: string;
+            /** Contact Email */
+            contact_email: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lost Reason */
+            lost_reason: ("price" | "timing" | "competitor" | "no_answer" | "not_a_fit" | "duplicate" | "other") | null;
+            /** May Decide */
+            may_decide: boolean;
+            /** Need */
+            need: string;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Owner */
+            owner: string | null;
+            /** Row Version */
+            row_version: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "website" | "referral" | "event" | "call" | "tender" | "existing" | "other";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "proposed" | "client" | "lost";
         };
         /** EnrolIn */
         EnrolIn: {
@@ -9545,6 +9889,8 @@ export interface components {
             language: string;
             /** Login Id */
             login_id: string;
+            /** Mfa Due At */
+            mfa_due_at: string | null;
             /** Mfa Enrolled */
             mfa_enrolled: boolean;
             /** Mfa Required */
@@ -9732,6 +10078,160 @@ export interface components {
             name: string;
             /** Needed */
             needed: number;
+        };
+        /** NdaIn */
+        NdaIn: {
+            /** Address */
+            address: string;
+            /** Legal Name */
+            legal_name: string;
+        };
+        /** NdaListed */
+        NdaListed: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Legal Name */
+            legal_name: string;
+            /** Number */
+            number: number;
+            /** Signatures */
+            signatures: components["schemas"]["NdaSignatureOut"][];
+            /** Signed At */
+            signed_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "sent" | "signed" | "cancelled";
+            /** Title */
+            title: string;
+        };
+        /** NdaOut */
+        NdaOut: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Legal Name */
+            legal_name: string;
+            /** May Sign */
+            may_sign: boolean;
+            /** Number */
+            number: number;
+            /** Sha256 */
+            sha256: string;
+            /** Signatures */
+            signatures: components["schemas"]["NdaSignatureOut"][];
+            /** Signed At */
+            signed_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "sent" | "signed" | "cancelled";
+            /** Template Number */
+            template_number: number;
+            /** Title */
+            title: string;
+        };
+        /** NdaPreview */
+        NdaPreview: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+        };
+        /** NdaSign */
+        NdaSign: {
+            /**
+             * Agree
+             * @constant
+             */
+            agree: true;
+            /** Job Title */
+            job_title: string;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** NdaSignatureOut */
+        NdaSignatureOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Job Title */
+            job_title: string;
+            /** Name */
+            name: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "swift" | "client";
+        };
+        /** NdaTemplateApproval */
+        NdaTemplateApproval: {
+            /** Row Version */
+            row_version: number;
+        };
+        /** NdaTemplateChange */
+        NdaTemplateChange: {
+            /** Body */
+            body: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+        };
+        /** NdaTemplateIn */
+        NdaTemplateIn: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+        };
+        /** NdaTemplateOut */
+        NdaTemplateOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Author */
+            author: string | null;
+            /** Body */
+            body: string;
+            /** Current */
+            current: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** May Approve */
+            may_approve: boolean;
+            /** Number */
+            number: number;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
         };
         /** NeedGroup */
         NeedGroup: {
@@ -10885,7 +11385,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "events" | "security" | "usage" | "people" | "complaints";
+            category: "events" | "security" | "usage" | "people" | "complaints" | "enquiries";
         };
         /** PurgeOut */
         PurgeOut: {
@@ -17353,6 +17853,200 @@ export interface operations {
             };
         };
     };
+    list_enquiries_api_enquiries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    register_enquiry_api_enquiries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_enquiry_api_enquiries__enquiry_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide_client_api_enquiries__enquiry_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    lose_enquiry_api_enquiries__enquiry_id__lose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryLost"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    propose_client_api_enquiries__enquiry_id__propose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientProposal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     rules_api_enrolment_rules_get: {
         parameters: {
             query?: never;
@@ -21380,6 +22074,322 @@ export interface operations {
             };
         };
     };
+    list_nda_templates_api_nda_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NdaTemplateOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    write_nda_template_api_nda_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NdaTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rewrite_nda_template_api_nda_templates__template_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NdaTemplateChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approve_nda_template_api_nda_templates__template_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NdaTemplateApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_ndas_api_ndas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NdaListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    send_nda_api_ndas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NdaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preview_nda_api_ndas_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NdaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NdaPreview"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    show_nda_api_ndas__nda_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nda_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NdaOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cancel_nda_api_ndas__nda_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nda_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sign_nda_api_ndas__nda_id__sign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nda_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NdaSign"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     current_org_api_org_get: {
         parameters: {
             query?: never;
@@ -22981,7 +23991,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                category: "events" | "security" | "usage" | "people" | "complaints";
+                category: "events" | "security" | "usage" | "people" | "complaints" | "enquiries";
             };
             cookie?: never;
         };
