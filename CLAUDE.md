@@ -11,7 +11,7 @@ Read before you build: `docs/PRD.md` (what), `docs/ARCHITECTURE.md` (how), `docs
 **Phases 1 to 7 are approved: 1 (foundation), 2 (Knowledge core), 3 (delivery and hosts), 4 (Learn), 5 (Studio), 6 (Impact, Trust & Ops,
 offline and release quality) and 7 (client lifecycle up to the order).** Still open: the offline app on a real low-cost Android phone (P6.7),
 and `docs/SECURITY.md` §11 before go-live.
-Phase 8 has begun: P8.1 (invoices) is built. P8.2 to P8.4 in `docs/CLIENT_LIFECYCLE.md` follow one slice at a time. D-14 to D-19 are approved.
+Phase 8 has begun: P8.1 (invoices) and P8.2 (maintenance and tickets) are built. P8.3 and P8.4 in `docs/CLIENT_LIFECYCLE.md` follow one slice at a time. D-14 to D-19 are approved.
 Phase 1 has identity, sessions, MFA, capabilities, forced RLS, the audit chain, storage, the worker, the CLI and the web
 shell. Phase 2 has documents, drafting with citations, review, translation, withdrawal and media.
 Phase 3 has search, benchmarks, `/field`, signed packages, the host API and two demo hosts.

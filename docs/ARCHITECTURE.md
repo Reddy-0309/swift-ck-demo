@@ -379,6 +379,17 @@ These fill gaps the PRD leaves open.
   organisation is enough for that. Opening a client still needs an assignment.
 - The PDF is made once by the worker with Typst and kept in private storage under `{tenant_id}/invoices/`.
 
+### Rules for maintenance and tickets added in phase 8
+
+- `care_contracts` holds the delivery of one checked order and the end of its warranty, `care_years` the years that the client ordered.
+  `tickets` and `ticket_entries` hold the questions. A year is never changed; invoices for maintenance take their period and price from it.
+- `services/support/contracts.py` computes the cover of a day. `tickets.check` stores the result with the kind and the hours, while the year is
+  locked, so two estimates cannot use the same hours.
+- Triggers and constraints keep the delivery day once a year is ordered, the text of a ticket, and the change request that it became. They also refuse a year that
+  overlaps, and a change request for work that the plan includes.
+- `/api/support/tickets/{id}` is for Swift. The client reads `/api/client/tickets/{id}`, whose schema has no notes and no hours left.
+- The worker looks at every cover each hour and remembers which reminder went out, so each one is sent once.
+
 ### Numbered records
 
 Certificates, tickets, projects, agreements, quotations, invoices and credit notes take their number from a counter row locked with `SELECT ... FOR UPDATE` in

@@ -320,7 +320,14 @@ Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §7. Accept: no invoice
 approved them; tax by state, exact to the paisa; numbers without gaps across clients, under load, after a rollback and over 1 April;
 immutable for the database role too; payments and TDS never exceed the invoice; ageing at its edges; a client sees only its own.
 
-P8.2 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §8.
+### P8.2 Maintenance and tickets
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §8. Accept: maintenance starts when the warranty ends, and only the client orders
+it; reminders at 60, 30 and 7 days, once each; the platform compares a ticket with the plan and nobody overrules it; hours stay exact when two
+people estimate at once; work outside the plan becomes a billable change request, work inside it cannot; without cover a danger can still be
+reported and guides go on working; notes never reach the client.
+
+P8.3 and P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §9.
 
 ---
 

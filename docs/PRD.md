@@ -193,7 +193,7 @@ Routes check capabilities. Roles are only bundles of them. Everyone has `knowled
 | `admin` | `org.manage`, `user.manage`, `host.manage`, `audit.view`, `portfolio.view`, `privacy.manage`, `retention.manage`, `usage.view`, `package.export`, `nda.approve`, `nda.sign`, `start.waive`, `billing.approve` |
 | `sales` | `enquiry.manage`, `nda.manage`, `quote.manage` |
 | `finance` | `order.verify`, `invoice.manage` |
-| `project_manager` | `project.manage`, `milestone.manage`, `change_request.manage`, `review.moderate`, `usage.view`, `portfolio.view` |
+| `project_manager` | `project.manage`, `milestone.manage`, `change_request.manage`, `review.moderate`, `usage.view`, `portfolio.view`, `ticket.manage` |
 | `instructional_designer` | `source.upload`, `draft.edit`, `storyboard.edit`, `language.draft`, `scenario.manage`, `course.manage` |
 | `qa_reviewer` | `qa.signoff`, `knowledge.read` |
 | `sme` | `version.review`, `draft.edit`, `media.approve`, `package.export`, `audit.view` |
@@ -202,8 +202,8 @@ Routes check capabilities. Roles are only bundles of them. Everyone has `knowled
 | `media_producer` | `media.produce`, `asset.manage`, `rights.manage` |
 | `analyst` | `analytics.view`, `portfolio.view`, `report.export` |
 | **Client staff** (own organisation only) | |
-| `client_admin` | `user.manage`, `course.manage`, `enrolment.manage`, `branding.manage`, `sso.manage`, `analytics.view`, `audit.view`, `package.download`, `privacy.request`, `nda.sign`, `quote.accept`, `order.place`, `invoice.view` |
-| `learning_lead` | `course.manage`, `enrolment.manage`, `session.manage`, `analytics.view`, `report.export` |
+| `client_admin` | `user.manage`, `course.manage`, `enrolment.manage`, `branding.manage`, `sso.manage`, `analytics.view`, `audit.view`, `package.download`, `privacy.request`, `nda.sign`, `quote.accept`, `order.place`, `invoice.view`, `ticket.raise` |
+| `learning_lead` | `course.manage`, `enrolment.manage`, `session.manage`, `analytics.view`, `report.export`, `ticket.raise` |
 | `manager` | `team.view`, `observation.record`, `session.approve`, `learner.nudge` (own team only) |
 | `client_reviewer` | `review.comment`, `milestone.signoff` |
 | `instructor` | `session.run`, `attendance.record`, `assignment.grade` (own sessions only) |
@@ -289,4 +289,4 @@ Each has a default. Approving this pack accepts the defaults unless you change t
 | **D-11** | May the phase order change slightly? | Yes, see [BACKLOG.md](BACKLOG.md#changes-from-the-brief) | Some Phase 6 items are needed in Phase 1 |
 | **D-12** | Can minors use the platform before consent flows exist? | Yes, since P6.4: an account opens only once an admin records a parent's verified consent. How to verify a parent still needs a legal decision | Avoids processing children's data without verified consent |
 | **D-13** | What does an "invoice export" hold? | Quantities, what the plan includes and what is above it, as CSV and JSON. No prices, taxes or invoice numbers; the accounting system adds them. A plan that runs out warns Swift and never stops a worker or learner | The brief gives no prices or tax rules, and stopping safety guidance over a bill would be dangerous. D-14 replaces the part about prices for Swift's own contracts |
-| **D-14** to **D-19** | Prices, who uses the management side, signing, taxes, accounting, second factor | Approved on 25 December 2026. See [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md#9-decisions-approved-as-proposed) | They open phases 7 and 8 |
+| **D-14** to **D-19** | Prices, who uses the management side, signing, taxes, accounting, second factor | Approved on 25 December 2026. See [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md#10-decisions-approved-as-proposed) | They open phases 7 and 8 |
