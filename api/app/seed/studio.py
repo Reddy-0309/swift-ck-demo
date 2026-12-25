@@ -46,6 +46,7 @@ ANSWERS: dict[str, Any] = {
     "tool": "platform", "timezone": "Asia/Kolkata", "workdays": [1, 2, 3, 4, 5, 6],
     "deliverables": [{"title": "Three short units"}, {"title": "Pocket guide", "kind": "guide"}],
 }  # fmt: skip
+VOICE = "Record the test voice-over"
 SCENES = [
     {
         "title": "The torn tape", "screen": "What do you notice first?",
@@ -95,9 +96,12 @@ def load(db: TenantSession) -> int:
         return 0
     pm, designer = person(db, "pm"), person(db, "designer")
     if found := rows.every(db, Project, 200):
-        # Demo data from before test runs, or messages, existed gets them here.
+        # Demo data from before one of these parts existed gets it here.
         ours = [x for x in found if x.title == ANSWERS["title"] and x.state == "active"]
         new = 0
+        if ours and not _has_tasks(db, pm, ours[0].id):
+            _tasks(db, pm, designer, ours[0].id)
+            new = 1
         if ours and not rows.every(db, TestCase, 1):
             _application(db, pm, designer, ours[0].id)
             new = 1
@@ -186,6 +190,11 @@ def _change(db: TenantSession, pm: Principal, project_id: uuid.UUID) -> None:
     changes.estimate(db, pm, change, cost)
 
 
+def _has_tasks(db: TenantSession, pm: Principal, project_id: uuid.UUID) -> bool:
+    item = projects.shown(db, pm, project_id).deliverables[0]
+    return any(x.title == VOICE for x in item.tasks)
+
+
 def _tasks(db: TenantSession, pm: Principal, designer: Principal, project_id: uuid.UUID) -> None:
     """One open task for every status."""
     media, today = person(db, "media"), utcnow().date()
@@ -195,7 +204,7 @@ def _tasks(db: TenantSession, pm: Principal, designer: Principal, project_id: uu
         ("Draw the three photo examples", media, designer, 9, 8, "normal", ("start",)),
         ("Write the hub supervisor's page", designer, pm, 12, 6, "normal", ("start", "send")),
         ("Shorten the narration of scene 2", designer, pm, 1, 2, "high", ("start",)),
-        ("Record the test voice-over", media, pm, -2, 3, "urgent", ()),
+        (VOICE, media, pm, -2, 3, "urgent", ()),
         ("Order the A3 poster paper", pm, None, 20, 1, "low", ()),
     ):
         body = s.TaskIn(
@@ -309,7 +318,7 @@ def _together(db: TenantSession, pm: Principal, designer: Principal, project_id:
     messages.add_task(db, pm, note, ask)
     db.flush()
     known = {x.title: x for x in projects.shown(db, pm, project_id).deliverables[0].tasks}
-    voice, scene = known["Record the test voice-over"], known["Shorten the narration of scene 2"]
+    voice, scene = known[VOICE], known["Shorten the narration of scene 2"]
     needs = t.NeedsIn(needs=[scene.id], row_version=voice.row_version)
     tasks.set_needs(db, pm, voice.id, needs)
     for who, back, count, task, said in (

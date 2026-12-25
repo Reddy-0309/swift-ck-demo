@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
+import psycopg
 import pytest
 from sqlalchemy import text
 
@@ -12,7 +15,7 @@ from app.core.config import get_settings
 from app.core.db import session_scope
 from app.seed import demo
 from app.services.impact import periods, reports
-from tests.conftest import Made, make_org
+from tests.conftest import DB, ROOT, SUPER, Made, alembic, make_org, prepare_database, url
 from tests.team import run_jobs
 
 
@@ -78,6 +81,36 @@ def test_seed_twice_changes_nothing_the_second_time(client) -> None:
     admin = Made(None, "swift", "admin", first.totp_secrets["admin"])  # type: ignore[arg-type]
     c.sign_in(admin, "demo-password-for-tests")
     assert {o["id"] for o in c("GET", "/api/orgs").json() if o["assigned"]} == set(demo.ORGS)
+
+
+def test_a_demo_from_before_phase_7_gets_the_new_parts() -> None:
+    """The public demo was filled when a project had no tasks, tests or messages of the seed."""
+    name = f"{DB}_old_demo"
+    prepare_database(name)
+    alembic(name, "upgrade", "head")
+    script = """
+from app.seed import demo, studio
+new = {part: getattr(studio, part) for part in ("_tasks", "_application", "_together")}
+for part in new:
+    setattr(studio, part, lambda *_: None)
+counts = [demo.run("demo-password-for-tests").projects]
+for part, load in new.items():
+    setattr(studio, part, load)
+counts += [demo.run("demo-password-for-tests").projects for _ in range(2)]
+assert counts == [1, 1, 0], counts
+"""
+    roles = {"": "swift_app", "WORKER_": "swift_worker", "PORTFOLIO_": "swift_portfolio"}
+    env = {f"SCK_{part}DATABASE_URL": url(role, name) for part, role in roles.items()}
+    run = [sys.executable, "-c", script]
+    done = subprocess.run(
+        run, cwd=ROOT, env={**os.environ, **env}, capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr
+    with psycopg.connect(f"{SUPER}/{name}") as c:
+        for table in ("project_messages", "task_links", "time_entries", "lessons", "test_runs"):
+            assert c.execute(f"SELECT count(*) FROM core.{table}").fetchall() != [(0,)], table
+    with psycopg.connect(f"{SUPER}/postgres", autocommit=True) as c:
+        c.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
 
 
 def test_seed_refuses_in_production(monkeypatch, capsys) -> None:
