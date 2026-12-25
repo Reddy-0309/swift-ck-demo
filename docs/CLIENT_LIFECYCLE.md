@@ -4,8 +4,8 @@ Source: "Knowledge Management System: Workflow and Architecture", proposed bluep
 Swift. It covers client work from the first enquiry to yearly maintenance (AMC). This page compares it with what is built
 and says what to take from it.
 
-**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. Phase 7 (P7.1 to P7.4) is built and waits for review; P8.1 to P8.4 follow, one
-slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
+**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. Phase 7 (P7.1 to P7.4) was approved on the same
+day. P8.1 is built; P8.2 to P8.4 follow, one slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
 
@@ -21,7 +21,7 @@ slice at a time. A lawyer still has to confirm D-16, and a chartered accountant 
 | Enquiry, new client, NDA | Missing before | **P7.2, built** |
 | Quotation, purchase order | Missing before | **P7.3, built** |
 | The rule that no project starts without them | Missing before | **P7.4, built** |
-| GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | P8.1 |
+| GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | **P8.1, built** |
 | Maintenance contract, renewals, support tickets | Missing | P8.2 |
 | Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3 |
 | Test address of an application, not only a course | Missing: a build is a storyboard, PDF, video, package, course or guide | P8.3 |
@@ -90,7 +90,7 @@ apply, because their accounts are shared.
 
 ## 5. P7.3 Quotation and purchase order (built)
 
-Both belong to the client. Amounts are whole paise and exclude GST until P8.1 brings the tax settings.
+Both belong to the client. Amounts are whole paise and exclude GST, which the invoice adds (section 7).
 
 **A quotation** has a scope, items, payments in steps that add up to 100%, days to pay, a last day, warranty days and an optional
 yearly maintenance rate, which has no default.
@@ -124,19 +124,53 @@ A new project can be planned at once, and work on its first stage can begin. No 
   project's history and cannot be changed. The audit trail records what was missing.
 - Projects that existed before migration 0026 are exempt. A trigger refuses the exemption for any other project.
 
-## 7. Next: P8.1 to P8.4
+## 7. P8.1 Invoices (built)
+
+**Billing settings** belong to Swift: legal name, address, GSTIN, start of the numbers, service code (SAC) and GST rate for project work and
+for maintenance, bank account, signatory.
+
+- Nothing has a default. Until a version is approved, nobody can issue an invoice (D-17).
+- `finance` writes a version and an administrator approves it with a recent sign-in, because a changed bank account sends the money
+  elsewhere. An approved version never changes.
+- `finance` also fills in whom the invoices of each client are made out to: legal name, address, state, and a GSTIN if there is one. The check
+  letter of a GSTIN must be right, and its state must be the state of the client.
+
+**An invoice** belongs to the client and to one checked order. It is for one payment step, or for one year of maintenance.
+
+- `finance` looks at the finished paper and issues exactly that. If a detail changed in between, they look again.
+- Swift and the client in the same state: CGST and SGST (UTGST in a union territory without a legislature), each half of the rate.
+  Different states: IGST. Each is rounded to the paisa, half up.
+- Numbers run without gaps through all clients and start again on 1 April: `SSP/26-27/00001`. The date is today in India, so dates and
+  numbers run in the same order.
+- `finance` says when the first year of maintenance starts. Later years follow it. P8.2 will take the start from the warranty.
+- A step has one valid invoice. An issued invoice never changes, also not when the settings do.
+- A mistake is corrected with a credit note for the whole invoice, with its own numbers (`SSP-C/26-27/0001`), a reason and a recent
+  sign-in. After that the step can be invoiced again.
+- The worker makes a tagged PDF. Client administrators get a mail, and see and download their own invoices.
+
+**Payments** have a date, the amount received, the TDS that the client kept back, and the bank's reference. Together they never exceed the
+invoice, and TDS never exceeds the amount before GST. A wrong line is struck out with a reason and stays visible to Swift.
+
+**What is owed** is shown by client: not due, 1 to 30, 31 to 60, 61 to 90 and over 90 days after the last day to pay. An unpaid invoice stops
+nothing. **The accounting file** is a CSV with all invoices, credit notes and payments of a month. Both hold every client, also those that the
+person may not open, because a tax return has to be complete. They show only Swift's own papers.
+
+**Not covered**, and a chartered accountant has to say whether Swift needs it: the government's e-invoice number (IRN) and QR code,
+digital signatures, supplies abroad or to a special economic zone, reverse charge, discounts, rounding to a rupee, partial credit notes, advance
+receipts, and payments that cannot be matched.
+
+## 8. Next: P8.2 to P8.4
 
 | Slice | Accept |
 |---|---|
-| **P8.1 Invoices** | GST invoice from a milestone or AMC period of a verified PO, consecutive numbers, CGST and SGST or IGST by billing state, payments with TDS, ageing at 30, 60 and 90 days, accounting export |
 | **P8.2 Maintenance and tickets** | Contract starts when the warranty ends; reminders at 60, 30 and 7 days; ticket checked against the plan; work outside it becomes a billable change request |
 | **P8.3 Test runs and defects** | Checklist by build, defect with severity and picture, linked to a task, retested on a new build; no open critical or major defect at release; test address for an application |
 | **P8.4 Working together** | Project messages, meeting notes, timeline, dependencies, timesheets, attachments, search across finished work and lessons learned |
 
-`sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, later invoices and payments).
+`sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, and since P8.1 invoices and payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.
 
-## 8. Decisions, approved as proposed
+## 9. Decisions, approved as proposed
 
 | ID | Question | Answer |
 |---|---|---|

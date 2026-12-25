@@ -367,9 +367,21 @@ These fill gaps the PRD leaves open.
 - `projects.gated` is false only for projects older than migration 0026. A trigger keeps it so, accepts only a checked order as
   `order_id`, and never lets an exception (`waived_*`) change.
 
+### Rules for invoices added in phase 8
+
+- `billing_settings` lives in Swift's own organisation; `billing_profiles`, `invoices` and `payments` in the client's.
+- Triggers let an invoice take only its credit note and its files, a payment only its strike-out, and settings only their approval. They
+  also check that the order is `verified`, that payments stay within the total, and that a credited invoice has none.
+- The counter of invoices is Swift's, one for each financial year. Issuing switches to Swift's organisation inside the same transaction
+  (`tenant_scope`), takes the number, reads the date while the counter is locked, and goes back. `uq_invoices_code` is unique across
+  organisations, and not only within one, because the law asks for one series.
+- Ageing and the accounting file go through every client in turn, each under its own row-level security. `invoice.manage` in Swift's own
+  organisation is enough for that. Opening a client still needs an assignment.
+- The PDF is made once by the worker with Typst and kept in private storage under `{tenant_id}/invoices/`.
+
 ### Numbered records
 
-Certificates, tickets, projects, agreements and quotations take their number from a counter row locked with `SELECT ... FOR UPDATE` in
+Certificates, tickets, projects, agreements, quotations, invoices and credit notes take their number from a counter row locked with `SELECT ... FOR UPDATE` in
 the same transaction. Numbers have no gaps from rollbacks. The lock is held until commit, so it is taken last
 and bulk issue runs in the worker.
 

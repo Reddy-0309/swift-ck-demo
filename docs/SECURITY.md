@@ -64,6 +64,7 @@ Without `SCK_PORTFOLIO_DATABASE_URL` the console is off.
 | T21 | A translation file brings XXE, wrong values or an approval | `defusedxml`, size limit, codes and numbers compared, a file never sets a state above "in progress" | Hostile XLIFF, round trip |
 | T22 | The complaint form is used to find people, to flood an inbox or to read a stranger's case | Same answer for every address, a random code of 80 bits, 20 requests per IP per minute, 6 mails per address and hour, no text in mail | Same-answer, wrong-code, flooding and cross-tenant tests |
 | T23 | Logs, traces or error reports carry personal data, answers or keys to a monitoring service | Named fields only, reports built from an allowed list, library lines filtered, labels from the code | Planted data in requests, jobs and library lines |
+| T24 | Somebody changes the bank account on invoices, or an issued invoice, to redirect money | Settings approved by a second person with a recent sign-in, copied into each invoice; triggers keep invoices and payments fixed | Own approval, old sign-in, direct SQL |
 
 `api/tests/security/threats.py` names the tests for each line, and `pytest -m security` runs them. A line without a test fails the build.
 

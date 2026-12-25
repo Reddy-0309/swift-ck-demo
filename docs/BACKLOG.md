@@ -1,6 +1,6 @@
 # Swift Platform v2: delivery backlog
 
-Status: **phases 1 to 6 approved**, phase 7 begun. Work stops for review at the end of every phase.
+Status: **phases 1 to 7 approved**, phase 8 begun. Work stops for review at the end of every phase.
 
 Each slice goes from database to screen where it has a screen. **Accept** lists what must be true.
 **Test** lists the main proof. Slices are in build order.
@@ -312,7 +312,15 @@ its client.
 Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §6. Accept: a new project stays in its first stage without a signed NDA and
 a checked order of the same client; an admin's exception needs a reason and is audited; older projects go on.
 
-P8.1 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md). D-14 to D-19 are approved.
+## Phase 8: Invoices, maintenance, defects and working together
+
+### P8.1 Invoices
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §7. Accept: no invoice before finance filled in the settings and a second person
+approved them; tax by state, exact to the paisa; numbers without gaps across clients, under load, after a rollback and over 1 April;
+immutable for the database role too; payments and TDS never exceed the invoice; ageing at its edges; a client sees only its own.
+
+P8.2 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §8.
 
 ---
 

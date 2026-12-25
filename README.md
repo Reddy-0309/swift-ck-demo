@@ -74,7 +74,7 @@ an existing demo, only that person gets the newly printed password.
 | `swift` | `pm` | Open Navdhara Logistics: Projects, a brief to finish, a board, a shared build and a change that waits for the client |
 | `swift` | `sales` | Enquiries; in Tungabhadra Engineering: Agreements and Quotations |
 | `manufacturing` | `client.admin` | Quotations: accept the offer and place a purchase order |
-| `swift` | `finance` | In that client: compare the order with the quotation |
+| `swift` | `finance` | In that client: compare the order with the quotation, then Invoices. In Swift: Billing, with sample settings |
 | `swift` | `designer` | In Navdhara Logistics: Conversion (a document as proposals) and Translation (texts, files, glossary) |
 | `swift` | `media` | In the same client: Assets, and where rights that end soon are used |
 | `swift` | `qa` | The release check of a build. Nobody who worked on the build can release it |
