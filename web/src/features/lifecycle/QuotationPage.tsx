@@ -24,7 +24,7 @@ function Offer({ quote }: { quote: Quotation }) {
     [t("quote.warranty"), t("quote.days", { n: quote.warranty_days })],
     [
       t("quote.amc"),
-      quote.amc_rate === null || quote.amc_amount === null ? t("quote.noAmc") : t("quote.amcShown", { rate: quote.amc_rate / 100, amount: money(quote.amc_amount) }),
+      quote.amc_rate === null || quote.amc_amount === null ? t("quote.noAmc") : t("quote.amcShown", { rate: quote.amc_rate / 100, amount: money(quote.amc_amount), hours: quote.amc_hours }),
     ],
   ];
   return (

@@ -20,7 +20,7 @@ const ORDER: Schemas["OrderOut"] = {
 const QUOTE: Schemas["QuotationOut"] = {
   id: "q1", code: "BANK-Q0001", title: "Forklift course", scope: "One course.", total: 2_550_003, state: "sent", valid_until: "2030-02-01", expired: false,
   order_state: null, lines: [{ text: "Storyboard", quantity: "2.5", unit: "day", price: 1_000_001, amount: 2_500_003 }],
-  milestones: [{ title: "Delivery", percent: 100, amount: 2_550_003 }], payment_days: 30, warranty_days: 90, amc_rate: 1850, amc_amount: 471_751,
+  milestones: [{ title: "Delivery", percent: 100, amount: 2_550_003 }], payment_days: 30, warranty_days: 90, amc_rate: 1850, amc_hours: 10, amc_amount: 471_751,
   sent_at: "2030-01-01T00:00:00Z", sha256: "ab".repeat(32), decided_by_name: "", decided_at: null, reason: "", orders: [], may_decide: true, may_order: false, row_version: 2,
 };
 
@@ -55,11 +55,13 @@ it("writes a quotation in paise and hundredths", async () => {
   await user.type(dialog.getByLabelText(/Days to pay/), "30");
   await user.type(dialog.getByLabelText(/Warranty/), "90");
   await user.type(dialog.getByLabelText(/Yearly maintenance/), "18.5");
+  await user.clear(dialog.getByLabelText(/Hours of small changes/));
+  await user.type(dialog.getByLabelText(/Hours of small changes/), "10");
   await user.click(dialog.getByRole("button", { name: "Save changes" }));
   expect(await dialog.findByText("The payments must add up to 100%.")).toBeInTheDocument();
   expect(sent[0]).toMatchObject({
     lines: [{ text: "Design", quantity: "2.5", unit: "piece", price: 1_000_001 }], milestones: [{ title: "Start", percent: 60 }],
-    payment_days: 30, warranty_days: 90, amc_rate: 1850,
+    payment_days: 30, warranty_days: 90, amc_rate: 1850, amc_hours: 10,
   });
 });
 
@@ -74,7 +76,7 @@ it("answers the offer on the screen, and asks for a reason to decline", async ()
     },
   });
   const user = open("/quotations/q1");
-  expect(await screen.findByText("18.5% of the total: ₹4,717.51 a year")).toBeInTheDocument();
+  expect(await screen.findByText("18.5% of the total: ₹4,717.51 a year. Hours of small changes included: 10.")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Withdraw" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Decline" }));
   expect(await screen.findByText("Give a reason.")).toBeInTheDocument();

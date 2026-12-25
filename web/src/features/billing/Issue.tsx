@@ -1,29 +1,25 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Button, Dialog, ErrorNotice, Loading, Notice, Panel, Table, TextField } from "@/design/ui";
+import { Button, Dialog, ErrorNotice, Loading, Notice, Panel, Table } from "@/design/ui";
 import { useRefresh } from "@/features/knowledge/data";
 import { client, unwrap, type Schemas } from "@/lib/api";
 import { money } from "@/lib/format";
-import { formValues } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
 import { Paper } from "./Paper";
 
 type Billable = Schemas["Billable"];
 
-/** First the start of the maintenance if nobody gave it yet, then the paper, then the number. */
+/** First the paper, then the number. */
 function Prepare({ of, name, onClose }: { of: Billable; name: string; onClose: () => void }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const refresh = useRefresh();
-  const asked = of.kind === "amc" && of.period_start === null;
-  const [start, setStart] = useState<string | null>(null);
-  const ask: Schemas["InvoiceAsk"] = { order_id: of.order_id, kind: of.kind, step: of.step, period_start: start };
+  const ask: Schemas["InvoiceAsk"] = { order_id: of.order_id, kind: of.kind, step: of.step };
   const seen = useQuery({
     // Outside the other keys: issuing refreshes those, and must not ask for this paper again.
-    queryKey: ["invoice-preview", of.order_id, of.kind, of.step, start],
+    queryKey: ["invoice-preview", of.order_id, of.kind, of.step],
     queryFn: ({ signal }) => unwrap(client.POST("/api/invoices/preview", { body: ask, signal })),
-    enabled: !asked || start !== null,
     staleTime: 0,
     gcTime: 0,
     retry: false,
@@ -38,20 +34,6 @@ function Prepare({ of, name, onClose }: { of: Billable; name: string; onClose: (
   return (
     <Dialog wide title={t("toInvoice.lookAt", { what: name })} onClose={onClose}>
       <div className="grid gap-4">
-        {asked && (
-          <form
-            className="grid max-w-prose gap-3"
-            onSubmit={(e: SubmitEvent<HTMLFormElement>) => {
-              e.preventDefault();
-              setStart(formValues(e.currentTarget)["start"] || null);
-            }}
-          >
-            <TextField name="start" type="date" label={t("toInvoice.start")} hint={t("toInvoice.startHelp")} required />
-            <div>
-              <Button type="submit">{t("toInvoice.show")}</Button>
-            </div>
-          </form>
-        )}
         <ErrorNotice error={seen.error} />
         {seen.isLoading && <Loading />}
         {seen.data && (

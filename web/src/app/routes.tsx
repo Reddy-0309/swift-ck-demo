@@ -156,6 +156,14 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            element: <InClient any={["ticket.manage", "ticket.raise", "quote.manage", "invoice.manage"]} title="nav.support" />,
+            children: [{ path: "/support", lazy: () => import("@/features/support/Support") }],
+          },
+          {
+            element: <InClient any={["ticket.manage", "ticket.raise"]} title="nav.support" />,
+            children: [{ path: "/support/tickets/:ticketId", lazy: () => import("@/features/support/TicketPage") }],
+          },
+          {
             element: <Can any={["invoice.manage", "billing.approve"]} />,
             children: [{ path: "/billing", lazy: () => import("@/features/billing/Billing") }],
           },

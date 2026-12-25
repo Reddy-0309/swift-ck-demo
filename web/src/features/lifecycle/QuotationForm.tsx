@@ -39,6 +39,7 @@ export function QuotationForm({ quote, busy, error, onSave, onClose }: {
       valid_until: v["valid"] ?? "",
       warranty_days: Number(v["warranty"]),
       amc_rate: v["amc"] ? Math.round(Number(v["amc"]) * 100) : null,
+      amc_hours: Number(v["hours"] ?? 0),
     });
   };
   return (
@@ -90,6 +91,7 @@ export function QuotationForm({ quote, busy, error, onSave, onClose }: {
           <TextField name="payment" type="number" min="0" max="180" label={t("quote.paymentDays")} defaultValue={quote?.payment_days} required />
           <TextField name="warranty" type="number" min="0" max="3650" label={t("quote.warranty")} defaultValue={quote?.warranty_days} required />
           <TextField name="amc" type="number" min="0" max="100" step="0.01" label={t("quote.amc")} hint={t("quote.amcHint")} defaultValue={quote?.amc_rate == null ? "" : quote.amc_rate / 100} />
+          <TextField name="hours" type="number" min="0" max="2000" label={t("quote.amcHours")} hint={t("quote.amcHoursHelp")} defaultValue={quote?.amc_hours ?? 0} required />
         </div>
         <ErrorNotice error={error} />
         <div>

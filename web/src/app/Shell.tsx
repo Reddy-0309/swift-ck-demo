@@ -51,6 +51,7 @@ function useItems(): Item[] {
     { to: "/agreements", label: "nav.agreements", show: knowledge && (can("nda.manage") || can("nda.sign")) },
     { to: "/quotations", label: "nav.quotations", show: knowledge && (can("quote.manage") || can("quote.accept") || can("order.verify")) },
     { to: "/invoices", label: "nav.invoices", show: knowledge && (can("invoice.manage") || can("invoice.view")) },
+    { to: "/support", label: "nav.support", show: knowledge && ["ticket.manage", "ticket.raise", "quote.manage", "invoice.manage"].some(can) },
     { to: "/enquiries", label: "nav.enquiries", show: !away && (can("enquiry.manage") || can("org.manage")) },
     { to: "/clients", label: "nav.orgs", show: me.is_swift },
     { to: "/portfolio", label: "nav.portfolio", show: !away && can("portfolio.view") },

@@ -19,7 +19,7 @@ export const billing = {
   "invoice.all": "All invoices",
 
   "toInvoice.title": "Ready to be invoiced",
-  "toInvoice.help": "Payment steps and maintenance years of orders that finance has checked.",
+  "toInvoice.help": "Payment steps of orders that finance has checked, and years of maintenance that the client ordered.",
   "toInvoice.none": "Everything that was ordered has an invoice.",
   "toInvoice.settings_missing": "Swift's billing settings are not approved yet. Finance fills them in under Billing, and an administrator approves them.",
   "toInvoice.profile_missing": "Fill in the billing details of this client first.",
@@ -30,9 +30,6 @@ export const billing = {
   "toInvoice.action": "Action",
   "toInvoice.look": "Prepare",
   "toInvoice.lookAt": "Prepare the invoice for {what}",
-  "toInvoice.start": "First day of the first year",
-  "toInvoice.startHelp": "Usually the day after the warranty ends. Later years follow by themselves.",
-  "toInvoice.show": "Show the invoice",
   "toInvoice.check": "Check every line. An issued invoice cannot change. It gets the next number and today's date.",
   "toInvoice.issue": "Issue the invoice",
 
@@ -144,8 +141,7 @@ export const billing = {
   "error.profile_missing": "Fill in the billing details of this client first.",
   "error.gstin_state": "The first two digits of the GSTIN belong to another state.",
   "error.own_settings": "Somebody else has to approve what you wrote.",
-  "error.already_invoiced": "This has an invoice already, or an earlier year comes first. Reload the page.",
-  "error.start_needed": "Say on which day the first year starts.",
+  "error.already_invoiced": "This has an invoice already, or nobody ordered it. Reload the page.",
   "error.number_unavailable": "No number could be given. Try again.",
   "error.credited": "This invoice was cancelled by a credit note.",
   "error.has_payments": "Strike out the payments first. They do not belong to a cancelled invoice.",

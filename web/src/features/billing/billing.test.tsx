@@ -33,7 +33,7 @@ const OPEN: Schemas["ToInvoice"] = {
       quotation: "BANK-Q0001", title: "Course", reference: "PO/7",
       open: [
         { order_id: "o1", kind: "milestone", step: 1, title: "Delivery", amount: 100_000, period_start: null },
-        { order_id: "o1", kind: "amc", step: 1, title: "", amount: 15_000, period_start: null },
+        { order_id: "o1", kind: "amc", step: 1, title: "", amount: 15_000, period_start: "2030-04-01" },
       ],
     },
   ],
@@ -68,11 +68,11 @@ it("issues exactly what finance looked at", async () => {
   expect(dialog.getByText("₹1,180.00")).toBeInTheDocument();
   await user.click(dialog.getByRole("button", { name: "Issue the invoice" }));
   expect(await screen.findByRole("heading", { name: "SSP/26-27/00001" })).toBeInTheDocument();
-  const ask = { order_id: "o1", kind: "milestone", step: 1, period_start: null };
+  const ask = { order_id: "o1", kind: "milestone", step: 1 };
   expect(sent).toEqual([ask, { ...ask, fingerprint: "f".repeat(64) }]);
 });
 
-it("asks when the first year of maintenance starts", async () => {
+it("prepares a year of maintenance without asking for its first day", async () => {
   const preview = vi.fn();
   serve({
     ...finance(),
@@ -84,11 +84,8 @@ it("asks when the first year of maintenance starts", async () => {
   const user = open("/invoices");
   await user.click(await screen.findByRole("button", { name: "Prepare the invoice for Maintenance, year 1" }));
   const dialog = within(screen.getByRole("dialog"));
-  expect(preview).not.toHaveBeenCalled();
-  await user.type(dialog.getByLabelText(/First day of the first year/), "2030-04-01");
-  await user.click(dialog.getByRole("button", { name: "Show the invoice" }));
   expect(await dialog.findByText(/This has an invoice already/)).toBeInTheDocument();
-  expect(preview).toHaveBeenCalledWith({ order_id: "o1", kind: "amc", step: 1, period_start: "2030-04-01" });
+  expect(preview).toHaveBeenCalledWith({ order_id: "o1", kind: "amc", step: 1 });
   expect(dialog.queryByRole("button", { name: "Issue the invoice" })).not.toBeInTheDocument();
 });
 
