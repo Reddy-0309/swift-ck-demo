@@ -72,7 +72,10 @@ an existing demo, only that person gets the newly printed password.
 | `logistics` | `lead` | Live sessions with a check-in code, certificates, skills, motivation and questions |
 | `logistics` | `client.admin` | Settings: look, sign-in, learning systems and webhooks |
 | `swift` | `pm` | Open Navdhara Logistics: Projects, a brief to finish, a board, a shared build and a change that waits for the client |
-| `swift` | `designer` | In the same client: Conversion (a document as proposals) and Translation (texts, files, glossary) |
+| `swift` | `sales` | Enquiries; in Tungabhadra Engineering: Agreements and Quotations |
+| `manufacturing` | `client.admin` | Quotations: accept the offer and place a purchase order |
+| `swift` | `finance` | In that client: compare the order with the quotation |
+| `swift` | `designer` | In Navdhara Logistics: Conversion (a document as proposals) and Translation (texts, files, glossary) |
 | `swift` | `media` | In the same client: Assets, and where rights that end soon are used |
 | `swift` | `qa` | The release check of a build. Nobody who worked on the build can release it |
 | `logistics` | `reviewer` | Work to review: comments on a shared build, and the decision about a change |

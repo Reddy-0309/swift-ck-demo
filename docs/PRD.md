@@ -191,7 +191,8 @@ Routes check capabilities. Roles are only bundles of them. Everyone has `knowled
 |---|---|
 | **Swift staff** | |
 | `admin` | `org.manage`, `user.manage`, `host.manage`, `audit.view`, `portfolio.view`, `privacy.manage`, `retention.manage`, `usage.view`, `package.export`, `nda.approve`, `nda.sign` |
-| `sales` | `enquiry.manage`, `nda.manage` |
+| `sales` | `enquiry.manage`, `nda.manage`, `quote.manage` |
+| `finance` | `order.verify` |
 | `project_manager` | `project.manage`, `milestone.manage`, `change_request.manage`, `review.moderate`, `usage.view`, `portfolio.view` |
 | `instructional_designer` | `source.upload`, `draft.edit`, `storyboard.edit`, `language.draft`, `scenario.manage`, `course.manage` |
 | `qa_reviewer` | `qa.signoff`, `knowledge.read` |
@@ -201,7 +202,7 @@ Routes check capabilities. Roles are only bundles of them. Everyone has `knowled
 | `media_producer` | `media.produce`, `asset.manage`, `rights.manage` |
 | `analyst` | `analytics.view`, `portfolio.view`, `report.export` |
 | **Client staff** (own organisation only) | |
-| `client_admin` | `user.manage`, `course.manage`, `enrolment.manage`, `branding.manage`, `sso.manage`, `analytics.view`, `audit.view`, `package.download`, `privacy.request`, `nda.sign` |
+| `client_admin` | `user.manage`, `course.manage`, `enrolment.manage`, `branding.manage`, `sso.manage`, `analytics.view`, `audit.view`, `package.download`, `privacy.request`, `nda.sign`, `quote.accept`, `order.place` |
 | `learning_lead` | `course.manage`, `enrolment.manage`, `session.manage`, `analytics.view`, `report.export` |
 | `manager` | `team.view`, `observation.record`, `session.approve`, `learner.nudge` (own team only) |
 | `client_reviewer` | `review.comment`, `milestone.signoff` |

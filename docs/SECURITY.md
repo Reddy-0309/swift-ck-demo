@@ -99,7 +99,7 @@ to another secret. It never derives one secret from another.
 - **MFA:** TOTP with single-use recovery codes. Required for Swift `admin`; tenants can require it for `sme`,
   `hazard_reviewer` and `client_admin`. A code cannot be used twice. Since P7.2 all Swift staff and client administrators need it 14 days
   after their first sign-in (D-19); demo organisations outside production are exempt.
-- **Step-up:** key rotation, SSO changes, bulk export, erasure, lowering risk and signing an agreement ask for a recent sign-in. Signing also needs an authenticator.
+- **Step-up:** key rotation, SSO changes, bulk export, erasure, lowering risk, signing an agreement and accepting a quotation ask for a recent sign-in. Signing also needs an authenticator.
 - **SSO:** authorization code with PKCE, `state` and `nonce`; validate issuer, audience, signature and time with 60 s of
   tolerance. Accounts are matched by issuer and subject, never by email alone. New accounts need an allowed domain
   and a verified email, and always start as `worker`.
@@ -226,7 +226,7 @@ to close an enquiry that nobody touches, and the expiry of backups, which the ho
 - Backups cannot be edited, so an erasure list is applied again after any restore. The list is a marker per person (organisation and user id, no
   name) in the audit bucket, outside the database backup. `python -m app.cli erase-again` applies it; see "After a restore" in ARCHITECTURE §15.
 - An erasure needs a second person: the one who recorded the request cannot approve it, and nobody approves their own.
-- **What stays:** name and position of a person on an agreement they signed (**a lawyer must confirm**), results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
+- **What stays:** name and position of a person on an agreement they signed, name on a quotation they answered (**a lawyer must confirm**), results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
   People of a host app who were never linked to an account are known only by a digest, so a request cannot find them.
 
 ### People under 18

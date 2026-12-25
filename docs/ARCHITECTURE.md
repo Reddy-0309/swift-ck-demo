@@ -358,9 +358,16 @@ These fill gaps the PRD leaves open.
 - An approved template never changes (trigger). Agreements keep their own copy of the text.
 - `users.mfa_due_at` is set at sign-in without a new `row_version`, so an administrator's open form does not go stale.
 
+### Rules for quotations and orders added in phase 7
+
+- Money is `BIGINT` paise. Items and payment steps are JSON with their amounts, fixed when the quotation is sent.
+- A trigger on `quotations` compares the whole row except the answer. The runtime role may update only the check columns of
+  `purchase_orders`; its trigger compares amount and people with the quotation again.
+- Two partial unique indexes ignore orders that were sent back.
+
 ### Numbered records
 
-Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in
+Certificates, tickets, projects, agreements and quotations take their number from a counter row locked with `SELECT ... FOR UPDATE` in
 the same transaction. Numbers have no gaps from rollbacks. The lock is held until commit, so it is taken last
 and bulk issue runs in the worker.
 

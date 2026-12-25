@@ -4,7 +4,7 @@ Source: "Knowledge Management System: Workflow and Architecture", proposed bluep
 Swift. It covers client work from the first enquiry to yearly maintenance (AMC). This page compares it with what is built
 and says what to take from it.
 
-**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. P7.1 and P7.2 are built; P7.3 to P8.4 follow, one
+**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. P7.1 to P7.3 are built; P7.4 to P8.4 follow, one
 slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
@@ -19,7 +19,8 @@ slice at a time. A lawyer still has to confirm D-16, and a chartered accountant 
 | Tasks: reviewer, priority, start, hours, progress, status, colours, alerts, my tasks, workload | Tasks had an owner, a due date and a tick | **P7.1, built** |
 | Task timeline (Gantt), dependencies, timesheets, task attachments | Missing. Builds hold a deliverable's files | P8.4 |
 | Enquiry, new client, NDA | Missing before | **P7.2, built** |
-| Quotation, purchase order, and the rule that no project starts without them | Missing | P7.3 and P7.4 |
+| Quotation, purchase order | Missing before | **P7.3, built** |
+| The rule that no project starts without them | Missing | P7.4 |
 | GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | P8.1 |
 | Maintenance contract, renewals, support tickets | Missing | P8.2 |
 | Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3 |
@@ -87,21 +88,42 @@ legal text; the demo holds a sample that says so.
 shows the date. After it, sign-in leads to setting up an authenticator. In demo organisations outside production this does not
 apply, because their accounts are shared.
 
-## 5. Next: P7.3 to P8.4
+## 5. P7.3 Quotation and purchase order (built)
+
+Both belong to the client. Amounts are whole paise and exclude GST until P8.1 brings the tax settings.
+
+**A quotation** has a scope, items, payments in steps that add up to 100%, days to pay, a last day, warranty days and an optional
+yearly maintenance rate, which has no default.
+
+- An item is rounded to the paisa, half up. The last payment takes what rounding leaves, so the steps add up to the total.
+- A draft belongs to Swift. The client sees nothing of it.
+- Sending gives it a number (`ACME-Q0001`) and a SHA-256. After that a trigger lets through the answer and nothing else. A changed
+  offer is a copy with its own number.
+- A client administrator accepts it with a recent sign-in and the fingerprint of what is on the screen, or declines it with a
+  reason. After its last day it cannot be accepted. Sales can withdraw it until there is an answer.
+
+**A purchase order** is placed by a client administrator for an accepted quotation: their number, date, amount and, if they
+like, the document.
+
+- One order counts for each quotation, and the client uses an order number once. An order that was sent back does not count.
+- `finance` confirms it or sends it back with a reason. The amount must equal the quotation to the paisa.
+- Whoever wrote or sent the quotation cannot check its order, whatever roles they hold. The service and a trigger both check it.
+- A checked order never changes.
+
+## 6. Next: P7.4 to P8.4
 
 | Slice | Accept |
 |---|---|
-| **P7.3 Quotation and purchase order** | Lines, milestones, payment terms and AMC rate; numbered and immutable once sent; accepted by the client. The PO is checked against the quotation by finance, who did not write the quotation |
 | **P7.4 Start gate** | A project cannot leave its first stage before the NDA is signed and the PO verified. An admin may override with a reason, which is audited. Projects that exist already are not stopped |
 | **P8.1 Invoices** | GST invoice from a milestone or AMC period of a verified PO, consecutive numbers, CGST and SGST or IGST by billing state, payments with TDS, ageing at 30, 60 and 90 days, accounting export |
 | **P8.2 Maintenance and tickets** | Contract starts when the warranty ends; reminders at 60, 30 and 7 days; ticket checked against the plan; work outside it becomes a billable change request |
 | **P8.3 Test runs and defects** | Checklist by build, defect with severity and picture, linked to a task, retested on a new build; no open critical or major defect at release; test address for an application |
 | **P8.4 Working together** | Project messages, meeting notes, timeline, dependencies, timesheets, attachments, search across finished work and lessons learned |
 
-`sales` exists since P7.2 (enquiries, NDAs, later quotations). P7.3 adds `finance` (purchase orders, invoices, payments).
+`sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, later invoices and payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.
 
-## 6. Decisions, approved as proposed
+## 7. Decisions, approved as proposed
 
 | ID | Question | Answer |
 |---|---|---|

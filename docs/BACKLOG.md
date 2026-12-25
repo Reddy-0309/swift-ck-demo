@@ -301,7 +301,13 @@ From Swift's KMS blueprint. The comparison, the rules and the decisions are in [
 - **Test:** no second person, no approval, in the service and in SQL; changed text, wrong hash, missing authenticator, old sign-in and
   the sender are refused; the runtime role cannot change a signed text; nothing is visible to another client; the notice date does not move.
 
-P7.3 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md). D-14 to D-19 are approved.
+### P7.3 Quotation and purchase order
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §5. Accept: sums exact to the paisa; numbered and immutable once sent, also for
+the database role; the client answers what it read; finance compares the order and never checks its own offer; no price leaves
+its client.
+
+P7.4 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md). D-14 to D-19 are approved.
 
 ---
 
