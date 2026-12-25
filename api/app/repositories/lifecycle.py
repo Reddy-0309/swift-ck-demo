@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from sqlalchemy import select
 
 from app.core.db import TenantSession
-from app.models import Enquiry, Nda, NdaSignature, NdaTemplate
+from app.models import Enquiry, Nda, NdaSignature, NdaTemplate, PurchaseOrder, Quotation
 
 
 def enquiries(db: TenantSession) -> Sequence[Enquiry]:
@@ -55,3 +55,30 @@ def signatures(db: TenantSession, nda_ids: Sequence[uuid.UUID]) -> Sequence[NdaS
         .where(NdaSignature.tenant_id == db.tenant_id, NdaSignature.nda_id.in_(nda_ids))
         .order_by(NdaSignature.at)
     ).all()
+
+
+def quotations(db: TenantSession, *, drafts: bool) -> Sequence[Quotation]:
+    q = select(Quotation).where(Quotation.tenant_id == db.tenant_id)
+    if not drafts:
+        q = q.where(Quotation.state != "draft")
+    return db.scalars(q.order_by(Quotation.created_at.desc()).limit(300)).all()
+
+
+def orders(db: TenantSession, quotation_ids: Sequence[uuid.UUID]) -> Sequence[PurchaseOrder]:
+    """Newest first."""
+    return db.scalars(
+        select(PurchaseOrder)
+        .where(
+            PurchaseOrder.tenant_id == db.tenant_id, PurchaseOrder.quotation_id.in_(quotation_ids)
+        )
+        .order_by(PurchaseOrder.created_at.desc())
+    ).all()
+
+
+def reference_used(db: TenantSession, reference: str) -> bool:
+    q = select(PurchaseOrder.id).where(
+        PurchaseOrder.tenant_id == db.tenant_id,
+        PurchaseOrder.reference == reference,
+        PurchaseOrder.state != "returned",
+    )
+    return db.scalars(q.limit(1)).first() is not None

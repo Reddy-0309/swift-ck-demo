@@ -109,7 +109,14 @@ from app.models.learn import (
     Video,
     VideoCaption,
 )
-from app.models.lifecycle import Enquiry, Nda, NdaSignature, NdaTemplate
+from app.models.lifecycle import (
+    Enquiry,
+    Nda,
+    NdaSignature,
+    NdaTemplate,
+    PurchaseOrder,
+    Quotation,
+)
 from app.models.localisation import (
     CultureCheck,
     GlossaryTerm,
@@ -249,9 +256,11 @@ __all__ = [
     "ProjectEvent",
     "ProjectStage",
     "ProjectTask",
+    "PurchaseOrder",
     "Purge",
     "Question",
     "QuestionBank",
+    "Quotation",
     "RateLimitBucket",
     "RecoveryCode",
     "ReleaseCheck",

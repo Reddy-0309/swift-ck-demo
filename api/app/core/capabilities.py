@@ -58,6 +58,10 @@ class Cap(enum.StrEnum):
     NDA_MANAGE = "nda.manage"
     NDA_APPROVE = "nda.approve"
     NDA_SIGN = "nda.sign"
+    QUOTE_MANAGE = "quote.manage"
+    QUOTE_ACCEPT = "quote.accept"
+    ORDER_PLACE = "order.place"
+    ORDER_VERIFY = "order.verify"
 
 
 BASELINE = frozenset({Cap.KNOWLEDGE_QUERY, Cap.PRACTICE_ATTEMPT, Cap.COURSE_LEARN})
@@ -78,7 +82,8 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.NDA_SIGN,
         }
     ),
-    "sales": frozenset({Cap.ENQUIRY_MANAGE, Cap.NDA_MANAGE}),
+    "sales": frozenset({Cap.ENQUIRY_MANAGE, Cap.NDA_MANAGE, Cap.QUOTE_MANAGE}),
+    "finance": frozenset({Cap.ORDER_VERIFY}),
     "project_manager": frozenset(
         {
             Cap.PROJECT_MANAGE,
@@ -129,6 +134,8 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.PACKAGE_DOWNLOAD,
             Cap.PRIVACY_REQUEST,
             Cap.NDA_SIGN,
+            Cap.QUOTE_ACCEPT,
+            Cap.ORDER_PLACE,
         }
     ),
     "learning_lead": frozenset(

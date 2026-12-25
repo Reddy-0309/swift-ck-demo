@@ -21,6 +21,7 @@ THREATS: dict[str, list[str]] = {
         f"{INT}auth.py::swift_admin_must_enrol_before_getting_a_session",
     ],
     "T3": [
+        f"{INT}quotations.py::who_wrote_the_offer_never_checks_its_order",
         f"{INT}review.py::no_one_approves_or_publishes_their_own_work",
         f"{INT}review.py::sql_refuses_what_the_service_refuses",
         f"{INT}review.py::one_person_cannot_hold_two_review_roles",

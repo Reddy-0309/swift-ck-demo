@@ -51,6 +51,7 @@ ORGS: dict[str, tuple[str, str]] = {
 SWIFT_STAFF = (
     Person("admin", "Priya Admin (demo)", ("admin",)),
     Person("sales", "Devika Sales (demo)", ("sales",)),
+    Person("finance", "Suresh Finance (demo)", ("finance",)),
     Person("pm", "Arjun Project Manager (demo)", ("project_manager",)),
     Person("designer", "Asha Designer (demo)", ("instructional_designer",)),
     Person("qa", "Farhan QA (demo)", ("qa_reviewer",)),
@@ -198,6 +199,7 @@ def run(password: str | None = None) -> Result:
                 grievance.load(db)
                 usage.load(db)
                 lifecycle.agree(db)
+                lifecycle.order(db)
     return Result(created, added, courses, projects, password if created else None, secrets_shown)
 
 

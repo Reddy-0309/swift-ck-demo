@@ -46,6 +46,7 @@ from app.models import (
     PointEntry,
     PrivacyRequest,
     Purge,
+    Quotation,
     RecoveryCode,
     Reminder,
     ReportReader,
@@ -550,6 +551,11 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
             select(Nda.title, NdaSignature.name, NdaSignature.job_title, NdaSignature.at)
             .join(Nda, (Nda.tenant_id == tid) & (Nda.id == NdaSignature.nda_id))
             .where(NdaSignature.tenant_id == tid, NdaSignature.by_ref == ref)
+        ),
+        "Quotations answered": rows(
+            select(
+                Quotation.title, Quotation.state, Quotation.decided_by_name, Quotation.decided_at
+            ).where(Quotation.tenant_id == tid, Quotation.decided_by_ref == ref)
         ),
         "Requests about your data": rows(
             select(

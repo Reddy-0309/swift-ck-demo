@@ -10,7 +10,7 @@ from app.api.deps import DB, CurrentUser, HomeDB, needs
 from app.core.capabilities import Cap
 from app.schemas import lifecycle as s
 from app.schemas.learn import Made
-from app.services.lifecycle import enquiries, ndas
+from app.services.lifecycle import enquiries, ndas, orders, quotations
 
 router = APIRouter(prefix="/api", tags=["lifecycle"])
 
@@ -108,3 +108,81 @@ def sign_nda(nda_id: uuid.UUID, body: s.NdaSign, who: CurrentUser, db: DB) -> No
 @router.post("/ndas/{nda_id}/cancel", status_code=204, dependencies=needs(Cap.NDA_MANAGE))
 def cancel_nda(nda_id: uuid.UUID, who: CurrentUser, db: DB) -> None:
     ndas.cancel(db, who, nda_id)
+
+
+# ---------------------------------------------------------------------------- quotations and orders
+
+QUOTE = needs(Cap.QUOTE_MANAGE)
+OFFERS = needs(Cap.QUOTE_MANAGE, Cap.QUOTE_ACCEPT, Cap.ORDER_VERIFY)
+
+
+@router.get("/quotations", dependencies=OFFERS)
+def list_quotations(who: CurrentUser, db: DB) -> list[s.QuotationListed]:
+    return quotations.listing(db, who)
+
+
+@router.post("/quotations", status_code=201, dependencies=QUOTE)
+def write_quotation(body: s.QuotationIn, who: CurrentUser, db: DB) -> Made:
+    return Made(id=quotations.write(db, who, body))
+
+
+@router.get("/quotations/{quotation_id}", dependencies=OFFERS)
+def show_quotation(quotation_id: uuid.UUID, who: CurrentUser, db: DB) -> s.QuotationOut:
+    return quotations.shown(db, who, quotation_id)
+
+
+@router.put("/quotations/{quotation_id}", status_code=204, dependencies=QUOTE)
+def rewrite_quotation(
+    quotation_id: uuid.UUID, body: s.QuotationChange, who: CurrentUser, db: DB
+) -> None:
+    quotations.rewrite(db, who, quotation_id, body)
+
+
+@router.delete("/quotations/{quotation_id}", status_code=204, dependencies=QUOTE)
+def drop_quotation(quotation_id: uuid.UUID, row_version: int, who: CurrentUser, db: DB) -> None:
+    quotations.drop(db, who, quotation_id, row_version)
+
+
+@router.post("/quotations/{quotation_id}/copy", status_code=201, dependencies=QUOTE)
+def copy_quotation(quotation_id: uuid.UUID, who: CurrentUser, db: DB) -> Made:
+    return Made(id=quotations.copy(db, who, quotation_id))
+
+
+@router.post("/quotations/{quotation_id}/send", status_code=204, dependencies=QUOTE)
+def send_quotation(
+    quotation_id: uuid.UUID, body: s.QuotationSend, who: CurrentUser, db: DB
+) -> None:
+    quotations.send(db, who, quotation_id, body)
+
+
+@router.post("/quotations/{quotation_id}/withdraw", status_code=204, dependencies=QUOTE)
+def withdraw_quotation(
+    quotation_id: uuid.UUID, body: s.QuotationWithdraw, who: CurrentUser, db: DB
+) -> None:
+    quotations.withdraw(db, who, quotation_id, body)
+
+
+@router.post(
+    "/quotations/{quotation_id}/decide", status_code=204, dependencies=needs(Cap.QUOTE_ACCEPT)
+)
+def decide_quotation(
+    quotation_id: uuid.UUID, body: s.QuotationDecision, who: CurrentUser, db: DB
+) -> None:
+    quotations.decide(db, who, quotation_id, body)
+
+
+@router.post(
+    "/quotations/{quotation_id}/orders", status_code=201, dependencies=needs(Cap.ORDER_PLACE)
+)
+def place_order(quotation_id: uuid.UUID, body: s.OrderIn, who: CurrentUser, db: DB) -> Made:
+    return Made(id=orders.place(db, who, quotation_id, body))
+
+
+@router.post("/orders/{order_id}/check", status_code=204, dependencies=needs(Cap.ORDER_VERIFY))
+def check_order(order_id: uuid.UUID, body: s.OrderCheck, who: CurrentUser, db: DB) -> None:
+    orders.check(db, who, order_id, body)
+
+
+@router.get("/orders/{order_id}/file", dependencies=OFFERS)
+def order_file(order_id: uuid.UUID, db: DB) -> s.FileLink:
+    return orders.file_link(db, order_id)

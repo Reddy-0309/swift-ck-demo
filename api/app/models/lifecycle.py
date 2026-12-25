@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from typing import Any
 
-from sqlalchemy import CheckConstraint, Index, String, Text, UniqueConstraint, text
+from sqlalchemy import BigInteger, CheckConstraint, Index, String, Text, UniqueConstraint, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Keyed, TimeMixin, VersionMixin
@@ -125,3 +127,98 @@ class NdaSignature(Keyed, Base):
     job_title: Mapped[str] = mapped_column(String(120))
     sha256: Mapped[str] = mapped_column(String(64))
     at: Mapped[datetime]
+
+
+QUOTE_STATES = ("draft", "sent", "accepted", "declined", "withdrawn")
+ORDER_STATES = ("placed", "verified", "returned")
+
+
+class Quotation(Keyed, TimeMixin, VersionMixin, Base):
+    """What Swift offers a client, without tax. Numbered when it is sent, and fixed from then on.
+
+    Money is whole paise. ``lines`` and ``milestones`` are stored with their amounts, so that what
+    the client accepted never depends on how a later version of this code rounds.
+    """
+
+    __tablename__ = "quotations"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        UniqueConstraint("tenant_id", "number"),
+        CheckConstraint(_in("state", QUOTE_STATES), name="state"),
+        CheckConstraint(
+            "(state = 'draft') = (number IS NULL) AND (state = 'draft') = (sha256 IS NULL)"
+            " AND (state = 'draft') = (sent_by_ref IS NULL)",
+            name="sent",
+        ),
+        CheckConstraint(
+            "(state IN ('accepted', 'declined', 'withdrawn')) = (decided_at IS NOT NULL)",
+            name="decided",
+        ),
+        CheckConstraint("total >= 0", name="total"),
+        CheckConstraint("payment_days BETWEEN 0 AND 180", name="payment_days"),
+        CheckConstraint("warranty_days BETWEEN 0 AND 3650", name="warranty_days"),
+        CheckConstraint("amc_rate BETWEEN 0 AND 10000", name="amc_rate"),
+    )
+
+    number: Mapped[int | None]
+    title: Mapped[str] = mapped_column(String(200))
+    scope: Mapped[str] = mapped_column(Text)
+    lines: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    milestones: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    total: Mapped[int] = mapped_column(BigInteger)
+    payment_days: Mapped[int]
+    valid_until: Mapped[date]
+    warranty_days: Mapped[int]
+    #: Of the total, each year, in hundredths of a percent. Null: no maintenance offered.
+    amc_rate: Mapped[int | None]
+    state: Mapped[str] = mapped_column(String(16), default="draft")
+    #: The last person who changed the draft.
+    author_ref: Mapped[str] = mapped_column(REF)
+    sent_by_ref: Mapped[str | None] = mapped_column(REF)
+    sent_at: Mapped[datetime | None]
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    decided_by_ref: Mapped[str | None] = mapped_column(REF)
+    #: As it was on that day, like the name on an agreement.
+    decided_by_name: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    decided_at: Mapped[datetime | None]
+    reason: Mapped[str] = mapped_column(Text, default="", server_default="")
+
+
+class PurchaseOrder(Keyed, TimeMixin, VersionMixin, Base):
+    """The client's order for an accepted quotation, checked by somebody who did not offer it."""
+
+    __tablename__ = "purchase_orders"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        _to("quotations", "quotation_id"),
+        _to("uploads", "upload_id"),
+        CheckConstraint(_in("state", ORDER_STATES), name="state"),
+        CheckConstraint("amount > 0", name="amount"),
+        CheckConstraint(
+            "(state = 'placed') = (checked_by_ref IS NULL)"
+            " AND (state = 'placed') = (checked_at IS NULL)",
+            name="checked",
+        ),
+        CheckConstraint("state <> 'returned' OR reason <> ''", name="returned"),
+        CheckConstraint("checked_by_ref <> placed_by_ref", name="second_person"),
+        Index(
+            "uq_purchase_orders_quotation", "tenant_id", "quotation_id", unique=True,
+            postgresql_where=text("state <> 'returned'"),
+        ),
+        Index(
+            "uq_purchase_orders_reference", "tenant_id", "reference", unique=True,
+            postgresql_where=text("state <> 'returned'"),
+        ),
+    )  # fmt: skip
+
+    quotation_id: Mapped[uuid.UUID]
+    #: The number that the client gave it.
+    reference: Mapped[str] = mapped_column(String(60))
+    ordered_on: Mapped[date]
+    amount: Mapped[int] = mapped_column(BigInteger)
+    upload_id: Mapped[uuid.UUID | None]
+    state: Mapped[str] = mapped_column(String(16), default="placed")
+    placed_by_ref: Mapped[str] = mapped_column(REF)
+    checked_by_ref: Mapped[str | None] = mapped_column(REF)
+    checked_at: Mapped[datetime | None]
+    reason: Mapped[str] = mapped_column(Text, default="", server_default="")

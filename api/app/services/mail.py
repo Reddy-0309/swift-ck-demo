@@ -131,6 +131,21 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\n{client} has signed the confidentiality agreement. Open the client and "
         "sign it for Swift.\n\nOpen {link}\n\n{org}\n",
     ),
+    "quotation_sent": (
+        "For your decision: quotation {code}",
+        "Hello {name},\n\nThe quotation {code} is ready. Read it, then accept or decline it in the "
+        "platform.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "quotation_accepted": (
+        "Accepted: quotation {code}",
+        "Hello {name},\n\n{client} accepted the quotation {code}. The purchase order comes next."
+        "\n\nOpen {link}\n\n{org}\n",
+    ),
+    "quotation_declined": (
+        "Declined: quotation {code}",
+        "Hello {name},\n\n{client} declined the quotation {code}. The reason is on its page."
+        "\n\nOpen {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

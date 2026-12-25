@@ -6,6 +6,8 @@ The companies and people are fictional. The wording is a sample that no lawyer h
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
+from decimal import Decimal
 
 from app.core.config import SWIFT_TENANT
 from app.core.db import TenantSession, tenant_scope
@@ -14,7 +16,7 @@ from app.repositories import identity
 from app.repositories import lifecycle as repo
 from app.schemas import lifecycle as s
 from app.seed.knowledge import as_principal
-from app.services.lifecycle import enquiries, ndas
+from app.services.lifecycle import enquiries, ndas, orders, quotations
 
 WORDING = """SAMPLE TEXT FOR THE DEMO. A lawyer has not read it. Do not use it for a real contract.
 
@@ -95,3 +97,41 @@ def agree(db: TenantSession) -> None:
     ):  # fmt: skip
         signed = s.NdaSign(sha256=sha, job_title=job, agree=True)
         ndas.sign(db, _person(db, home, login), made, signed)
+
+
+def order(db: TenantSession) -> None:
+    """In a client: an offer that became a checked order, and one that waits for an answer."""
+    if db.tenant_id not in ADDRESSES or repo.quotations(db, drafts=True):
+        return
+    sales, finance = (_person(db, SWIFT_TENANT, x) for x in ("sales", "finance"))
+    buyer = _person(db, db.tenant_id, "client.admin")
+    lines = (
+        ("Storyboard and design", 6, "day", 850_000),
+        ("Recording, English and Hindi", 2, "language", 2_400_000),
+        ("Course build and test", 8, "day", 780_000),
+    )  # fmt: skip
+    offer = s.QuotationIn(
+        title="Parcel safety course (demo)",
+        scope="One course of 30 minutes in English and Hindi, with a quiz. Filming on site is not"
+        " included. The prices are invented for this demo.",
+        lines=[s.QuoteLineIn(text=a, quantity=Decimal(n), unit=u, price=p) for a, n, u, p in lines],
+        milestones=[
+            s.QuoteStepIn(title="Order received", percent=30),
+            s.QuoteStepIn(title="Storyboard signed off", percent=30),
+            s.QuoteStepIn(title="Course delivered", percent=40),
+        ],
+        payment_days=30,
+        valid_until=quotations.today(db) + timedelta(days=60),
+        warranty_days=90,
+        amc_rate=1500,
+    )
+    made = quotations.write(db, sales, offer)
+    quotations.send(db, sales, made, s.QuotationSend(row_version=1))
+    if db.tenant_id != "logistics":
+        return
+    shown = quotations.shown(db, buyer, made)
+    yes = s.QuotationDecision(sha256=str(shown.sha256), accept=True)
+    quotations.decide(db, buyer, made, yes)
+    paper = s.OrderIn(reference="NL/PO/2041", ordered_on=quotations.today(db), amount=shown.total)
+    placed = orders.place(db, buyer, made, paper)
+    orders.check(db, finance, placed, s.OrderCheck(verified=True, row_version=1))

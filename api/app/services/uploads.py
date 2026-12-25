@@ -85,6 +85,16 @@ KINDS = {
             ".jpeg": "image/jpeg",
         },
     ),
+    "order": Kind(
+        (Cap.ORDER_PLACE,),
+        20 * MB,
+        {
+            ".pdf": "application/pdf",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+        },
+    ),
     #: What a learner hands in for an assignment.
     "work": Kind(
         (Cap.COURSE_LEARN,),

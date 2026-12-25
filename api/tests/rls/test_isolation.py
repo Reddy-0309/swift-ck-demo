@@ -325,6 +325,13 @@ ROWS: dict[str, str] = {
     " 'cancelled', 'r', 'r')",
     "nda_signatures": "(id, tenant_id, nda_id, side, by_ref, name, job_title, sha256, at) VALUES"
     " (gen_random_uuid(), :t, :nda, 'client', 'c', 'x', 'x', 'h', now())",
+    "quotations": "(id, tenant_id, title, scope, lines, milestones, total, payment_days,"
+    " valid_until, warranty_days, state, author_ref, number, sha256, sent_by_ref, decided_at)"
+    " VALUES (gen_random_uuid(), :t, 'x', 'x', '[]', '[]', 1, 0, '2030-01-01', 0, 'draft', 'r',"
+    " NULL, NULL, NULL, NULL)",
+    "purchase_orders": "(id, tenant_id, quotation_id, reference, ordered_on, amount, state,"
+    " placed_by_ref) VALUES (gen_random_uuid(), :t, :quotation, 'x', '2030-01-01', 1, 'placed',"
+    " 'r')",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -365,6 +372,12 @@ PARENTS: dict[str, tuple[str, str]] = {
         ROWS["ndas"]
         .replace(":t, 9", ":t, 8")
         .replace("'cancelled', 'r', 'r'", "'sent', 'r', NULL"),
+    ),
+    "quotation": (
+        "quotations",
+        ROWS["quotations"]
+        .replace("'draft', 'r',", "'accepted', 'r',")
+        .replace("NULL, NULL, NULL, NULL", "1, 'h', 'r', now()"),
     ),
     "phone": ("offline_phones", ROWS["offline_phones"]),
     "guide": ("guides", ROWS["guides"]),
