@@ -58,3 +58,24 @@ it("shows a manager who may need help, and asks once", async () => {
   expect(screen.queryByRole("button", { name: "Observe Tunga" })).not.toBeInTheDocument();
   expect(seen.filter((r) => r.method === "POST" && r.url.includes("nudges"))).toHaveLength(1);
 });
+
+it("imports business figures with a button that names them, after a check", async () => {
+  const kpi = { id: "k1", code: "DAMAGE", name: "Damaged parcels", unit: "%", better: "down", course_id: null, row_version: 1, values: [{ month: "2026-10", value: 3.4 }] };
+  const sent: unknown[] = [];
+  serve({
+    ...who("analytics.view", "report.export"),
+    "GET /api/impact": () => [200, OVERVIEW],
+    "GET /api/kpis": () => [200, [kpi]],
+    "POST /api/kpis/import": async (r) => {
+      const body = (await r.clone().json()) as { dry_run: boolean };
+      sent.push(body.dry_run);
+      return [200, { rows: 1, changed: 1, applied: !body.dry_run, problems: [] }];
+    },
+  });
+  const user = open("/impact?view=figures");
+  await user.upload(await screen.findByLabelText("File"), new File(["code,month,value\nDAMAGE,2026-11,3.1"], "figures.csv", { type: "text/csv" }));
+  await user.click(screen.getByRole("button", { name: "Check the file" }));
+  await user.click(await screen.findByRole("button", { name: "Import these values" }));
+  expect(await screen.findByText("Imported. Rows: 1. Values changed: 1.")).toBeInTheDocument();
+  expect(sent).toEqual([true, false]);
+});
