@@ -4,27 +4,28 @@ Source: "Knowledge Management System: Workflow and Architecture", proposed bluep
 Swift. It covers client work from the first enquiry to yearly maintenance (AMC). This page compares it with what is built
 and says what to take from it.
 
-**Status:** P7.1 is specified here and built. **Everything in P7.2 to P8.4 is a proposal**, because it changes approved
-decision D-13. No code for it is written before D-14 to D-19 are approved.
+**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. P7.1 and P7.2 are built; P7.3 to P8.4 follow, one
+slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
 
 | Blueprint | Here today | Verdict |
 |---|---|---|
-| Users, roles, invitations, two-factor sign-in, deactivation, erasure that keeps the audit trail | Built. Two-factor is always needed for `admin`; other roles by the organisation's setting | Keep. D-19 asks about all staff |
+| Users, roles, invitations, two-factor sign-in, deactivation, erasure that keeps the audit trail | Built. Two-factor is always needed for `admin`; other roles by the organisation's setting | All Swift staff and client administrators after a notice period (D-19), **built in P7.2** |
 | Separate space, logo and colours for each customer; subdomain | Built | Keep |
 | User limit for each customer | Counted, warns at 80% and 100%, never blocks (D-13) | Keep |
 | SCORM, video, quizzes, certificates, bulk upload, reminders, reports | Built, with xAPI, cmi5, SSO, SCIM, assignments and surveys, which the blueprint plans for later | Keep |
 | Project templates, stages, client review, sign-off, change requests | Built | Keep |
 | Tasks: reviewer, priority, start, hours, progress, status, colours, alerts, my tasks, workload | Tasks had an owner, a due date and a tick | **P7.1, built** |
 | Task timeline (Gantt), dependencies, timesheets, task attachments | Missing. Builds hold a deliverable's files | P8.4 |
-| Enquiry, NDA, quotation, purchase order, and the rule that no project starts without them | Missing | P7.2 to P7.4, proposed |
-| GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 | P8.1, proposed |
-| Maintenance contract, renewals, support tickets | Missing | P8.2, proposed |
-| Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3, proposed |
-| Test address of an application, not only a course | Missing: a build is a storyboard, PDF, video, package, course or guide | P8.3, proposed |
-| Project messages, meeting notes | Missing. Comments and change requests exist | P8.4, proposed |
-| Internal knowledge base: storyboards, code notes, lessons learned | Partly: guides and the asset registry. No search across finished work | P8.4, proposed |
+| Enquiry, new client, NDA | Missing before | **P7.2, built** |
+| Quotation, purchase order, and the rule that no project starts without them | Missing | P7.3 and P7.4 |
+| GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | P8.1 |
+| Maintenance contract, renewals, support tickets | Missing | P8.2 |
+| Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3 |
+| Test address of an application, not only a course | Missing: a build is a storyboard, PDF, video, package, course or guide | P8.3 |
+| Project messages, meeting notes | Missing. Comments and change requests exist | P8.4 |
+| Internal knowledge base: storyboards, code notes, lessons learned | Partly: guides and the asset registry. No search across finished work | P8.4 |
 
 ## 2. What not to take
 
@@ -60,11 +61,36 @@ it stands. The first rule that fits wins:
 - The owner gets a message two working days before the due date. When it has passed, the owner and the project manager do.
   Each goes out once; a new due date or owner starts again.
 
-## 4. Proposal: P7.2 to P8.4
+## 4. P7.2 Enquiry and NDA (built)
+
+**Enquiries** live in Swift's own organisation. No client can see them.
+
+- An enquiry is open, waiting for approval, a client, or lost. Sales registers it and proposes a client code. An administrator
+  approves, which creates the client and assigns both people to it, or sends it back with a reason.
+- Nobody approves a client they proposed. The service and a constraint both check it.
+- A closed enquiry is deleted three years after it closed. The period can be shortened under Privacy.
+
+**The wording of the NDA** has versions. It holds the blanks `{{client}}`, `{{address}}` and `{{date}}` and no others. Whoever wrote a
+version cannot approve it. An approved version never changes, and new agreements use the newest one. The product ships no
+legal text; the demo holds a sample that says so.
+
+**An agreement** belongs to a client and is kept in full, with the SHA-256 of its text.
+
+- Sales sees the finished text before it goes out. After that nobody can change it, not even the service: its database role has
+  no right to.
+- One person signs for each side: a client administrator, and a Swift administrator who did not send it. Each needs an
+  authenticator, a recent sign-in, and the fingerprint of the text on their screen.
+- It counts only when both have signed. A trigger refuses it otherwise. One agreement at a time can wait for signatures.
+- Until then sales can cancel it. A signed agreement stays as it is.
+
+**Second factor (D-19).** Swift staff and client administrators have 14 days from their first sign-in after this release. A notice
+shows the date. After it, sign-in leads to setting up an authenticator. In demo organisations outside production this does not
+apply, because their accounts are shared.
+
+## 5. Next: P7.3 to P8.4
 
 | Slice | Accept |
 |---|---|
-| **P7.2 Enquiry and NDA** | Sales registers an enquiry in Swift's own organisation; it becomes a client only when an admin approves it. NDA from a versioned template, accepted by one named person on each side, stored with its hash |
 | **P7.3 Quotation and purchase order** | Lines, milestones, payment terms and AMC rate; numbered and immutable once sent; accepted by the client. The PO is checked against the quotation by finance, who did not write the quotation |
 | **P7.4 Start gate** | A project cannot leave its first stage before the NDA is signed and the PO verified. An admin may override with a reason, which is audited. Projects that exist already are not stopped |
 | **P8.1 Invoices** | GST invoice from a milestone or AMC period of a verified PO, consecutive numbers, CGST and SGST or IGST by billing state, payments with TDS, ageing at 30, 60 and 90 days, accounting export |
@@ -72,12 +98,12 @@ it stands. The first rule that fits wins:
 | **P8.3 Test runs and defects** | Checklist by build, defect with severity and picture, linked to a task, retested on a new build; no open critical or major defect at release; test address for an application |
 | **P8.4 Working together** | Project messages, meeting notes, timeline, dependencies, timesheets, attachments, search across finished work and lessons learned |
 
-Two new Swift roles come with it: `sales` (enquiries, NDAs, quotations) and `finance` (purchase orders, invoices, payments).
+`sales` exists since P7.2 (enquiries, NDAs, later quotations). P7.3 adds `finance` (purchase orders, invoices, payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.
 
-## 5. Decisions to approve
+## 6. Decisions, approved as proposed
 
-| ID | Question | Proposed answer |
+| ID | Question | Answer |
 |---|---|---|
 | **D-14** | May the platform hold prices, taxes and invoice numbers? This replaces part of D-13 | Yes, for Swift's own contracts with clients. Still no online payment, and unpaid work never stops a worker or learner |
 | **D-15** | Is the management side sold too? | No. Only Swift uses it; clients see their own papers |

@@ -288,13 +288,20 @@ Remove the browser demo (D-09) and create the layout in ARCHITECTURE §3.
 
 ## Phase 7: Client lifecycle
 
-From Swift's KMS blueprint. The comparison, the rules and the open decisions are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md).
+From Swift's KMS blueprint. The comparison, the rules and the decisions are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md).
 
 ### P7.1 Task tracking
 - **Accept:** reviewer, priority, start, hours, progress and state; one status label by fixed order; my tasks and workload; alerts to owner and manager.
 - **Test:** the owner cannot approve; the constraint refuses it too; label at each boundary, weekend and holiday; alerts go out once.
 
-P7.2 to P8.4 are proposals and wait for decisions D-14 to D-19.
+### P7.2 Enquiry and NDA
+- **Accept:** sales registers an enquiry in Swift's own organisation; it becomes a client only when an admin approves it. NDA from a
+  versioned template, signed by one named person on each side with a second factor, kept with its hash. Second factor for all
+  Swift staff and client administrators after a notice period (D-19).
+- **Test:** no second person, no approval, in the service and in SQL; changed text, wrong hash, missing authenticator, old sign-in and
+  the sender are refused; the runtime role cannot change a signed text; nothing is visible to another client; the notice date does not move.
+
+P7.3 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md). D-14 to D-19 are approved.
 
 ---
 

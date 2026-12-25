@@ -350,6 +350,14 @@ These fill gaps the PRD leaves open.
 - **A copy of somebody's data** is a ZIP made in the worker, listed column by column, so a new secret column is not exported by accident.
 - **Minors are filtered where events are written**, not where they are read.
 
+### Rules for enquiries and agreements added in phase 7
+
+- `enquiries` and `nda_templates` live in Swift's own organisation; `ndas` and `nda_signatures` in the client's.
+- The runtime role may update only the state columns of `ndas`, and only insert into `nda_signatures`. Triggers check that a
+  signature carries the hash of the text, comes from somebody other than the sender, and that both exist before `signed`.
+- An approved template never changes (trigger). Agreements keep their own copy of the text.
+- `users.mfa_due_at` is set at sign-in without a new `row_version`, so an administrator's open form does not go stale.
+
 ### Numbered records
 
 Certificates, tickets and projects take their number from a counter row locked with `SELECT ... FOR UPDATE` in

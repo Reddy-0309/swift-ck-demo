@@ -97,8 +97,9 @@ to another secret. It never derives one secret from another.
   also accepted, and exchanged again, while nobody has used what the answer held. If the lost answer turns up elsewhere later, the
   sessions end.
 - **MFA:** TOTP with single-use recovery codes. Required for Swift `admin`; tenants can require it for `sme`,
-  `hazard_reviewer` and `client_admin`. A code cannot be used twice.
-- **Step-up:** key rotation, SSO changes, bulk export, erasure and lowering risk ask for a recent sign-in.
+  `hazard_reviewer` and `client_admin`. A code cannot be used twice. Since P7.2 all Swift staff and client administrators need it 14 days
+  after their first sign-in (D-19); demo organisations outside production are exempt.
+- **Step-up:** key rotation, SSO changes, bulk export, erasure, lowering risk and signing an agreement ask for a recent sign-in. Signing also needs an authenticator.
 - **SSO:** authorization code with PKCE, `state` and `nonce`; validate issuer, audience, signature and time with 60 s of
   tolerance. Accounts are matched by issuer and subject, never by email alone. New accounts need an allowed domain
   and a verified email, and always start as `worker`.
@@ -199,7 +200,7 @@ the client's admin, with Swift supporting and tracking it. Contracts must state 
 | Data | Default | Then |
 |---|---|---|
 | Client content and learner records | While active, plus 7 years | Delete or anonymise |
-| Prospects | 3 years from last contact | Delete |
+| Prospects (enquiries) | 3 years from the day the enquiry closed | Delete |
 | Financial and usage records | 7 years | Delete |
 | Analytics events | 2 years | Keep only aggregates |
 | Sessions and security logs | 1 year | Delete |
@@ -211,8 +212,8 @@ Tenants can change periods within approved limits. A purge starts with a dry run
 the first time, respects legal holds and leaves an audit record. After the first approved run it repeats every 30 days by itself, until the
 period changes.
 
-Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; closed complaints came with P6.5. **Not built:** removing audit entries after 7 years, prospects
-(the product holds none), and the expiry of backups, which the hosting account must be set to.
+Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; closed complaints came with P6.5 and enquiries with P7.2. **Not built:** removing audit entries after 7 years, reminding sales
+to close an enquiry that nobody touches, and the expiry of backups, which the hosting account must be set to.
 
 ### Requests and erasure
 
@@ -225,7 +226,7 @@ Built in P6.4: guide use, sign-ins and mail, usage figures and closed accounts; 
 - Backups cannot be edited, so an erasure list is applied again after any restore. The list is a marker per person (organisation and user id, no
   name) in the audit bucket, outside the database backup. `python -m app.cli erase-again` applies it; see "After a restore" in ARCHITECTURE §15.
 - An erasure needs a second person: the one who recorded the request cannot approve it, and nobody approves their own.
-- **What stays:** results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
+- **What stays:** name and position of a person on an agreement they signed (**a lawyer must confirm**), results without a name, audit entries under `actor_ref`, and text that staff wrote about work, such as project comments.
   People of a host app who were never linked to an account are known only by a digest, so a request cannot find them.
 
 ### People under 18

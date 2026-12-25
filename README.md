@@ -36,7 +36,8 @@ docker compose run --rm api python -m app.cli seed-demo
 ```
 
 The second command prints the demo password and the authenticator secret of the Swift administrator. They are shown only
-once. Add the secret to an authenticator app to sign in as `admin`.
+once. Add the secret to an authenticator app to sign in as `admin`. If a later version adds a demo person to
+an existing demo, only that person gets the newly printed password.
 
 | Address | What |
 |---|---|
