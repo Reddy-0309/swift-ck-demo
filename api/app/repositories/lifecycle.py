@@ -82,3 +82,22 @@ def reference_used(db: TenantSession, reference: str) -> bool:
         PurchaseOrder.state != "returned",
     )
     return db.scalars(q.limit(1)).first() is not None
+
+
+def verified_orders(db: TenantSession) -> Sequence[tuple[PurchaseOrder, int, str]]:
+    found = db.execute(
+        select(PurchaseOrder, Quotation.number, Quotation.title)
+        .join(
+            Quotation,
+            (Quotation.tenant_id == PurchaseOrder.tenant_id)
+            & (Quotation.id == PurchaseOrder.quotation_id),
+        )
+        .where(PurchaseOrder.tenant_id == db.tenant_id, PurchaseOrder.state == "verified")
+        .order_by(PurchaseOrder.created_at.desc())
+    )
+    return [(order, number or 0, title) for order, number, title in found]
+
+
+def signed_nda(db: TenantSession) -> bool:
+    q = select(Nda.id).where(Nda.tenant_id == db.tenant_id, Nda.state == "signed")
+    return db.scalars(q.limit(1)).first() is not None

@@ -4,7 +4,7 @@ Source: "Knowledge Management System: Workflow and Architecture", proposed bluep
 Swift. It covers client work from the first enquiry to yearly maintenance (AMC). This page compares it with what is built
 and says what to take from it.
 
-**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. P7.1 to P7.3 are built; P7.4 to P8.4 follow, one
+**Status:** D-14 to D-19 were approved as proposed on 25 December 2026. Phase 7 (P7.1 to P7.4) is built and waits for review; P8.1 to P8.4 follow, one
 slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
@@ -20,7 +20,7 @@ slice at a time. A lawyer still has to confirm D-16, and a chartered accountant 
 | Task timeline (Gantt), dependencies, timesheets, task attachments | Missing. Builds hold a deliverable's files | P8.4 |
 | Enquiry, new client, NDA | Missing before | **P7.2, built** |
 | Quotation, purchase order | Missing before | **P7.3, built** |
-| The rule that no project starts without them | Missing | P7.4 |
+| The rule that no project starts without them | Missing before | **P7.4, built** |
 | GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | P8.1 |
 | Maintenance contract, renewals, support tickets | Missing | P8.2 |
 | Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3 |
@@ -110,11 +110,24 @@ like, the document.
 - Whoever wrote or sent the quotation cannot check its order, whatever roles they hold. The service and a trigger both check it.
 - A checked order never changes.
 
-## 6. Next: P7.4 to P8.4
+## 6. P7.4 Start gate (built)
+
+A new project can be planned at once, and work on its first stage can begin. No deliverable goes further until
+
+1. an agreement with this client is signed by both sides, and
+2. the project manager has linked a purchase order that finance has checked.
+
+- The project page lists what is missing. The project manager picks from the checked orders of the client and sees their number and
+  title, not the price. One order may cover several projects.
+- Changing the order of the stages is no way around it.
+- An administrator can let work go on without the papers, with a recent sign-in and a reason. The reason and the name stay in the
+  project's history and cannot be changed. The audit trail records what was missing.
+- Projects that existed before migration 0026 are exempt. A trigger refuses the exemption for any other project.
+
+## 7. Next: P8.1 to P8.4
 
 | Slice | Accept |
 |---|---|
-| **P7.4 Start gate** | A project cannot leave its first stage before the NDA is signed and the PO verified. An admin may override with a reason, which is audited. Projects that exist already are not stopped |
 | **P8.1 Invoices** | GST invoice from a milestone or AMC period of a verified PO, consecutive numbers, CGST and SGST or IGST by billing state, payments with TDS, ageing at 30, 60 and 90 days, accounting export |
 | **P8.2 Maintenance and tickets** | Contract starts when the warranty ends; reminders at 60, 30 and 7 days; ticket checked against the plan; work outside it becomes a billable change request |
 | **P8.3 Test runs and defects** | Checklist by build, defect with severity and picture, linked to a task, retested on a new build; no open critical or major defect at release; test address for an application |
@@ -123,7 +136,7 @@ like, the document.
 `sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, later invoices and payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.
 
-## 7. Decisions, approved as proposed
+## 8. Decisions, approved as proposed
 
 | ID | Question | Answer |
 |---|---|---|

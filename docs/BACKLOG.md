@@ -307,7 +307,12 @@ Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §5. Accept: sums exact
 the database role; the client answers what it read; finance compares the order and never checks its own offer; no price leaves
 its client.
 
-P7.4 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md). D-14 to D-19 are approved.
+### P7.4 Start gate
+
+Built. Rules: [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md) §6. Accept: a new project stays in its first stage without a signed NDA and
+a checked order of the same client; an admin's exception needs a reason and is audited; older projects go on.
+
+P8.1 to P8.4 are in [CLIENT_LIFECYCLE.md](CLIENT_LIFECYCLE.md). D-14 to D-19 are approved.
 
 ---
 

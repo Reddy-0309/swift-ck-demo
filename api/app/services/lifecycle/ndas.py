@@ -254,6 +254,10 @@ def sign(db: TenantSession, who: Principal, nda_id: uuid.UUID, body: s.NdaSign) 
             _tell(db, "nda_countersign", ADMIN_ROLE["swift"], row)
 
 
+def is_signed(db: TenantSession) -> bool:
+    return repo.signed_nda(db)
+
+
 def cancel(db: TenantSession, who: Principal, nda_id: uuid.UUID) -> None:
     row = _waiting(db, nda_id)
     row.state, row.cancelled_by_ref = "cancelled", who.actor_ref

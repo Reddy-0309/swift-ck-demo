@@ -172,6 +172,8 @@ ACTIONS: dict[str, frozenset[str]] = {
     "attendance.corrected": frozenset({"session_id", "before", "after"}),
     "project.created": frozenset({"number", "format", "tool", "deliverables"}),
     "project.changed": frozenset({"fields"}),
+    "project.order_linked": frozenset({"order"}),
+    "project.start_waived": frozenset({"missing"}),
     "project.stages_changed": frozenset({"stages", "gates"}),
     "deliverable.linked": frozenset({"course_id", "guide_id"}),
     "deliverable.moved": frozenset({"project", "position", "back"}),

@@ -80,6 +80,14 @@ def check(db: TenantSession, who: Principal, order_id: uuid.UUID, body: s.OrderC
     _event(db, who, row, row.state, quotation=quotation.number)
 
 
+def verified(db: TenantSession) -> list[tuple[PurchaseOrder, str, str]]:
+    """Every checked order, with the number and title of its quotation."""
+    return [
+        (order, quotations.code(db.tenant_id, number), title)
+        for order, number, title in repo.verified_orders(db)
+    ]
+
+
 def file_link(db: TenantSession, order_id: uuid.UUID) -> s.FileLink:
     row = _get(db, order_id)
     file = ops.upload(db, row.upload_id) if row.upload_id else None

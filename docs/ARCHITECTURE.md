@@ -364,6 +364,8 @@ These fill gaps the PRD leaves open.
 - A trigger on `quotations` compares the whole row except the answer. The runtime role may update only the check columns of
   `purchase_orders`; its trigger compares amount and people with the quotation again.
 - Two partial unique indexes ignore orders that were sent back.
+- `projects.gated` is false only for projects older than migration 0026. A trigger keeps it so, accepts only a checked order as
+  `order_id`, and never lets an exception (`waived_*`) change.
 
 ### Numbered records
 

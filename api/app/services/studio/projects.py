@@ -26,9 +26,10 @@ from app.repositories import identity, ops, rows
 from app.repositories import studio as store
 from app.schemas import studio as s
 from app.schemas.knowledge import fields
+from app.services import auth
 from app.services.knowledge import guides, people
 from app.services.learn import courses
-from app.services.studio import gate, templates, tracking
+from app.services.studio import gate, start, templates, tracking
 from app.services.studio.calendar import Calendar
 
 
@@ -285,7 +286,7 @@ def shown(db: TenantSession, who: Principal, project_id: uuid.UUID) -> s.Project
     project = get(db, project_id)
     stages = store.stages(db, [project.id])
     items = store.deliverables(db, [project.id])
-    known = gate.facts(db, stages, items)
+    known, held = gate.facts(db, stages, items), start.missing(db, project)
     cal, now = calendar(project), utcnow()
     refs = {project.manager_ref} | {
         r for ts in known.tasks.values() for t in ts for r in tracking.refs(t)
@@ -298,16 +299,16 @@ def shown(db: TenantSession, who: Principal, project_id: uuid.UUID) -> s.Project
         later = sum(x.days for x in stages[where[d.stage_id] + 1 :])
         newest = known.newest(d)
         # Late work pushes the rest: the plan goes on from today, not from the missed date.
-        start = max(d.due_at, now) if d.finished_at is None else d.finished_at
+        begins = max(d.due_at, now) if d.finished_at is None else d.finished_at
         out.append(
             s.DeliverableOut.model_validate(
                 {
                     **fields(s.DeliverableOut, d),
-                    "planned_end": d.finished_at or cal.add(start, later),
+                    "planned_end": d.finished_at or cal.add(begins, later),
                     "overdue": _overdue(project, d, now),
                     "round": known.rounds(d, here),
                     "rounds": here.rounds,
-                    "blockers": gate.blockers(known, d),
+                    "blockers": [*held, *gate.blockers(known, d)],
                     "open_comments": known.open_pins.get(d.id, 0),
                     "build_id": newest.id if newest else None,
                     "tasks": [
@@ -328,6 +329,7 @@ def shown(db: TenantSession, who: Principal, project_id: uuid.UUID) -> s.Project
             "stages": [s.StageOut.model_validate(x) for x in stages],
             "deliverables": out,
             "crew": crew(db),
+            "start": start.shown(db, who, project),
             "late": project.launch_on is not None
             and any(cal.day_of(d.planned_end) > project.launch_on for d in out),
         }
@@ -385,6 +387,10 @@ def set_stages(db: TenantSession, who: Principal, project_id: uuid.UUID, body: s
         )
     if any(old[x.id].gate != x.gate for x in body.stages if x.id and x.id in holding):
         raise Conflict("The gate of a stage in use cannot be changed", code="stage_in_use")
+    if start.missing(db, project) and any(
+        x.id in holding for x in body.stages[1:] if x.id and old[x.id].position == 0
+    ):
+        raise Conflict("Work cannot leave the first stage yet", code="start_closed")
     last_before = max(old.values(), key=lambda x: x.position).id
     if last_before in holding and body.stages[-1].id != last_before:
         raise Conflict("Something is finished already", code="stage_in_use")
@@ -406,6 +412,34 @@ def set_stages(db: TenantSession, who: Principal, project_id: uuid.UUID, body: s
         db, "project.stages_changed", who, "project", project.id, stages=len(body.stages),
         gates=gates,
     )  # fmt: skip
+
+
+def link_order(db: TenantSession, who: Principal, project_id: uuid.UUID, body: s.OrderLink) -> None:
+    project = open_project(db, project_id)
+    fresh(project, body.row_version)
+    found = next((o for o in start.orders_to_choose(db) if o.id == body.order_id), None)
+    if found is None:
+        raise Invalid("Choose an order that finance has checked", code="order_not_checked")
+    if project.order_id == body.order_id:
+        return
+    project.order_id = body.order_id
+    note(db, who, project.id, "order_linked", order=found.reference)
+    event(db, "project.order_linked", who, "project", project.id, order=str(body.order_id))
+
+
+def waive_start(
+    db: TenantSession, who: Principal, project_id: uuid.UUID, body: s.StartWaive
+) -> None:
+    project = open_project(db, project_id)
+    fresh(project, body.row_version)
+    held = start.missing(db, project)
+    if not held:
+        raise Conflict("Nothing holds this project", code="start_open")
+    auth.require_recent(who)
+    project.waived_by_ref, project.waived_at = who.actor_ref, utcnow()
+    project.waived_reason = body.reason
+    note(db, who, project.id, "start_waived", text=body.reason, missing=held)
+    event(db, "project.start_waived", who, "project", project.id, missing=held)
 
 
 def add_deliverable(
@@ -480,7 +514,8 @@ def move(db: TenantSession, who: Principal, deliverable_id: uuid.UUID, body: s.M
     if there > here + 1:
         raise Conflict("Go one stage at a time", code="stage_skipped")
     if there > here:
-        if found := gate.blockers(gate.facts(db, stages, [row]), row):
+        found = [*start.missing(db, project), *gate.blockers(gate.facts(db, stages, [row]), row)]
+        if found:
             raise Conflict(f"Not ready to go on: {', '.join(found)}", code=found[0])
     elif not body.note:
         raise Invalid("Say why it goes back", code="reason_needed")

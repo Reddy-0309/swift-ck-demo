@@ -192,14 +192,14 @@ def run(password: str | None = None) -> Result:
                 added += knowledge.load(db)
                 hosts.load(db, knowledge.person(db, "admin"))
                 courses += learn.load(db)
+                lifecycle.agree(db)
+                lifecycle.order(db)
                 projects += studio.load(db)
                 practice.load(db)
                 history.load(db)
                 privacy.load(db)
                 grievance.load(db)
                 usage.load(db)
-                lifecycle.agree(db)
-                lifecycle.order(db)
     return Result(created, added, courses, projects, password if created else None, secrets_shown)
 
 

@@ -190,7 +190,7 @@ Routes check capabilities. Roles are only bundles of them. Everyone has `knowled
 | Role | Capabilities (beyond baseline) |
 |---|---|
 | **Swift staff** | |
-| `admin` | `org.manage`, `user.manage`, `host.manage`, `audit.view`, `portfolio.view`, `privacy.manage`, `retention.manage`, `usage.view`, `package.export`, `nda.approve`, `nda.sign` |
+| `admin` | `org.manage`, `user.manage`, `host.manage`, `audit.view`, `portfolio.view`, `privacy.manage`, `retention.manage`, `usage.view`, `package.export`, `nda.approve`, `nda.sign`, `start.waive` |
 | `sales` | `enquiry.manage`, `nda.manage`, `quote.manage` |
 | `finance` | `order.verify` |
 | `project_manager` | `project.manage`, `milestone.manage`, `change_request.manage`, `review.moderate`, `usage.view`, `portfolio.view` |

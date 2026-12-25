@@ -62,6 +62,7 @@ class Cap(enum.StrEnum):
     QUOTE_ACCEPT = "quote.accept"
     ORDER_PLACE = "order.place"
     ORDER_VERIFY = "order.verify"
+    START_WAIVE = "start.waive"
 
 
 BASELINE = frozenset({Cap.KNOWLEDGE_QUERY, Cap.PRACTICE_ATTEMPT, Cap.COURSE_LEARN})
@@ -80,6 +81,7 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.PACKAGE_EXPORT,
             Cap.NDA_APPROVE,
             Cap.NDA_SIGN,
+            Cap.START_WAIVE,
         }
     ),
     "sales": frozenset({Cap.ENQUIRY_MANAGE, Cap.NDA_MANAGE, Cap.QUOTE_MANAGE}),

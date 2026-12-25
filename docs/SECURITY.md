@@ -99,7 +99,7 @@ to another secret. It never derives one secret from another.
 - **MFA:** TOTP with single-use recovery codes. Required for Swift `admin`; tenants can require it for `sme`,
   `hazard_reviewer` and `client_admin`. A code cannot be used twice. Since P7.2 all Swift staff and client administrators need it 14 days
   after their first sign-in (D-19); demo organisations outside production are exempt.
-- **Step-up:** key rotation, SSO changes, bulk export, erasure, lowering risk, signing an agreement and accepting a quotation ask for a recent sign-in. Signing also needs an authenticator.
+- **Step-up:** key rotation, SSO changes, bulk export, erasure, lowering risk, signing an agreement, accepting a quotation and letting a project start without its papers ask for a recent sign-in. Signing also needs an authenticator.
 - **SSO:** authorization code with PKCE, `state` and `nonce`; validate issuer, audience, signature and time with 60 s of
   tolerance. Accounts are matched by issuer and subject, never by email alone. New accounts need an allowed domain
   and a verified email, and always start as `worker`.

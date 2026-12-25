@@ -21,7 +21,7 @@ from app.schemas import localisation as z
 from app.schemas import studio as s
 from app.seed.knowledge import person
 from app.services.knowledge import media
-from app.services.studio import builds, changes, library, localisation, projects, tasks
+from app.services.studio import builds, changes, library, localisation, projects, start, tasks
 from app.services.studio import workbench as bench
 
 ANSWERS: dict[str, Any] = {
@@ -105,7 +105,13 @@ def _project(db: TenantSession, pm: Principal) -> uuid.UUID:
     _brief(db, pm, title="Loading a van safely", goal="No back injuries at the dock.")
     launch = (utcnow() + timedelta(days=40)).date().isoformat()
     brief, version = _brief(db, pm, **ANSWERS, launch_on=launch)
-    return projects.create(db, pm, brief, version)
+    made = projects.create(db, pm, brief, version)
+    db.flush()
+    # The start gate wants the order that finance checked.
+    [order] = start.orders_to_choose(db)
+    body = s.OrderLink(order_id=order.id, row_version=projects.get(db, made).row_version)
+    projects.link_order(db, pm, made, body)
+    return made
 
 
 def _review(db: TenantSession, pm: Principal, designer: Principal, project_id: uuid.UUID) -> None:

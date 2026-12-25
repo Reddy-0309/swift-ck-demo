@@ -267,6 +267,37 @@ class DeliverableOut(Out):
     row_version: int
 
 
+class StartOrder(Out):
+    id: uuid.UUID
+    reference: str
+    #: Its number, such as ACME-Q0001.
+    quotation: str
+    title: str
+
+
+class StartOut(Out):
+    #: False for projects from before this rule.
+    needed: bool
+    #: What still holds the project in its first stage.
+    missing: list[str]
+    nda_signed: bool
+    order: StartOrder | None
+    waived_by: str | None
+    waived_at: datetime | None
+    waived_reason: str
+    may_waive: bool
+
+
+class OrderLink(In):
+    order_id: uuid.UUID
+    row_version: RowVersion
+
+
+class StartWaive(In):
+    reason: Reason
+    row_version: RowVersion
+
+
 class ProjectOut(Out):
     id: uuid.UUID
     code: str
@@ -297,6 +328,7 @@ class ProjectOut(Out):
     crew: list[Crew]
     #: The plan ends after the launch date.
     late: bool
+    start: StartOut
 
 
 class ProjectChange(In):

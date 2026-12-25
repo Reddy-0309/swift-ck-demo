@@ -12,10 +12,14 @@ from app.core.capabilities import Cap
 from app.schemas import studio as s
 from app.schemas.knowledge import RowVersion
 from app.schemas.learn import LaunchOut, Made, PlayOut
-from app.services.studio import builds, changes, clients, projects, release, tasks
+from app.services.studio import builds, changes, clients, projects, release, start, tasks
 
 router = APIRouter(prefix="/api", tags=["studio"])
 #: Roles with these exist only in Swift (``core.capabilities``).
+#: An administrator reads a project to decide whether it may start without its papers.
+READ = needs(
+    Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.QA_SIGNOFF, Cap.MEDIA_PRODUCE, Cap.START_WAIVE
+)
 TEAM = needs(Cap.PROJECT_MANAGE, Cap.STORYBOARD_EDIT, Cap.QA_SIGNOFF, Cap.MEDIA_PRODUCE)
 MANAGE = needs(Cap.PROJECT_MANAGE)
 PLAN = needs(Cap.MILESTONE_MANAGE)
@@ -77,12 +81,12 @@ def create_project(
 # ---------------------------------------------------------------------------- projects
 
 
-@router.get("/projects", dependencies=TEAM)
+@router.get("/projects", dependencies=READ)
 def listing(db: DB) -> list[s.ProjectListed]:
     return projects.listing(db)
 
 
-@router.get("/projects/{project_id}", dependencies=TEAM)
+@router.get("/projects/{project_id}", dependencies=READ)
 def project(project_id: uuid.UUID, who: CurrentUser, db: DB) -> s.ProjectOut:
     return projects.shown(db, who, project_id)
 
@@ -97,7 +101,24 @@ def set_stages(project_id: uuid.UUID, body: s.StagesIn, who: CurrentUser, db: DB
     projects.set_stages(db, who, project_id, body)
 
 
-@router.get("/projects/{project_id}/history", dependencies=TEAM)
+@router.get("/project-orders", dependencies=MANAGE)
+def project_orders(db: DB) -> list[s.StartOrder]:
+    return start.orders_to_choose(db)
+
+
+@router.put("/projects/{project_id}/order", status_code=204, dependencies=MANAGE)
+def link_order(project_id: uuid.UUID, body: s.OrderLink, who: CurrentUser, db: DB) -> None:
+    projects.link_order(db, who, project_id, body)
+
+
+@router.post(
+    "/projects/{project_id}/waive-start", status_code=204, dependencies=needs(Cap.START_WAIVE)
+)
+def waive_start(project_id: uuid.UUID, body: s.StartWaive, who: CurrentUser, db: DB) -> None:
+    projects.waive_start(db, who, project_id, body)
+
+
+@router.get("/projects/{project_id}/history", dependencies=READ)
 def history(project_id: uuid.UUID, db: DB) -> list[s.EventOut]:
     return projects.history(db, project_id)
 

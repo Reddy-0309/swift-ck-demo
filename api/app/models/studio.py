@@ -17,6 +17,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -68,6 +69,12 @@ class Project(Keyed, TimeMixin, VersionMixin, Base):
             name="workdays",
         ),
         CheckConstraint("retainer_hours BETWEEN 0 AND 10000", name="retainer"),
+        _to("purchase_orders", "order_id"),
+        CheckConstraint(
+            "(waived_at IS NULL) = (waived_by_ref IS NULL)"
+            " AND (waived_at IS NULL) = (waived_reason = '')",
+            name="waived",
+        ),
     )
 
     number: Mapped[int]
@@ -89,6 +96,13 @@ class Project(Keyed, TimeMixin, VersionMixin, Base):
     holidays: Mapped[list[date]] = mapped_column(ARRAY(Date), default=list)
     #: Hours each calendar month that change requests may use without a price.
     retainer_hours: Mapped[int] = mapped_column(default=0)
+    #: False only for projects that were there before the start gate.
+    gated: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
+    #: The checked purchase order that this work belongs to.
+    order_id: Mapped[uuid.UUID | None]
+    waived_by_ref: Mapped[str | None] = mapped_column(REF)
+    waived_at: Mapped[datetime | None]
+    waived_reason: Mapped[str] = mapped_column(String(2000), default="", server_default="")
 
 
 class ProjectStage(Keyed, Base):
