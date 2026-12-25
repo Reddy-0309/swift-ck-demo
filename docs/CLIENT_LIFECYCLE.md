@@ -5,7 +5,7 @@ Swift. It covers client work from the first enquiry to yearly maintenance (AMC).
 and says what to take from it.
 
 **Status:** D-14 to D-19 were approved as proposed on 25 December 2026. Phase 7 (P7.1 to P7.4) was approved on the same
-day. P8.1 is built; P8.2 to P8.4 follow, one slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
+day. P8.1 and P8.2 are built; P8.3 and P8.4 follow, one slice at a time. A lawyer still has to confirm D-16, and a chartered accountant D-17.
 
 ## 1. Comparison
 
@@ -22,7 +22,7 @@ day. P8.1 is built; P8.2 to P8.4 follow, one slice at a time. A lawyer still has
 | Quotation, purchase order | Missing before | **P7.3, built** |
 | The rule that no project starts without them | Missing before | **P7.4, built** |
 | GST invoice, payments, TDS, ageing | Missing, and excluded by D-13 until D-14 | **P8.1, built** |
-| Maintenance contract, renewals, support tickets | Missing | P8.2 |
+| Maintenance contract, renewals, support tickets | Missing before | **P8.2, built** |
 | Test runs, defects with severity, retest | Partly: release checklist with evidence, pinned comments, sign-off tied to the build | P8.3 |
 | Test address of an application, not only a course | Missing: a build is a storyboard, PDF, video, package, course or guide | P8.3 |
 | Project messages, meeting notes | Missing. Comments and change requests exist | P8.4 |
@@ -142,7 +142,7 @@ for maintenance, bank account, signatory.
   Different states: IGST. Each is rounded to the paisa, half up.
 - Numbers run without gaps through all clients and start again on 1 April: `SSP/26-27/00001`. The date is today in India, so dates and
   numbers run in the same order.
-- `finance` says when the first year of maintenance starts. Later years follow it. P8.2 will take the start from the warranty.
+- A year of maintenance can be invoiced once the client has ordered it (section 8), with the period and price of that order.
 - A step has one valid invoice. An issued invoice never changes, also not when the settings do.
 - A mistake is corrected with a credit note for the whole invoice, with its own numbers (`SSP-C/26-27/0001`), a reason and a recent
   sign-in. After that the step can be invoiced again.
@@ -159,18 +159,50 @@ person may not open, because a tax return has to be complete. They show only Swi
 digital signatures, supplies abroad or to a special economic zone, reverse charge, discounts, rounding to a rupee, partial credit notes, advance
 receipts, and payments that cannot be matched.
 
-## 8. Next: P8.2 to P8.4
+## 8. P8.2 Maintenance and tickets (built)
+
+**Cover.** The project manager records on which day the work of a checked order was delivered. The warranty of the quotation runs from there: 90 days
+after delivery on 1 March end on 30 May. The day can be corrected until the client has ordered a year of maintenance.
+
+- The quotation says what a year costs (a share of the total) and, since P8.2, how many hours of small changes it includes. The hours have no
+  default other than none.
+- Maintenance is ordered year by year by a client administrator with a recent sign-in, from the day of delivery on. Nothing renews by itself.
+- The first year starts on the day after the warranty, the next one on the day after the year before. Ordered too late, a year starts on the day of the
+  order: nobody pays for days without cover. Only one year can wait for its start.
+- 60, 30 and 7 days before the cover ends, and when it has ended, client administrators and the assigned sales and project managers get a mail,
+  unless a next year is ordered.
+
+**Tickets.** Client administrators and learning leads raise them, or Swift does it for them after a call. A ticket is a fault, a question, a change or a danger.
+
+| | Warranty | Maintenance | No cover |
+|---|---|---|---|
+| Danger: guidance or training that could hurt somebody | Included | Included | Included |
+| Fault, question | Included | Included | Cannot be raised |
+| Change | Outside | Included while hours of that year are left | Cannot be raised |
+
+- The project manager says what kind it really is and, for a change, estimates the hours. The platform then compares it with the plan. Nobody can
+  overrule the result. What counts is the cover on the day the ticket was raised.
+- Work outside the plan becomes a billable change request in one of the client's active projects, with hours and days. The client's reviewer accepts or
+  declines it, as always. A ticket that is inside the plan cannot be turned into a bill.
+- Cover that has ended pauses new tickets, except dangers. Open tickets go on. It stops no guide, no course and no worker. An unpaid invoice
+  pauses nothing.
+- Messages are for both sides. Notes are for Swift only and are missing from what the client's screens receive. An answer within 14 days opens a
+  solved ticket again.
+
+**Not covered:** promised response times, pictures and files on a ticket (P8.3 brings pictures for defects), tickets by e-mail, prices for the hours outside the plan
+(a quotation has them), and giving back money for a year that ends early.
+
+## 9. Next: P8.3 and P8.4
 
 | Slice | Accept |
 |---|---|
-| **P8.2 Maintenance and tickets** | Contract starts when the warranty ends; reminders at 60, 30 and 7 days; ticket checked against the plan; work outside it becomes a billable change request |
 | **P8.3 Test runs and defects** | Checklist by build, defect with severity and picture, linked to a task, retested on a new build; no open critical or major defect at release; test address for an application |
 | **P8.4 Working together** | Project messages, meeting notes, timeline, dependencies, timesheets, attachments, search across finished work and lessons learned |
 
 `sales` exists since P7.2 (enquiries, NDAs, quotations) and `finance` since P7.3 (purchase orders, and since P8.1 invoices and payments).
 Nobody holds both sides of an approval by default, as in PRD §8. Client administrators sign the NDA and place the PO.
 
-## 9. Decisions, approved as proposed
+## 10. Decisions, approved as proposed
 
 | ID | Question | Answer |
 |---|---|---|

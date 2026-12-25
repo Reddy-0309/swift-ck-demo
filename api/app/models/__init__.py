@@ -162,6 +162,7 @@ from app.models.studio import (
     ReviewReply,
     SignOff,
 )
+from app.models.support import CareContract, CareYear, Ticket, TicketEntry
 from app.models.training import SessionBooking, TrainingSession
 from app.models.usage import UsageAlert, UsageLimit
 from app.models.workbench import Conversion, ConversionItem
@@ -179,6 +180,8 @@ __all__ = [
     "BillingSettings",
     "Branding",
     "Build",
+    "CareContract",
+    "CareYear",
     "Certificate",
     "CertificateRule",
     "ChangeRequest",
@@ -307,6 +310,8 @@ __all__ = [
     "SurveyAnswer",
     "SurveyReceipt",
     "TableOutput",
+    "Ticket",
+    "TicketEntry",
     "TotpDevice",
     "TrainingSession",
     "Translation",

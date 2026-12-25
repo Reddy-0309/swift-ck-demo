@@ -158,6 +158,7 @@ class Quotation(Keyed, TimeMixin, VersionMixin, Base):
         CheckConstraint("payment_days BETWEEN 0 AND 180", name="payment_days"),
         CheckConstraint("warranty_days BETWEEN 0 AND 3650", name="warranty_days"),
         CheckConstraint("amc_rate BETWEEN 0 AND 10000", name="amc_rate"),
+        CheckConstraint("amc_hours BETWEEN 0 AND 2000", name="amc_hours"),
     )
 
     number: Mapped[int | None]
@@ -171,6 +172,8 @@ class Quotation(Keyed, TimeMixin, VersionMixin, Base):
     warranty_days: Mapped[int]
     #: Of the total, each year, in hundredths of a percent. Null: no maintenance offered.
     amc_rate: Mapped[int | None]
+    #: Hours of small changes that a year of maintenance includes.
+    amc_hours: Mapped[int] = mapped_column(default=0, server_default="0")
     state: Mapped[str] = mapped_column(String(16), default="draft")
     #: The last person who changed the draft.
     author_ref: Mapped[str] = mapped_column(REF)

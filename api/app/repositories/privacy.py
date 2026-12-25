@@ -60,6 +60,8 @@ from app.models import (
     StepAttempt,
     Submission,
     SurveyReceipt,
+    Ticket,
+    TicketEntry,
     TotpDevice,
     TrainingSession,
     Upload,
@@ -556,6 +558,18 @@ def about(db: TenantSession, user: User) -> dict[str, list[dict[str, Any]]]:
             select(
                 Quotation.title, Quotation.state, Quotation.decided_by_name, Quotation.decided_at
             ).where(Quotation.tenant_id == tid, Quotation.decided_by_ref == ref)
+        ),
+        "Support tickets raised": rows(
+            select(Ticket.title, Ticket.body, Ticket.state, Ticket.raised_on).where(
+                Ticket.tenant_id == tid, Ticket.raised_by_ref == ref
+            )
+        ),
+        "Messages in support tickets": rows(
+            select(TicketEntry.text, TicketEntry.at).where(
+                TicketEntry.tenant_id == tid,
+                TicketEntry.by_ref == ref,
+                TicketEntry.kind.in_(("message", "reopened")),
+            )
         ),
         "Requests about your data": rows(
             select(

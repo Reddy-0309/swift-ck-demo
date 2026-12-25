@@ -7,9 +7,9 @@ from datetime import date
 import pytest
 
 from app.core import gst
-from app.services.billing.invoices import _later
 from app.services.billing.paper import rupees
 from app.services.billing.register import band
+from app.services.support.contracts import _year_after
 
 
 @pytest.mark.parametrize("known", ["27AAPFU0939F1ZV", "29AAGCB7383J1Z4", "24AAACC1206D1ZM"])
@@ -53,7 +53,8 @@ def test_the_tax_beside_cgst_has_two_names() -> None:
 
 
 def test_a_year_of_maintenance_that_starts_on_29_february() -> None:
-    assert _later(date(2028, 2, 29), 1) == date(2029, 2, 28)
+    assert _year_after(date(2028, 2, 29)) == date(2029, 2, 27)  # so the next starts on the 28th
+    assert _year_after(date(2027, 3, 1)) == date(2028, 2, 29)
 
 
 def test_ageing_bands_at_their_edges() -> None:

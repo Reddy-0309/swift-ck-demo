@@ -57,6 +57,8 @@ def _sums(body: s.QuotationIn) -> dict[str, Any]:
         raise Invalid("This sum is too large", code="sum_too_large")
     if sum(x.percent for x in body.milestones) != 100:
         raise Invalid("The payments must add up to 100 percent", code="steps_not_100")
+    if body.amc_hours and not body.amc_rate:
+        raise Invalid("Hours belong to a yearly price", code="hours_without_amc")
     amounts = [total * x.percent // 100 for x in body.milestones]
     amounts[-1] += total - sum(amounts)
     steps = [
@@ -71,7 +73,7 @@ def _fingerprint(row: Quotation, name: str) -> str:
         "code": name, "title": row.title, "scope": row.scope, "lines": row.lines,
         "milestones": row.milestones, "total": row.total, "payment_days": row.payment_days,
         "valid_until": row.valid_until.isoformat(), "warranty_days": row.warranty_days,
-        "amc_rate": row.amc_rate,
+        "amc_rate": row.amc_rate, "amc_hours": row.amc_hours,
     }  # fmt: skip
     return sha256_hex(json.dumps(fixed, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
 
@@ -199,7 +201,7 @@ def copy(db: TenantSession, who: Principal, quotation_id: uuid.UUID) -> uuid.UUI
     old = get(db, who, quotation_id)
     keep = (
         "title", "scope", "lines", "milestones", "total", "payment_days", "valid_until",
-        "warranty_days", "amc_rate",
+        "warranty_days", "amc_rate", "amc_hours",
     )  # fmt: skip
     row = Quotation(
         id=uuid.uuid4(), tenant_id=db.tenant_id, author_ref=who.actor_ref, state="draft",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.core.capabilities import ROLE_CAPS, Cap
 from app.core.config import SUPPORTED_LANGUAGES, SWIFT_TENANT
 from app.core.db import TenantSession, tenant_scope
 from app.core.errors import Forbidden, Invalid
@@ -49,3 +50,20 @@ def crew(db: TenantSession) -> list[tuple[str, str, list[str]]]:
     client = db.tenant_id
     with tenant_scope(db, SWIFT_TENANT):
         return [(str(u.actor_ref), u.display_name, u.roles) for u in identity.crew(db, client)]
+
+
+def holders(db: TenantSession, *caps: Cap) -> list[tuple[str, str]]:
+    """Name and address of everybody with one of these: in this organisation, or assigned to it
+    by Swift."""
+    client = db.tenant_id
+    roles = {r for r, has in ROLE_CAPS.items() if has & set(caps)}
+    found = {u.id: u for r in roles for u in identity.with_role(db, r)}
+    out = [(u.display_name, u.email) for u in found.values() if u.email]
+    if client != SWIFT_TENANT:
+        with tenant_scope(db, SWIFT_TENANT):
+            out += [
+                (u.display_name, u.email)
+                for u in identity.crew(db, client)
+                if u.email and roles & set(u.roles)
+            ]
+    return sorted(set(out))

@@ -156,6 +156,42 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Hello {name},\n\nThe credit note {code} cancels the invoice {invoice}. Do not pay that "
         "invoice.\n\nOpen {link}\n\n{org}\n",
     ),
+    "care_ordered": (
+        "{client} ordered a year of maintenance",
+        "Hello {name},\n\n{client} ordered maintenance for {work}, from {start} to {end}.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "care_ending": (
+        "Support for {work} ends on {when}",
+        "Hello {name},\n\nThe support that {client} has for {work} ends on {when}. After that day "
+        "no new tickets can be raised, except about a danger. Guides and courses go on working."
+        "\n\nThe page shows whether another year can be ordered.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "care_ended": (
+        "Support for {work} has ended",
+        "Hello {name},\n\nThe support that {client} has for {work} ended on {when}. New tickets "
+        "wait until another year is ordered, except about a danger. Open tickets, guides and "
+        "courses go on.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "ticket_new": (
+        "New ticket {code}",
+        "Hello {name},\n\n{client} raised the ticket {code}. Compare it with the plan.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
+    "ticket_danger": (
+        "Danger reported: ticket {code}",
+        "Hello {name},\n\n{client} says that something in the guidance or training could hurt "
+        "somebody. Look at the ticket {code} now.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "ticket_replied": (
+        "New message in ticket {code}",
+        "Hello {name},\n\n{client} wrote in the ticket {code}.\n\nOpen {link}\n\n{org}\n",
+    ),
+    "ticket_answer": (
+        "News about ticket {code}",
+        "Hello {name},\n\nThere is news about the ticket {code}. The page shows it.\n\n"
+        "Open {link}\n\n{org}\n",
+    ),
     "rights_expiring": (
         "Ending soon: rights for {rights}",
         "Hello {name},\n\nThe rights for {rights} end on {when}. Used in: {used}.\n\nRenew them, "

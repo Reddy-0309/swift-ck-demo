@@ -65,6 +65,7 @@ Without `SCK_PORTFOLIO_DATABASE_URL` the console is off.
 | T22 | The complaint form is used to find people, to flood an inbox or to read a stranger's case | Same answer for every address, a random code of 80 bits, 20 requests per IP per minute, 6 mails per address and hour, no text in mail | Same-answer, wrong-code, flooding and cross-tenant tests |
 | T23 | Logs, traces or error reports carry personal data, answers or keys to a monitoring service | Named fields only, reports built from an allowed list, library lines filtered, labels from the code | Planted data in requests, jobs and library lines |
 | T24 | Somebody changes the bank account on invoices, or an issued invoice, to redirect money | Settings approved by a second person with a recent sign-in, copied into each invoice; triggers keep invoices and payments fixed | Own approval, old sign-in, direct SQL |
+| T25 | Swift bills work that the plan includes, orders maintenance in the client's name, shows internal notes to the client, or a lapsed contract silences a report of danger | The plan decides by rule and nobody can overrule it; the client orders and accepts; the client's answers have no field for notes; a danger is always accepted; checks and triggers in the database | Wrong-role, stale-screen, direct-SQL and no-cover tests |
 
 `api/tests/security/threats.py` names the tests for each line, and `pytest -m security` runs them. A line without a test fails the build.
 

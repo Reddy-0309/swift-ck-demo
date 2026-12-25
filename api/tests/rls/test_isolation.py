@@ -343,6 +343,17 @@ ROWS: dict[str, str] = {
     " '2030-01-01', '2030-01-01', 'r')",
     "payments": "(id, tenant_id, invoice_id, received_on, amount, tds, reference, recorded_by_ref)"
     " VALUES (gen_random_uuid(), :t, :invoice, '2030-01-01', 1, 0, 'x', 'r')",
+    "care_contracts": "(id, tenant_id, order_id, delivered_on, warranty_until, recorded_by_ref)"
+    " VALUES (gen_random_uuid(), :t, :order2, '2030-01-01', '2030-01-31', 'r')",
+    "care_years": "(id, tenant_id, contract_id, number, starts_on, ends_on, amount, hours,"
+    " ordered_by_ref, ordered_at) VALUES (gen_random_uuid(), :t, :contract, 2, '2032-02-01',"
+    " '2033-01-31', 1, 0, 'r', now())",
+    "tickets": "(id, tenant_id, number, contract_id, title, body, asked_kind, kind, state,"
+    " raised_by_ref, raised_on, cover, year_id, checked_by_ref, checked_at, solved_at, change_id,"
+    " hours) VALUES (gen_random_uuid(), :t, (random() * 1e9)::int, :contract, 'x', 'x', 'fault',"
+    " 'fault', 'new', 'r', '2031-02-02', NULL, NULL, NULL, NULL, NULL, NULL, 0)",
+    "ticket_entries": "(id, tenant_id, ticket_id, kind, text, by_ref, at) VALUES"
+    " (gen_random_uuid(), :t, :ticket, 'message', 'x', 'r', now())",
     "purges": "(id, tenant_id, category, years, before, counts, planned_by_ref, created_at) VALUES"
     " (gen_random_uuid(), :t, 'events', 2, now(), '{}', 'r', now())",
     "nudges": "(id, tenant_id, enrolment_id, by_ref, at) VALUES"
@@ -402,6 +413,24 @@ PARENTS: dict[str, tuple[str, str]] = {
         "purchase_orders",
         ROWS["purchase_orders"].replace(":quotation, 'x'", ":quotation2, 'y'"),
     ),
+    "quotation3": (
+        "quotations",
+        ROWS["quotations"]
+        .replace("'draft', 'r',", "'accepted', 'r',")
+        .replace("NULL, NULL, NULL, NULL", "3, 'h', 'r', now()"),
+    ),
+    "order2": (
+        "purchase_orders",
+        ROWS["purchase_orders"].replace(":quotation, 'x'", ":quotation3, 'z'"),
+    ),
+    "contract": ("care_contracts", ROWS["care_contracts"].replace(":order2", ":order")),
+    "year": (
+        "care_years",
+        ROWS["care_years"]
+        .replace("2, '2032-02-01'", "1, '2031-02-01'")
+        .replace("'2033-01-31'", "'2032-01-31'"),
+    ),
+    "ticket": ("tickets", ROWS["tickets"]),
     "phone": ("offline_phones", ROWS["offline_phones"]),
     "guide": ("guides", ROWS["guides"]),
     "guide2": ("guides", ROWS["guides"]),
@@ -465,9 +494,9 @@ def parents(tenant: str) -> dict[str, object]:
             ids[name] = uuid.uuid4()
             own = f"INSERT INTO core.{table} {sql}".replace("gen_random_uuid()", ":own", 1)
             db.execute(text(own), {**ids, "own": ids[name]})
-            if name == "order":
-                # Invoices need a checked order, and an order always starts unchecked.
-                db.execute(text(CHECKED), ids)
+            if name in ("order", "order2"):
+                # Invoices and contracts need a checked order, and an order starts unchecked.
+                db.execute(text(CHECKED), {"order": ids[name]})
         # Shares its id with the translation it belongs to, as every indexed text does.
         ids["indexed"] = ids["translation"]
         db.execute(

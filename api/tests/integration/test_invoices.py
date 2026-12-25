@@ -204,7 +204,6 @@ def test_an_invoice_for_a_payment_step(billed) -> None:
     [order] = ok(billed.finance("GET", "/api/invoices/open"))["orders"]
     assert [(b["kind"], b["step"], b["amount"]) for b in order["open"]] == [
         ("milestone", 1, 841_500), ("milestone", 2, 841_500), ("milestone", 3, 867_003),
-        ("amc", 1, 471_751),
     ]  # fmt: skip
     made = billed.issue()
     seen = billed.read(made, billed.buyer)
@@ -220,7 +219,7 @@ def test_an_invoice_for_a_payment_step(billed) -> None:
     assert (seen["order_reference"], seen["place_of_supply"]) == ("PO/77", "Karnataka")
     assert (seen["status"], seen["outstanding"], seen["may_change"]) == ("open", 992_970, False)
     [order] = ok(billed.finance("GET", "/api/invoices/open"))["orders"]
-    assert [b["step"] for b in order["open"]] == [2, 3, 1]
+    assert [b["step"] for b in order["open"]] == [2, 3]
     assert code(billed.preview(billed.ask())) == (409, "already_invoiced")
     assert audit_of(billed.org, "invoice.issued") == [{"code": seen["code"], "total": 992_970}]
 
@@ -231,15 +230,28 @@ def test_another_state_pays_igst(billed) -> None:
     assert [seen[k] for k in ("cgst", "sgst", "igst", "total")] == [0, 0, 151_470, 992_970]
 
 
-def test_maintenance_is_invoiced_year_after_year(billed) -> None:
-    assert code(billed.preview(billed.ask(kind="amc"))) == (422, "start_needed")
-    assert code(billed.preview(billed.ask(2, "amc"))) == (409, "already_invoiced")
-    first = billed.read(billed.issue(kind="amc", period_start="2028-02-29"))
-    assert (first["period_start"], first["period_end"]) == ("2028-02-29", "2029-02-27")
+def test_a_year_of_maintenance_is_invoiced_as_it_was_ordered(client, billed) -> None:
+    """P8.2: finance no longer types the first day. The client's order has it."""
+    pm = session(client, make_user("swift", "project_manager"), billed.org)
+    assert code(billed.preview(billed.ask(kind="amc"))) == (409, "already_invoiced")
+    delivered = {"order_id": billed.order_id, "delivered_on": "2024-01-01"}
+    contract = ok(pm("POST", "/api/support/contracts", json=delivered), 201)["id"]
+    assert code(billed.preview(billed.ask(kind="amc"))) == (409, "already_invoiced")
+    periods = []
+    for _ in range(2):
+        [row] = ok(billed.buyer("GET", "/api/support/contracts"))
+        offer = row["next_year"]
+        body = {k: offer[k] for k in ("number", "starts_on", "amount")}
+        path = f"/api/support/contracts/{contract}/years"
+        ok(billed.buyer("POST", path, json=body), 201)
+        periods.append((offer["starts_on"], offer["ends_on"]))
+    typed = {**billed.ask(kind="amc"), "period_start": "2020-01-01"}
+    assert billed.preview(typed).status_code == 422
+    first = billed.read(billed.issue(kind="amc"))
     assert (first["taxable"], first["rate"], first["sac"]) == (471_751, 1200, "998319")
-    # The second year follows the first, whatever somebody types.
-    second = billed.read(billed.issue(2, kind="amc", period_start="2020-01-01"))
-    assert (second["period_start"], second["period_end"]) == ("2029-02-28", "2030-02-27")
+    second = billed.read(billed.issue(2, kind="amc"))
+    assert [(x["period_start"], x["period_end"]) for x in (first, second)] == periods
+    assert code(billed.preview(billed.ask(3, "amc"))) == (409, "already_invoiced")
 
 
 def test_only_a_checked_order_can_be_invoiced(client, office, org) -> None:

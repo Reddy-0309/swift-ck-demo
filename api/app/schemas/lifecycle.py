@@ -166,6 +166,7 @@ class QuotationIn(In):
     valid_until: date
     warranty_days: Annotated[int, Field(ge=0, le=3650)]
     amc_rate: Annotated[int, Field(ge=0, le=10_000)] | None = None
+    amc_hours: Annotated[int, Field(ge=0, le=2000)] = 0
 
 
 class QuotationChange(QuotationIn):
@@ -250,6 +251,7 @@ class QuotationOut(QuotationListed):
     payment_days: int
     warranty_days: int
     amc_rate: int | None
+    amc_hours: int
     amc_amount: int | None
     sent_at: datetime | None
     sha256: str | None

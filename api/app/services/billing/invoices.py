@@ -18,13 +18,14 @@ from app.core.errors import Conflict, Invalid, NotFound
 from app.core.principal import Principal
 from app.core.security import sha256_hex, utcnow
 from app.jobs.queue import enqueue
-from app.models import Invoice, Payment
+from app.models import CareYear, Invoice, Payment
 from app.repositories import billing as repo
 from app.repositories import identity, ops, rows
 from app.schemas import billing as s
 from app.services import auth, mail, orgs
 from app.services.billing import settings
 from app.services.lifecycle import orders, quotations
+from app.services.support import contracts
 
 
 def _event(db: TenantSession, who: Principal, row: Invoice, what: str, **more: Any) -> None:
@@ -59,14 +60,10 @@ def seller_today(db: TenantSession) -> date:
 # ---------------------------------------------------------------------------- what can be invoiced
 
 
-def _later(day: date, years: int) -> date:
-    try:
-        return day.replace(year=day.year + years)
-    except ValueError:  # 29 February
-        return day.replace(year=day.year + years, day=28)
-
-
-def _open(deal: orders.Deal, made: Sequence[Invoice]) -> list[s.Billable]:
+def _open(
+    deal: orders.Deal, made: Sequence[Invoice], years: Sequence[CareYear]
+) -> list[s.Billable]:
+    """Payment steps of the quotation, and years of maintenance that the client ordered."""
     quote, live = deal.quotation, [i for i in made if i.credit_code is None]
     billed = {i.step for i in live if i.kind == "milestone"}
     out = [
@@ -77,18 +74,15 @@ def _open(deal: orders.Deal, made: Sequence[Invoice]) -> list[s.Billable]:
         for n, step in enumerate(quote.milestones, 1)
         if n not in billed and step["amount"] > 0
     ]  # fmt: skip
-    amount = quotations.share(quote.total, quote.amc_rate or 0)
-    if amount:
-        years = {i.step: i for i in live if i.kind == "amc"}
-        year = next(n for n in range(1, len(years) + 2) if n not in years)
-        near = next(iter(years.values()), None)
-        start = _later(near.period_start, year - near.step) if near and near.period_start else None
-        out.append(
-            s.Billable(
-                order_id=deal.order.id, kind="amc", step=year, title="", amount=amount,
-                period_start=start,
-            )
-        )  # fmt: skip
+    paid = {i.step for i in live if i.kind == "amc"}
+    out += [
+        s.Billable(
+            order_id=deal.order.id, kind="amc", step=y.number, title="", amount=y.amount,
+            period_start=y.starts_on,
+        )
+        for y in years
+        if y.number not in paid
+    ]  # fmt: skip
     return out
 
 
@@ -101,10 +95,11 @@ def to_invoice(db: TenantSession) -> s.ToInvoice:
     made: dict[uuid.UUID, list[Invoice]] = {}
     for i in repo.invoices(db):
         made.setdefault(i.order_id, []).append(i)
+    years = contracts.years_by_order(db)
     found = [
         s.BillableOrder(
             quotation=d.code, title=d.quotation.title, reference=d.order.reference,
-            open=_open(d, made.get(d.order.id, [])),
+            open=_open(d, made.get(d.order.id, []), years.get(d.order.id, [])),
         )
         for d in orders.deals(db)
     ]  # fmt: skip
@@ -119,26 +114,24 @@ def _paper(db: TenantSession, body: s.InvoiceAsk, *, lock: bool) -> tuple[s.Invo
     seller, buyer = settings.current(db), repo.profile(db)
     if seller is None or buyer is None:
         raise Conflict("Some details are missing", code=_missing(db)[0])
+    years = contracts.years_by_order(db).get(deal.order.id, [])
     choice = next(
         (
             b
-            for b in _open(deal, repo.invoices(db, order_id=deal.order.id))
+            for b in _open(deal, repo.invoices(db, order_id=deal.order.id), years)
             if (b.kind, b.step) == (body.kind, body.step)
         ),
         None,
     )
     if choice is None:
         raise Conflict(
-            "There is an invoice for this already, or another year comes first",
+            "There is an invoice for this already, or nobody ordered it",
             code="already_invoiced",
         )
     start = end = None
     title = deal.quotation.title
     if choice.kind == "amc":
-        start = choice.period_start or body.period_start
-        if start is None:
-            raise Invalid("Say when the first year starts", code="start_needed")
-        end = _later(start, 1) - timedelta(days=1)
+        start, end = next((y.starts_on, y.ends_on) for y in years if y.number == choice.step)
         text, sac, rate = f"Maintenance for one year: {title}", seller.amc_sac, seller.amc_rate
     else:
         text, sac, rate = f"{title}: {choice.title}", seller.work_sac, seller.work_rate

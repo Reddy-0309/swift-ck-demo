@@ -35,6 +35,7 @@ from app.services.knowledge import events, extraction, media, review, search, so
 from app.services.learn import courseware, enrolment, progress, training, videos
 from app.services.privacy import copying, requests, retention
 from app.services.studio import builds, drafting, rights, tasks, workbench
+from app.services.support import contracts
 
 log = logging.getLogger("swift.jobs")
 WORKER_NAME = "main"
@@ -399,6 +400,8 @@ def learning(timestamp: int) -> None:
                 enrolment.renew_due(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 rights.remind(db)
+            with session_scope(tenant_id, worker_engine()) as db:
+                contracts.remind(db)
             with session_scope(tenant_id, worker_engine()) as db:
                 tasks.remind(db)
             with session_scope(tenant_id, worker_engine()) as db:

@@ -110,7 +110,7 @@ class Billable(Out):
     step: int
     title: str
     amount: int
-    #: Maintenance only. Null: finance has to say when the first year starts.
+    #: Maintenance only.
     period_start: date | None
 
 
@@ -131,7 +131,6 @@ class InvoiceAsk(In):
     order_id: uuid.UUID
     kind: Literal["milestone", "amc"]
     step: Annotated[int, Field(ge=1, le=100)]
-    period_start: date | None = None
 
 
 class InvoiceIn(InvoiceAsk):

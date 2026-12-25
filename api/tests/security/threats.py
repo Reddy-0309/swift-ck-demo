@@ -144,6 +144,12 @@ THREATS: dict[str, list[str]] = {
         f"{INT}invoices.py::an_issued_invoice_never_changes",
         f"{INT}invoices.py::what_was_not_on_the_screen_is_not_issued",
     ],
+    "T25": [
+        f"{INT}support.py::notes_never_reach_the_client",
+        f"{INT}support.py::included_work_never_becomes_a_bill",
+        f"{INT}support.py::only_the_client_orders_and_only_what_the_screen_showed",
+        f"{INT}support.py::without_cover_only_a_danger_can_be_raised",
+    ],
 }
 
 

@@ -796,6 +796,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/client/tickets/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client Ticket */
+        get: operations["client_ticket_api_client_tickets__ticket_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/client/tickets/{ticket_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Client Reply */
+        post: operations["client_reply_api_client_tickets__ticket_id__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/comments/{comment_id}/resolve": {
         parameters: {
             query?: never;
@@ -5759,6 +5793,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/support/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contracts */
+        get: operations["list_contracts_api_support_contracts_get"];
+        put?: never;
+        /** Record Delivery */
+        post: operations["record_delivery_api_support_contracts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/contracts/{contract_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Correct Delivery */
+        put: operations["correct_delivery_api_support_contracts__contract_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/contracts/{contract_id}/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Order Maintenance */
+        post: operations["order_maintenance_api_support_contracts__contract_id__years_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projects For Changes */
+        get: operations["projects_for_changes_api_support_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tickets */
+        get: operations["list_tickets_api_support_tickets_get"];
+        put?: never;
+        /** Raise Ticket */
+        post: operations["raise_ticket_api_support_tickets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff Ticket */
+        get: operations["staff_ticket_api_support_tickets__ticket_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets/{ticket_id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Ticket */
+        post: operations["move_ticket_api_support_tickets__ticket_id__change_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets/{ticket_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Ticket */
+        post: operations["check_ticket_api_support_tickets__ticket_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets/{ticket_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff Reply */
+        post: operations["staff_reply_api_support_tickets__ticket_id__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/support/tickets/{ticket_id}/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solve Ticket */
+        post: operations["solve_ticket_api_support_tickets__ticket_id__solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/team": {
         parameters: {
             query?: never;
@@ -6532,6 +6738,16 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /** ActiveProject */
+        ActiveProject: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
         };
         /** AffectedMedia */
         AffectedMedia: {
@@ -7656,6 +7872,18 @@ export interface components {
             /** Row Version */
             row_version: number;
         };
+        /** ChangeLink */
+        ChangeLink: {
+            /** Code */
+            code: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** State */
+            state: string;
+        };
         /** ChangeNew */
         ChangeNew: {
             /** Body */
@@ -7968,6 +8196,58 @@ export interface components {
             /** Row Version */
             row_version: number;
         };
+        /** ClientReply */
+        ClientReply: {
+            /** Text */
+            text: string;
+        };
+        /** ClientTicket */
+        ClientTicket: {
+            /**
+             * Asked Kind
+             * @enum {string}
+             */
+            asked_kind: "danger" | "fault" | "question" | "change";
+            /** Body */
+            body: string;
+            change: components["schemas"]["ChangeLink"] | null;
+            /** Code */
+            code: string;
+            /** Cover */
+            cover: ("danger" | "warranty" | "maintenance" | "outside") | null;
+            /** Entries */
+            entries: components["schemas"]["EntryOut"][];
+            /** Hours */
+            hours: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "danger" | "fault" | "question" | "change";
+            /** May Reply */
+            may_reply: boolean;
+            /** Raised By */
+            raised_by: string | null;
+            /**
+             * Raised On
+             * Format: date
+             */
+            raised_on: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "open" | "waiting" | "solved" | "moved";
+            /** Title */
+            title: string;
+            /** Work */
+            work: string | null;
+        };
         /** ClientUsage */
         ClientUsage: {
             /** Lines */
@@ -8164,6 +8444,42 @@ export interface components {
              * @enum {string}
              */
             type: "step" | "warning" | "prohibition" | "condition" | "exception" | "escalation" | "note";
+        };
+        /**
+         * ContractOut
+         * @description A checked order. Without ``id`` nobody has recorded its delivery.
+         */
+        ContractOut: {
+            /** Cover */
+            cover: ("warranty" | "maintenance") | null;
+            /** Covered Until */
+            covered_until: string | null;
+            /** Delivered On */
+            delivered_on: string | null;
+            /** Id */
+            id: string | null;
+            next_year: components["schemas"]["NextYear"] | null;
+            /** Offered */
+            offered: boolean;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Quotation */
+            quotation: string;
+            /** Reference */
+            reference: string;
+            /** Row Version */
+            row_version: number;
+            /** Title */
+            title: string;
+            /** Warranty Days */
+            warranty_days: number;
+            /** Warranty Until */
+            warranty_until: string | null;
+            /** Years */
+            years: components["schemas"]["YearOut"][];
         };
         /** ConversionListed */
         ConversionListed: {
@@ -8739,6 +9055,29 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DeliveryChange */
+        DeliveryChange: {
+            /**
+             * Delivered On
+             * Format: date
+             */
+            delivered_on: string;
+            /** Row Version */
+            row_version: number;
+        };
+        /** DeliveryIn */
+        DeliveryIn: {
+            /**
+             * Delivered On
+             * Format: date
+             */
+            delivered_on: string;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+        };
         /** DeliveryOut */
         DeliveryOut: {
             /** Attempts */
@@ -9014,6 +9353,28 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** EntryOut */
+        EntryOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "checked" | "solved" | "moved" | "reopened";
+            /** Text */
+            text: string;
         };
         /** Estimate */
         Estimate: {
@@ -9763,8 +10124,6 @@ export interface components {
              * Format: uuid
              */
             order_id: string;
-            /** Period Start */
-            period_start?: string | null;
             /** Step */
             step: number;
         };
@@ -9782,8 +10141,6 @@ export interface components {
              * Format: uuid
              */
             order_id: string;
-            /** Period Start */
-            period_start?: string | null;
             /** Step */
             step: number;
         };
@@ -11016,6 +11373,25 @@ export interface components {
         NewSource: {
             /** Csv */
             csv: string;
+        };
+        /** NextYear */
+        NextYear: {
+            /** Amount */
+            amount: number | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Hours */
+            hours: number;
+            /** Number */
+            number: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
         };
         /** NoticeNew */
         NoticeNew: {
@@ -12444,6 +12820,11 @@ export interface components {
         };
         /** QuotationChange */
         QuotationChange: {
+            /**
+             * Amc Hours
+             * @default 0
+             */
+            amc_hours?: number;
             /** Amc Rate */
             amc_rate?: number | null;
             /** Lines */
@@ -12480,6 +12861,11 @@ export interface components {
         };
         /** QuotationIn */
         QuotationIn: {
+            /**
+             * Amc Hours
+             * @default 0
+             */
+            amc_hours?: number;
             /** Amc Rate */
             amc_rate?: number | null;
             /** Lines */
@@ -12532,6 +12918,8 @@ export interface components {
         QuotationOut: {
             /** Amc Amount */
             amc_amount: number | null;
+            /** Amc Hours */
+            amc_hours: number;
             /** Amc Rate */
             amc_rate: number | null;
             /** Code */
@@ -14258,6 +14646,28 @@ export interface components {
             /** Superseded */
             superseded: boolean;
         };
+        /** StaffEntry */
+        StaffEntry: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "note" | "checked" | "solved" | "moved" | "reopened";
+            /** Text */
+            text: string;
+        };
         /** StaffPinNew */
         StaffPinNew: {
             anchor: components["schemas"]["Anchor"];
@@ -14319,6 +14729,21 @@ export interface components {
             /** State */
             state: string;
         };
+        /** StaffReply */
+        StaffReply: {
+            /**
+             * Note
+             * @default false
+             */
+            note?: boolean;
+            /** Text */
+            text: string;
+            /**
+             * Waiting
+             * @default false
+             */
+            waiting?: boolean;
+        };
         /** StaffReplyNew */
         StaffReplyNew: {
             /** Body */
@@ -14347,6 +14772,57 @@ export interface components {
             id: string;
             /** Internal */
             internal: boolean;
+        };
+        /** StaffTicket */
+        StaffTicket: {
+            /**
+             * Asked Kind
+             * @enum {string}
+             */
+            asked_kind: "danger" | "fault" | "question" | "change";
+            /** Body */
+            body: string;
+            change: components["schemas"]["ChangeLink"] | null;
+            /** Code */
+            code: string;
+            /** Cover */
+            cover: ("danger" | "warranty" | "maintenance" | "outside") | null;
+            /** Entries */
+            entries: components["schemas"]["StaffEntry"][];
+            /** Hours */
+            hours: number;
+            /** Hours Left */
+            hours_left: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "danger" | "fault" | "question" | "change";
+            /** May Reply */
+            may_reply: boolean;
+            /** Raised By */
+            raised_by: string | null;
+            /**
+             * Raised On
+             * Format: date
+             */
+            raised_on: string;
+            /** Row Version */
+            row_version: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "open" | "waiting" | "solved" | "moved";
+            /** Title */
+            title: string;
+            /** Work */
+            work: string | null;
         };
         /** StageIn */
         StageIn: {
@@ -15211,6 +15687,92 @@ export interface components {
             /** Translation */
             translation: string;
         };
+        /** TicketCheck */
+        TicketCheck: {
+            /**
+             * Hours
+             * @default 0
+             */
+            hours?: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "danger" | "fault" | "question" | "change";
+            /** Row Version */
+            row_version: number;
+        };
+        /** TicketIn */
+        TicketIn: {
+            /** Body */
+            body: string;
+            /** Contract Id */
+            contract_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "danger" | "fault" | "question" | "change";
+            /** Title */
+            title: string;
+        };
+        /** TicketListed */
+        TicketListed: {
+            /** Code */
+            code: string;
+            /** Cover */
+            cover: ("danger" | "warranty" | "maintenance" | "outside") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "danger" | "fault" | "question" | "change";
+            /**
+             * Raised On
+             * Format: date
+             */
+            raised_on: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "open" | "waiting" | "solved" | "moved";
+            /** Title */
+            title: string;
+            /** Work */
+            work: string | null;
+        };
+        /** TicketMove */
+        TicketMove: {
+            /** Days */
+            days: number;
+            /** Hours */
+            hours: number;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Row Version */
+            row_version: number;
+        };
+        /** TicketSolve */
+        TicketSolve: {
+            /** Row Version */
+            row_version: number;
+            /** Text */
+            text: string;
+        };
         /** ToAnswer */
         ToAnswer: {
             /** Answer */
@@ -16062,6 +16624,42 @@ export interface components {
             risk: number;
             /** Unestimated */
             unestimated: number;
+        };
+        /**
+         * YearIn
+         * @description What the client saw on the screen. Anything else is refused.
+         */
+        YearIn: {
+            /** Amount */
+            amount: number;
+            /** Number */
+            number: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** YearOut */
+        YearOut: {
+            /** Amount */
+            amount: number | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Hours */
+            hours: number;
+            /** Hours Used */
+            hours_used: number;
+            /** Number */
+            number: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
         };
     };
     responses: never;
@@ -17825,6 +18423,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ChangesOut"];
                 };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_ticket_api_client_tickets__ticket_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientTicket"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    client_reply_api_client_tickets__ticket_id__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientReply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Default Response */
             default: {
@@ -29225,6 +29887,390 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Grade"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_contracts_api_support_contracts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractOut"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_delivery_api_support_contracts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    correct_delivery_api_support_contracts__contract_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    order_maintenance_api_support_contracts__contract_id__years_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YearIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    projects_for_changes_api_support_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveProject"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_tickets_api_support_tickets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketListed"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    raise_ticket_api_support_tickets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    staff_ticket_api_support_tickets__ticket_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTicket"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    move_ticket_api_support_tickets__ticket_id__change_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    check_ticket_api_support_tickets__ticket_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    staff_reply_api_support_tickets__ticket_id__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffReply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    solve_ticket_api_support_tickets__ticket_id__solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketSolve"];
             };
         };
         responses: {

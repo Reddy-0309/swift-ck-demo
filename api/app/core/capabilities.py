@@ -66,6 +66,8 @@ class Cap(enum.StrEnum):
     INVOICE_MANAGE = "invoice.manage"
     INVOICE_VIEW = "invoice.view"
     BILLING_APPROVE = "billing.approve"
+    TICKET_MANAGE = "ticket.manage"
+    TICKET_RAISE = "ticket.raise"
 
 
 BASELINE = frozenset({Cap.KNOWLEDGE_QUERY, Cap.PRACTICE_ATTEMPT, Cap.COURSE_LEARN})
@@ -95,6 +97,7 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.PROJECT_MANAGE,
             Cap.MILESTONE_MANAGE,
             Cap.CHANGE_REQUEST_MANAGE,
+            Cap.TICKET_MANAGE,
             Cap.REVIEW_MODERATE,
             Cap.USAGE_VIEW,
             Cap.PORTFOLIO_VIEW,
@@ -143,6 +146,7 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.QUOTE_ACCEPT,
             Cap.ORDER_PLACE,
             Cap.INVOICE_VIEW,
+            Cap.TICKET_RAISE,
         }
     ),
     "learning_lead": frozenset(
@@ -152,6 +156,7 @@ ROLE_CAPS: dict[str, frozenset[Cap]] = {
             Cap.SESSION_MANAGE,
             Cap.ANALYTICS_VIEW,
             Cap.REPORT_EXPORT,
+            Cap.TICKET_RAISE,
         }
     ),
     "manager": frozenset(
